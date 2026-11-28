@@ -1901,6 +1901,40 @@
 .gl-q .pl-ask{color:#fff;margin-top:14px;} .gl-q .g-flash{color:#fff;}
 .gl-in{width:120px;font-size:22px;font-weight:900;text-align:center;border-radius:12px;border:2px solid #a35bff;padding:8px;}
 
+/* Soccer Math */
+.sc-field{position:relative;height:380px;border-radius:20px;overflow:hidden;background:repeating-linear-gradient(180deg,#3fae4a 0 38px,#37a043 38px 76px);box-shadow:inset 0 0 0 3px #ffffff66;}
+.sc-goal{position:absolute;left:8%;right:8%;top:16px;height:44%;border:6px solid #fff;border-bottom:0;border-radius:6px 6px 0 0;}
+.sc-net{position:absolute;inset:0;background:repeating-linear-gradient(45deg,#ffffff33 0 2px,transparent 2px 14px),repeating-linear-gradient(-45deg,#ffffff33 0 2px,transparent 2px 14px);}
+.sc-net.shake{animation:sc-sh .5s;} @keyframes sc-sh{25%{transform:translateY(-6px);}75%{transform:translateY(4px);}}
+.sc-spot{position:absolute;top:18%;transform:translateX(-50%);min-width:84px;padding:10px 14px;border-radius:14px;border:3px solid #fff;background:#0f5a1fcc;color:#fff;font:900 22px inherit;font-family:inherit;cursor:pointer;z-index:2;}
+.sc-spot:hover{background:#ffd23f;color:#1a2140;} .sc-spot.s0{left:18%;} .sc-spot.s1{left:50%;} .sc-spot.s2{left:82%;}
+.sc-spot.ok{background:#22b573;} .sc-spot.no{background:#e9463f;}
+.sc-keeper{position:absolute;left:50%;bottom:4px;transform:translateX(-50%);font-size:46px;transition:left .45s ease-out;z-index:3;}
+.sc-ball{position:absolute;left:50%;bottom:24%;transform:translateX(-50%);font-size:40px;transition:all .6s cubic-bezier(.2,.8,.3,1);z-index:4;}
+.sc-q{position:absolute;left:0;right:0;bottom:0;background:#0b3a14e6;color:#fff;padding:12px;font-size:20px;text-align:center;}
+/* Recipe Remix */
+.rc-wrap{display:flex;gap:20px;align-items:flex-end;justify-content:center;flex-wrap:wrap;}
+.rc-card{flex:1 1 320px;max-width:460px;background:#fffaf0;border:2px dashed #e8b96a;border-radius:18px;padding:16px 18px;text-align:left;color:#3b2a14;}
+.rc-h{font-weight:900;font-size:18px;color:#c26a00;} .rc-line{font-size:20px;margin:8px 0;} .rc-ask{margin:6px 0 10px;} .rc-rule{font-size:14px;color:#8a6a3a;margin:10px 0 0;}
+.rc-in{width:110px;font-size:22px;font-weight:900;text-align:center;border:2px solid #e8b96a;border-radius:12px;padding:8px;}
+.rc-cake{position:relative;width:170px;height:200px;display:flex;flex-direction:column-reverse;align-items:center;}
+.rc-cake::after{content:"";position:absolute;bottom:-8px;width:200px;height:14px;border-radius:50%;background:#d9d2c5;}
+.rc-layer{display:block;width:calc(160px - var(--i) * 8px);height:20px;margin-top:2px;border-radius:8px;background:#f1e4d6;opacity:.25;}
+.rc-layer.on{opacity:1;background:hsl(calc(var(--i) * 40),75%,72%);box-shadow:inset 0 -4px 0 #0001;animation:rc-in .4s ease-out;}
+@keyframes rc-in{from{transform:translateY(-30px);opacity:0;}}
+.rc-top{font-size:22px;}
+/* Fraction bars */
+.fb-tool{text-align:left;}
+.fb-pal{display:flex;flex-wrap:wrap;gap:8px;margin-bottom:10px;}
+.fb-pick{border:0;border-radius:10px;padding:8px 14px;background:var(--c);color:#fff;font:900 16px inherit;font-family:inherit;cursor:pointer;box-shadow:inset 0 -3px 0 #0002;}
+.fb-opts{display:flex;flex-wrap:wrap;gap:8px;align-items:center;margin-bottom:12px;}
+.fb-wall{display:flex;flex-direction:column;gap:6px;padding-right:80px;}
+.fb-row{position:relative;display:flex;min-height:44px;border-radius:8px;cursor:pointer;}
+.fb-row.act{outline:3px solid #2f6bff55;outline-offset:3px;}
+.fb-row.ghost{min-height:36px;border:2px dashed #c9d0e4;align-items:center;justify-content:center;color:#8a93ad;font-size:13px;cursor:default;}
+.fb-bar{display:flex;align-items:center;justify-content:center;height:44px;background:var(--c);color:#fff;font:900 16px inherit;font-family:inherit;border:2px solid #fff;border-radius:8px;cursor:pointer;min-width:0;overflow:hidden;}
+.fb-sum{position:absolute;right:-78px;top:50%;transform:translateY(-50%);font-weight:900;color:#2f6bff;width:72px;}
+
 /* @@PLAYCSS_END */
 .skill-row.just-back{animation:jb 1.6s ease-out;}@keyframes jb{0%,40%{box-shadow:0 0 0 3px var(--sky,#3b82f6);}100%{box-shadow:0 0 0 0 transparent;}}
 .sk-h .sk-all{width:18px;height:18px;margin:0 8px 0 0;vertical-align:-2px;accent-color:#2f6bff;cursor:pointer;}
@@ -10237,7 +10271,13 @@ var TMPlay = (function(){
     { id:"windows", icon:"🪟", name:"Window Match: Adding to 100", desc:"Match each sum with its answer behind the windows.", better:"low", unit:"mistakes",
       levels:{ open:"Show all", memory:"Memory" } },
     { id:"glow", icon:"🎯", name:"Neon Arcade: Mean, Median, Mode & Range", desc:"Throw glowing balls to score points, then find the mean, median, mode and range of your own scores.", better:"high", unit:"right answers",
-      levels:{ "1":"Round 1: range & mode", "2":"Round 2: + median", "3":"Round 3: + mean" } }
+      levels:{ "1":"Round 1: range & mode", "2":"Round 2: + median", "3":"Round 3: + mean" } },
+    { id:"soccer", icon:"⚽", name:"Soccer Math: Rounding and Estimating", desc:"Pick the right answer to kick the ball past the goalie. 10 penalty kicks.", better:"high", unit:"goals",
+      levels:{ whole:"Round to tens, hundreds, thousands", dec:"Round decimals", est:"Estimate decimal sums" } },
+    { id:"recipe", icon:"🎂", name:"Recipe Remix: Converting Volume", desc:"Change the recipe units to bake the cake: teaspoons, cups, quarts, liters.", better:"high", unit:"of 8",
+      levels:{ "1":"Teaspoons, tablespoons, cups", "2":"Cups, pints, quarts, gallons", "3":"Milliliters and liters" } },
+    { id:"fbars", icon:"🟦", name:"Fraction Bars (virtual manipulatives)", desc:"Build and compare fractions with colored bars. A free tool for lessons, no score.", better:"high", unit:"", tool:true,
+      levels:{ frac:"Show fractions", dec:"Show decimals", pct:"Show percents" } }
   ];
   function game(id){ return GAMES.filter(function(g){ return g.id === id; })[0]; }
 
@@ -10632,7 +10672,124 @@ var TMPlay = (function(){
     return function(){ cancelAnimationFrame(raf); timers.forEach(clearTimeout); };
   }
 
-  var RUN = { glow:glow, numchart:numchart, chart:chart, coins:coins, bills:bills, clock:clock, garden:garden, bingo:bingo, bingo2:bingo2, windows:windows };
+
+  /* ===================== 11. Soccer Math ===================== */
+  function soccer(el, level, cb){
+    var shot = 0, goals = 0, task, timers = [], lock = false;
+    function later(f, ms){ timers.push(setTimeout(f, ms)); }
+    function fmt(x, d){ return d ? x.toFixed(d) : String(Math.round(x)).replace(/\B(?=(\d{3})+(?!\d))/g, ","); }
+    function make(){
+      var q, ans, wrong = [], d = 0;
+      if(level === "whole"){
+        var place = pick([10, 100, 1000]), n = place === 10 ? ri(12, 989) : place === 100 ? ri(120, 9899) : ri(1200, 98999);
+        if(n % place === 0) n += ri(1, place - 1);
+        ans = Math.round(n / place) * place; q = "Round <b>" + fmt(n) + "</b> to the nearest <b>" + (place === 10 ? "ten" : place === 100 ? "hundred" : "thousand") + "</b>.";
+        wrong = [Math.floor(n / place) * place === ans ? ans + place : ans - place, place === 10 ? Math.round(n / 100) * 100 : Math.round(n / (place / 10)) * (place / 10)];
+      } else if(level === "dec"){
+        d = pick([0, 1, 2]); var digs = d + 1 + ri(0, 1), x = ri(10, 9999) / Math.pow(10, digs), f = Math.pow(10, d);
+        x = Math.round(x * Math.pow(10, digs)) / Math.pow(10, digs); if(Math.round(x * f) === x * f) x += 1 / Math.pow(10, digs);
+        ans = Math.round(x * f) / f; q = "Round <b>" + x.toFixed(digs) + "</b> to the nearest <b>" + (d === 0 ? "whole number" : d === 1 ? "tenth" : "hundredth") + "</b>.";
+        var down = Math.floor(x * f) / f, up = Math.ceil(x * f) / f;
+        wrong = [ans === down ? up : down, Math.round(x * f * 10) / (f * 10)];
+        ans = +ans.toFixed(d); wrong = wrong.map(function(w){ return +(+w).toFixed(d + 1); });
+      } else {
+        var a = ri(11, 899) / 10, b = ri(11, 899) / 10;
+        if(Math.random() < 0.5){ a = ri(101, 9899) / 100; b = ri(101, 9899) / 100; }
+        ans = Math.round(a) + Math.round(b); q = "Estimate by rounding to whole numbers: <b>" + a + " + " + b + "</b>";
+        wrong = [Math.floor(a) + Math.floor(b) === ans ? ans + 1 : Math.floor(a) + Math.floor(b), Math.round(a + b) === ans ? ans + 2 : Math.round(a + b) + 0];
+      }
+      var opts = [ans]; wrong.concat([ans + (level === "whole" ? 10 : 1), ans - (level === "whole" ? 10 : 1)]).forEach(function(w){ if(opts.length < 3 && opts.indexOf(w) < 0 && w >= 0) opts.push(w); });
+      return { q:q, ans:ans, opts:shuffle(opts), d:d, how: level === "est" ? "Round each: " + Math.round(a) + " + " + Math.round(b) + " = " + ans + "." : "" };
+    }
+    function show(v){ var dec = String(v).split(".")[1] ? String(v).split(".")[1].length : 0; return level === "whole" ? fmt(v) : level === "dec" ? (+v).toFixed(Math.max(task.d, dec)) : String(v); }
+    function next(){ shot++; if(shot > 10){ cb.onFinish(goals, goals + " goals out of 10"); return; } task = make(); lock = false; draw(); }
+    function draw(msg, cls, kick){
+      el.innerHTML = topBar(["Kick <b>" + Math.min(shot, 10) + "</b> / 10", "⚽ Goals <b>" + goals + "</b>"]) +
+        '<div class="sc-field"><div class="sc-goal"><div class="sc-net"></div>' + task.opts.map(function(o, i){ return '<button class="sc-spot s' + i + '" data-op="' + i + '">' + show(o) + '</button>'; }).join("") +
+        '<div class="sc-keeper" id="sc-k">🧤</div></div><div class="sc-ball" id="sc-b">⚽</div><div class="sc-q">' + task.q + '</div></div>' +
+        '<div class="g-flash ' + (cls || "") + '" id="pl-fl">' + (msg || "Tap the right answer in the goal to shoot!") + '</div>';
+      el.querySelectorAll("[data-op]").forEach(function(b){ b.onclick = function(){
+        if(lock) return; lock = true; var i = +b.dataset.op, ok = task.opts[i] === task.ans, ball = el.querySelector("#sc-b"), k = el.querySelector("#sc-k");
+        var x = [18, 50, 82][i]; ball.style.left = x + "%"; ball.style.bottom = "66%"; ball.style.transform = "translateX(-50%) scale(.6) rotate(540deg)";
+        var dive = ok ? pick([0, 1, 2].filter(function(j){ return j !== i; })) : i; k.style.left = [18, 50, 82][dive] + "%";
+        if(ok) goals++;
+        later(function(){
+          var f = el.querySelector("#pl-fl"); f.className = "g-flash " + (ok ? "good" : "bad");
+          f.textContent = ok ? "⚽ GOAL! " + cheer() + (task.how ? " " + task.how : "") : "Saved! The answer was " + show(task.ans) + ". " + task.how;
+          b.classList.add(ok ? "ok" : "no"); if(ok) el.querySelector(".sc-net").classList.add("shake");
+          later(next, ok ? 1500 : 2600);
+        }, 600);
+      }; });
+    }
+    next();
+    return function(){ timers.forEach(clearTimeout); };
+  }
+
+  /* ===================== 12. Recipe Remix ===================== */
+  function recipe(el, level, cb){
+    var U = level === "3" ? [["mL", 1], ["L", 1000]] : level === "2" ? [["cups", 1], ["pints", 2], ["quarts", 4], ["gallons", 16]] : [["teaspoons", 1], ["tablespoons", 3], ["cups", 48]];
+    var ING = ["🥛 milk", "🧈 melted butter", "🍯 honey", "🥚 beaten eggs", "🍫 chocolate syrup", "🍓 strawberry jam", "🍋 lemon juice", "🌾 flour", "🍬 sugar", "🍦 cream", "🫙 vanilla", "🥥 coconut milk"];
+    var round = 0, right = 0, task, tried = false, timers = [], used = shuffle(ING);
+    function later(f, ms){ timers.push(setTimeout(f, ms)); }
+    function make(){
+      var i = ri(1, U.length - 1), j = ri(0, i - 1), big = U[i], small = U[j], k = big[1] / small[1], toSmall = Math.random() < 0.6, n;
+      if(level === "3"){ n = toSmall ? pick([1, 2, 3, 0.5, 1.5, 2.5]) : pick([500, 1500, 2000, 250, 3000]); if(!toSmall && n % 1000 && n !== 500 && n !== 250 && n !== 1500) n = 2000; }
+      else n = toSmall ? ri(1, 4) : k * ri(1, 4);
+      var from = toSmall ? big : small, to = toSmall ? small : big, ans = toSmall ? n * k : n / k;
+      function one(u, x){ return x === 1 && u !== "mL" && u !== "L" ? u.replace(/s$/, "") : u; }
+      return { ing: used[(round - 1) % used.length], n:n, from:one(from[0], n), to:to[0], ans:+ans.toFixed(3), rule: "1 " + one(big[0], 1) + " = " + k + " " + small[0] };
+    }
+    function next(){ round++; if(round > 8){ cb.onFinish(right, right + " of 8 right on the first try"); return; } task = make(); tried = false; draw(); }
+    function cake(){ var h = ""; for(var i = 0; i < 8; i++) h += '<i class="rc-layer' + (i < round - 1 ? " on" : "") + '" style="--i:' + i + '"></i>'; return '<div class="rc-cake">' + h + '<span class="rc-top">' + (round > 8 ? "🕯️🕯️🕯️" : "") + '</span></div>'; }
+    function draw(msg, cls){
+      el.innerHTML = topBar(["Step <b>" + round + "</b> / 8", "⭐ <b>" + right + "</b>"]) +
+        '<div class="rc-wrap"><div class="rc-card"><div class="rc-h">📜 Recipe card</div><p class="rc-line">Add <b>' + task.n + ' ' + task.from + '</b> of ' + esc(task.ing) + '.</p>' +
+        '<p class="rc-ask">Your measuring cup only shows <b>' + task.to + '</b>. How many ' + task.to + ' is that?</p>' +
+        '<div class="pl-row"><input id="rc-in" class="rc-in" inputmode="decimal" autocomplete="off" aria-label="Amount in ' + task.to + '"><b>' + task.to + '</b><button class="btn gold" id="rc-ok">Pour ✓</button></div>' +
+        '<p class="rc-rule">💡 ' + task.rule + '</p></div>' + cake() + '</div><div class="g-flash ' + (cls || "") + '" id="pl-fl">' + (msg || "") + '</div>';
+      var inp = el.querySelector("#rc-in"), ok = el.querySelector("#rc-ok"); inp.focus();
+      function check(){
+        var v = parseFloat(inp.value.replace(",", ".")); if(isNaN(v)) return inp.focus();
+        if(Math.abs(v - task.ans) < 0.001){ if(!tried) right++; ok.disabled = true; inp.disabled = true; var f = el.querySelector("#pl-fl"); f.className = "g-flash good"; f.textContent = "✓ " + cheer() + " " + task.n + " " + task.from + " = " + task.ans + " " + task.to + "."; later(next, 1600); return; }
+        if(!tried){ tried = true; var g = el.querySelector("#pl-fl"); g.className = "g-flash bad"; g.textContent = "Not quite. Look at the hint and try again: are " + task.to + " bigger or smaller than " + task.from + "?"; inp.select(); return; }
+        ok.disabled = true; inp.disabled = true; var h = el.querySelector("#pl-fl"); h.className = "g-flash bad"; h.textContent = "It is " + task.ans + " " + task.to + ". " + task.rule + "."; later(next, 2800);
+      }
+      ok.onclick = check; inp.onkeydown = function(e){ if(e.key === "Enter"){ e.preventDefault(); check(); } };
+    }
+    next();
+    return function(){ timers.forEach(clearTimeout); };
+  }
+
+  /* ===================== 13. Fraction bars (a tool, no score) ===================== */
+  function fbars(el, level, cb){
+    var mode = level || "frac", rows = [], COL = { 1:"#e9463f", 2:"#ff8a1f", 3:"#ffc21a", 4:"#22b573", 5:"#18b7d9", 6:"#2f6bff", 8:"#7b4fd6", 10:"#d64fb4", 12:"#8a6a4f" };
+    function lab(d){ return mode === "dec" ? (Math.round(1000 / d) / 1000).toString().replace(/^0/, "") : mode === "pct" ? (Math.round(1000 / d) / 10) + "%" : (d === 1 ? "1" : "1/" + d); }
+    function draw(){
+      el.innerHTML = '<div class="fb-tool"><div class="fb-pal">' + [1, 2, 3, 4, 5, 6, 8, 10, 12].map(function(d){ return '<button class="fb-pick" data-d="' + d + '" style="--c:' + COL[d] + '">' + (d === 1 ? "1 whole" : "1/" + d) + '</button>'; }).join("") + '</div>' +
+        '<div class="fb-opts">' + [["frac", "Fractions"], ["dec", "Decimals"], ["pct", "Percents"]].map(function(m){ return '<button class="chip small' + (m[0] === mode ? " active" : "") + '" data-m="' + m[0] + '">' + m[1] + '</button>'; }).join("") +
+        '<button class="btn ghost sm" id="fb-clear">↺ Clear</button></div>' +
+        '<div class="fb-wall"><div class="fb-row whole"><span class="fb-bar" style="--c:#e9463f;width:100%">1</span></div>' +
+        rows.map(function(r, ri2){ var used = r.reduce(function(a, d){ return a + 1 / d; }, 0);
+          return '<div class="fb-row" data-row="' + ri2 + '">' + r.map(function(d, i){ return '<button class="fb-bar" data-rm="' + ri2 + ':' + i + '" title="Tap to remove" style="--c:' + COL[d] + ';width:' + (100 / d) + '%">' + lab(d) + '</button>'; }).join("") +
+            '<span class="fb-sum">' + (used > 1.0001 ? "> 1" : sumText(r)) + '</span></div>'; }).join("") +
+        '<div class="fb-row ghost"><span>Tap a bar above to start a new row. Tap a row to make it active.</span></div></div>' +
+        '<p class="g-hint">Rows line up under the whole, so you can see which fractions are equal, bigger or smaller.</p></div>';
+      el.querySelectorAll("[data-d]").forEach(function(b){ b.onclick = function(){ var d = +b.dataset.d, r = rows[act()]; var used = r ? r.reduce(function(a, x){ return a + 1 / x; }, 0) : 9;
+        if(!r || used + 1 / d > 1.0001){ rows.push([d]); active = rows.length - 1; } else r.push(d); draw(); }; });
+      el.querySelectorAll("[data-rm]").forEach(function(b){ b.onclick = function(e){ e.stopPropagation(); var p = b.dataset.rm.split(":"); rows[+p[0]].splice(+p[1], 1); if(!rows[+p[0]].length){ rows.splice(+p[0], 1); active = rows.length - 1; } draw(); }; });
+      el.querySelectorAll("[data-row]").forEach(function(r){ r.onclick = function(){ active = +r.dataset.row; draw(); }; if(+r.dataset.row === active) r.classList.add("act"); });
+      el.querySelectorAll("[data-m]").forEach(function(b){ b.onclick = function(){ mode = b.dataset.m; draw(); }; });
+      el.querySelector("#fb-clear").onclick = function(){ rows = []; active = -1; draw(); };
+    }
+    var active = -1; function act(){ return active; }
+    function gcd(a, b){ return b ? gcd(b, a % b) : a; }
+    function sumText(r){ var L = 1; r.forEach(function(d){ L = L * d / gcd(L, d); }); var n = r.reduce(function(a, d){ return a + L / d; }, 0), g = gcd(n, L);
+      if(mode === "dec") return "= " + (Math.round(n / L * 1000) / 1000); if(mode === "pct") return "= " + (Math.round(n / L * 1000) / 10) + "%"; return "= " + (n === L ? "1" : (n / g) + "/" + (L / g)); }
+    draw();
+    return function(){};
+  }
+
+  var RUN = { soccer:soccer, recipe:recipe, fbars:fbars, glow:glow, numchart:numchart, chart:chart, coins:coins, bills:bills, clock:clock, garden:garden, bingo:bingo, bingo2:bingo2, windows:windows };
   return {
     GAMES: GAMES,
     game: game,
@@ -13689,7 +13846,7 @@ var Store = (function(){
         return '<div class="card game-card" data-pg="'+g.id+'"><div class="gc-top"><span class="gc-ico">'+g.icon+'</span><div><b>'+esc(g.name)+'</b><small>'+esc(g.desc)+'</small></div></div>'+
           '<div class="gc-levels">'+Object.keys(levels).map(function(k){ return '<button class="chip small'+(k===lv?" active":"")+'" data-plv="'+g.id+':'+k+'">'+esc(levels[k])+'</button>'; }).join("")+'</div>'+
           '<div class="gc-foot"><span class="gc-best">'+(b != null ? "🏆 Your best: <b>"+b+"</b> "+esc(g.unit) : "")+'</span><div class="gc-acts">'+
-          '<button class="btn ghost sm" data-ptry="'+g.id+'">Try ▶</button><button class="btn plum sm" data-phw="'+g.id+'">📌 Homework</button></div></div>'+
+          (g.tool ? '<button class="btn gold sm" data-ptry="'+g.id+'">Open ▶</button></div></div>' : '<button class="btn ghost sm" data-ptry="'+g.id+'">Try ▶</button><button class="btn plum sm" data-phw="'+g.id+'">📌 Homework</button></div></div>')+
           (open ? '<div class="ghw-form"><label>Student<select id="ghw-st"><option value="all">'+allLabel()+'</option>'+studs.map(function(st){ return '<option value="'+st.id+'">'+esc(st.name)+'</option>'; }).join("")+'</select></label>'+
             '<label>Due date<input id="ghw-due" type="date"></label><button class="btn gold sm" id="ghw-go">Give “'+esc(levels[lv])+'”</button><button class="link-btn" id="ghw-x">Cancel</button></div>' : '')+
           '</div>';
