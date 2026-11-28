@@ -1906,7 +1906,7 @@
 .sc-goal{position:absolute;left:8%;right:8%;top:16px;height:44%;border:6px solid #fff;border-bottom:0;border-radius:6px 6px 0 0;}
 .sc-net{position:absolute;inset:0;background:repeating-linear-gradient(45deg,#ffffff33 0 2px,transparent 2px 14px),repeating-linear-gradient(-45deg,#ffffff33 0 2px,transparent 2px 14px);}
 .sc-net.shake{animation:sc-sh .5s;} @keyframes sc-sh{25%{transform:translateY(-6px);}75%{transform:translateY(4px);}}
-.sc-spot{position:absolute;top:18%;transform:translateX(-50%);min-width:84px;padding:10px 14px;border-radius:14px;border:3px solid #fff;background:#0f5a1fcc;color:#fff;font:900 22px inherit;font-family:inherit;cursor:pointer;z-index:2;}
+.sc-spot{position:absolute;top:18%;transform:translateX(-50%);min-width:84px;padding:10px 14px;border-radius:14px;border:3px solid #fff;background:#0f5a1fcc;color:#fff;font-weight:900;font-size:22px;font-family:inherit;cursor:pointer;z-index:2;}
 .sc-spot:hover{background:#ffd23f;color:#1a2140;} .sc-spot.s0{left:18%;} .sc-spot.s1{left:50%;} .sc-spot.s2{left:82%;}
 .sc-spot.ok{background:#22b573;} .sc-spot.no{background:#e9463f;}
 .sc-keeper{position:absolute;left:50%;bottom:4px;transform:translateX(-50%);font-size:46px;transition:left .45s ease-out;z-index:3;}
@@ -1926,14 +1926,29 @@
 /* Fraction bars */
 .fb-tool{text-align:left;}
 .fb-pal{display:flex;flex-wrap:wrap;gap:8px;margin-bottom:10px;}
-.fb-pick{border:0;border-radius:10px;padding:8px 14px;background:var(--c);color:#fff;font:900 16px inherit;font-family:inherit;cursor:pointer;box-shadow:inset 0 -3px 0 #0002;}
+.fb-pick{border:0;border-radius:10px;padding:8px 14px;background:var(--c);color:#fff;font-weight:900;font-size:16px;font-family:inherit;cursor:pointer;box-shadow:inset 0 -3px 0 #0002;}
 .fb-opts{display:flex;flex-wrap:wrap;gap:8px;align-items:center;margin-bottom:12px;}
 .fb-wall{display:flex;flex-direction:column;gap:6px;padding-right:80px;}
 .fb-row{position:relative;display:flex;min-height:44px;border-radius:8px;cursor:pointer;}
 .fb-row.act{outline:3px solid #2f6bff55;outline-offset:3px;}
 .fb-row.ghost{min-height:36px;border:2px dashed #c9d0e4;align-items:center;justify-content:center;color:#8a93ad;font-size:13px;cursor:default;}
-.fb-bar{display:flex;align-items:center;justify-content:center;height:44px;background:var(--c);color:#fff;font:900 16px inherit;font-family:inherit;border:2px solid #fff;border-radius:8px;cursor:pointer;min-width:0;overflow:hidden;}
+.fb-bar{display:flex;align-items:center;justify-content:center;height:44px;background:var(--c);color:#fff;font-weight:900;font-size:16px;font-family:inherit;border:2px solid #fff;border-radius:8px;cursor:pointer;min-width:0;overflow:hidden;}
 .fb-sum{position:absolute;right:-78px;top:50%;transform:translateY(-50%);font-weight:900;color:#2f6bff;width:72px;}
+
+/* Math Lines */
+.ml-stage{position:relative;border-radius:20px;overflow:hidden;background:linear-gradient(180deg,#a9d98b,#6fb35a);}
+.ml-svg{display:block;width:100%;height:auto;}
+.ml-ball{cursor:pointer;} .ml-ball:hover circle:first-child{stroke:#1a2140;stroke-width:3.5;}
+.ml-dino{position:absolute;left:50%;top:44%;transform:translate(-50%,-50%);display:flex;align-items:center;gap:8px;pointer-events:none;}
+.ml-dino span{font-size:46px;} .ml-q{background:#fff;border-radius:14px;padding:8px 14px;font-size:26px;font-weight:900;color:#1a2140;box-shadow:0 6px 16px #0003;}
+/* Math Magician */
+.mg-wrap{display:flex;gap:18px;flex-wrap:wrap;align-items:center;justify-content:center;}
+.mg-pic{flex:1 1 360px;max-width:520px;border-radius:18px;overflow:hidden;box-shadow:0 10px 26px #0002;background:#fff;}
+.mg-svg{display:block;width:100%;height:auto;} .mg-part{transition:fill .6s,stroke .6s;} .mg-part.just{animation:mg-glow 1s;}
+@keyframes mg-glow{0%{filter:brightness(2) drop-shadow(0 0 12px #fff);}100%{filter:none;}}
+.mg-side{flex:0 1 260px;text-align:center;} .mg-next{font-size:15px;margin-bottom:6px;} .mg-q{font-size:40px;font-weight:900;margin:6px 0 12px;}
+.mg-opts{display:grid;grid-template-columns:1fr 1fr;gap:10px;} .mg-o{font-weight:900;font-size:24px;font-family:inherit;padding:14px;border-radius:14px;border:2px solid #d6defa;background:#fff;cursor:pointer;color:#1a2140;}
+.mg-o:hover{border-color:#7b4fd6;background:#f4efff;} .mg-o.no{opacity:.4;border-color:#e9463f;}
 
 /* @@PLAYCSS_END */
 .skill-row.just-back{animation:jb 1.6s ease-out;}@keyframes jb{0%,40%{box-shadow:0 0 0 3px var(--sky,#3b82f6);}100%{box-shadow:0 0 0 0 transparent;}}
@@ -10277,7 +10292,11 @@ var TMPlay = (function(){
     { id:"recipe", icon:"🎂", name:"Recipe Remix: Converting Volume", desc:"Change the recipe units to bake the cake: teaspoons, cups, quarts, liters.", better:"high", unit:"of 8",
       levels:{ "1":"Teaspoons, tablespoons, cups", "2":"Cups, pints, quarts, gallons", "3":"Milliliters and liters" } },
     { id:"fbars", icon:"🟦", name:"Fraction Bars (virtual manipulatives)", desc:"Build and compare fractions with colored bars. A free tool for lessons, no score.", better:"high", unit:"", tool:true,
-      levels:{ frac:"Show fractions", dec:"Show decimals", pct:"Show percents" } }
+      levels:{ frac:"Show fractions", dec:"Show decimals", pct:"Show percents" } },
+    { id:"mlines", icon:"🦖", name:"Math Lines: Multiplication", desc:"Pop the rolling balls before they reach the volcano. Tap the ball with the answer.", better:"high", unit:"balls popped",
+      levels:{ "5":"Facts to 5", "10":"Facts to 10", "12":"Facts to 12" } },
+    { id:"magic", icon:"🪄", name:"Math Magician: Color Quest", desc:"Every right answer paints part of the magic picture. Color the whole scene!", better:"high", unit:"of 14",
+      levels:{ mult:"Multiplication", div:"Division", mix:"Multiplication and division" } }
   ];
   function game(id){ return GAMES.filter(function(g){ return g.id === id; })[0]; }
 
@@ -10821,7 +10840,94 @@ var TMPlay = (function(){
     return function(){};
   }
 
-  var RUN = { soccer:soccer, recipe:recipe, fbars:fbars, glow:glow, numchart:numchart, chart:chart, coins:coins, bills:bills, clock:clock, garden:garden, bingo:bingo, bingo2:bingo2, windows:windows };
+
+  /* ===================== 14. Math Lines: pop the rolling balls ===================== */
+  function mlines(el, level, cb){
+    var MAX = +level || 10, GOAL = 20, popped = 0, chain = [], head = 0, speed = 9, raf = 0, last = 0, over = false, q = null, path, L, timers = [], gap = 40, hue = 0;
+    function later(f, ms){ timers.push(setTimeout(f, ms)); }
+    function prod(){ var a = ri(2, MAX), b = ri(1, MAX); return { a:a, b:b, v:a*b }; }
+    function addBall(){ var f = prod(); chain.push({ v:f.v, h:(hue += 47) % 360, id:Math.random() }); }
+    for(var i = 0; i < 9; i++) addBall();
+    function newQ(){ var live = chain.filter(function(b, i){ return head - i*gap > 0; }); var b = live.length ? pick(live) : chain[0];
+      var pairs = []; for(var x = 2; x <= MAX; x++) if(b.v % x === 0 && b.v / x <= MAX && b.v / x >= 1) pairs.push([x, b.v / x]);
+      var pr = pick(pairs); q = { a:pr[0], b:pr[1], v:b.v }; var qe = el.querySelector("#ml-q"); if(qe) qe.innerHTML = q.a + " × " + q.b; }
+    el.innerHTML = topBar(["Popped <b id=\"ml-n\">0</b> / " + GOAL, "Facts to " + MAX]) +
+      '<div class="ml-stage"><svg viewBox="0 0 600 380" class="ml-svg"><path id="ml-path" d="M 20 40 C 200 10, 420 10, 560 60 S 560 200, 400 210 S 120 180, 90 270 S 300 360, 470 330" fill="none" stroke="#c9a46a" stroke-width="34" stroke-linecap="round" opacity=".55"/>'+
+      '<path d="M 20 40 C 200 10, 420 10, 560 60 S 560 200, 400 210 S 120 180, 90 270 S 300 360, 470 330" fill="none" stroke="#fff6" stroke-width="2" stroke-dasharray="4 8"/>'+
+      '<g transform="translate(470 330)"><path d="M-34 22 L-14 -18 L14 -18 L34 22 Z" fill="#7a4a2a"/><path d="M-12 -18 Q0 -40 12 -18 Z" fill="#ff6b2b"/><text x="0" y="-26" text-anchor="middle" font-size="18">🔥</text></g><g id="ml-balls"></g></svg>'+
+      '<div class="ml-dino"><span>🦖</span><div class="ml-q" id="ml-q"></div></div></div><div class="g-flash" id="pl-fl">Tap the ball with the answer before the balls reach the volcano!</div>';
+    path = el.querySelector("#ml-path"); L = path.getTotalLength(); head = gap * 3;
+    var g = el.querySelector("#ml-balls");
+    var nodes = {};
+    function drawBalls(){   // move the balls; nodes are kept so a tap is never lost between frames
+      var seen = {};
+      chain.forEach(function(b, i){ var d = head - i*gap; if(d < 0) return; var p = path.getPointAtLength(Math.min(d, L)), n = nodes[b.id];
+        if(!n){ n = document.createElementNS("http://www.w3.org/2000/svg", "g"); n.setAttribute("class", "ml-ball");
+          n.innerHTML = '<circle r="18" fill="hsl('+b.h+',80%,58%)" stroke="#fff" stroke-width="2.5"/><circle r="7" cx="-6" cy="-7" fill="#fff" opacity=".35"/><text y="6" text-anchor="middle" font-size="'+(b.v > 99 ? 13 : 16)+'" font-weight="900" fill="#fff">'+b.v+'</text>';
+          (function(id){ n.addEventListener("pointerdown", function(e){ e.preventDefault(); hit(id); }); })(b.id); g.appendChild(n); nodes[b.id] = n; }
+        n.setAttribute("transform", "translate("+p.x.toFixed(1)+" "+p.y.toFixed(1)+")"); seen[b.id] = 1; });
+      Object.keys(nodes).forEach(function(k){ if(!seen[k]){ nodes[k].remove(); delete nodes[k]; } });
+    }
+    function hit(id){
+      if(over) return; var i = chain.findIndex(function(b){ return b.id === id; }), b = chain[i], fl = el.querySelector("#pl-fl"); if(!b) return;
+      if(b.v === q.v){
+        chain.splice(i, 1); popped++; el.querySelector("#ml-n").textContent = popped; head = Math.max(gap, head - gap * 0.6);
+        fl.className = "g-flash good"; fl.textContent = "💥 " + q.a + " × " + q.b + " = " + q.v + "! " + cheer();
+        if(popped >= GOAL){ return end(true); }
+        addBall(); speed = Math.min(26, speed + 0.6); newQ();
+      } else { head += gap * 0.8; fl.className = "g-flash bad"; fl.textContent = b.v + " is not " + q.a + " × " + q.b + ". The balls jump ahead!"; }
+    }
+    function end(win){ over = true; cancelAnimationFrame(raf); var fl = el.querySelector("#pl-fl"); if(fl){ fl.className = "g-flash " + (win ? "good" : "bad"); fl.textContent = win ? "🎉 You stopped all the balls!" : "🌋 The balls reached the volcano!"; }
+      later(function(){ cb.onFinish(popped, popped + " balls popped" + (win ? " — you won!" : "")); }, 1400); }
+    function loop(t){ if(over) return; if(!last) last = t; var dt = Math.min(0.05, (t - last) / 1000); last = t; head += speed * dt;
+      if(head - (chain.length - 1) * gap < gap * 0.5 && chain.length < 14){ /* keep the line full */ }
+      if(head >= L){ drawBalls(); return end(false); }
+      drawBalls(); raf = requestAnimationFrame(loop); }
+    newQ(); drawBalls(); raf = requestAnimationFrame(loop);
+    return function(){ over = true; cancelAnimationFrame(raf); timers.forEach(clearTimeout); };
+  }
+
+  /* ===================== 15. Math Magician: Color Quest ===================== */
+  function magic(el, level, cb){
+    var PARTS = [
+      ["sky", "#7fc8ff", '<rect x="0" y="0" width="400" height="260"/>'],
+      ["sun", "#ffd23f", '<circle cx="330" cy="60" r="34"/>'],
+      ["far mountains", "#a07ce0", '<path d="M0 200 L70 120 L140 190 L210 100 L290 185 L360 115 L400 160 L400 260 L0 260Z"/>'],
+      ["near hills", "#5cc86a", '<path d="M0 230 Q100 180 200 225 T400 220 L400 300 L0 300Z"/>'],
+      ["path", "#e8c27a", '<path d="M170 300 Q200 260 230 300Z"/>'],
+      ["cape", "#e8475a", '<path d="M170 150 L150 265 L250 265 L230 150Z"/>'],
+      ["robe", "#3a4bd6", '<path d="M182 150 L172 262 L228 262 L218 150Z"/>'],
+      ["face", "#ffd9b8", '<circle cx="200" cy="128" r="17"/>'],
+      ["beard", "#f2f2f2", '<path d="M184 132 Q200 168 216 132 Q200 142 184 132Z"/>'],
+      ["hat", "#5a2fb0", '<path d="M176 114 L224 114 L204 52Z"/>'],
+      ["hat stars", "#ffe066", '<path d="M197 92 l3 6 6 1-5 4 1 6-5-3-5 3 1-6-5-4 6-1z"/>'],
+      ["wand", "#6b4423", '<rect x="236" y="96" width="6" height="64" transform="rotate(30 239 128)"/>'],
+      ["magic sparks", "#ff7ad9", '<path d="M262 74 l5 10 11 2-8 7 2 11-10-5-10 5 2-11-8-7 11-2z"/><circle cx="292" cy="96" r="6"/><circle cx="276" cy="52" r="4"/>'],
+      ["rainbow", "#ff8a1f", '<path d="M20 120 Q90 40 160 120" fill="none" stroke-width="10"/>']
+    ];
+    var done = 0, right = 0, firstTry = true, task, timers = [];
+    function later(f, ms){ timers.push(setTimeout(f, ms)); }
+    function make(){ var div = level === "div" || (level === "mix" && Math.random() < 0.5), a = ri(2, 12), b = ri(2, 12);
+      var t = div ? { q: a*b + " ÷ " + a, ans: b } : { q: a + " × " + b, ans: a*b };
+      var o = [t.ans]; while(o.length < 4){ var w = t.ans + pick([-2, -1, 1, 2, 3, -3, a, -a]); if(w > 0 && o.indexOf(w) < 0) o.push(w); } t.opts = shuffle(o); return t; }
+    function scene(){ return '<svg viewBox="0 0 400 300" class="mg-svg">' + PARTS.map(function(p, i){ var on = i < done, col = on ? p[1] : "#d9dce6", line = p[0] === "rainbow";
+        return '<g class="mg-part'+(i === done - 1 ? " just" : "")+'" fill="'+(line ? "none" : col)+'" stroke="'+(line ? col : "#6b7394")+'" stroke-width="'+(line ? 10 : 1.5)+'">'+p[2]+'</g>'; }).join("") + '</svg>'; }
+    function next(){ if(done >= PARTS.length){ later(function(){ cb.onFinish(right, right + " of " + PARTS.length + " right on the first try. The picture is finished!"); }, 1200); return draw("✨ Ta-da! The magic picture is finished!", "good"); } task = make(); firstTry = true; draw(); }
+    function draw(msg, cls){
+      el.innerHTML = topBar(["Painted <b>" + done + "</b> / " + PARTS.length, "⭐ <b>" + right + "</b>"]) +
+        '<div class="mg-wrap"><div class="mg-pic">' + scene() + '</div><div class="mg-side">' + (task && done < PARTS.length ? '<div class="mg-next">Next to paint: <b style="color:'+PARTS[done][1]+'">' + PARTS[done][0] + '</b></div><div class="mg-q">' + task.q + ' = ?</div>' +
+        '<div class="mg-opts">' + task.opts.map(function(o){ return '<button class="mg-o" data-o="'+o+'">' + o + '</button>'; }).join("") + '</div>' : "") + '</div></div>' +
+        '<div class="g-flash ' + (cls || "") + '" id="pl-fl">' + (msg || "Answer right to wave the wand and paint the picture.") + '</div>';
+      el.querySelectorAll("[data-o]").forEach(function(b){ b.onclick = function(){
+        if(+b.dataset.o === task.ans){ if(firstTry) right++; done++; var msg2 = "🪄 " + task.q + " = " + task.ans + "! " + cheer(); task = null; draw(msg2, "good"); later(next, 900); }
+        else { firstTry = false; b.disabled = true; b.classList.add("no"); var f = el.querySelector("#pl-fl"); f.className = "g-flash bad"; f.textContent = "Not that one. Try again!"; }
+      }; });
+    }
+    next();
+    return function(){ timers.forEach(clearTimeout); };
+  }
+
+  var RUN = { mlines:mlines, magic:magic, soccer:soccer, recipe:recipe, fbars:fbars, glow:glow, numchart:numchart, chart:chart, coins:coins, bills:bills, clock:clock, garden:garden, bingo:bingo, bingo2:bingo2, windows:windows };
   return {
     GAMES: GAMES,
     game: game,
@@ -16832,7 +16938,7 @@ html[data-theme="dark"] .party-msg{background:#1b2350;} html[data-theme="dark"] 
 .lb-going{font-weight:800;color:#e07b00;}
 .live-join{max-width:620px;margin:28px auto;text-align:center;padding:28px 22px;} .lj-ico{font-size:54px;} .live-join h2{margin:6px 0 4px;}
 .lj-names{display:grid;grid-template-columns:repeat(auto-fill,minmax(160px,1fr));gap:10px;margin:18px 0 8px;}
-.lj-name{border:2px solid #d6defa;background:#fff;border-radius:14px;padding:14px 10px;font:800 17px inherit;font-family:inherit;color:#1a2140;cursor:pointer;transition:transform .12s,border-color .12s;}
+.lj-name{border:2px solid #d6defa;background:#fff;border-radius:14px;padding:14px 10px;font-weight:800;font-size:17px;font-family:inherit;color:#1a2140;cursor:pointer;transition:transform .12s,border-color .12s;}
 .lj-name:hover{transform:translateY(-2px);border-color:#2f6bff;} .lj-name.done{opacity:.5;cursor:default;} .lj-name small{display:block;font-size:12px;color:#22b573;}
 html[data-theme="dark"] .lj-name{background:#1b2350;color:#e9edff;border-color:#2c3670;} .lj-note{margin-top:14px;font-size:14px;}
 .gr-open{margin:6px 0 14px;} .gr-open small{display:block;color:var(--ink-soft,#6b7394);margin:2px 0 8px;font-size:13px;} .gr-open .chips{gap:6px;}
