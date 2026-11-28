@@ -9759,6 +9759,83 @@ var CUR_LEGACY = [{"id":"2","name":"Grade 2","band":"elementary","cats":[{"name"
       }) };
     }) };
   });
+  /* ---------- SAT: the four Digital SAT math domains, built from the skills above ----------
+     Each part is [skill id, difficulty 1-3]; the full practice test uses the difficulty. */
+  (function(){
+    var H = TM.H, ri = H.ri, pick = H.pick, shuffle = H.shuffle, mc = GEN.mc, num = GEN.num;
+    var byId = {}; list.forEach(function(gr){ gr.cats.forEach(function(c){ c.skills.forEach(function(s){ if(s.g) byId[s.id] = s.g; }); }); });
+    /* two kinds of question the grade lists do not have */
+    function satMargin(){
+      var kind = ri(0, 2), N = pick([200, 250, 400, 500, 800]), p = ri(12, 68), m = pick([2, 3, 4, 5]);
+      var who = pick([["students at a large high school", "students"], ["adults in a city", "adults"], ["customers of an online store", "customers"], ["households in a county", "households"]]);
+      var what = pick(["walk to school or work", "own a pet", "prefer reading on paper", "recycle every week", "use public transportation"]);
+      if(kind === 0) return mc("A random sample of "+N+" "+who[0]+" was surveyed. Of those surveyed, "+p+"% said they "+what+". The margin of error for this estimate is "+m+"%. Which conclusion is best supported?",
+        "It is plausible that between "+(p-m)+"% and "+(p+m)+"% of all "+who[1]+" in the population "+what+".",
+        ["Exactly "+p+"% of all "+who[1]+" in the population "+what+".", "At least "+(p+m)+"% of all "+who[1]+" in the population "+what+".", "Between "+(p-m)+"% and "+(p+m)+"% of the "+N+" "+who[1]+" in the sample "+what+"."],
+        "A margin of error gives a range of plausible values for the whole population: "+p+"% ± "+m+"% means from "+(p-m)+"% to "+(p+m)+"%. It does not make the estimate exact, and the sample's own percent is already known.");
+      if(kind === 1) return mc("A researcher surveyed a random sample of "+N+" "+who[0]+" and found a margin of error of "+m+"%. She wants a smaller margin of error next time. What change is most likely to give one?",
+        "Survey a larger random sample from the same population",
+        ["Survey a smaller random sample from the same population", "Survey only "+who[1]+" who volunteer", "Ask the same "+N+" "+who[1]+" again"],
+        "With random sampling, a larger sample usually gives a smaller margin of error. Volunteers or repeating the same people do not make the estimate more precise.");
+      var pop = pick([2000, 4000, 5000, 8000, 12000]), x = Math.round(N*p/100);
+      return num("In a random sample of "+N+" "+who[0]+", "+x+" said they "+what+". There are "+pop.toLocaleString("en-US")+" "+who[1]+" in total. Based on the sample, about how many of them "+what+"? Round to the nearest whole number.",
+        Math.round(x/N*pop), "The sample proportion is "+x+"/"+N+". Multiply by the population: "+x+"/"+N+" × "+pop+" ≈ "+Math.round(x/N*pop)+".", { tol: Math.max(1, Math.round(pop/N)) });
+    }
+    function satStudy(){
+      var rs = Math.random() < 0.5, ra = Math.random() < 0.5;
+      var t = pick([["a new study app", "test scores", "used the app", "did not use the app"], ["a daily 20-minute walk", "sleep quality", "walked every day", "did not walk"], ["a new fertilizer", "plant height", "got the fertilizer", "did not get it"], ["music while studying", "quiz scores", "listened to music", "studied in silence"]]);
+      var group = pick(["students", "volunteers", "adults"]);
+      var q = "A researcher studied the effect of "+t[0]+" on "+t[1]+". "+(rs ? "She selected 300 "+group+" at random from a large city." : "She used 300 "+group+" who signed up for the study.")+" "+
+        (ra ? "She randomly assigned half of them to the group that "+t[2]+" and the other half to the group that "+t[3]+"." : "Each person chose whether they "+t[2]+" or "+t[3]+".")+
+        " The group that "+t[2]+" had better "+t[1]+". Which conclusion is best supported?";
+      var right = ra && rs ? "It caused the better "+t[1]+", and the result can be applied to "+group+" in the city."
+        : ra ? "It caused the better "+t[1]+" for people like those in the study, but the result cannot be applied to all "+group+" in the city."
+        : rs ? "There is an association with better "+t[1]+" in the city, but it cannot be said that it caused it."
+        : "There is an association with better "+t[1]+" for the people in the study only; no cause can be claimed.";
+      var all = ["It caused the better "+t[1]+", and the result can be applied to "+group+" in the city.",
+        "It caused the better "+t[1]+" for people like those in the study, but the result cannot be applied to all "+group+" in the city.",
+        "There is an association with better "+t[1]+" in the city, but it cannot be said that it caused it.",
+        "There is an association with better "+t[1]+" for the people in the study only; no cause can be claimed."];
+      return mc(q, right, all.filter(function(x){ return x !== right; }),
+        "Random assignment to groups lets you say what caused the difference. Random selection from a population lets you apply the result to that population. Here: "+(ra ? "random assignment ✓" : "no random assignment")+", "+(rs ? "random selection ✓" : "no random selection")+".");
+    }
+    byId["sat-margin"] = satMargin; byId["sat-study"] = satStudy;
+    var DOMAINS = [
+      ["Algebra", [
+        ["Linear equations in one variable", [["x8-m12",1],["x8-m16",1],["xa1-c12",2],["x8-m14",2],["xa1-c17",2],["x8-m17",3]]],
+        ["Linear functions", [["x8-cc1",1],["x8-cc5",1],["x8-cc7",2],["x8-cc8",2],["xa1-n4",3]]],
+        ["Linear equations in two variables", [["x8-aa3",1],["x8-aa10",1],["x8-aa9",2],["xa1-l10",2],["xa1-l15",3]]],
+        ["Systems of two linear equations in two variables", [["x8-gg5",1],["xa1-o8",2],["xa1-o10",2],["xa1-o9",3],["xa1-o11",3]]],
+        ["Linear inequalities in one or two variables", [["x8-n6",1],["x8-n8",2],["xa1-p6",2],["xa1-fn12",2],["xa1-p5",3]]] ]],
+      ["Advanced Math", [
+        ["Equivalent expressions", [["xa1-r7",1],["xa1-w11",2],["xa1-x5",2],["xa1-x6",3],["xa1-x7",3],["xa1-r14",3]]],
+        ["Nonlinear equations in one variable and systems of equations in two variables", [["xa1-z1",1],["xa1-h1",2],["xa1-z3",2],["xa1-z6",3],["xa1-ff6",3],["xa1-z10",3]]],
+        ["Nonlinear functions", [["xa1-m7",1],["xa1-v1",1],["xa1-m8",2],["xa1-y2",2],["xa1-v10",3],["xa1-v11",3]]] ]],
+      ["Problem-Solving and Data Analysis", [
+        ["Ratios, rates, proportional relationships, and units", [["x6-s12",1],["x7-n1",1],["x7-n2",2],["x6-w8",2]]],
+        ["Percentages", [["x6-v8",1],["x7-o9",2],["x7-o10",2],["x7-o11",3]]],
+        ["One-variable data: distributions and measures of center and spread", [["xa1-ii2",1],["x6-jj5",2],["xa1-ii3",2],["xa1-ii5",2],["xa1-ii8",3]]],
+        ["Two-variable data: models and scatterplots", [["x8-ii7",1],["xa1-jj2",2],["x8-ii5",2],["xa1-aa11",3]]],
+        ["Probability and conditional probability", [["x7-ii2",1],["xa1-jj1",2],["x8-kk8",2],["xa1-kk5",3]]],
+        ["Inference from sample statistics and margin of error", [["x7-hh10",1],["x7-hh11",2],["sat-margin",3]]],
+        ["Evaluating statistical claims: observational studies and experiments", [["x7-hh9",1],["xa1-ii1",2],["sat-study",3]]] ]],
+      ["Geometry and Trigonometry", [
+        ["Area and volume", [["x7-bb3",1],["x7-bb6",1],["xgeo-u8",2],["xgeo-u9",3],["xgeo-u10",3]]],
+        ["Lines, angles, and triangles", [["x8-q7",1],["x8-p6",1],["x8-p7",2],["xgeo-f3",2],["xgeo-m4",3]]],
+        ["Right triangles and trigonometry", [["x8-t3",1],["xgeo-q1",2],["xgeo-q5",3],["xgeo-q7",3],["xgeo-q9",3]]],
+        ["Circles", [["xgeo-s9",1],["xgeo-w5",2],["xgeo-w4",2],["xgeo-w7",2],["xgeo-y2",3],["xgeo-w12",3]]] ]]
+    ];
+    var SAT_PARTS = {}, n = 0;
+    var sat = { id:"SAT", name:"SAT", band:"high", cats: DOMAINS.map(function(d){
+      return { name: d[0], skills: d[1].map(function(sk){
+        n++; var id = "sat-" + n, parts = sk[1].filter(function(p){ return byId[p[0]]; });
+        SAT_PARTS[id] = parts.map(function(p){ return { g: byId[p[0]], d: p[1], from: p[0] }; });
+        return { id: id, t: sk[0], topic: d[0], g: function(){ return pick(SAT_PARTS[id]).g(); } };
+      }) };
+    }) };
+    list.push(sat);
+    TM.SAT_PARTS = SAT_PARTS;
+  })();
   TM.setCurriculum(list);
   /* the older skill list stays reachable (old homework, progress) but is not shown in the menus */
   (typeof CUR_LEGACY !== "undefined" ? CUR_LEGACY : []).forEach(function(gr){
@@ -11413,6 +11490,8 @@ var Store = (function(){
 
     /* --- review tests, coins and avatar (students/{sid}/meta/...) --- */
     getReviewResults: function(sid){ return meta(sid, "reviews").get().then(function(s){ return (s.exists && s.data().r) || {}; }); },
+    getSatResults: function(sid){ return meta(sid, "sat").get().then(function(s){ return (s.exists && s.data().h) || []; }); },
+    addSatResult: function(sid, r){ var d = meta(sid, "sat"); return d.get().then(function(s){ var h = ((s.exists && s.data().h) || []).concat([clean(r)]).slice(-30); return d.set({ h: h }); }); },
     saveReviewResult: function(sid, key, r){ var o = {}; o[key] = clean(r); return meta(sid, "reviews").set({ r: o }, { merge:true }); },
     getWallet: function(sid){ return meta(sid, "wallet").get().then(function(s){ return s.exists ? s.data() : {}; }); },
     addCoins: function(sid, n){ return meta(sid, "wallet").set({ earned: FV.increment(n) }, { merge:true }); },
@@ -11886,7 +11965,7 @@ var Store = (function(){
     app.classList.remove("landing");
     var isDash = S.view === "student-home" || S.view === "teacher";
     app.classList.toggle("dash-app", isDash); document.body.classList.toggle("in-dash", isDash);
-    document.body.classList.toggle("in-play", ["practice", "game", "quiz", "test"].indexOf(S.view) >= 0);
+    document.body.classList.toggle("in-play", ["practice", "game", "quiz", "test", "sat"].indexOf(S.view) >= 0);
     stopW("msgs"); S.convPaint = null;
     if(S.gameStop){ S.gameStop(); S.gameStop = null; }
     var v = S.view;
@@ -11900,6 +11979,7 @@ var Store = (function(){
     if(v === "game") return viewGame();
     if(v === "quiz") return viewQuiz();
     if(v === "test") return viewTest();
+    if(v === "sat") return viewSat();
     if(v === "board") return viewBoard();
     if(v === "blog") return viewBlog();
     if(v === "post") return viewPost();
@@ -12506,6 +12586,10 @@ var Store = (function(){
       }
       h += '<p class="muted" style="margin:0 0 10px;">Practice any skill you like. Pick a grade, then a skill.</p>' + gradeChips(g, "data-grade", false, gOnly);
       var fullR = revRes[g + "|all"];
+      var satHist = g === "SAT" ? await Store.getSatResults(st.id).catch(function(){ return []; }) : null;
+      if(g === "SAT"){ var satGo = satLoad();
+        h += '<div class="card rv-strip sat-strip"><img class="sat-strip-pi" src="/img/pi-trophy.webp" alt=""><div><b>SAT Math practice test</b><small>Two modules of '+SAT_N+' questions, '+SAT_MIN+' minutes each. Module 2 adapts to you, like the Digital SAT. You get an estimated score from 200 to 800.'+
+          (satHist && satHist.length ? ' Last score: <b>'+satHist[satHist.length-1].score+'</b>.' : "")+'</small></div><button class="btn gold" data-sattest>'+(satGo ? "Continue the test" : "Start the practice test")+'</button></div>'; } else
       h += '<div class="card rv-strip"><span class="dc-ico">📝</span><div><b>'+esc(gradeName(g))+' review test</b><small>Questions from every topic, with explanations at the end. Every lettered section below ends with its own overall test.'+
         (fullR ? ' Last time: <b>'+fullR.score+' / '+fullR.total+'</b>.' : "")+'</small></div><button class="btn gold" data-review="'+esc(g)+'|">Start the full review</button></div>';
       h += '<div class="sk-cols">';
@@ -12577,6 +12661,7 @@ var Store = (function(){
     app.innerHTML = h;
     $("#switch").onclick = async function(){ stopAllWatchers(); S.sid = null; S.student = null; S.sTab = "todo"; S.chatRef = null; await Store.setSession(null); go("role"); };
     on("[data-stab]", "click", function(){ S.sTab = this.dataset.stab; render(); });
+    on("[data-sattest]", "click", function(){ startSatTest({}); });
     on("[data-review]", "click", function(e){ e.stopPropagation(); var v = this.dataset.review, i = v.indexOf("|"); startReview(v.slice(0, i), v.slice(i+1) === "all" ? null : (v.slice(i+1) || null)); });
     on("[data-board]", "click", async function(){
       var m = await Store.getBoardMeta("class").catch(function(){ return null; });
@@ -13111,6 +13196,183 @@ var Store = (function(){
         var left = Math.max(0, Math.round((deadline - usedNow())/1000)), el = document.getElementById("qz-timer");
         if(el){ el.textContent = "⏱ " + clock(left) + " left"; el.classList.toggle("hurry", left <= 60); }
         if(left <= 0){ keep(); clearInterval(iv); submitQuiz(true); }
+      };
+      var iv = setInterval(tick, 1000); tick();
+      S.gameStop = function(){ clearInterval(iv); };
+    }
+  }
+
+  /* =====================================================================
+     SAT PRACTICE TEST: two 22-question modules, 35 minutes each.
+     Module 2 is harder or easier depending on module 1, like the Digital SAT.
+     The score is an estimate on the 200-800 scale, not an official score.
+     ===================================================================== */
+  var SAT_N = 22, SAT_MIN = 35, SAT_MIX = [["Algebra", 8], ["Advanced Math", 7], ["Problem-Solving and Data Analysis", 4], ["Geometry and Trigonometry", 3]];
+  function satKey(){ return "tm-sat-" + (S.sid || "teacher"); }
+  function satSave(){ try{ if(S.SAT && !S.SAT.preview) localStorage.setItem(satKey(), JSON.stringify(S.SAT)); }catch(e){} }
+  function satLoad(){ try{ var v = JSON.parse(localStorage.getItem(satKey()) || "null"); return v && v.stage !== "done" ? v : null; }catch(e){ return null; } }
+  function satDrop(){ try{ localStorage.removeItem(satKey()); }catch(e){} }
+  function satModule(level){
+    // level: 0 = first module (mixed), 1 = easier second module, 2 = harder second module
+    var want = level === 0 ? [1,2,2,2,3,1,2,3,2,1] : level === 2 ? [2,3,3,2,3] : [1,1,2,1,2];
+    var sat = TM.gradeById("SAT"), out = [], seen = {};
+    SAT_MIX.forEach(function(m){
+      var cat = sat.cats.filter(function(c){ return c.name === m[0]; })[0];
+      for(var i = 0; i < m[1]; i++){
+        var d = want[(out.length + i) % want.length], got = null;
+        for(var tries = 0; tries < 12 && !got; tries++){
+          var sk = cat.skills[Math.floor(Math.random()*cat.skills.length)], parts = TM.SAT_PARTS[sk.id] || [];
+          var fit = parts.filter(function(p){ return p.d === d; }); if(!fit.length) fit = parts;
+          var p = fit[Math.floor(Math.random()*fit.length)]; if(!p) continue;
+          var q = null; try{ q = p.g(); }catch(e){}
+          if(!q || !q.a || ["mcq","num","text","set","frac"].indexOf(q.a.kind) < 0) continue;
+          var sig = textOf(q.q); if(seen[sig]) continue; seen[sig] = 1;
+          got = { q:q.q, vis:q.vis || "", a:q.a, show:q.show, ex:q.ex || "", pre:q.pre || "", unit:q.unit || "", hint:q.hint || "", dom:m[0], skill:sk.id, d:p.d };
+        }
+        if(got) out.push(got);
+      }
+    });
+    out = shuffled(out);
+    // keep the order loosely easy → hard, as on the real test
+    out.sort(function(a, b){ return a.d - b.d; });
+    return { level: level, qs: out, ans: out.map(function(){ return null; }), flag: out.map(function(){ return false; }), used: 0 };
+  }
+  function satRight(q, a){ if(a === null || a === undefined || a === "") return false; if(q.a.kind === "mcq") return +a === q.a.correct; try{ return TM.check(q.a, String(a)).st === "ok"; }catch(e){ return false; } }
+  function satScore(T){
+    var m1 = T.mods[0], m2 = T.mods[1], r1 = 0, r2 = 0;
+    m1.qs.forEach(function(q, i){ if(satRight(q, m1.ans[i])) r1++; });
+    if(m2) m2.qs.forEach(function(q, i){ if(satRight(q, m2.ans[i])) r2++; });
+    var k = m2 && m2.level === 2 ? 1.3 : 0.75, n1 = m1.qs.length || 1, n2 = m2 ? m2.qs.length : n1;
+    var scaled = 200 + 600 * (r1 + r2*k) / (n1 + n2*1.3);
+    return { r1:r1, r2:r2, raw:r1 + r2, total:n1 + n2, score: Math.max(200, Math.min(800, Math.round(scaled/10)*10)), hard: !!(m2 && m2.level === 2) };
+  }
+  function satRefSheet(){
+    return '<div class="sat-ref"><h3>Reference</h3><div class="sat-ref-g">'+
+      '<div><b>Circle</b><span>A = πr²</span><span>C = 2πr</span></div><div><b>Rectangle</b><span>A = ℓw</span></div><div><b>Triangle</b><span>A = ½bh</span></div>'+
+      '<div><b>Pythagorean theorem</b><span>c² = a² + b²</span></div><div><b>Special right triangles</b><span>30°-60°-90°: x, x√3, 2x</span><span>45°-45°-90°: s, s, s√2</span></div>'+
+      '<div><b>Rectangular prism</b><span>V = ℓwh</span></div><div><b>Cylinder</b><span>V = πr²h</span></div><div><b>Sphere</b><span>V = 4⁄3 πr³</span></div>'+
+      '<div><b>Cone</b><span>V = ⅓ πr²h</span></div><div><b>Pyramid</b><span>V = ⅓ ℓwh</span></div></div>'+
+      '<p>A circle has 360 degrees of arc, which is 2π radians. The angles of a triangle add up to 180°.</p></div>';
+  }
+  function startSatTest(opts){
+    opts = opts || {};
+    var saved = !opts.preview && satLoad();
+    S.SAT = saved || { stage:"intro", mods:[], m:0, idx:0, preview: !!opts.preview, back: opts.back || null };
+    if(saved){ S.SAT.resumed = true; S.SAT.paused = false; }
+    go("sat");
+  }
+  function viewSat(){
+    var T = S.SAT; if(!T) return go(S.sid ? "student-home" : "teacher");
+    var M = T.mods[T.m], body = "", head = "";
+    function used(){ return (M ? M.used : 0) + (T.paused || !T.t0 ? 0 : Date.now() - T.t0); }
+    function bank(){ if(M){ M.used = used(); T.t0 = Date.now(); } }
+    function leave(){
+      bank(); T.paused = true; satSave(); S.SAT = null;
+      if(T.back === "teacher" || S.teacher){ S.tTab = "skills"; go("teacher"); } else { S.sTab = "practice"; go("student-home"); }
+    }
+    if(T.stage === "intro"){
+      body = '<div class="sat-intro"><img class="sat-crew" src="/img/kids-cheer.webp" alt=""><h3>SAT Math practice test</h3>'+
+        '<div class="facts" style="justify-content:center;margin:12px 0 6px;"><span class="fact"><i>📘</i>2 modules</span><span class="fact"><i>❓</i>'+SAT_N+' questions each</span><span class="fact"><i>⏱</i>'+SAT_MIN+' minutes each</span><span class="fact"><i>🎯</i>Score 200 to 800</span></div>'+
+        '<ul class="sat-rules"><li>Like the Digital SAT, <b>module 2 is harder or easier</b> depending on how you do in module 1.</li>'+
+        '<li>Some questions have four choices. For the others, type your answer: a whole number, a decimal or a fraction like 3/4.</li>'+
+        '<li>You can use the <b>Desmos calculator</b> and the <b>reference sheet</b> on every question. Mark a question 🚩 to come back to it.</li>'+
+        '<li>If you leave, the timer stops and your answers are kept. The score at the end is an estimate, not an official College Board score.</li></ul>'+
+        '<div class="btn-row center"><button class="btn gold big" id="sat-go">Start module 1 🚀</button></div></div>';
+    } else if(T.stage === "break"){
+      body = '<div class="sat-intro"><img class="sat-crew" src="/img/pi.webp" alt=""><h3>Module 1 is done!</h3><p class="muted">Take a short breath. Module 2 has '+SAT_N+' questions and '+SAT_MIN+' minutes. You can\'t go back to module 1.</p>'+
+        '<div class="btn-row center"><button class="btn gold big" id="sat-go2">Start module 2 🚀</button></div></div>';
+    } else if(T.stage === "q" || T.stage === "review"){
+      var n = M.qs.length;
+      head = '<div class="sat-bar"><b>Module '+(T.m+1)+'</b><span class="sat-time" id="sat-timer"></span>'+
+        '<div class="sat-tools"><button class="btn ghost sm" id="sat-calc">🧮 Desmos</button><button class="btn ghost sm" id="sat-ref">📐 Reference</button></div></div>';
+      if(T.stage === "q"){
+        var q = M.qs[T.idx], a = M.ans[T.idx];
+        body = '<div class="sat-qh"><span class="sat-num">'+(T.idx+1)+'</span><button class="sat-flag'+(M.flag[T.idx] ? " on" : "")+'" id="sat-flag">🚩 '+(M.flag[T.idx] ? "Marked for review" : "Mark for review")+'</button></div>'+
+          '<div class="q-prompt">'+q.q+'</div>'+(q.vis ? '<div class="q-vis">'+q.vis+'</div>' : "")+
+          (q.a.kind === "mcq"
+            ? '<div class="options sat-opts">'+q.a.options.map(function(o, i){ return '<button class="option'+(a !== null && +a === i ? " selected" : "")+'" data-so="'+i+'"><span class="sat-l">'+"ABCD"[i]+'</span>'+o+'</button>'; }).join("")+'</div>'
+            : '<div class="ans-row">'+(q.pre ? '<span class="pre">'+esc(q.pre)+'</span>' : "")+'<input id="sat-ans" type="text" autocomplete="off" autocapitalize="off" spellcheck="false" value="'+esc(a || "")+'" placeholder="'+esc(q.hint || "Type your answer")+'">'+(q.unit ? '<span class="unit">'+esc(q.unit)+'</span>' : "")+'</div>')+
+          '<div class="sat-nav"><div class="quiz-dots sat-dots">'+M.qs.map(function(_, i){ var v = M.ans[i]; return '<button class="qd'+(i===T.idx?" on":"")+(v !== null && v !== "" ? " done" : "")+(M.flag[i] ? " flag" : "")+'" data-si="'+i+'">'+(i+1)+'</button>'; }).join("")+'</div>'+
+          '<div class="btn-row">'+(T.idx > 0 ? '<button class="btn ghost" id="sat-prev">‹ Back</button>' : "")+(T.idx < n-1 ? '<button class="btn gold" id="sat-next">Next ›</button>' : '<button class="btn plum" id="sat-check">Check your work</button>')+'</div></div>';
+      } else {
+        var empty = M.ans.filter(function(v){ return v === null || v === ""; }).length, fl = M.flag.filter(Boolean).length;
+        body = '<h3 style="font-size:21px;">Check your work</h3><p class="muted">'+(empty ? "⚠️ " + empty + " question" + (empty===1?" is":"s are") + " not answered. " : "Every question has an answer. ")+(fl ? "🚩 " + fl + " marked for review. " : "")+'Tap a number to go back.</p>'+
+          '<div class="quiz-dots" style="margin:14px 0;">'+M.qs.map(function(_, i){ var v = M.ans[i]; return '<button class="qd'+(v !== null && v !== "" ? " done" : " miss")+(M.flag[i] ? " flag" : "")+'" data-si="'+i+'">'+(i+1)+'</button>'; }).join("")+'</div>'+
+          '<div class="btn-row"><button class="btn ghost" id="sat-backq">‹ Back to questions</button><button class="btn plum" id="sat-submit">'+(T.m === 0 ? "Finish module 1" : "Finish the test")+'</button></div>';
+      }
+    } else {
+      var R = T.res || (T.res = satScore(T)), all = [];
+      T.mods.forEach(function(m){ m.qs.forEach(function(q, i){ all.push({ q:q, a:m.ans[i], ok:satRight(q, m.ans[i]) }); }); });
+      var doms = SAT_MIX.map(function(m){ var it = all.filter(function(x){ return x.q.dom === m[0]; }); return [m[0], it.filter(function(x){ return x.ok; }).length, it.length]; });
+      var miss = {}; all.forEach(function(x){ if(!x.ok) miss[x.q.skill] = (miss[x.q.skill] || 0) + 1; });
+      var missK = Object.keys(miss).sort(function(a, b){ return miss[b] - miss[a]; }).slice(0, 6);
+      body = '<div class="quiz-result sat-res"><div class="medal">'+medalArt(R.score >= 650 ? "🏆" : R.score >= 500 ? "🌟" : "💪")+'</div><h3>Estimated SAT Math score</h3>'+
+        '<div class="sat-score">'+R.score+'<small>/ 800</small></div>'+
+        '<p class="muted">'+R.raw+' of '+R.total+' correct. Module 2 was the '+(R.hard ? "<b>harder</b>" : "<b>easier</b>")+' one'+(R.hard ? "." : ", so the top scores were out of reach this time.")+' This is an estimate, not an official score.</p>'+
+        '<div class="sat-doms">'+doms.map(function(d){ var p = d[2] ? Math.round(100*d[1]/d[2]) : 0; return '<div class="sat-dom"><div><b>'+esc(d[0])+'</b><span>'+d[1]+' / '+d[2]+'</span></div><i><em style="width:'+p+'%"></em></i></div>'; }).join("")+'</div>'+
+        (missK.length ? '<h3 style="font-size:18px;margin:20px 0 8px;">💪 Practise these next</h3><div class="card skill-list">'+missK.map(function(k){ var sk = TM.SKILLS[k]; return sk ? skillRow(k, { title:sk.t, code:sk.code, sub:sk.cat }, '<span class="pill">'+miss[k]+' missed</span>') : ""; }).join("")+'</div>' : "")+
+        '<details class="sat-rev"><summary>See every question with the answer</summary>'+all.map(function(x, i){
+          return '<div class="quiz-rev '+(x.ok ? "qr-ok" : "qr-no")+'"><span class="qr-ico">'+(x.ok ? "✓" : "✗")+'</span><div><div class="qr-q">'+(i+1)+'. '+x.q.q+'</div>'+(x.q.vis ? '<div class="q-vis">'+x.q.vis+'</div>' : "")+
+            '<div class="qr-a">Your answer: <b>'+esc(x.a === null || x.a === "" ? "(no answer)" : x.q.a.kind === "mcq" ? textOf(x.q.a.options[+x.a]) : String(x.a))+'</b>'+(x.ok ? "" : ' <span class="qr-c">Correct: <b>'+esc(textOf(x.q.show))+'</b></span>')+'</div>'+
+            (x.q.ex && !x.ok ? '<div class="sat-ex">'+x.q.ex+'</div>' : "")+'</div></div>';
+        }).join("")+'</details>'+
+        '<div class="btn-row center" style="margin-top:18px;"><button class="btn gold" id="sat-home">Done</button><button class="btn ghost" id="sat-again">Take a new test</button></div></div>';
+      if(!T.saved){
+        T.saved = true; satDrop();
+        if(!T.preview && S.sid){
+          var rec = { score:R.score, raw:R.raw, total:R.total, hard:R.hard, doms: doms.map(function(d){ return d[1] + "/" + d[2]; }), at: Date.now() };
+          Store.addSatResult(S.sid, rec).catch(function(){});
+          Store.addCoins(S.sid, R.raw).catch(function(){});
+          setTimeout(function(){ toast("+" + R.raw + " 🪙 for your SAT practice test!"); }, 900);
+          if(R.score >= 600) setTimeout(function(){ celebrate("SAT practice test: " + R.score); }, 400);
+        }
+      }
+    }
+    app.innerHTML = topbar(T.preview ? "Teacher studio" : "Signed in as " + (S.student ? S.student.name : ""), "") +
+      '<div class="prac-head"><button class="link" id="sat-leave">← '+(T.stage === "done" ? "Back" : "Save and leave")+'</button>'+
+      '<div class="prac-title"><span class="code-lg">🎓</span><div><h2>SAT Math practice test</h2><div class="tags"><span class="tag">Digital SAT style</span>'+(T.preview ? '<span class="tag">Teacher preview, not saved</span>' : "")+'</div></div></div></div>'+
+      '<section class="card quiz-box sat-box">'+head+body+'</section><div class="sat-pop" id="sat-pop" hidden></div>';
+    $("#sat-leave").onclick = function(){ keep(); if(T.stage === "q" || T.stage === "review") toast("Saved. Your timer is paused until you come back."); leave(); };
+    function keep(){ var inp = $("#sat-ans"); if(inp && M){ M.ans[T.idx] = inp.value.trim() || null; } }
+    function goTo(i){ keep(); T.idx = i; T.stage = "q"; bank(); satSave(); render(); }
+    function finishModule(){
+      keep(); bank();
+      if(T.m === 0){
+        var r1 = 0; M.qs.forEach(function(q, i){ if(satRight(q, M.ans[i])) r1++; });
+        T.mods.push(satModule(r1 >= Math.ceil(M.qs.length * 0.6) ? 2 : 1)); T.m = 1; T.idx = 0; T.stage = "break"; T.t0 = 0;
+      } else { T.stage = "done"; }
+      satSave(); render();
+    }
+    if($("#sat-go")) $("#sat-go").onclick = function(){ T.mods = [satModule(0)]; T.m = 0; T.idx = 0; T.stage = "q"; T.t0 = Date.now(); T.paused = false; satSave(); render(); };
+    if($("#sat-go2")) $("#sat-go2").onclick = function(){ T.stage = "q"; T.t0 = Date.now(); T.paused = false; satSave(); render(); };
+    if($("#sat-home")) $("#sat-home").onclick = leave;
+    if($("#sat-again")) $("#sat-again").onclick = function(){ var p = T.preview, bk = T.back; S.SAT = { stage:"intro", mods:[], m:0, idx:0, preview:p, back:bk }; render(); };
+    on("[data-si]", "click", function(){ goTo(+this.dataset.si); });
+    on("[data-so]", "click", function(){ M.ans[T.idx] = +this.dataset.so; $$("[data-so]").forEach(function(b){ b.classList.toggle("selected", +b.dataset.so === M.ans[T.idx]); }); var d = $(".qd.on"); if(d) d.classList.add("done"); bank(); satSave(); });
+    if($("#sat-flag")) $("#sat-flag").onclick = function(){ M.flag[T.idx] = !M.flag[T.idx]; keep(); bank(); satSave(); render(); };
+    if($("#sat-prev")) $("#sat-prev").onclick = function(){ goTo(T.idx - 1); };
+    if($("#sat-next")) $("#sat-next").onclick = function(){ goTo(T.idx + 1); };
+    if($("#sat-check")) $("#sat-check").onclick = function(){ keep(); T.stage = "review"; bank(); satSave(); render(); };
+    if($("#sat-backq")) $("#sat-backq").onclick = function(){ T.stage = "q"; render(); };
+    if($("#sat-submit")) $("#sat-submit").onclick = function(){ this.disabled = true; finishModule(); };
+    if($("#sat-calc")) $("#sat-calc").onclick = function(){ var w = window.open("https://www.desmos.com/calculator", "tm-desmos", "width=560,height=680"); if(!w) toast("Allow pop-ups to open the Desmos calculator."); };
+    if($("#sat-ref")) $("#sat-ref").onclick = function(){ var p = $("#sat-pop"); p.innerHTML = satRefSheet() + '<button class="btn gold sm" id="sat-ref-x">Close</button>'; p.hidden = !p.hidden; if($("#sat-ref-x")) $("#sat-ref-x").onclick = function(){ p.hidden = true; }; };
+    var inp = $("#sat-ans");
+    if(inp){ inp.addEventListener("input", function(){ M.ans[T.idx] = inp.value.trim() || null; satSave(); }); if(window.innerWidth > 720) inp.focus();
+      inp.addEventListener("keydown", function(e){ if(e.key === "Enter"){ e.preventDefault(); if($("#sat-next")) $("#sat-next").click(); else if($("#sat-check")) $("#sat-check").click(); } }); }
+    if(T.resumed && T.stage === "q"){ T.resumed = false; T.t0 = Date.now(); T.paused = false; toast("👋 Welcome back! Carry on from question " + (T.idx + 1) + "."); }
+    if(T.stage === "q" || T.stage === "review"){
+      if(!T.t0) T.t0 = Date.now();
+      var onHide = function(){
+        if(S.SAT !== T){ document.removeEventListener("visibilitychange", onHide); return; }
+        if(document.visibilityState === "hidden"){ keep(); bank(); T.paused = true; satSave(); } else if(T.paused){ T.paused = false; T.t0 = Date.now(); }
+      };
+      if(!T.hideBound){ T.hideBound = true; document.addEventListener("visibilitychange", onHide); }
+      var tick = function(){
+        if(S.SAT !== T || S.view !== "sat"){ clearInterval(iv); return; }
+        var left = Math.max(0, Math.round((SAT_MIN*60000 - used())/1000)), el = document.getElementById("sat-timer");
+        if(el){ el.textContent = "⏱ " + clock(left); el.classList.toggle("hurry", left <= 300); }
+        if(left <= 0){ clearInterval(iv); toast("Time is up for module " + (T.m+1) + "."); finishModule(); }
       };
       var iv = setInterval(tick, 1000); tick();
       S.gameStop = function(){ clearInterval(iv); };
@@ -14589,6 +14851,7 @@ var Store = (function(){
     if(!st){ S.tStudent = null; return render(); }
     var r = await Promise.all([Store.getProgress(st.id), Store.getMistakes(st.id), Store.listTopics(), Store.listAssignments(), Store.getActivity(st.id)]);
     var prog = r[0], mistakes = r[1], topics = r[2], asg = r[3].map(function(a){ return a.skills ? asgFor(a, st.id) : a; }).filter(Boolean), act = r[4], consent = await Store.getConsent(st.id).catch(function(){ return null; });
+    var satT = await Store.getSatResults(st.id).catch(function(){ return []; });
     var revT = await Store.getReviewResults(st.id).catch(function(){ return {}; }), walletT = walletOf(await Store.getWallet(st.id).catch(function(){ return {}; })), stk = streakInfo(act);
     var keys = Object.keys(prog).sort(function(a,b){ return (prog[b].lastAt||0) - (prog[a].lastAt||0); });
     var total = keys.reduce(function(s,k){ return s + (prog[k].answered||0); }, 0);
@@ -14605,7 +14868,7 @@ var Store = (function(){
       '<div class="zoom-row"><label for="d-zoom">🎥 Lesson link</label><input id="d-zoom" type="url" inputmode="url" placeholder="https://zoom.us/j/..." value="'+esc(st.zoom || "")+'" autocapitalize="off" spellcheck="false">'+
         '<button class="btn plum sm" id="d-zsave">Save</button><button class="btn ghost sm" id="d-zall">Use for all my students</button></div><p class="muted" style="margin:-6px 0 12px;font-size:13px;">The student sees a "Join my lesson" button with this link. New students get the link too.</p>'+
       '<div class="btn-row"><button class="btn plum sm" id="d-msg">💬 Message</button><button class="btn gold sm" id="d-report">Copy parent report</button><button class="btn ghost sm" id="d-pw">Set new password</button><button class="btn danger sm" id="d-del">Delete student</button></div></div>'+
-      consentCardHTML(st, consent) + notifyCard(st) + diagTeacherHTML(revT, stk, walletT) +
+      consentCardHTML(st, consent) + notifyCard(st) + diagTeacherHTML(revT, stk, walletT) + satTeacherHTML(satT, st) +
       '<div class="stats" style="margin-bottom:6px;"><div class="stat"><b>'+wk.n+'</b><small>questions, last 7 days</small></div><div class="stat"><b>'+fmtDur(wk.s)+'</b><small>practice, last 7 days</small></div>'+
       '<div class="stat"><b>'+total+'</b><small>questions, all time</small></div><div class="stat"><b>'+fmtDur(secs)+'</b><small>practice, all time</small></div><div class="stat"><b>'+mastered+'</b><small>skills mastered</small></div></div>';
 
@@ -14717,6 +14980,13 @@ var Store = (function(){
     armConfirm($("#d-del"), async function(){ await Store.deleteStudent(st.id); S.tStudent = null; toast("Deleted " + st.name + "."); render(); });
   }
 
+  function satTeacherHTML(list, st){
+    if(!list.length) return (studentGrades(st) || []).indexOf("SAT") >= 0 ? '<div class="card sat-t"><b>🎓 SAT practice tests</b><small>None yet. The student can start one from Practice → SAT.</small></div>' : "";
+    var last = list.slice(-8), best = Math.max.apply(null, list.map(function(r){ return r.score; }));
+    return '<div class="card sat-t"><div class="sat-t-h"><b>🎓 SAT practice tests</b><small>Best: <b>'+best+'</b> · '+list.length+' test'+(list.length === 1 ? "" : "s")+'</small></div>'+
+      '<div class="sat-hist">'+last.map(function(r){ var h = Math.round((r.score - 200) / 6); return '<div class="sat-col" title="'+esc(new Date(r.at).toLocaleDateString("en-US", { month:"short", day:"numeric" }))+': '+r.score+'"><span>'+r.score+'</span><i style="height:'+Math.max(6, h)+'%"></i><small>'+esc(new Date(r.at).toLocaleDateString("en-US", { month:"short", day:"numeric" }))+'</small></div>'; }).join("")+'</div>'+
+      '<small class="muted">Last test by domain: '+(last[last.length-1].doms || []).map(function(d, i){ return ["Algebra","Advanced Math","Data analysis","Geometry & trig"][i] + " " + d; }).join(", ")+'. Module 2 was '+(last[last.length-1].hard ? "the harder one" : "the easier one")+'.</small></div>';
+  }
   function diagTeacherHTML(rev, stk, w){
     var keys = Object.keys(rev || {}).sort(function(a, b){ return (rev[b].at || 0) - (rev[a].at || 0); });
     return '<div class="card diag-t"><div class="dt-me">'+avatarHTML(w, 54)+'<div><b>🔥 '+stk.current+'-day streak</b><small>Best: '+stk.best+' days · 🪙 '+w.coins+' coins</small></div></div>'+
@@ -15020,7 +15290,7 @@ var Store = (function(){
     var sets = topics.filter(function(t){ return t.questions && t.questions.length; });
     function countText(){ var n = ad.skills.length; return n ? n + " skill" + (n === 1 ? "" : "s") + " selected" : "No skills selected"; }
 
-    var h = '<p class="muted" style="margin:0 0 12px;">Point at a skill to see a sample question. Click it to try it the way your students see it. Tick the box next to a skill to give it as homework.</p>' + gradeChips(S.tGrade, "data-tgrade") +
+    var h = '<p class="muted" style="margin:0 0 12px;">Point at a skill to see a sample question. Click it to try it the way your students see it. Tick the box next to a skill to give it as homework.</p>' + gradeChips(S.tGrade, "data-tgrade") + (S.tGrade === "SAT" ? '<div class="card rv-strip sat-strip"><img class="sat-strip-pi" src="/img/pi-trophy.webp" alt=""><div><b>SAT Math practice test</b><small>Two adaptive modules of '+SAT_N+' questions, '+SAT_MIN+' minutes each, with an estimated 200 to 800 score. To let a student take it, open “SAT” in the student\'s grades. Their scores show on their page.</small></div><button class="btn gold" data-sattry>Try the test ▶</button></div>' : "") +
       '<div class="card rv-strip"><span class="dc-ico">🖨</span><div><b>Worksheets for '+esc(gradeName(S.tGrade))+'</b><small>Press 🖨 next to a topic, or print a mixed review of the whole grade. In the print window choose “Save as PDF” to keep a file.</small></div>'+
       '<label class="ws-n-l">Questions <select id="ws-n"><option'+(S.wsCount === 8 ? " selected" : "")+'>8</option><option'+(S.wsCount === 12 ? " selected" : "")+'>12</option><option'+(S.wsCount === 20 ? " selected" : "")+'>20</option></select></label>'+
       '<button class="btn gold" data-ws="">🖨 Whole-grade review</button></div>';
@@ -15126,6 +15396,7 @@ var Store = (function(){
       else openWorksheet(gradeName(S.tGrade) + " review", "Mixed questions from every topic", [].concat.apply([], tps.map(function(x){ return x.skills; })), S.wsCount);
     });
     on("[data-tgrade]", "click", function(){ S.tGrade = this.dataset.tgrade; render(); });
+    on("[data-sattry]", "click", function(){ startSatTest({ preview:true, back:"teacher" }); });
     on(".sk-pickable [data-skill]", "click", function(){ startPractice(this.dataset.skill, { preview:true }); });
 
     // homework already given: progress per student
@@ -17114,6 +17385,52 @@ html:root:not(#x) body .d-pi-t{position:absolute;right:26px;bottom:-8px;height:1
 @media (max-width:1100px){html:root:not(#x) body .d-pi-t{height:96px;right:12px;bottom:-4px;}}
 @media (max-width:640px){html:root:not(#x) body .d-pi-t{display:none;}}
 @media (max-width:760px){html:root:not(#x) body .mc-form{flex-direction:column;align-items:stretch;}}
+
+/* SAT practice test */
+html:root:not(#x) body .sat-strip{border-color:#6b5bd6;}
+html:root:not(#x) body .sat-strip-pi{height:74px;width:auto;flex:0 0 auto;}
+html:root:not(#x) body .sat-intro{text-align:center;max-width:640px;margin:0 auto;}
+html:root:not(#x) body .sat-intro h3{font-size:24px;margin:6px 0;}
+html:root:not(#x) body .sat-crew{height:150px;width:auto;margin:-6px auto 4px;display:block;}
+html:root:not(#x) body .sat-rules{text-align:left;margin:14px auto 18px;padding-left:20px;line-height:1.55;color:var(--ink-soft);}
+html:root:not(#x) body .sat-rules li{margin:6px 0;}
+html:root:not(#x) body .sat-bar{display:flex;align-items:center;gap:12px;flex-wrap:wrap;padding:0 0 14px;margin:0 0 16px;border-bottom:1px solid var(--line);}
+html:root:not(#x) body .sat-time{font-weight:800;font-variant-numeric:tabular-nums;padding:4px 12px;border-radius:999px;background:var(--sky-bg);}
+html:root:not(#x) body .sat-time.hurry{background:#ffe1dd;color:#c43f32;}
+html:root:not(#x) body .sat-tools{margin-left:auto;display:flex;gap:8px;}
+html:root:not(#x) body .sat-qh{display:flex;align-items:center;gap:12px;margin:0 0 10px;}
+html:root:not(#x) body .sat-num{display:inline-grid;place-items:center;min-width:34px;height:34px;border-radius:9px;background:#1f2350;color:#fff;font-weight:800;}
+html:root:not(#x) body .sat-flag{border:1px dashed var(--line);background:none;border-radius:999px;padding:5px 12px;font:inherit;font-size:13px;font-weight:700;color:var(--ink-soft);cursor:pointer;}
+html:root:not(#x) body .sat-flag.on{border-style:solid;border-color:#e0533f;color:#c43f32;background:#fff1ee;}
+html:root:not(#x) body .sat-opts .option{display:flex;align-items:center;gap:12px;text-align:left;}
+html:root:not(#x) body .sat-l{display:inline-grid;place-items:center;flex:0 0 28px;height:28px;border-radius:50%;border:2px solid currentColor;font-weight:800;font-size:13px;}
+html:root:not(#x) body .sat-nav{margin-top:18px;display:flex;flex-direction:column;gap:12px;}
+html:root:not(#x) body .sat-dots .qd.flag,html:root:not(#x) body .quiz-dots .qd.flag{box-shadow:inset 0 -3px 0 #e0533f;}
+html:root:not(#x) body .sat-pop{position:fixed;right:18px;top:90px;z-index:60;width:min(380px,calc(100vw - 36px));max-height:calc(100vh - 120px);overflow:auto;background:var(--card);border-radius:20px;padding:18px;box-shadow:0 24px 60px rgba(30,20,70,.3);}
+html:root:not(#x) body .sat-ref h3{margin:0 0 10px;font-size:18px;}
+html:root:not(#x) body .sat-ref-g{display:grid;grid-template-columns:1fr 1fr;gap:10px;}
+html:root:not(#x) body .sat-ref-g div{background:var(--sky-bg);border-radius:12px;padding:8px 10px;font-size:13px;}
+html:root:not(#x) body .sat-ref-g b{display:block;margin-bottom:2px;}
+html:root:not(#x) body .sat-ref-g span{display:block;}
+html:root:not(#x) body .sat-ref p{font-size:13px;color:var(--ink-soft);}
+html:root:not(#x) body .sat-score{font-size:64px;font-weight:900;line-height:1;margin:6px 0 4px;color:#4b3fc4;}
+html:root:not(#x) body .sat-score small{font-size:20px;color:var(--ink-soft);margin-left:6px;font-weight:700;}
+html:root:not(#x) body .sat-doms{display:grid;gap:10px;max-width:520px;margin:16px auto 0;text-align:left;}
+html:root:not(#x) body .sat-dom div{display:flex;justify-content:space-between;font-size:14px;margin-bottom:4px;}
+html:root:not(#x) body .sat-dom i{display:block;height:10px;border-radius:99px;background:var(--line);overflow:hidden;}
+html:root:not(#x) body .sat-dom em{display:block;height:100%;border-radius:99px;background:linear-gradient(90deg,#ff8a5b,#6b5bd6);}
+html:root:not(#x) body .sat-rev{margin-top:18px;text-align:left;}
+html:root:not(#x) body .sat-rev summary{cursor:pointer;font-weight:800;margin-bottom:10px;}
+html:root:not(#x) body .sat-ex{margin-top:6px;font-size:13.5px;color:var(--ink-soft);background:var(--sky-bg);border-radius:10px;padding:8px 10px;}
+html:root:not(#x) body .sat-t{padding:16px 20px;}
+html:root:not(#x) body .sat-t small{display:block;}
+html:root:not(#x) body .sat-t-h{display:flex;justify-content:space-between;align-items:baseline;gap:10px;flex-wrap:wrap;}
+html:root:not(#x) body .sat-hist{display:flex;align-items:flex-end;gap:10px;height:150px;margin:12px 0 8px;}
+html:root:not(#x) body .sat-col{flex:1 1 0;max-width:64px;height:100%;display:flex;flex-direction:column;justify-content:flex-end;align-items:center;gap:4px;}
+html:root:not(#x) body .sat-col i{display:block;width:100%;border-radius:8px 8px 4px 4px;background:linear-gradient(180deg,#6b5bd6,#ff8a5b);}
+html:root:not(#x) body .sat-col span{font-weight:800;font-size:13px;}
+html:root:not(#x) body .sat-col small{font-size:11px;color:var(--ink-soft);}
+@media (max-width:640px){html:root:not(#x) body .sat-tools{margin-left:0;} html:root:not(#x) body .sat-ref-g{grid-template-columns:1fr;} html:root:not(#x) body .sat-score{font-size:52px;}}
 </style>
 <script id="skprev-js">
 (function(){
