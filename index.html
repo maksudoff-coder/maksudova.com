@@ -10964,7 +10964,7 @@ var Store = (function(){
     getQuizResults: function(qid){ return db.collection("quizzes/" + qid + "/results").get().then(function(q){ var o = {}; q.docs.forEach(function(d){ o[d.id] = d.data(); }); return o; }); },
     getMyQuizResult: function(qid, sid){ return db.doc("quizzes/" + qid + "/results/" + sid).get().then(function(s){ return s.exists ? s.data() : null; }).catch(function(){ return null; }); },
     startQuiz: function(qid, sid, data){ return db.doc("quizzes/" + qid + "/results/" + sid).set(clean(data)).then(function(){ return data; }).catch(function(e){ throw friendly(e); }); },
-    saveQuizAnswers: function(qid, sid, answers, idx){ var o = { answers: clean(answers) }; if(typeof idx === "number") o.idx = idx; return db.doc("quizzes/" + qid + "/results/" + sid).update(o).catch(function(){}); },
+    saveQuizAnswers: function(qid, sid, answers, idx, used){ var o = { answers: clean(answers) }; if(typeof idx === "number") o.idx = idx; if(typeof used === "number") o.used = Math.round(used); return db.doc("quizzes/" + qid + "/results/" + sid).update(o).catch(function(){}); },
     resetQuizResult: function(qid, sid){ return db.doc("quizzes/" + qid + "/results/" + sid).delete(); },
     submitQuiz: function(qid, sid, data){ return db.doc("quizzes/" + qid + "/results/" + sid).update(clean(data)).then(function(){ return data; }).catch(function(e){ throw friendly(e); }); },
 
@@ -12457,13 +12457,15 @@ var Store = (function(){
       S.Q.idx = typeof res.idx === "number" && res.idx < qz.questions.length ? res.idx : Math.max(0, firstEmpty);
       S.Q.resumed = true;
     }
-    if(S.Q.state === "q" && qz.timeLimit && Date.now() > res.startedAt + qz.timeLimit*60000){ await submitQuiz(true); return; }
+    S.Q.used = res && typeof res.used === "number" ? res.used : 0;   // ms spent inside the quiz; the clock stops when they leave
+    if(S.Q.state === "q" && qz.timeLimit && S.Q.used >= qz.timeLimit*60000){ await submitQuiz(true); return; }
     go("quiz");
   }
   async function submitQuiz(auto){
     var Q = S.Q; if(!Q || Q.busy) return; Q.busy = true;
     var g = gradeQuiz(Q.qz, Q.answers), now = Date.now();
     var data = { answers: Q.answers, correct: g.correct, score: g.score, total: g.total, submittedAt: now };
+    if(Q.t0) data.used = Math.round((Q.used || 0) + (Q.paused ? 0 : now - Q.t0));
     try{ await Store.submitQuiz(Q.qz.id, S.sid, data); }
     catch(e){ Q.busy = false; toast(e.message || "Couldn't submit. Check your internet connection."); return; }
     Q.res = Object.assign({}, Q.res || {}, data); Q.state = "done"; Q.busy = false;
@@ -12471,19 +12473,22 @@ var Store = (function(){
     if(S.view === "quiz") render(); else go("quiz");
     // tell the parent on Telegram (the bot server sends it)
     var st = S.student ? await Store.getStudent(S.student.id).catch(function(){ return S.student; }) : null;
-    var pct = g.total ? Math.round(100*g.score/g.total) : 0, mins = Q.res.startedAt ? fmtDur((now - Q.res.startedAt)/1000) : "";
+    var pct = g.total ? Math.round(100*g.score/g.total) : 0, mins = data.used ? fmtDur(data.used/1000) : Q.res.startedAt ? fmtDur((now - Q.res.startedAt)/1000) : "";
     if(st && hasParentChat(st)) Store.queueNotice({ sid: st.id, kind: "quiz", refId: Q.qz.id, createdAt: now,
       text: "“" + Q.qz.title + "”\n🎯 Score: " + g.score + " / " + g.total + " (" + pct + "%)" + (mins ? "\n⏱ Time: " + mins : "") + "\n\n" + (pct >= 90 ? "Excellent work! 🏆" : pct >= 70 ? "Well done! 🌟" : "Keep practicing! 💪") }).catch(function(){});
   }
   function viewQuiz(){
     var Q = S.Q; if(!Q || !S.sid) return go("student-home");
     var qz = Q.qz, n = qz.questions.length, body = "";
-    var deadline = Q.res && Q.res.startedAt && qz.timeLimit ? Q.res.startedAt + qz.timeLimit*60000 : 0;
+    var deadline = Q.res && Q.res.startedAt && qz.timeLimit ? qz.timeLimit*60000 : 0;   // a time budget, not a clock time
+    if(!Q.t0) Q.t0 = Date.now();
+    function usedNow(){ return (Q.used || 0) + (Q.paused ? 0 : Date.now() - Q.t0); }
+    function bank(){ Q.used = usedNow(); Q.t0 = Date.now(); }
     if(Q.state === "intro"){
       body = '<div class="quiz-intro"><div class="medal">📝</div><h3>'+esc(qz.title)+'</h3>'+
         '<div class="facts" style="justify-content:center;margin:12px 0 6px;"><span class="fact"><i>❓</i>'+n+' question'+(n===1?"":"s")+'</span>'+
         '<span class="fact"><i>⏱</i>'+(qz.timeLimit ? qz.timeLimit + " minutes" : "No time limit")+'</span>'+(qz.due ? '<span class="fact"><i>📅</i>'+dueInfo(qz.due).text+'</span>' : "")+'</div>'+
-        '<p class="muted">You can take this quiz only once. '+(qz.timeLimit ? "The timer starts when you press Start, and the quiz is sent automatically when time is up." : "Take your time and check your answers.")+'</p>'+
+        '<p class="muted">You can take this quiz only once. '+(qz.timeLimit ? "The timer starts when you press Start. If you leave, it stops and goes on when you come back. The quiz is sent automatically when time is up." : "Take your time and check your answers.")+'</p>'+
         '<div class="btn-row center"><button class="btn gold big" id="qz-start">Start the quiz 🚀</button></div></div>';
     } else if(Q.state === "q"){
       var q = qz.questions[Q.idx], a = Q.answers[Q.idx];
@@ -12505,7 +12510,7 @@ var Store = (function(){
     } else {
       var r = Q.res || {}, pct = r.total ? Math.round(100*r.score/r.total) : 0;
       body = '<div class="quiz-result"><div class="medal">'+(pct >= 90 ? "🏆" : pct >= 70 ? "🌟" : "💪")+'</div><h3>'+(pct >= 90 ? "Excellent!" : pct >= 70 ? "Well done!" : "Good try! Keep practicing.")+'</h3>'+
-        '<div class="quiz-score"><b>'+r.score+'</b><span>/ '+r.total+'</span></div><p class="muted">'+pct+'% correct'+(r.startedAt && r.submittedAt ? ", in " + fmtDur((r.submittedAt - r.startedAt)/1000) : "")+'</p></div>';
+        '<div class="quiz-score"><b>'+r.score+'</b><span>/ '+r.total+'</span></div><p class="muted">'+pct+'% correct'+(typeof r.used === "number" && r.used > 0 ? ", in " + fmtDur(r.used/1000) : r.startedAt && r.submittedAt ? ", in " + fmtDur((r.submittedAt - r.startedAt)/1000) : "")+'</p></div>';
       if(qz.showAnswers !== false && r.correct){
         body += '<h3 style="font-size:18px;margin:18px 0 10px;">Your answers</h3>' + qz.questions.map(function(q, i){
           var ok = r.correct[i];
@@ -12521,20 +12526,25 @@ var Store = (function(){
       (deadline && Q.state !== "done" && Q.state !== "intro" ? '<span class="tag tag-timer" id="qz-timer"></span>' : "")+'</div></div></div></div>'+
       '<section class="card quiz-box">'+body+'</section>';
     function keep(){ var inp = $("#qz-ans"); if(inp) Q.answers[Q.idx] = inp.value.trim() || null; }
-    function save(){ if(Q.state === "q" || Q.state === "review") Store.saveQuizAnswers(qz.id, S.sid, Q.answers, Q.idx); }
+    function save(){ if(Q.state === "q" || Q.state === "review"){ bank(); Store.saveQuizAnswers(qz.id, S.sid, Q.answers, Q.idx, Q.used); } }
     var saveT = null; function saveSoon(){ clearTimeout(saveT); saveT = setTimeout(function(){ keep(); save(); }, 700); }
     function goTo(i){ keep(); Q.idx = i; Q.state = "q"; save(); render(); }
     // the page may be closed or hidden at any moment: keep what is typed
     if(Q.state === "q" || Q.state === "review"){
-      var onHide = function(){ if(S.Q !== Q){ document.removeEventListener("visibilitychange", onHide); window.removeEventListener("pagehide", onHide); return; } if(document.visibilityState === "hidden" || this === window){ keep(); save(); } };
+      var onHide = function(){
+        if(S.Q !== Q){ document.removeEventListener("visibilitychange", onHide); window.removeEventListener("pagehide", onHide); return; }
+        if(document.visibilityState === "hidden" || this === window){ keep(); save(); Q.paused = true; }   // the clock stops while the page is hidden
+        else if(Q.paused){ Q.paused = false; Q.t0 = Date.now(); }
+      };
       if(!Q.hideBound){ Q.hideBound = true; document.addEventListener("visibilitychange", onHide); window.addEventListener("pagehide", onHide); }
     }
     if(Q.resumed && Q.state === "q"){ Q.resumed = false; toast("👋 Welcome back! Your answers were saved. Carry on from question " + (Q.idx + 1) + "."); }
-    $("#qz-leave").onclick = function(){ keep(); save(); if(Q.state === "q" || Q.state === "review") toast("Your answers are saved. Come back any time to finish."); S.Q = null; go("student-home"); };
+    $("#qz-leave").onclick = function(){ keep(); save(); Q.paused = true; if(Q.state === "q" || Q.state === "review") toast("Your answers are saved. Come back any time to finish."); S.Q = null; go("student-home"); };
     if($("#qz-home")) $("#qz-home").onclick = function(){ S.Q = null; go("student-home"); };
     if($("#qz-start")) $("#qz-start").onclick = async function(){
       this.disabled = true;
-      var data = { sid:S.sid, name:S.student ? S.student.name : "", startedAt: Date.now(), submittedAt: null, answers: Q.answers };
+      var data = { sid:S.sid, name:S.student ? S.student.name : "", startedAt: Date.now(), submittedAt: null, answers: Q.answers, used: 0 };
+      Q.used = 0; Q.t0 = Date.now(); Q.paused = false;
       try{ await Store.startQuiz(qz.id, S.sid, data); Q.res = data; Q.state = "q"; render(); }
       catch(e){ toast(e.message || "Couldn't start the quiz."); this.disabled = false; }
     };
@@ -12549,7 +12559,8 @@ var Store = (function(){
     if(inp){ inp.addEventListener("input", saveSoon); if(window.innerWidth > 720) inp.focus(); inp.addEventListener("keydown", function(e){ if(e.key === "Enter"){ e.preventDefault(); if($("#qz-next")) $("#qz-next").click(); else $("#qz-review").click(); } }); }
     if(deadline && (Q.state === "q" || Q.state === "review")){
       var tick = function(){
-        var left = Math.max(0, Math.round((deadline - Date.now())/1000)), el = document.getElementById("qz-timer");
+        if(S.Q !== Q){ clearInterval(iv); return; }
+        var left = Math.max(0, Math.round((deadline - usedNow())/1000)), el = document.getElementById("qz-timer");
         if(el){ el.textContent = "⏱ " + clock(left) + " left"; el.classList.toggle("hurry", left <= 60); }
         if(left <= 0){ keep(); clearInterval(iv); submitQuiz(true); }
       };
@@ -14366,7 +14377,7 @@ var Store = (function(){
         if(!x.submittedAt){ var nA = (x.answers || []).filter(function(v){ return v !== null && v !== ""; }).length;
           return '<tr><td><b>'+esc(s.name)+'</b></td><td colspan="3"><span class="lb-going">✏️ Answering: '+nA+' of '+qz.questions.length+'</span></td><td></td></tr>'; }
         var pct = Math.round(100*x.score/x.total);
-        return '<tr><td><b>'+esc(s.name)+'</b></td><td class="num">'+x.score+' / '+x.total+' <span class="muted" style="font-size:12px;">('+pct+'%)</span></td><td>'+fmtDur((x.submittedAt - x.startedAt)/1000)+'</td><td>'+ago(x.submittedAt)+'</td>'+
+        return '<tr><td><b>'+esc(s.name)+'</b></td><td class="num">'+x.score+' / '+x.total+' <span class="muted" style="font-size:12px;">('+pct+'%)</span></td><td>'+fmtDur((typeof x.used === "number" && x.used > 0 ? x.used : x.submittedAt - x.startedAt)/1000)+'</td><td>'+ago(x.submittedAt)+'</td>'+
           '<td style="text-align:right;"><button class="btn ghost sm" data-qans="'+s.id+'">Answers</button> <button class="btn ghost sm" data-qreset="'+s.id+'">Let retake</button></td></tr>';
       }).join("")+'</tbody></table></div>';
     if(sub.length){
