@@ -45,12 +45,35 @@ async function userFromToken(env, req){
   if(!safeEq(sig, await hmac(env.SESSION_SECRET, body))) return null;
   let p; try{ p = JSON.parse(unb64u(body)); }catch(e){ return null; }
   if(!p || p.e < Date.now()) return null;
+  if(p.q){   // a guest pass for one live quiz: only that student's answers, only while the quiz is open
+    const q = await liveQuiz(env, p.q); if(!q) return null;
+    return { uid: "live:" + p.s, login: "", role: "guest", ref: p.s, q: p.q, gen: 0 };
+  }
   const u = await env.DB.prepare("SELECT uid, login, role, ref, gen FROM users WHERE uid = ?").bind(p.u).first();
   if(!u || u.gen !== p.g) return null;
   return u;
 }
 function pub(u){ return { uid: u.uid, login: u.login, role: u.role, sid: u.role === "student" ? u.ref : null, tid: u.role === "teacher" ? u.ref : null }; }
 const LOGIN_RE = /^[a-z0-9._-]{3,30}$/;
+
+/* ---------------- live quizzes: students join with a link, no password ----------------
+   Open for 12 hours after the teacher starts it, until the teacher ends it. */
+const LIVE_MS = 12 * 3600000;
+async function liveQuiz(env, qid){
+  if(typeof qid !== "string" || !/^[\w-]{3,40}$/.test(qid)) return null;
+  const q = await getDoc(env, "quizzes/" + qid);
+  if(!q || !q.live || q.closed || Date.now() - (q.createdAt || 0) > LIVE_MS) return null;
+  return q;
+}
+async function liveRoster(env, q, qid){
+  const rows = (await env.DB.prepare("SELECT path, data FROM docs WHERE parent = 'students'").all()).results || [];
+  const res = (await env.DB.prepare("SELECT path, data FROM docs WHERE parent = ?").bind("quizzes/" + qid + "/results").all()).results || [];
+  const done = {}; res.forEach(r => { const d = JSON.parse(r.data); if(d.submittedAt) done[r.path.split("/").pop()] = true; });
+  return rows.map(r => ({ id: r.path.split("/").pop(), d: JSON.parse(r.data) }))
+    .filter(x => q.studentId === "all" ? (x.d.teacherId || "") === (q.teacherId || "") : x.id === q.studentId)
+    .map(x => ({ id: x.id, name: String(x.d.name || ""), done: !!done[x.id] }))
+    .sort((a, b) => a.name.localeCompare(b.name));
+}
 
 /* ---------------- documents ---------------- */
 function parentOf(path){ const s = path.split("/"); s.pop(); return s.join("/"); }
@@ -75,7 +98,7 @@ function applyOps(base, patch, deep){
 function Ctx(env, u){
   const cache = {};
   const c = {
-    u, owner: !!u && u.role === "owner", teacher: !!u && u.role === "teacher", student: !!u && u.role === "student", signed: !!u,
+    u, owner: !!u && u.role === "owner", teacher: !!u && u.role === "teacher", student: !!u && u.role === "student", guest: !!u && u.role === "guest", signed: !!u && u.role !== "guest",
     async stTeacher(sid){ if(!(sid in cache)){ const d = await getDoc(env, "students/" + sid); cache[sid] = d ? (d.teacherId || "") : null; } return cache[sid]; },
     async mgr(sid){ if(c.owner) return true; if(!c.teacher) return false; const t = await c.stTeacher(sid); return t !== null && t === u.ref; },
     self(sid){ return c.student && u.ref === sid; }
@@ -90,7 +113,9 @@ async function canRead(c, path, data){
     case "teachers": return c.owner || (c.teacher && id === c.u.ref);
     case "students": return c.self(id) || await c.mgr(id);
     case "topics": case "assignments": return c.signed;
-    case "quizzes": if(s.length === 2) return c.signed; return c.self(s[3]) || await c.mgr(s[3]);
+    case "quizzes":
+      if(c.guest) return id === c.u.q && (s.length === 2 || s[3] === c.u.ref);
+      if(s.length === 2) return c.signed; return c.self(s[3]) || await c.mgr(s[3]);
     case "posts": return c.owner || !!(data && data.published);
     case "postImages": return true;
     case "consents": return c.self(id) || await c.mgr(id);
@@ -113,6 +138,7 @@ async function canWrite(c, path, before, after){
       return false;
     case "topics": case "assignments": return ownTeacherItem(c, before, after);
     case "quizzes":
+      if(c.guest) return id === c.u.q && s.length === 4 && s[3] === c.u.ref && !!after && !(before && before.submittedAt);
       if(s.length === 2) return ownTeacherItem(c, before, after);
       if(c.self(s[3])) return !!after;
       return await c.mgr(s[3]);
@@ -166,12 +192,24 @@ async function auth(env, req, action, u){
     return json({ ok: true, token: await makeToken(env, row, b.remember), user: pub(row) });
   }
   if(action === "exists"){
-    if(!u || u.role === "student") return fail(403, "You don't have permission to do that.", "permission-denied");
+    if(!u || u.role === "student" || u.role === "guest") return fail(403, "You don't have permission to do that.", "permission-denied");
     const login = String(b.login || "").trim().toLowerCase();
     const taken = !!(await env.DB.prepare("SELECT uid FROM users WHERE login = ?").bind(login).first()) || (!(await ownerExists(env)) && login === await siteLogin(env));
     return json({ taken });
   }
+  if(action === "live-info" || action === "live-join"){
+    const qid = String(b.qid || ""), q = await liveQuiz(env, qid);
+    if(!q) return json({ ok: false, reason: "closed" });
+    const roster = await liveRoster(env, q, qid);
+    if(action === "live-info") return json({ ok: true, title: q.title || "Quiz", n: (q.questions || []).length, students: roster });
+    const me = roster.find(x => x.id === b.sid);
+    if(!me) return fail(403, "This quiz is not for this student.", "permission-denied");
+    if(me.done) return json({ ok: false, reason: "done" });
+    const body = b64uStr(JSON.stringify({ q: qid, s: me.id, e: Date.now() + LIVE_MS }));
+    return json({ ok: true, token: body + "." + await hmac(env.SESSION_SECRET, body), student: { id: me.id, name: me.name } });
+  }
   if(!u) return fail(401, "Please sign in again.", "unauthenticated");
+  if(u.role === "guest") return fail(403, "You don't have permission to do that.", "permission-denied");
   const c = Ctx(env, u);
   if(action === "me") return json({ user: pub(u) });
   if(action === "create"){

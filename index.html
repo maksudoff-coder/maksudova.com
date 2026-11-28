@@ -11395,6 +11395,7 @@ var Store = (function(){
     if(v === "consent") return viewConsent();
     if(v === "teacher-login") return viewTeacherLogin();
     if(v === "teacher") return viewTeacher();
+    if(v === "live-join") return viewLiveJoin();
   }
 
   /* =====================================================================
@@ -12461,6 +12462,41 @@ var Store = (function(){
     if(S.Q.state === "q" && qz.timeLimit && S.Q.used >= qz.timeLimit*60000){ await submitQuiz(true); return; }
     go("quiz");
   }
+  /* ----- live quiz from a link: pick your name, no password ----- */
+  async function viewLiveJoin(){
+    var qid = S.liveQid; if(!qid) return go("role");
+    app.innerHTML = topbar("Live quiz", "") + '<section class="card live-join"><p class="muted">Loading…</p></section>';
+    var box = $(".live-join"), info = await CF.call("auth/live-info", { qid: qid }).catch(function(){ return { ok:false }; });
+    function finish(){ try{ sessionStorage.removeItem("tm-pq"); }catch(e){} S.liveQid = null; }
+    if(!info.ok){
+      finish();
+      box.innerHTML = '<div class="lj-ico">⏰</div><h2>This quiz link has expired</h2><p class="muted">The teacher has ended this quiz. Ask your teacher for a new link, or sign in to see your work.</p><div class="btn-row center"><button class="btn gold" id="lj-home">Go to the home page</button></div>';
+      $("#lj-home").onclick = function(){ go("role"); };
+      return;
+    }
+    box.innerHTML = '<div class="lj-ico">📝</div><h2>'+esc(info.title)+'</h2><p class="muted">'+info.n+' questions. Tap your name to start.</p>'+
+      '<div class="lj-names">'+info.students.map(function(x){ return '<button class="lj-name'+(x.done ? " done" : "")+'" data-lj="'+esc(x.id)+'"'+(x.done ? " disabled" : "")+'>'+esc(x.name)+(x.done ? ' <small>✓ done</small>' : "")+'</button>'; }).join("")+'</div>'+
+      (info.students.length ? "" : '<p class="muted">No students on this quiz yet.</p>')+
+      '<p class="muted lj-note">Not you on the list? <button class="link-btn" id="lj-login">Sign in with your login</button></p>';
+    $("#lj-login").onclick = function(){ finish(); go("role"); };
+    on("[data-lj]", "click", async function(){
+      var sid = this.dataset.lj, name = info.students.filter(function(x){ return x.id === sid; })[0].name;
+      if(!confirm("Are you " + name + "?")) return;
+      var r = await CF.call("auth/live-join", { qid: qid, sid: sid }).catch(function(e){ return { ok:false, msg:e.message }; });
+      if(!r.ok){ toast(r.reason === "done" ? "You have already finished this quiz." : r.reason === "closed" ? "This quiz has ended." : (r.msg || "Could not join. Please try again.")); return render(); }
+      CF.setToken(r.token, false);
+      if(Store.clearCache) Store.clearCache();
+      S.guest = true; S.sid = r.student.id; S.student = { id:r.student.id, name:r.student.name };
+      openQuiz(qid);
+    });
+  }
+  function leaveLive(done){
+    CF.setToken(null); if(Store.clearCache) Store.clearCache();
+    S.guest = false; S.sid = null; S.student = null; S.Q = null;
+    if(done){ try{ sessionStorage.removeItem("tm-pq"); }catch(e){} S.liveQid = null;
+      app.innerHTML = topbar("Live quiz", "") + '<section class="card live-join"><div class="lj-ico">🎉</div><h2>All done!</h2><p class="muted">Your teacher can see your answers now. You can close this page.</p></section>'; return; }
+    go("live-join");
+  }
   async function submitQuiz(auto){
     var Q = S.Q; if(!Q || Q.busy) return; Q.busy = true;
     var g = gradeQuiz(Q.qz, Q.answers), now = Date.now();
@@ -12478,7 +12514,7 @@ var Store = (function(){
       text: "“" + Q.qz.title + "”\n🎯 Score: " + g.score + " / " + g.total + " (" + pct + "%)" + (mins ? "\n⏱ Time: " + mins : "") + "\n\n" + (pct >= 90 ? "Excellent work! 🏆" : pct >= 70 ? "Well done! 🌟" : "Keep practicing! 💪") }).catch(function(){});
   }
   function viewQuiz(){
-    var Q = S.Q; if(!Q || !S.sid) return go("student-home");
+    var Q = S.Q; if(!Q || !S.sid) return go(S.guest ? "live-join" : "student-home");
     var qz = Q.qz, n = qz.questions.length, body = "";
     var deadline = Q.res && Q.res.startedAt && qz.timeLimit ? qz.timeLimit*60000 : 0;   // a time budget, not a clock time
     if(!Q.t0) Q.t0 = Date.now();
@@ -12518,7 +12554,7 @@ var Store = (function(){
             '<div class="qr-a">Your answer: <b>'+esc(answerText(q, (r.answers || [])[i]))+'</b>'+(ok ? "" : ' <span class="qr-c">Correct: <b>'+esc(correctText(q))+'</b></span>')+'</div></div></div>';
         }).join("");
       }
-      body += '<div class="btn-row center" style="margin-top:18px;"><button class="btn gold" id="qz-home">Back to my page</button></div>';
+      body += '<div class="btn-row center" style="margin-top:18px;"><button class="btn gold" id="qz-home">'+(S.guest ? "Finish" : "Back to my page")+'</button></div>';
     }
     app.innerHTML = topbar("Signed in as " + (S.student ? S.student.name : ""), "") +
       '<div class="prac-head"><button class="link" id="qz-leave">← Back to my page</button>'+
@@ -12539,8 +12575,8 @@ var Store = (function(){
       if(!Q.hideBound){ Q.hideBound = true; document.addEventListener("visibilitychange", onHide); window.addEventListener("pagehide", onHide); }
     }
     if(Q.resumed && Q.state === "q"){ Q.resumed = false; toast("👋 Welcome back! Your answers were saved. Carry on from question " + (Q.idx + 1) + "."); }
-    $("#qz-leave").onclick = function(){ keep(); save(); Q.paused = true; if(Q.state === "q" || Q.state === "review") toast("Your answers are saved. Come back any time to finish."); S.Q = null; go("student-home"); };
-    if($("#qz-home")) $("#qz-home").onclick = function(){ S.Q = null; go("student-home"); };
+    $("#qz-leave").onclick = function(){ keep(); save(); Q.paused = true; if(Q.state === "q" || Q.state === "review") toast("Your answers are saved. Come back any time to finish."); if(S.guest) return leaveLive(false); S.Q = null; go("student-home"); };
+    if($("#qz-home")) $("#qz-home").onclick = function(){ if(S.guest) return leaveLive(true); S.Q = null; go("student-home"); };
     if($("#qz-start")) $("#qz-start").onclick = async function(){
       this.disabled = true;
       var data = { sid:S.sid, name:S.student ? S.student.name : "", startedAt: Date.now(), submittedAt: null, answers: Q.answers, used: 0 };
@@ -14367,8 +14403,13 @@ var Store = (function(){
     var link = location.origin + "/#quiz=" + qz.id;
     var avg = sub.length ? Math.round(sub.reduce(function(n, s){ return n + 100*res[s.id].score/Math.max(1, res[s.id].total); }, 0) / sub.length) : null;
     var h = '<button class="link" id="qr-back">← Quizzes</button><div class="detail-head"><div><h2>'+(qz.live ? "▶ " : "📝 ")+esc(qz.title)+'</h2><p class="muted" style="margin:4px 0 0;">'+esc(quizMeta(qz))+', '+dueInfo(qz.due).text+'</p></div></div>';
-    h += '<div class="card live-box"><div class="lb-link"><span class="lb-ico">🔗</span><div><b>Link for students</b><small>Send it in the chat or Telegram. Students open it, sign in, and the quiz starts.</small><code id="qr-link">'+esc(link)+'</code></div>'+
-      '<button class="btn gold sm" id="qr-copy">Copy link</button></div>'+
+    var liveOpen = qz.live && !qz.closed && Date.now() - (qz.createdAt || 0) < 12*3600000;
+    h += '<div class="card live-box"><div class="lb-link"><span class="lb-ico">🔗</span><div><b>Link for students</b>'+
+      (qz.live ? (liveOpen ? '<small>Send it in the chat. Students open it, tap their name and start, with no password. Each student can take it once. Press “End quiz” when the lesson is over and the link stops working.</small>'
+                           : '<small><b>This live quiz has ended.</b> The link no longer works.</small>')
+               : '<small>Send it in the chat or Telegram. Students open it, sign in, and the quiz starts.</small>')+
+      '<code id="qr-link">'+esc(link)+'</code></div>'+
+      '<span class="btn-row" style="margin:0;"><button class="btn gold sm" id="qr-copy">Copy link</button>'+(liveOpen ? '<button class="btn danger sm" id="qr-end">⏹ End quiz</button>' : "")+'</span></div>'+
       '<div class="lb-stats"><div><b>'+sub.length+'</b><small>finished</small></div><div><b>'+going.length+'</b><small>answering now</small></div><div><b>'+(who.length - sub.length - going.length)+'</b><small>not started</small></div><div><b>'+(avg == null ? "–" : avg + "%")+'</b><small>average score</small></div></div>'+
       '<p class="muted lb-live"><span class="lb-dot"></span> This page updates by itself every few seconds.</p></div>';
     h += '<div class="card table-wrap"><table class="t-table"><thead><tr><th>Student</th><th>Score</th><th>Time</th><th>Submitted</th><th></th></tr></thead><tbody>'+
@@ -14390,6 +14431,7 @@ var Store = (function(){
     el.innerHTML = h;
     $("#qr-back").onclick = function(){ S.qView = null; render(); };
     $("#qr-copy").onclick = function(){ copyText(link, "Link copied. Paste it in the chat for your students."); };
+    if($("#qr-end")) armConfirm($("#qr-end"), async function(){ await Store.saveQuiz(Object.assign({}, qz, { closed:true })); toast("Quiz ended. The link no longer works."); render(); });
     // keep the numbers fresh while the teacher watches (stops when they leave or open someone's answers)
     var qid = qz.id;
     setTimeout(function(){
@@ -14517,7 +14559,7 @@ var Store = (function(){
       var ks = picked(); if(!ks.length) return toast("Tick skills from the list first. Your own practice sets can't go in a quiz.");
       var btn = this; btn.disabled = true;
       try{
-        var qz = await Store.saveQuiz({ title: shortTitle().replace(/^Review:/, "Live:"), studentId: ad.studentId || "all", timeLimit:0, due:"", showAnswers:true, live:true, questions: genQuizQuestions(ks, S.wsCount) });
+        var qz = await Store.saveQuiz({ title: shortTitle().replace(/^Review:/, "Live:"), studentId: ad.studentId || "all", timeLimit:0, due:"", showAnswers:false, live:true, questions: genQuizQuestions(ks, S.wsCount) });
         copyText(location.origin + "/#quiz=" + qz.id, "Quiz is live! The link is copied — paste it in the chat for your students.");
         S.tTab = "quizzes"; S.qView = qz.id; S.qDraft = null; render();
       }catch(e){ btn.disabled = false; toast("Could not start the quiz. Please try again."); }
@@ -14813,8 +14855,8 @@ var Store = (function(){
   window.addEventListener("hashchange", function(){
     var m = location.hash.match(/^#quiz=([\w-]+)/); if(!m) return;
     try{ history.replaceState(null, "", location.pathname); }catch(e){}
-    if(S.sid) openQuiz(m[1]);
-    else { try{ sessionStorage.setItem("tm-pq", m[1]); }catch(e){} toast("📝 Sign in with your login to join the quiz."); }
+    if(S.sid && !S.guest) openQuiz(m[1]);
+    else { try{ sessionStorage.setItem("tm-pq", m[1]); }catch(e){} S.liveQid = m[1]; go("live-join"); }
   });
   (async function init(){
     var qlink = location.hash.match(/^#quiz=([\w-]+)/);   // a quiz link from the teacher
@@ -14823,7 +14865,9 @@ var Store = (function(){
     var early = !who && !/^#(post|consent)\//.test(location.hash) && location.hash !== "#privacy" && location.hash !== "#blog";
     if(early) render();                                  // nobody signed in on this device: draw the home page now
     var ses = await Store.getSession();
-    if(early && !ses){ if(qlink) setTimeout(function(){ toast("📝 Sign in with your login to join the quiz."); }, 600); return; }
+    var pqNow = null; try{ pqNow = sessionStorage.getItem("tm-pq"); }catch(e){}
+    if(!ses && pqNow){ S.liveQid = pqNow; S.view = "live-join"; render(); return; }
+    if(early && !ses) return;
     if(ses && ses.role === "teacher"){ S.teacher = true; S.view = "teacher"; }
     else if(ses && ses.role === "student"){
       var st = await Store.getStudent(ses.sid);
@@ -16483,6 +16527,11 @@ html[data-theme="dark"] .party-msg{background:#1b2350;} html[data-theme="dark"] 
 @media (max-width:560px){ .lb-stats{grid-template-columns:repeat(2,1fr);} }
 .lb-live{margin:10px 0 0;font-size:13px;display:flex;align-items:center;gap:7px;} .lb-dot{width:9px;height:9px;border-radius:50%;background:#22b573;animation:lbp 1.4s infinite;} @keyframes lbp{50%{opacity:.25;}}
 .lb-going{font-weight:800;color:#e07b00;}
+.live-join{max-width:620px;margin:28px auto;text-align:center;padding:28px 22px;} .lj-ico{font-size:54px;} .live-join h2{margin:6px 0 4px;}
+.lj-names{display:grid;grid-template-columns:repeat(auto-fill,minmax(160px,1fr));gap:10px;margin:18px 0 8px;}
+.lj-name{border:2px solid #d6defa;background:#fff;border-radius:14px;padding:14px 10px;font:800 17px inherit;font-family:inherit;color:#1a2140;cursor:pointer;transition:transform .12s,border-color .12s;}
+.lj-name:hover{transform:translateY(-2px);border-color:#2f6bff;} .lj-name.done{opacity:.5;cursor:default;} .lj-name small{display:block;font-size:12px;color:#22b573;}
+html[data-theme="dark"] .lj-name{background:#1b2350;color:#e9edff;border-color:#2c3670;} .lj-note{margin-top:14px;font-size:14px;}
 </style>
 <script id="skprev-js">
 (function(){
