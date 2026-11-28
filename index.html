@@ -11247,9 +11247,15 @@ var Store = (function(){
     if(endBtn) out += '<div class="topic-h plain sec-test">'+endBtn+'</div>';
     return out;
   }
-  function gradeChips(sel, attr, small, from){
-    var ids = TM.CURRICULUM.map(function(g){ return g.id; }), start = from ? Math.max(0, ids.indexOf(String(from))) : 0;
-    return '<div class="chips">'+TM.CURRICULUM.slice(start).map(function(g){
+  /* which grades a student may open in Practice: the ones the teacher ticked, else just their own grade */
+  function studentGrades(st){
+    var ids = TM.CURRICULUM.map(function(x){ return x.id; });
+    var list = (st.grades || []).map(String).filter(function(x){ return ids.indexOf(x) >= 0; });
+    if(!list.length && st.grade && ids.indexOf(String(st.grade)) >= 0) list = [String(st.grade)];
+    return list.length ? ids.filter(function(x){ return list.indexOf(x) >= 0; }) : null;
+  }
+  function gradeChips(sel, attr, small, only){
+    return '<div class="chips">'+TM.CURRICULUM.filter(function(g){ return !only || only.indexOf(g.id) >= 0; }).map(function(g){
       return '<button class="chip'+(small?" small":"")+(g.id===sel?" active":"")+'" '+attr+'="'+g.id+'">'+g.name+'</button>';
     }).join("")+'</div>';
   }
@@ -11983,8 +11989,8 @@ var Store = (function(){
     } else if(tab === "practice"){
       var g = S.homeGrade || st.grade || "3";
       // a student sees their own grade and the ones above it, not the easier grades below
-      var gIds = TM.CURRICULUM.map(function(x){ return x.id; }), gMin = st.grade && gIds.indexOf(String(st.grade)) >= 0 ? String(st.grade) : null;
-      if(gMin && gIds.indexOf(String(g)) < gIds.indexOf(gMin)) g = S.homeGrade = gMin;
+      var gOnly = studentGrades(st);   // only the grades the teacher opened for this student
+      if(gOnly && gOnly.indexOf(String(g)) < 0) g = S.homeGrade = gOnly[0];
       if(!isStandalone()) h += '<div class="inst-row">'+installBtn()+'<span class="muted">Open your math practice like an app, right from your home screen.</span></div>';
       var mySets = topics.filter(function(t){ return t.questions && t.questions.length && (t.teacherId || "") === (st.teacherId || ""); });
       if(mySets.length){
@@ -11992,7 +11998,7 @@ var Store = (function(){
           mySets.map(function(t){ var k = "c:" + t.id; return skillRow(k, skillInfo(k, topics), pill(prog[k])); }).join("")+'</div>'+
           '<h3 class="cat-h" style="margin-top:28px;">All skills</h3>';
       }
-      h += '<p class="muted" style="margin:0 0 10px;">Practice any skill you like. Pick a grade, then a skill.</p>' + gradeChips(g, "data-grade", false, gMin);
+      h += '<p class="muted" style="margin:0 0 10px;">Practice any skill you like. Pick a grade, then a skill.</p>' + gradeChips(g, "data-grade", false, gOnly);
       var fullR = revRes[g + "|all"];
       h += '<div class="card rv-strip"><span class="dc-ico">📝</span><div><b>'+esc(gradeName(g))+' review test</b><small>Questions from every topic, with explanations at the end. Every lettered section below ends with its own overall test.'+
         (fullR ? ' Last time: <b>'+fullR.score+' / '+fullR.total+'</b>.' : "")+'</small></div><button class="btn gold" data-review="'+esc(g)+'|">Start the full review</button></div>';
@@ -14076,6 +14082,8 @@ var Store = (function(){
       '<div class="detail-head"><span class="ini big" style="--h:'+warmHue(st.name)+'">'+initials(st.name)+'</span><div class="dh-info"><h2>'+esc(st.name)+'</h2><div class="muted" style="margin-top:2px;">Login: <code>'+esc(st.login || "")+'</code></div><div style="display:flex;align-items:center;gap:8px;margin-top:6px;"><label for="d-grade" style="margin:0;">Grade</label>'+
       '<select id="d-grade" style="width:auto;padding:6px 10px;">'+(st.grade ? "" : '<option value="" selected>Not set</option>')+gradeOptions(st.grade)+'</select>'+
       (Store.isOwner() && (S.teachers || []).length ? '<label for="d-teacher" style="margin:0 0 0 10px;">Teacher</label><select id="d-teacher" style="width:auto;padding:6px 10px;"><option value="">Me</option>'+S.teachers.map(function(t){ return '<option value="'+t.id+'"'+(st.teacherId === t.id ? " selected" : "")+'>'+esc(t.name)+'</option>'; }).join("")+'</select>' : "")+'</div></div>'+
+      '<div class="gr-open"><b>Grades this student can practice</b><small>Tap to open or close a grade. If none is chosen, the student sees only their own grade.</small><div class="chips" id="d-grades">'+
+        TM.CURRICULUM.map(function(g){ var on = (studentGrades(st) || []).indexOf(g.id) >= 0; return '<button class="chip small'+(on ? " active" : "")+'" data-dg="'+g.id+'" aria-pressed="'+on+'">'+(on ? "✓ " : "")+esc(g.name)+'</button>'; }).join("")+'</div></div>'+
       '<div class="zoom-row"><label for="d-zoom">🎥 Lesson link</label><input id="d-zoom" type="url" inputmode="url" placeholder="https://zoom.us/j/..." value="'+esc(st.zoom || "")+'" autocapitalize="off" spellcheck="false">'+
         '<button class="btn plum sm" id="d-zsave">Save</button><button class="btn ghost sm" id="d-zall">Use for all my students</button></div><p class="muted" style="margin:-6px 0 12px;font-size:13px;">The student sees a "Join my lesson" button with this link. New students get the link too.</p>'+
       '<div class="btn-row"><button class="btn plum sm" id="d-msg">💬 Message</button><button class="btn gold sm" id="d-report">Copy parent report</button><button class="btn ghost sm" id="d-pw">Set new password</button><button class="btn danger sm" id="d-del">Delete student</button></div></div>'+
@@ -14127,7 +14135,15 @@ var Store = (function(){
     el.innerHTML = h;
     $("#d-back").onclick = function(){ S.tStudent = null; S.creds = null; render(); };
     on("[data-cert]", "click", function(){ openCert(certs[+this.dataset.cert]); });
-    $("#d-grade").onchange = async function(){ await Store.updateStudent(st.id, { grade: this.value }); toast("Grade updated."); };
+    $("#d-grade").onchange = async function(){ await Store.updateStudent(st.id, { grade: this.value }); toast("Grade updated."); render(); };
+    on("[data-dg]", "click", async function(){
+      var cur = (studentGrades(st) || []).slice(), id = this.dataset.dg, i = cur.indexOf(id);
+      if(i >= 0) cur.splice(i, 1); else cur.push(id);
+      if(!cur.length) return toast("Keep at least one grade open.");
+      st.grades = cur; await Store.updateStudent(st.id, { grades: cur });
+      $$("[data-dg]").forEach(function(b){ var on = cur.indexOf(b.dataset.dg) >= 0; b.classList.toggle("active", on); b.setAttribute("aria-pressed", on); b.textContent = (on ? "✓ " : "") + TM.gradeById(b.dataset.dg).name; });
+      toast("Saved. " + st.name + " can practice: " + cur.map(function(x){ return TM.gradeById(x).name; }).join(", ") + ".");
+    });
     function zoomLink(){
       var v = $("#d-zoom").value.trim();
       if(!v) return "";
@@ -16532,6 +16548,7 @@ html[data-theme="dark"] .party-msg{background:#1b2350;} html[data-theme="dark"] 
 .lj-name{border:2px solid #d6defa;background:#fff;border-radius:14px;padding:14px 10px;font:800 17px inherit;font-family:inherit;color:#1a2140;cursor:pointer;transition:transform .12s,border-color .12s;}
 .lj-name:hover{transform:translateY(-2px);border-color:#2f6bff;} .lj-name.done{opacity:.5;cursor:default;} .lj-name small{display:block;font-size:12px;color:#22b573;}
 html[data-theme="dark"] .lj-name{background:#1b2350;color:#e9edff;border-color:#2c3670;} .lj-note{margin-top:14px;font-size:14px;}
+.gr-open{margin:6px 0 14px;} .gr-open small{display:block;color:var(--ink-soft,#6b7394);margin:2px 0 8px;font-size:13px;} .gr-open .chips{gap:6px;}
 </style>
 <script id="skprev-js">
 (function(){
