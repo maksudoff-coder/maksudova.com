@@ -10964,7 +10964,7 @@ var Store = (function(){
     getQuizResults: function(qid){ return db.collection("quizzes/" + qid + "/results").get().then(function(q){ var o = {}; q.docs.forEach(function(d){ o[d.id] = d.data(); }); return o; }); },
     getMyQuizResult: function(qid, sid){ return db.doc("quizzes/" + qid + "/results/" + sid).get().then(function(s){ return s.exists ? s.data() : null; }).catch(function(){ return null; }); },
     startQuiz: function(qid, sid, data){ return db.doc("quizzes/" + qid + "/results/" + sid).set(clean(data)).then(function(){ return data; }).catch(function(e){ throw friendly(e); }); },
-    saveQuizAnswers: function(qid, sid, answers){ return db.doc("quizzes/" + qid + "/results/" + sid).update({ answers: clean(answers) }).catch(function(){}); },
+    saveQuizAnswers: function(qid, sid, answers, idx){ var o = { answers: clean(answers) }; if(typeof idx === "number") o.idx = idx; return db.doc("quizzes/" + qid + "/results/" + sid).update(o).catch(function(){}); },
     resetQuizResult: function(qid, sid){ return db.doc("quizzes/" + qid + "/results/" + sid).delete(); },
     submitQuiz: function(qid, sid, data){ return db.doc("quizzes/" + qid + "/results/" + sid).update(clean(data)).then(function(){ return data; }).catch(function(e){ throw friendly(e); }); },
 
@@ -11247,8 +11247,9 @@ var Store = (function(){
     if(endBtn) out += '<div class="topic-h plain sec-test">'+endBtn+'</div>';
     return out;
   }
-  function gradeChips(sel, attr, small){
-    return '<div class="chips">'+TM.CURRICULUM.map(function(g){
+  function gradeChips(sel, attr, small, from){
+    var ids = TM.CURRICULUM.map(function(g){ return g.id; }), start = from ? Math.max(0, ids.indexOf(String(from))) : 0;
+    return '<div class="chips">'+TM.CURRICULUM.slice(start).map(function(g){
       return '<button class="chip'+(small?" small":"")+(g.id===sel?" active":"")+'" '+attr+'="'+g.id+'">'+g.name+'</button>';
     }).join("")+'</div>';
   }
@@ -11379,7 +11380,10 @@ var Store = (function(){
     var v = S.view;
     if(v === "role") return viewRole();
     if(v === "student-login") return viewStudentLogin();
-    if(v === "student-home") return viewStudentHome();
+    if(v === "student-home") return viewStudentHome().then(function(){
+      var pq = null; try{ pq = sessionStorage.getItem("tm-pq"); sessionStorage.removeItem("tm-pq"); }catch(e){}
+      if(pq && S.view === "student-home" && S.sid) openQuiz(pq);
+    });
     if(v === "practice") return viewPractice();
     if(v === "game") return viewGame();
     if(v === "quiz") return viewQuiz();
@@ -11977,6 +11981,9 @@ var Store = (function(){
         quick: ["I don't understand this question 🤔", "Can you explain it again?", "I finished my homework! 🎉"] });
     } else if(tab === "practice"){
       var g = S.homeGrade || st.grade || "3";
+      // a student sees their own grade and the ones above it, not the easier grades below
+      var gIds = TM.CURRICULUM.map(function(x){ return x.id; }), gMin = st.grade && gIds.indexOf(String(st.grade)) >= 0 ? String(st.grade) : null;
+      if(gMin && gIds.indexOf(String(g)) < gIds.indexOf(gMin)) g = S.homeGrade = gMin;
       if(!isStandalone()) h += '<div class="inst-row">'+installBtn()+'<span class="muted">Open your math practice like an app, right from your home screen.</span></div>';
       var mySets = topics.filter(function(t){ return t.questions && t.questions.length && (t.teacherId || "") === (st.teacherId || ""); });
       if(mySets.length){
@@ -11984,7 +11991,7 @@ var Store = (function(){
           mySets.map(function(t){ var k = "c:" + t.id; return skillRow(k, skillInfo(k, topics), pill(prog[k])); }).join("")+'</div>'+
           '<h3 class="cat-h" style="margin-top:28px;">All skills</h3>';
       }
-      h += '<p class="muted" style="margin:0 0 10px;">Practice any skill you like. Pick a grade, then a skill.</p>' + gradeChips(g, "data-grade");
+      h += '<p class="muted" style="margin:0 0 10px;">Practice any skill you like. Pick a grade, then a skill.</p>' + gradeChips(g, "data-grade", false, gMin);
       var fullR = revRes[g + "|all"];
       h += '<div class="card rv-strip"><span class="dc-ico">📝</span><div><b>'+esc(gradeName(g))+' review test</b><small>Questions from every topic, with explanations at the end. Every lettered section below ends with its own overall test.'+
         (fullR ? ' Last time: <b>'+fullR.score+' / '+fullR.total+'</b>.' : "")+'</small></div><button class="btn gold" data-review="'+esc(g)+'|">Start the full review</button></div>';
@@ -12374,8 +12381,8 @@ var Store = (function(){
     if(!goalHit && before < 90 && r.score >= 90 && r.score < 100) toast("Challenge zone! A few more right answers to master this skill.");
     if(ok){
       P.praise = pick(["Correct!","Great job!","Nice work!","You got it!","Excellent!","Well done!"]);
-      if(r.score >= 100){ P.state = "mastered"; render(); return; }
-      if(goalHit){ P.state = "goal"; render(); return; }
+      if(r.score >= 100){ P.state = "mastered"; render(); if(!P.preview) celebrate(goalHit ? "You earned a certificate!" : "You mastered it!"); return; }
+      if(goalHit){ P.state = "goal"; render(); if(!P.preview) celebrate("You earned a certificate!"); return; }
       P.state = "right"; render();
       setTimeout(function(){ if(S.view === "practice" && S.P === P && P.state === "right"){ newQuestion(); render(); } }, 1000);
     } else { P.state = "wrong"; render(); }
@@ -12445,6 +12452,11 @@ var Store = (function(){
     S.Q = { qz: qz, res: res, idx: 0, answers: res && res.answers ? res.answers.slice() : qz.questions.map(function(){ return null; }) };
     while(S.Q.answers.length < qz.questions.length) S.Q.answers.push(null);
     S.Q.state = res && res.submittedAt ? "done" : res ? "q" : "intro";
+    if(S.Q.state === "q"){   // coming back: continue where they stopped
+      var firstEmpty = S.Q.answers.findIndex(function(v){ return v === null || v === ""; });
+      S.Q.idx = typeof res.idx === "number" && res.idx < qz.questions.length ? res.idx : Math.max(0, firstEmpty);
+      S.Q.resumed = true;
+    }
     if(S.Q.state === "q" && qz.timeLimit && Date.now() > res.startedAt + qz.timeLimit*60000){ await submitQuiz(true); return; }
     go("quiz");
   }
@@ -12509,8 +12521,16 @@ var Store = (function(){
       (deadline && Q.state !== "done" && Q.state !== "intro" ? '<span class="tag tag-timer" id="qz-timer"></span>' : "")+'</div></div></div></div>'+
       '<section class="card quiz-box">'+body+'</section>';
     function keep(){ var inp = $("#qz-ans"); if(inp) Q.answers[Q.idx] = inp.value.trim() || null; }
-    function goTo(i){ keep(); Store.saveQuizAnswers(qz.id, S.sid, Q.answers); Q.idx = i; Q.state = "q"; render(); }
-    $("#qz-leave").onclick = function(){ keep(); if(Q.state === "q" || Q.state === "review") Store.saveQuizAnswers(qz.id, S.sid, Q.answers); S.Q = null; go("student-home"); };
+    function save(){ if(Q.state === "q" || Q.state === "review") Store.saveQuizAnswers(qz.id, S.sid, Q.answers, Q.idx); }
+    var saveT = null; function saveSoon(){ clearTimeout(saveT); saveT = setTimeout(function(){ keep(); save(); }, 700); }
+    function goTo(i){ keep(); Q.idx = i; Q.state = "q"; save(); render(); }
+    // the page may be closed or hidden at any moment: keep what is typed
+    if(Q.state === "q" || Q.state === "review"){
+      var onHide = function(){ if(S.Q !== Q){ document.removeEventListener("visibilitychange", onHide); window.removeEventListener("pagehide", onHide); return; } if(document.visibilityState === "hidden" || this === window){ keep(); save(); } };
+      if(!Q.hideBound){ Q.hideBound = true; document.addEventListener("visibilitychange", onHide); window.addEventListener("pagehide", onHide); }
+    }
+    if(Q.resumed && Q.state === "q"){ Q.resumed = false; toast("👋 Welcome back! Your answers were saved. Carry on from question " + (Q.idx + 1) + "."); }
+    $("#qz-leave").onclick = function(){ keep(); save(); if(Q.state === "q" || Q.state === "review") toast("Your answers are saved. Come back any time to finish."); S.Q = null; go("student-home"); };
     if($("#qz-home")) $("#qz-home").onclick = function(){ S.Q = null; go("student-home"); };
     if($("#qz-start")) $("#qz-start").onclick = async function(){
       this.disabled = true;
@@ -12519,14 +12539,14 @@ var Store = (function(){
       catch(e){ toast(e.message || "Couldn't start the quiz."); this.disabled = false; }
     };
     on("[data-qi]", "click", function(){ goTo(+this.dataset.qi); });
-    on("[data-qo]", "click", function(){ Q.answers[Q.idx] = +this.dataset.qo; $$("[data-qo]").forEach(function(b){ b.classList.toggle("selected", +b.dataset.qo === Q.answers[Q.idx]); }); var d = $(".qd.on"); if(d) d.classList.add("done"); });
+    on("[data-qo]", "click", function(){ Q.answers[Q.idx] = +this.dataset.qo; $$("[data-qo]").forEach(function(b){ b.classList.toggle("selected", +b.dataset.qo === Q.answers[Q.idx]); }); var d = $(".qd.on"); if(d) d.classList.add("done"); saveSoon(); });
     if($("#qz-prev")) $("#qz-prev").onclick = function(){ goTo(Q.idx - 1); };
     if($("#qz-next")) $("#qz-next").onclick = function(){ goTo(Q.idx + 1); };
-    if($("#qz-review")) $("#qz-review").onclick = function(){ keep(); Store.saveQuizAnswers(qz.id, S.sid, Q.answers); Q.state = "review"; render(); };
+    if($("#qz-review")) $("#qz-review").onclick = function(){ keep(); Q.state = "review"; save(); render(); };
     if($("#qz-back")) $("#qz-back").onclick = function(){ Q.state = "q"; render(); };
     if($("#qz-submit")) $("#qz-submit").onclick = function(){ this.disabled = true; submitQuiz(false); };
     var inp = $("#qz-ans");
-    if(inp){ if(window.innerWidth > 720) inp.focus(); inp.addEventListener("keydown", function(e){ if(e.key === "Enter"){ e.preventDefault(); if($("#qz-next")) $("#qz-next").click(); else $("#qz-review").click(); } }); }
+    if(inp){ inp.addEventListener("input", saveSoon); if(window.innerWidth > 720) inp.focus(); inp.addEventListener("keydown", function(e){ if(e.key === "Enter"){ e.preventDefault(); if($("#qz-next")) $("#qz-next").click(); else $("#qz-review").click(); } }); }
     if(deadline && (Q.state === "q" || Q.state === "review")){
       var tick = function(){
         var left = Math.max(0, Math.round((deadline - Date.now())/1000)), el = document.getElementById("qz-timer");
@@ -13085,6 +13105,30 @@ var Store = (function(){
       list.map(function(b){ return '<div class="bdg'+(b.got ? " got" : "")+'" title="'+esc(b.desc)+'"><span class="b-ico">'+b.icon+'</span><b>'+esc(b.name)+'</b><small>'+esc(b.desc)+'</small>'+
         (b.got ? '<span class="b-ok">✓ Earned</span>' : '<span class="b-bar"><i style="width:'+Math.round(100*b.cur/b.goal)+'%"></i></span><small class="b-n">'+b.cur.toLocaleString("en-US")+' / '+b.goal.toLocaleString("en-US")+'</small>')+'</div>'; }).join("")+'</div>';
   }
+  /* a party on screen: balloons float up, flowers and confetti rain down */
+  function celebrate(title){
+    if(window.matchMedia && matchMedia("(prefers-reduced-motion: reduce)").matches){ toast("🎉 " + title); return; }
+    var old = document.querySelector(".party"); if(old) old.remove();
+    var el = document.createElement("div"); el.className = "party"; el.setAttribute("aria-hidden", "true");
+    var cols = ["#ff5c8a", "#ffb21e", "#2f6bff", "#22b573", "#a259ff", "#ff8a3d", "#18b7d9"], h = "";
+    for(var i = 0; i < 14; i++){   // balloons
+      var c = cols[i % cols.length], x = Math.round(Math.random()*94), d = (3.6 + Math.random()*2.2).toFixed(2), dl = (Math.random()*1.2).toFixed(2), sc = (0.75 + Math.random()*0.6).toFixed(2);
+      h += '<i class="pb" style="left:'+x+'%;--c:'+c+';--s:'+sc+';animation-duration:'+d+'s;animation-delay:'+dl+'s"><svg viewBox="0 0 60 110" width="60" height="110"><ellipse cx="30" cy="30" rx="24" ry="29" fill="'+c+'"/><ellipse cx="21" cy="19" rx="6" ry="9" fill="#fff" opacity=".35"/><path d="M27 58l3 6 3-6z" fill="'+c+'"/><path d="M30 64q-6 12 2 22t-1 22" stroke="#9aa3b5" stroke-width="1.5" fill="none"/></svg></i>';
+    }
+    var fl = ["🌸", "🌼", "🌷", "🌺", "💐", "⭐", "🎉", "🌻"];
+    for(var j = 0; j < 26; j++){   // flowers and stars
+      h += '<i class="pf" style="left:'+Math.round(Math.random()*98)+'%;animation-duration:'+(2.8 + Math.random()*2.4).toFixed(2)+'s;animation-delay:'+(Math.random()*1.6).toFixed(2)+'s;font-size:'+(24 + Math.round(Math.random()*22))+'px">'+fl[j % fl.length]+'</i>';
+    }
+    for(var k = 0; k < 70; k++){   // confetti
+      h += '<i class="pc" style="left:'+(Math.random()*100).toFixed(1)+'%;background:'+cols[k % cols.length]+';animation-duration:'+(2.2 + Math.random()*2).toFixed(2)+'s;animation-delay:'+(Math.random()*1.4).toFixed(2)+'s;--r:'+Math.round(Math.random()*720 - 360)+'deg"></i>';
+    }
+    h += '<div class="party-msg"><div class="pm-ico">🎓</div><b>Congratulations!</b><span>'+esc(title)+'</span></div>';
+    el.innerHTML = h; document.body.appendChild(el);
+    el.addEventListener("click", function(){ el.remove(); });
+    setTimeout(function(){ el.classList.add("out"); }, 5200);
+    setTimeout(function(){ el.remove(); }, 5900);
+  }
+  window.tmCelebrate = celebrate;
   function celebrateBadges(sid, list){
     var key = "tm-badges-" + sid, seen = []; try{ seen = JSON.parse(localStorage.getItem(key) || "[]"); }catch(e){}
     var got = list.filter(function(b){ return b.got; }).map(function(b){ return b.id; });
@@ -14221,11 +14265,12 @@ var Store = (function(){
       h += '<div class="card a-item"><div class="assign-head"><b>📝 '+esc(q.title)+'</b><span class="due '+dueInfo(q.due).cls+'">'+dueInfo(q.due).text+'</span></div>'+
         '<p class="muted" style="margin:4px 0 8px;">For '+esc(forName)+', '+esc(quizMeta(q))+'</p>'+
         '<div class="a-prog"><b>'+sub.length+' of '+who.length+'</b> submitted'+(avg !== null ? ', average score <b>'+avg+'%</b>' : "")+'</div>'+
-        '<div class="btn-row" style="margin-top:10px;"><button class="btn plum sm" data-qres="'+q.id+'">See results</button><button class="btn ghost sm" data-qedit="'+q.id+'">Edit</button><button class="btn ghost sm" data-qdel="'+q.id+'">Delete</button></div></div>';
+        '<div class="btn-row" style="margin-top:10px;"><button class="btn plum sm" data-qres="'+q.id+'">See results</button><button class="btn ghost sm" data-qlink="'+q.id+'">🔗 Copy link</button><button class="btn ghost sm" data-qedit="'+q.id+'">Edit</button><button class="btn ghost sm" data-qdel="'+q.id+'">Delete</button></div></div>';
     });
     el.innerHTML = h;
     $("#qz-new").onclick = function(){ S.qDraft = { id:null, title:"", studentId:"all", timeLimit:0, due:"", showAnswers:true, questions:[newQ("mcq")] }; render(); };
     on("[data-qres]", "click", function(){ S.qView = this.dataset.qres; render(); });
+    on("[data-qlink]", "click", function(){ copyText(location.origin + "/#quiz=" + this.dataset.qlink, "Link copied. Students open it, sign in, and the quiz starts."); });
     on("[data-qedit]", "click", function(){ var id = this.dataset.qedit; S.qDraft = JSON.parse(JSON.stringify(qs.filter(function(q){ return q.id === id; })[0])); render(); });
     $$("[data-qdel]").forEach(function(b){ armConfirm(b, async function(){ await Store.deleteQuiz(b.dataset.qdel); toast("Quiz deleted."); render(); }); });
   }
@@ -14307,11 +14352,19 @@ var Store = (function(){
     var r = await Promise.all([Store.getQuizResults(qz.id), Store.listStudents()]), res = r[0], studs = r[1];
     var who = audience(qz, studs);
     var sub = who.filter(function(s){ return res[s.id] && res[s.id].submittedAt; });
-    var h = '<button class="link" id="qr-back">← Quizzes</button><div class="detail-head"><div><h2>📝 '+esc(qz.title)+'</h2><p class="muted" style="margin:4px 0 0;">'+esc(quizMeta(qz))+', '+dueInfo(qz.due).text+'</p></div></div>';
+    var going = who.filter(function(s){ return res[s.id] && !res[s.id].submittedAt; });
+    var link = location.origin + "/#quiz=" + qz.id;
+    var avg = sub.length ? Math.round(sub.reduce(function(n, s){ return n + 100*res[s.id].score/Math.max(1, res[s.id].total); }, 0) / sub.length) : null;
+    var h = '<button class="link" id="qr-back">← Quizzes</button><div class="detail-head"><div><h2>'+(qz.live ? "▶ " : "📝 ")+esc(qz.title)+'</h2><p class="muted" style="margin:4px 0 0;">'+esc(quizMeta(qz))+', '+dueInfo(qz.due).text+'</p></div></div>';
+    h += '<div class="card live-box"><div class="lb-link"><span class="lb-ico">🔗</span><div><b>Link for students</b><small>Send it in the chat or Telegram. Students open it, sign in, and the quiz starts.</small><code id="qr-link">'+esc(link)+'</code></div>'+
+      '<button class="btn gold sm" id="qr-copy">Copy link</button></div>'+
+      '<div class="lb-stats"><div><b>'+sub.length+'</b><small>finished</small></div><div><b>'+going.length+'</b><small>answering now</small></div><div><b>'+(who.length - sub.length - going.length)+'</b><small>not started</small></div><div><b>'+(avg == null ? "–" : avg + "%")+'</b><small>average score</small></div></div>'+
+      '<p class="muted lb-live"><span class="lb-dot"></span> This page updates by itself every few seconds.</p></div>';
     h += '<div class="card table-wrap"><table class="t-table"><thead><tr><th>Student</th><th>Score</th><th>Time</th><th>Submitted</th><th></th></tr></thead><tbody>'+
       who.map(function(s){ var x = res[s.id];
         if(!x) return '<tr><td><b>'+esc(s.name)+'</b></td><td colspan="3"><span class="muted">Not started</span></td><td></td></tr>';
-        if(!x.submittedAt) return '<tr><td><b>'+esc(s.name)+'</b></td><td colspan="3"><span class="muted">Started, not submitted yet</span></td><td></td></tr>';
+        if(!x.submittedAt){ var nA = (x.answers || []).filter(function(v){ return v !== null && v !== ""; }).length;
+          return '<tr><td><b>'+esc(s.name)+'</b></td><td colspan="3"><span class="lb-going">✏️ Answering: '+nA+' of '+qz.questions.length+'</span></td><td></td></tr>'; }
         var pct = Math.round(100*x.score/x.total);
         return '<tr><td><b>'+esc(s.name)+'</b></td><td class="num">'+x.score+' / '+x.total+' <span class="muted" style="font-size:12px;">('+pct+'%)</span></td><td>'+fmtDur((x.submittedAt - x.startedAt)/1000)+'</td><td>'+ago(x.submittedAt)+'</td>'+
           '<td style="text-align:right;"><button class="btn ghost sm" data-qans="'+s.id+'">Answers</button> <button class="btn ghost sm" data-qreset="'+s.id+'">Let retake</button></td></tr>';
@@ -14325,6 +14378,15 @@ var Store = (function(){
     h += '<div id="qr-detail"></div>';
     el.innerHTML = h;
     $("#qr-back").onclick = function(){ S.qView = null; render(); };
+    $("#qr-copy").onclick = function(){ copyText(link, "Link copied. Paste it in the chat for your students."); };
+    // keep the numbers fresh while the teacher watches (stops when they leave or open someone's answers)
+    var qid = qz.id;
+    setTimeout(function(){
+      if(S.view !== "teacher" || S.tTab !== "quizzes" || S.qView !== qid || !document.body.contains(el)) return;
+      var d = $("#qr-detail"); if(d && d.innerHTML) return;
+      if(Store.clearCache) Store.clearCache();   // fresh answers, not the one-minute memory
+      tabQuizResults(el);
+    }, 4000);
     on("[data-qans]", "click", function(){
       var s = studs.filter(function(x){ return x.id === this.dataset.qans; }.bind(this))[0], x = res[s.id];
       $("#qr-detail").innerHTML = '<h2 class="sec">'+esc(s.name)+'\u2019s answers</h2><div class="card" style="padding:14px 20px;">'+qz.questions.map(function(q, i){
@@ -14386,7 +14448,7 @@ var Store = (function(){
         sets.map(function(t){ return '<label class="sk-pick sk-set"><input type="checkbox" data-sk="c:'+t.id+'"'+(ad.skills.indexOf("c:"+t.id) >= 0 ? " checked" : "")+' aria-label="Give as homework"><span>'+esc(t.title)+'</span></label>'; }).join("")+'</div></section>';
     }
     h += '</div>';
-    h += '<div class="hw-bar card" id="hw-bar"><div class="hw-count"><b id="a-count">'+countText()+'</b><span class="hw-acts" id="a-acts"'+(ad.skills.length ? "" : " hidden")+'><button class="link-btn" id="a-ws">🖨 Worksheet</button><button class="link-btn" id="a-quiz">📝 Make a quiz</button><button class="link-btn" id="a-clear">Clear</button></span></div>'+
+    h += '<div class="hw-bar card" id="hw-bar"><div class="hw-count"><b id="a-count">'+countText()+'</b><span class="hw-acts" id="a-acts"'+(ad.skills.length ? "" : " hidden")+'><button class="link-btn" id="a-ws">🖨 Worksheet</button><button class="link-btn" id="a-quiz">📝 Make a quiz</button><button class="link-btn" id="a-live">▶ Play now</button><button class="link-btn" id="a-clear">Clear</button></span></div>'+
       '<label>Student<select id="a-st"><option value="all">'+allLabel()+'</option>'+studs.map(function(s){ return '<option value="'+s.id+'"'+(ad.studentId === s.id ? " selected" : "")+'>'+esc(s.name)+'</option>'; }).join("")+'</select></label>'+
       '<label>Target SmartScore<select id="a-target">'+[70,80,90,100].map(function(t){ return '<option'+(ad.target === t ? " selected" : "")+'>'+t+'</option>'; }).join("")+'</select></label>'+
       '<label>Due date<input id="a-due" type="date" value="'+esc(ad.due)+'"></label>'+
@@ -14438,6 +14500,16 @@ var Store = (function(){
     $("#a-ws").onclick = function(){
       var ks = picked(); if(!ks.length) return toast("Tick skills from the list first. Your own practice sets can't go on a worksheet.");
       openWorksheet("Mixed review", pickedName(), ks.map(function(k){ return { id:k }; }), S.wsCount);
+    };
+    // a live quiz for the lesson: made and opened at once, students join with a link
+    $("#a-live").onclick = async function(){
+      var ks = picked(); if(!ks.length) return toast("Tick skills from the list first. Your own practice sets can't go in a quiz.");
+      var btn = this; btn.disabled = true;
+      try{
+        var qz = await Store.saveQuiz({ title: shortTitle().replace(/^Review:/, "Live:"), studentId: ad.studentId || "all", timeLimit:0, due:"", showAnswers:true, live:true, questions: genQuizQuestions(ks, S.wsCount) });
+        copyText(location.origin + "/#quiz=" + qz.id, "Quiz is live! The link is copied — paste it in the chat for your students.");
+        S.tTab = "quizzes"; S.qView = qz.id; S.qDraft = null; render();
+      }catch(e){ btn.disabled = false; toast("Could not start the quiz. Please try again."); }
     };
     $("#a-quiz").onclick = function(){
       var ks = picked(); if(!ks.length) return toast("Tick skills from the list first. Your own practice sets can't go in a quiz.");
@@ -14727,12 +14799,20 @@ var Store = (function(){
   document.addEventListener("click", function(e){ var b = e.target.closest && e.target.closest("[data-install]"); if(b){ e.preventDefault(); doInstall(); } });
 
   /* ---------- start ---------- */
+  window.addEventListener("hashchange", function(){
+    var m = location.hash.match(/^#quiz=([\w-]+)/); if(!m) return;
+    try{ history.replaceState(null, "", location.pathname); }catch(e){}
+    if(S.sid) openQuiz(m[1]);
+    else { try{ sessionStorage.setItem("tm-pq", m[1]); }catch(e){} toast("📝 Sign in with your login to join the quiz."); }
+  });
   (async function init(){
+    var qlink = location.hash.match(/^#quiz=([\w-]+)/);   // a quiz link from the teacher
+    if(qlink){ try{ sessionStorage.setItem("tm-pq", qlink[1]); }catch(e){} try{ history.replaceState(null, "", location.pathname); }catch(e){} }
     var who = null; try{ who = localStorage.getItem("tm-who"); }catch(e){}
     var early = !who && !/^#(post|consent)\//.test(location.hash) && location.hash !== "#privacy" && location.hash !== "#blog";
     if(early) render();                                  // nobody signed in on this device: draw the home page now
     var ses = await Store.getSession();
-    if(early && !ses) return;
+    if(early && !ses){ if(qlink) setTimeout(function(){ toast("📝 Sign in with your login to join the quiz."); }, 600); return; }
     if(ses && ses.role === "teacher"){ S.teacher = true; S.view = "teacher"; }
     else if(ses && ses.role === "student"){
       var st = await Store.getStudent(ses.sid);
@@ -16371,6 +16451,27 @@ html:root:not(#x) body .d-brand:focus-visible{outline:3px solid #2f6bff;outline-
 html:root:not(#x) body .hw-tbl .hw-ck{width:36px;text-align:center;} html:root:not(#x) body .hw-tbl .hw-ck input{width:18px;height:18px;margin:0;accent-color:#2f6bff;cursor:pointer;}
 @media (max-width:640px){ html:root:not(#x) body table.t-table.stack.hw-tbl td.hw-ck{flex:0 0 auto !important;order:-1;} html:root:not(#x) body table.t-table.stack.hw-tbl td.hw-ck + td{flex:1 1 calc(100% - 70px) !important;font-weight:800;align-self:center;} html:root:not(#x) body table.t-table.stack.hw-tbl td.hw-ck + td::before{display:none !important;} html:root:not(#x) body table.t-table.stack.hw-tbl td.hw-ck{width:auto;align-self:center;} }
 html:root:not(#x) body .hw-allbox{display:inline-flex;align-items:center;gap:7px;margin:0 6px 0 0;font-weight:800;font-size:14px;cursor:pointer;} html:root:not(#x) body .hw-allbox input{width:18px;height:18px;margin:0;accent-color:#2f6bff;}
+
+.party{position:fixed;inset:0;z-index:9999;overflow:hidden;pointer-events:auto;cursor:pointer;background:radial-gradient(circle at 50% 45%,rgba(255,255,255,.55),rgba(255,255,255,0) 60%);transition:opacity .6s;}
+.party.out{opacity:0;}
+.party i{position:absolute;display:block;font-style:normal;}
+.party .pb{bottom:-130px;transform:scale(var(--s));animation:pb-up linear forwards;}
+.party .pf{top:-60px;animation:pf-fall linear forwards;}
+.party .pc{top:-20px;width:9px;height:14px;border-radius:2px;animation:pc-fall linear forwards;}
+@keyframes pb-up{0%{transform:translate(0,0) scale(var(--s));}50%{transform:translate(18px,-60vh) scale(var(--s));}100%{transform:translate(-14px,-125vh) scale(var(--s));}}
+@keyframes pf-fall{0%{transform:translateY(0) rotate(0);}100%{transform:translateY(115vh) rotate(260deg);}}
+@keyframes pc-fall{0%{transform:translateY(0) rotate(0);}100%{transform:translate(40px,110vh) rotate(var(--r));}}
+.party-msg{position:absolute;left:50%;top:42%;transform:translate(-50%,-50%);background:#fff;border-radius:26px;padding:22px 34px;text-align:center;box-shadow:0 24px 60px rgba(40,30,90,.25);animation:pm-pop .7s cubic-bezier(.2,1.6,.4,1) both;}
+.party-msg .pm-ico{font-size:58px;line-height:1;}
+.party-msg b{display:block;font-size:30px;margin:6px 0 2px;color:#2f6bff;}
+.party-msg span{font-size:18px;font-weight:800;color:#3b3f55;}
+html[data-theme="dark"] .party-msg{background:#1b2350;} html[data-theme="dark"] .party-msg span{color:#e6e9ff;}
+@keyframes pm-pop{0%{transform:translate(-50%,-50%) scale(.3);opacity:0;}100%{transform:translate(-50%,-50%) scale(1);opacity:1;}}
+.live-box{margin:0 0 16px;} .lb-link{display:flex;align-items:center;gap:14px;flex-wrap:wrap;} .lb-link > div{flex:1 1 260px;min-width:0;} .lb-link small{display:block;color:var(--ink-soft,#6b7394);margin:2px 0 6px;} .lb-link code{display:block;word-break:break-all;background:rgba(47,107,255,.08);padding:6px 10px;border-radius:8px;font-size:13px;} .lb-ico{font-size:30px;}
+.lb-stats{display:grid;grid-template-columns:repeat(4,1fr);gap:10px;margin-top:14px;} .lb-stats div{background:rgba(47,107,255,.07);border-radius:14px;padding:10px;text-align:center;} .lb-stats b{display:block;font-size:26px;color:#2f6bff;} .lb-stats small{font-weight:700;color:var(--ink-soft,#6b7394);}
+@media (max-width:560px){ .lb-stats{grid-template-columns:repeat(2,1fr);} }
+.lb-live{margin:10px 0 0;font-size:13px;display:flex;align-items:center;gap:7px;} .lb-dot{width:9px;height:9px;border-radius:50%;background:#22b573;animation:lbp 1.4s infinite;} @keyframes lbp{50%{opacity:.25;}}
+.lb-going{font-weight:800;color:#e07b00;}
 </style>
 <script id="skprev-js">
 (function(){
