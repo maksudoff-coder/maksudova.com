@@ -1954,6 +1954,47 @@ img.pl-coin.real{display:inline-block;border-radius:50%;filter:drop-shadow(0 2px
 img.pl-bill.real{display:inline-block;border-radius:3px;filter:drop-shadow(0 2px 3px rgba(0,0,0,.25));user-select:none;-webkit-user-drag:none;}
 .pl-piece small b{display:block;font-size:14px;}
 
+/* picture puzzle */
+.pz-wrap{max-width:760px;margin:0 auto;}
+.pz-head{display:flex;align-items:center;justify-content:space-between;gap:10px;flex-wrap:wrap;margin-bottom:10px;}
+.pz-head .g-hint{margin:0;}
+.pz-board{display:grid;aspect-ratio:4/3;border:3px solid #2b2350;border-radius:14px;overflow:hidden;background:#fff;}
+.pz-cell{border:1px solid #c9c3e0;background:#fffdf7;font:inherit;font-weight:900;font-size:clamp(16px,3.6vw,28px);color:#2b2350;cursor:pointer;display:flex;align-items:center;justify-content:center;}
+.pz-cell:hover{background:#fff3d6;}
+.pz-cell.done{border-color:transparent;cursor:default;animation:pzIn .45s ease both;}
+@keyframes pzIn{from{opacity:0;transform:scale(.85)}to{opacity:1;transform:none}}
+.pz-tray{display:flex;flex-wrap:wrap;gap:10px;justify-content:center;margin:14px 0 6px;}
+.pz-piece{position:relative;width:96px;aspect-ratio:1/1;border-radius:10px;border:3px solid #fff;box-shadow:0 4px 12px rgba(30,20,70,.2);cursor:pointer;padding:0;}
+.pz-piece span{position:absolute;top:4px;left:4px;min-width:28px;height:28px;padding:0 4px;border-radius:14px;background:#fff;border:2px solid #2b2350;font-weight:900;font-size:14px;display:flex;align-items:center;justify-content:center;color:#2b2350;}
+.pz-piece.sel{border-color:#ff8a5b;transform:translateY(-4px) scale(1.06);box-shadow:0 10px 22px rgba(255,138,91,.45);}
+.pz-full{aspect-ratio:4/3;border-radius:14px;background-size:cover;background-position:center;box-shadow:0 12px 30px rgba(30,20,70,.25);}
+@media (max-width:560px){.pz-piece{width:70px;}}
+/* birds on a branch */
+.pb-wrap{max-width:760px;margin:0 auto;}
+.pb-scene{position:relative;margin:10px 0 4px;padding:6px 0 0;border-radius:18px;background:linear-gradient(#cfe9ff,#eaf6ff);}
+.pb-label{display:flex;justify-content:space-between;padding:0 14px;font-weight:800;font-size:13px;color:#47607a;}
+.pb-branch{position:relative;height:172px;}
+.pb-branch svg{position:absolute;left:0;right:0;bottom:6px;width:100%;height:56px;}
+.pb-slots{position:absolute;left:3%;right:3%;bottom:34px;display:flex;justify-content:space-around;}
+.pb-slot{width:116px;height:132px;display:flex;align-items:flex-end;justify-content:center;}
+.pb-spot{display:block;width:18px;height:8px;border-radius:50%;background:rgba(80,50,30,.25);margin-bottom:6px;}
+.pb-ground{display:flex;flex-wrap:wrap;gap:10px;justify-content:center;min-height:120px;padding:12px;border-radius:18px;background:linear-gradient(#e3f4d6,#cbe8b4);margin-bottom:12px;}
+.pb-bird{position:relative;width:112px;height:126px;border:none;background:none;padding:0;cursor:pointer;transition:transform .25s;}
+.pb-bird svg{position:absolute;inset:0;width:100%;height:100%;}
+.pb-bird:hover{transform:translateY(-4px) rotate(-3deg);}
+.pb-val{position:absolute;left:50%;top:63%;transform:translate(-50%,-50%);font-weight:900;color:#2b2350;font-size:22px;line-height:1.05;}
+.pb-fr{display:inline-flex;flex-direction:column;align-items:center;vertical-align:middle;}
+.pb-fr>span{display:block;padding:0 3px;line-height:1.05;}
+.pb-fr>span:first-child{border-bottom:2px solid currentColor;}
+.pb-mix{display:inline-flex;align-items:center;gap:2px;} .pb-mix b{font-size:26px;}
+.pb-dec{font-size:22px;}
+.pb-bird.on{animation:pbHop .35s ease;}
+.pb-bird.ok{filter:drop-shadow(0 0 6px #33c27a);}
+.pb-bird.no{filter:drop-shadow(0 0 6px #e0533f);animation:pbShake .5s;}
+@keyframes pbHop{0%{transform:translateY(-30px)}100%{transform:none}}
+@keyframes pbShake{0%,100%{transform:none}25%{transform:translateX(-5px)}75%{transform:translateX(5px)}}
+@media (max-width:560px){.pb-bird{width:66px;height:76px;} .pb-val{font-size:15px;} .pb-mix b{font-size:17px;} .pb-slot{width:66px;height:82px;} .pb-branch{height:124px;}}
+
 /* @@PLAYCSS_END */
 .skill-row.just-back{animation:jb 1.6s ease-out;}@keyframes jb{0%,40%{box-shadow:0 0 0 3px var(--sky,#3b82f6);}100%{box-shadow:0 0 0 0 transparent;}}
 .sk-h .sk-all{width:18px;height:18px;margin:0 8px 0 0;vertical-align:-2px;accent-color:#2f6bff;cursor:pointer;}
@@ -10479,7 +10520,11 @@ var TMPlay = (function(){
     { id:"mlines", icon:"🦖", name:"Math Lines: Multiplication", desc:"Pop the rolling balls before they reach the volcano. Tap the ball with the answer.", better:"high", unit:"balls popped",
       levels:{ "5":"Facts to 5", "10":"Facts to 10", "12":"Facts to 12" } },
     { id:"magic", icon:"🪄", name:"Math Magician: Color Quest", desc:"Every right answer paints part of the magic picture. Color the whole scene!", better:"high", unit:"of 14",
-      levels:{ mult:"Multiplication", div:"Division", mix:"Multiplication and division" } }
+      levels:{ mult:"Multiplication", div:"Division", mix:"Multiplication and division" } },
+    { id:"ppuzzle", icon:"🧩", name:"Picture Puzzle Math", desc:"Solve the problems and put each numbered picture piece in its place. Also prints as a cut-and-paste worksheet.", better:"low", unit:"mistakes",
+      levels:{ "10":"Add & subtract within 10", "20":"Add & subtract within 20", x:"Multiply & divide" } },
+    { id:"perch", icon:"🐦", name:"Birds on a Branch: Ordering Fractions", desc:"Sit the birds on the branch from least to greatest.", better:"high", unit:"of 8",
+      levels:{ frac:"Fractions", fdec:"Fractions and decimals", mixed:"Fractions and mixed numbers" } }
   ];
   function game(id){ return GAMES.filter(function(g){ return g.id === id; })[0]; }
 
@@ -11084,7 +11129,142 @@ var TMPlay = (function(){
     return function(){ timers.forEach(clearTimeout); };
   }
 
-  var RUN = { mlines:mlines, magic:magic, soccer:soccer, recipe:recipe, fbars:fbars, glow:glow, numchart:numchart, chart:chart, coins:coins, bills:bills, clock:clock, garden:garden, bingo:bingo, bingo2:bingo2, windows:windows };
+  /* =====================================================================
+     PICTURE PUZZLE: answer the problems and put each numbered picture piece
+     on the problem with that answer, until the whole picture appears.
+     Also prints as a two-page cut-and-paste worksheet.
+     ===================================================================== */
+  var PZ_PICS = 12;
+  function pzProblems(level){
+    var want = level === "10" ? 9 : 12, used = {}, out = [], guard = 0;
+    while(out.length < want && guard++ < 2000){
+      var p;
+      if(level === "x"){
+        if(Math.random() < 0.6){ var a = ri(2, 10), b = ri(2, 10); p = { t: a + " × " + b, a: a*b }; }
+        else { var q = ri(2, 10), d = ri(2, 10); p = { t: (q*d) + " ÷ " + d, a: q }; }
+      } else {
+        var top = level === "10" ? 10 : 20, ans = ri(level === "10" ? 0 : 1, top);
+        if(Math.random() < 0.5){ var x = ri(0, ans); p = { t: x + " + " + (ans - x), a: ans }; }
+        else { var y = ri(1, top - ans); if(ans + y > top){ continue; } p = { t: (ans + y) + " − " + y, a: ans }; }
+      }
+      if(used[p.a]) continue; used[p.a] = 1; out.push(p);
+    }
+    return out;
+  }
+  function pzPic(){ var last = -1; try{ last = +localStorage.getItem("tm-pz-last"); }catch(e){} var n; do { n = ri(1, PZ_PICS); } while(n === last && PZ_PICS > 1); try{ localStorage.setItem("tm-pz-last", n); }catch(e){} return "/img/puzzle/p" + n + ".webp"; }
+  function pzSheet(level){
+    var probs = pzProblems(level), cols = probs.length === 9 ? 3 : 4, rows = 3, pic = location.origin + pzPic();
+    var title = level === "x" ? "Multiplication and division" : level === "10" ? "Add and subtract within 10" : "Add and subtract within 20";
+    var cells = probs.map(function(p){ return '<div class="c">'+esc(p.t)+'</div>'; }).join("");
+    var pieces = probs.map(function(p, i){ var r = Math.floor(i / cols), c = i % cols;
+      return '<div class="p" style="background-position:'+(cols > 1 ? c*100/(cols-1) : 0)+'% '+(r*100/(rows-1))+'%"><span>'+p.a+'</span></div>'; }).join("");
+    var css = 'body{font-family:Nunito,Arial,sans-serif;color:#2B1F17;margin:0;} .pg{width:7.4in;margin:0 auto;padding:.3in 0;break-after:page;} h1{font-size:24px;margin:0 0 4px;} small{color:#85715F;font-weight:700;}'+
+      '.who{display:flex;gap:30px;font-weight:700;margin:10px 0 14px;} .g{display:grid;grid-template-columns:repeat('+cols+',1fr);width:7.2in;height:5.4in;border:3px solid #2B1F17;}'+
+      '.c{display:flex;align-items:center;justify-content:center;border:1.5px solid #2B1F17;font-size:30px;font-weight:900;} .p{position:relative;border:1.5px dashed #fff;background-image:url('+pic+');background-size:'+(cols*100)+'% '+(rows*100)+'%;}'+
+      '.p span{position:absolute;top:6px;left:6px;width:30px;height:30px;border-radius:50%;background:#fff;border:2px solid #2B1F17;display:flex;align-items:center;justify-content:center;font-weight:900;font-size:15px;}'+
+      '.tip{margin:10px 0 0;font-size:14px;} .noprint{text-align:right;padding:10px;} @media print{ .noprint{display:none;} @page{margin:.4in;} *{-webkit-print-color-adjust:exact;print-color-adjust:exact;} }';
+    var html = '<!doctype html><html><head><meta charset="utf-8"><title>Picture puzzle worksheet</title><style>'+css+'</style></head><body>'+
+      '<div class="noprint"><button onclick="window.print()" style="font:800 15px Nunito,Arial;padding:10px 20px;border-radius:30px;border:none;background:#D9623F;color:#fff;cursor:pointer;">🖨 Print or save as PDF</button></div>'+
+      '<div class="pg"><h1>Picture puzzle</h1><small>'+esc(title)+' · Tutor Maksudova</small><div class="who"><span>Name: ____________________</span><span>Date: ______________</span></div>'+
+      '<div class="g">'+cells+'</div><p class="tip">Solve each problem. Cut out the picture pieces on the next page and glue each piece on the problem with the same answer. The picture will appear!</p></div>'+
+      '<div class="pg"><h1>Picture pieces</h1><small>Cut along the dashed lines.</small><div class="g" style="margin-top:14px;">'+pieces+'</div></div></body></html>';
+    var w = window.open("", "_blank"); if(!w){ alert("Please allow pop-ups to open the worksheet."); return; }
+    w.document.open(); w.document.write(html); w.document.close();
+    setTimeout(function(){ try{ w.focus(); w.print(); }catch(e){} }, 1200);
+  }
+  function ppuzzle(el, level, cb){
+    var probs = pzProblems(level), cols = probs.length === 9 ? 3 : 4, rows = 3, pic = pzPic(), done = probs.map(function(){ return false; });
+    var order = shuffle(probs.map(function(_, i){ return i; })), sel = null, mistakes = 0, timers = [];
+    function slice(i){ var r = Math.floor(i / cols), c = i % cols; return 'background-image:url('+pic+');background-size:'+(cols*100)+'% '+(rows*100)+'%;background-position:'+(cols > 1 ? c*100/(cols-1) : 0)+'% '+(r*100/(rows-1))+'%'; }
+    function draw(msg, cls){
+      var left = done.filter(function(x){ return !x; }).length;
+      el.innerHTML = topBar(["Pieces left <b>"+left+"</b>", "Mistakes <b>"+mistakes+"</b>"]) +
+        '<div class="pz-wrap"><div class="pz-head"><div class="g-hint">'+(sel === null ? "Tap a picture piece, then tap the problem with the same answer." : "Now tap the problem that equals <b>"+probs[sel].a+"</b>.")+'</div><button class="btn ghost sm" id="pz-print">🖨 Print as worksheet</button></div>'+
+        '<div class="pz-board" style="grid-template-columns:repeat('+cols+',1fr)">'+probs.map(function(p, i){
+          return done[i] ? '<div class="pz-cell done" style="'+slice(i)+'"></div>' : '<button class="pz-cell" data-cell="'+i+'">'+esc(p.t)+'</button>'; }).join("")+'</div>'+
+        '<div class="pz-tray">'+order.filter(function(i){ return !done[i]; }).map(function(i){
+          return '<button class="pz-piece'+(sel === i ? " sel" : "")+'" data-piece="'+i+'" style="'+slice(i)+'"><span>'+probs[i].a+'</span></button>'; }).join("")+'</div>'+
+        '<div class="g-flash '+(cls || "")+'" id="pl-fl">'+(msg || "")+'</div></div>';
+      el.querySelector("#pz-print").onclick = function(){ pzSheet(level); };
+      el.querySelectorAll("[data-piece]").forEach(function(b){ b.onclick = function(){ var i = +b.dataset.piece; sel = sel === i ? null : i; draw(); }; });
+      el.querySelectorAll("[data-cell]").forEach(function(b){ b.onclick = function(){
+        var i = +b.dataset.cell;
+        if(sel === null){ draw("Pick a picture piece first.", ""); return; }
+        if(probs[i].a === probs[sel].a){ done[i] = true; sel = null;
+          if(done.every(Boolean)){ el.innerHTML = '<div class="pz-wrap"><div class="pz-full pop" style="background-image:url('+pic+')"></div><div class="g-flash good">🎉 You finished the picture!</div></div>';
+            timers.push(setTimeout(function(){ cb.onFinish(mistakes, "Picture done with " + mistakes + " mistake" + (mistakes === 1 ? "" : "s")); }, 2600)); return; }
+          draw("✓ " + cheer() + " " + probs[i].t + " = " + probs[i].a, "good");
+        } else { mistakes++; b.classList.add("shake"); var s = sel; timers.push(setTimeout(function(){ draw(probs[i].t + " is not " + probs[s].a + ". Work it out and try another problem.", "bad"); }, 450)); }
+      }; });
+    }
+    draw();
+    return function(){ timers.forEach(clearTimeout); };
+  }
+
+  /* =====================================================================
+     BIRDS ON A BRANCH: put the birds in order from least to greatest.
+     Fractions; fractions and decimals; fractions and mixed numbers.
+     ===================================================================== */
+  function gcd(a, b){ return b ? gcd(b, a % b) : a; }
+  function frHTML(n, d){ return '<span class="pb-fr"><span>'+n+'</span><span>'+d+'</span></span>'; }
+  function perchVal(level){
+    var dens = [2, 3, 4, 5, 6, 8, 10, 12];
+    if(level === "fdec" && Math.random() < 0.5){ var v = pick([ri(1, 9) / 10, ri(5, 95) / 100]); return { v: v, h: '<span class="pb-dec">'+String(v).replace(/^0/, "0")+'</span>' }; }
+    if(level === "mixed"){
+      var d = pick([2, 3, 4, 5, 6, 8]), w = ri(0, 3), n = ri(1, d - 1);
+      if(w > 0 && Math.random() < 0.5){ var gg = gcd(n, d); return { v: w + n/d, h: '<span class="pb-mix"><b>'+w+'</b>'+frHTML(n/gg, d/gg)+'</span>' }; }
+      var top = w*d + n; return { v: top/d, h: frHTML(top, d) };
+    }
+    var dd = pick(dens), nn = ri(1, dd - 1); if(gcd(nn, dd) > 1 && Math.random() < 0.6){ var g = gcd(nn, dd); nn /= g; dd /= g; }
+    return { v: nn/dd, h: frHTML(nn, dd) };
+  }
+  function perch(el, level, cb){
+    var ROUNDS = 8, round = 0, right = 0, birds = [], slots = [], tries = 0, timers = [];
+    var COL = ["#ff8a5b", "#6b5bd6", "#2fb7a0", "#f2b134", "#e2557a", "#3f8fe0"];
+    function newRound(){
+      round++; if(round > ROUNDS){ cb.onFinish(right, right + " of " + ROUNDS + " branches right"); return; }
+      var n = round <= 3 ? 4 : 5, vals = [], guard = 0;
+      while(vals.length < n && guard++ < 500){ var x = perchVal(level); if(vals.some(function(y){ return Math.abs(y.v - x.v) < 0.011; })) continue; vals.push(x); }
+      birds = shuffle(vals).map(function(x, i){ return { v:x.v, h:x.h, c: COL[i % COL.length], at: -1 }; });
+      slots = birds.map(function(){ return -1; }); tries = 0; draw();
+    }
+    function birdSVG(c){ return '<svg viewBox="0 0 100 100" aria-hidden="true"><ellipse cx="50" cy="56" rx="38" ry="36" fill="'+c+'"/><path d="M14 52 q-12 6 -6 18 q8 -4 12 -10z" fill="'+c+'"/>'+
+      '<ellipse cx="50" cy="65" rx="30" ry="28" fill="#fff8ef"/><circle cx="36" cy="34" r="7" fill="#fff"/><circle cx="64" cy="34" r="7" fill="#fff"/><circle cx="37" cy="35" r="3.6" fill="#222"/><circle cx="63" cy="35" r="3.6" fill="#222"/>'+
+      '<path d="M44 42 l6 8 l6 -8z" fill="#f4a224"/><path d="M40 92 v6 M60 92 v6" stroke="#f4a224" stroke-width="4" stroke-linecap="round"/><path d="M44 18 q6 -12 12 0" fill="'+c+'"/></svg>'; }
+    function bird(i, cls){ var b = birds[i]; return '<button class="pb-bird '+(cls || "")+'" data-bird="'+i+'">'+birdSVG(b.c)+'<span class="pb-val">'+b.h+'</span></button>'; }
+    function draw(msg, cls, marks){
+      var full = slots.every(function(s){ return s >= 0; });
+      el.innerHTML = topBar(["Branch <b>"+round+"</b> / "+ROUNDS, "⭐ <b>"+right+"</b>"]) +
+        '<div class="pb-wrap"><div class="g-hint">Tap the birds to sit them on the branch from <b>least</b> to <b>greatest</b>. Tap a bird on the branch to send it back.</div>'+
+        '<div class="pb-scene"><div class="pb-label"><span>least</span><span>greatest →</span></div><div class="pb-branch"><svg viewBox="0 0 600 60" preserveAspectRatio="none" aria-hidden="true"><path d="M0 34 Q300 20 600 30 L600 42 Q300 34 0 46z" fill="#8a5a3b"/><path d="M420 30 q30 -30 60 -26 q-20 10 -40 28z" fill="#5fae5a"/><path d="M120 40 q-20 -30 -50 -28 q24 10 40 32z" fill="#5fae5a"/></svg>'+
+        '<div class="pb-slots">'+slots.map(function(s, k){ return '<div class="pb-slot">'+(s >= 0 ? bird(s, "on" + (marks ? (marks[k] ? " ok" : " no") : "")) : '<em class="pb-spot"></em>')+'</div>'; }).join("")+'</div></div></div>'+
+        '<div class="pb-ground">'+birds.map(function(b, i){ return b.at < 0 ? bird(i) : ""; }).join("")+'</div>'+
+        '<div class="btn-row center"><button class="btn gold" id="pb-check"'+(full ? "" : " disabled")+'>Check the order ✓</button></div>'+
+        '<div class="g-flash '+(cls || "")+'" id="pl-fl">'+(msg || "")+'</div></div>';
+      if(marks) return;
+      el.querySelectorAll("[data-bird]").forEach(function(btn){ btn.onclick = function(){
+        var i = +btn.dataset.bird, b = birds[i];
+        if(b.at >= 0){ slots[b.at] = -1; b.at = -1; } else { var k = slots.indexOf(-1); if(k < 0) return; slots[k] = i; b.at = k; }
+        draw();
+      }; });
+      el.querySelector("#pb-check").onclick = check;
+    }
+    function check(){
+      var vals = slots.map(function(s){ return birds[s].v; }), sorted = vals.slice().sort(function(a, b){ return a - b; });
+      var marks = vals.map(function(v, k){ return Math.abs(v - sorted[k]) < 1e-9; });
+      if(marks.every(Boolean)){ if(!tries) right++; draw("♪ ♫ " + cheer() + " The birds are singing!", "good", marks); timers.push(setTimeout(newRound, 2000)); return; }
+      tries++;
+      if(tries < 2){ draw("Not quite. The red birds are in the wrong place. Try again!", "bad", marks); timers.push(setTimeout(function(){ draw("Fix the order, then check again."); }, 1800)); return; }
+      // show the right order
+      var idx = birds.map(function(_, i){ return i; }).sort(function(a, b){ return birds[a].v - birds[b].v; });
+      slots = idx.slice(); idx.forEach(function(i, k){ birds[i].at = k; });
+      draw("Here is the right order. Look at each value as a decimal to compare.", "bad", slots.map(function(){ return true; }));
+      timers.push(setTimeout(newRound, 3600));
+    }
+    newRound();
+    return function(){ timers.forEach(clearTimeout); };
+  }
+  var RUN = { ppuzzle:ppuzzle, perch:perch, mlines:mlines, magic:magic, soccer:soccer, recipe:recipe, fbars:fbars, glow:glow, numchart:numchart, chart:chart, coins:coins, bills:bills, clock:clock, garden:garden, bingo:bingo, bingo2:bingo2, windows:windows };
   return {
     GAMES: GAMES,
     game: game,
@@ -11092,6 +11272,7 @@ var TMPlay = (function(){
     levelName: function(id, lv){ var g = game(id); return g && g.levels[lv] || lv; },
     isBetter: function(id, score, best){ var g = game(id); if(best == null) return true; return g.better === "high" ? score > best : score < best; },
     mount: function(el, id, level, cb){ return RUN[id](el, level, cb); },
+    printPuzzle: function(level){ pzSheet(level); },
     _test: { makeChange:makeChange, mixedChange:mixedChange }
   };
 })();
@@ -11745,7 +11926,7 @@ var Store = (function(){
       '<path d="M32 8.5 L33.9 14.6 L40 16.5 L33.9 18.4 L32 24.5 L30.1 18.4 L24 16.5 L30.1 14.6 Z" fill="#FFE07A"/>'+
     '</svg>';
   }
-  function mascotSVG(size){ size = size || 46; return '<img class="logo" src="'+LOGO_BADGE_SM+'" alt="" width="'+size+'" height="'+size+'">'; }
+  function mascotSVG(size){ size = size || 46; return '<span class="logo-wrap" style="--ls:'+size+'px"><img class="logo" src="'+LOGO_BADGE_SM+'" alt="" width="'+size+'" height="'+size+'"><img class="logo-pi" src="/img/pi.webp" alt="" aria-hidden="true"></span>'; }
   function fullLogo(cls){ return '<img class="'+cls+'" src="'+LOGO_BADGE+'" alt="Tutor Maksudova">'; }
   function heroArt(){
     return '<span class="symbol" style="font-size:70px;color:var(--coral);top:-14px;right:60px;transform:rotate(-8deg);">π</span>'+
@@ -17483,8 +17664,8 @@ html:root:not(#x) body .party-msg .pm-kids{display:block;width:230px;max-width:6
 
 /* space crew: game pictures, finish screens, practice backgrounds */
 html:root:not(#x) body .game-card{overflow:hidden;}
-html:root:not(#x) body .gc-pic{margin:-18px -18px 0;aspect-ratio:16/9;overflow:hidden;background:#f6e6dc;border-radius:inherit;border-bottom-left-radius:0;border-bottom-right-radius:0;}
-html:root:not(#x) body .gc-pic img{display:block;width:100%;height:100%;object-fit:cover;object-position:50% 45%;transition:transform .5s cubic-bezier(.3,1,.4,1);}
+html:root:not(#x) body .gc-pic{margin:-18px -18px 0;aspect-ratio:5/4;overflow:hidden;background:#f6e6dc;border-radius:inherit;border-bottom-left-radius:0;border-bottom-right-radius:0;}
+html:root:not(#x) body .gc-pic img{display:block;width:100%;height:100%;object-fit:cover;object-position:50% 40%;transition:transform .5s cubic-bezier(.3,1,.4,1);}
 html:root:not(#x) body .game-card:hover .gc-pic img{transform:scale(1.05);}
 html:root:not(#x) body .gc-top .gc-ico{font-size:22px;}
 html:root:not(#x) body .code-lg.code-pic{padding:0;overflow:hidden;width:64px;height:64px;border-radius:16px;background:#f6e6dc;}
@@ -17600,6 +17781,13 @@ html:root:not(#x) body .game-grid .ghw-studs{grid-template-columns:1fr;}
 html:root:not(#x) body .prac-head{position:relative;}
 html:root:not(#x) body .snd-btn{position:absolute;top:0;right:0;}
 @media (max-width:640px){html:root:not(#x) body .snd-btn{position:static;margin-top:8px;}}
+
+/* the crest with robot Pi peeking out beside it */
+html:root:not(#x) body .logo-wrap{position:relative;display:inline-flex;flex:0 0 auto;width:calc(var(--ls) * 1.62);height:var(--ls);}
+html:root:not(#x) body .logo-wrap .logo{position:relative;z-index:1;}
+html:root:not(#x) body .logo-wrap .logo-pi{position:absolute;z-index:2;right:-4%;bottom:-14%;width:calc(var(--ls) * .9);height:auto;filter:drop-shadow(0 2px 3px rgba(0,0,0,.2));transform-origin:50% 100%;animation:piPeek 6s ease-in-out infinite;}
+@keyframes piPeek{0%,80%,100%{transform:rotate(0)}86%{transform:rotate(-10deg)}92%{transform:rotate(8deg)}}
+@media (prefers-reduced-motion: reduce){html:root:not(#x) body .logo-wrap .logo-pi{animation:none;}}
 </style>
 <script id="skprev-js">
 (function(){
