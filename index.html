@@ -11653,6 +11653,14 @@ var Store = (function(){
 
   /* ---------- helpers ---------- */
   function esc(s){ return String(s == null ? "" : s).replace(/[&<>"']/g, function(c){ return {"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]; }); }
+  // web addresses in chat messages become links; links to this site open right here
+  function linkify(safe){
+    return safe.replace(/\b(https?:\/\/[^\s<>"']+[^\s<>"'.,!?)])/g, function(u){
+      var raw = u.replace(/&amp;/g, "&"), here = false;
+      try{ var p = new URL(raw); here = p.host === location.host || /(^|\.)maksudova\.com$/.test(p.host); }catch(e){ return u; }
+      return '<a class="m-link" href="'+u+'"'+(here ? ' data-here="1"' : ' target="_blank" rel="noopener noreferrer"')+'>'+u+'</a>';
+    });
+  }
   function textOf(html){
     var d = document.createElement("div");
     d.innerHTML = String(html).replace(/<br\s*\/?>/gi, " ");
@@ -14006,7 +14014,7 @@ var Store = (function(){
       if(!last || last.key !== key) out.push({ key:key, cat:cat.name, letter:cat.letter, topic:t, skills:[] }); out[out.length-1].skills.push(sk); }); });
     return out;
   }
-  function makeItems(skills){ return skills.map(function(sk){ var q; try{ q = TM.generate(sk.id); }catch(e){ q = null; } return q ? { key:sk.id, q:q } : null; }).filter(Boolean); }
+  function makeItems(skills){ return skills.map(function(sk){ var q; try{ q = toMC(TM.generate(sk.id)); }catch(e){ q = null; } return q ? { key:sk.id, q:q } : null; }).filter(Boolean); }
   function shuffled(a){ a = a.slice(); for(var i=a.length-1;i>0;i--){ var j = Math.floor(Math.random()*(i+1)), t = a[i]; a[i] = a[j]; a[j] = t; } return a; }
   function placementItems(grade){
     var tps = gradeTopics(grade), picks = tps.map(function(t){ return t.skills[Math.floor(Math.random()*t.skills.length)]; });
@@ -14100,7 +14108,7 @@ var Store = (function(){
      ===================================================================== */
   function openWorksheet(title, sub, skills, count){
     var list = []; while(list.length < count && skills.length){ shuffled(skills).forEach(function(sk){ if(list.length < count) list.push(sk); }); }
-    var items = makeItems(list), letters = "ABCD";
+    var mc = S.wsMode === "mc", items = list.map(function(sk){ var q; try{ q = TM.generate(sk.id); if(mc) q = toMC(q); }catch(e){ q = null; } return q ? { key:sk.id, q:q } : null; }).filter(Boolean), letters = "ABCD";
     var qs = items.map(function(it, i){ var q = it.q;
       return '<div class="ws-q"><div class="ws-n">'+(i+1)+'.</div><div class="ws-b"><div class="ws-p">'+q.q+'</div>'+(q.vis ? '<div class="ws-v">'+q.vis+'</div>' : "")+
         (q.a.kind === "mcq" ? '<div class="ws-o">'+q.a.options.map(function(o, k){ return '<span><b>'+letters[k]+')</b> '+o+'</span>'; }).join("")+'</div>' : '<div class="ws-line">Answer: ______________________</div>')+'</div></div>'; }).join("");
@@ -14368,7 +14376,7 @@ var Store = (function(){
           '<div class="gc-levels">'+Object.keys(levels).map(function(k){ return '<button class="chip small'+(k===lv?" active":"")+'" data-plv="'+g.id+':'+k+'">'+esc(levels[k])+'</button>'; }).join("")+'</div>'+
           '<div class="gc-foot"><span class="gc-best">'+(b != null ? "🏆 Your best: <b>"+b+"</b> "+esc(g.unit) : "")+'</span><div class="gc-acts">'+
           (g.tool ? '<button class="btn gold sm" data-ptry="'+g.id+'">Open ▶</button></div></div>' : '<button class="btn ghost sm" data-ptry="'+g.id+'">Try ▶</button><button class="btn plum sm" data-phw="'+g.id+'">📌 Homework</button></div></div>')+
-          (open ? '<div class="ghw-form"><label>Student<select id="ghw-st"><option value="all">'+allLabel()+'</option>'+studs.map(function(st){ return '<option value="'+st.id+'">'+esc(st.name)+'</option>'; }).join("")+'</select></label>'+
+          (open ? '<div class="ghw-form"><div class="ghw-who"><b>Students</b><label class="ghw-all"><input type="checkbox" id="ghw-all"> '+allLabel()+'</label><div class="ghw-studs">'+studs.map(function(st){ return '<label><input type="checkbox" class="ghw-s" value="'+st.id+'"> '+esc(st.name)+'</label>'; }).join("")+'</div><small id="ghw-n">Pick one or more students.</small></div>'+
             '<label>Due date<input id="ghw-due" type="date"></label><button class="btn gold sm" id="ghw-go">Give “'+esc(levels[lv])+'”</button><button class="link-btn" id="ghw-x">Cancel</button></div>' : '')+
           '</div>';
       }).join(""); }
@@ -14398,14 +14406,25 @@ var Store = (function(){
     on("[data-ptry]", "click", function(){ var id = this.dataset.ptry; S.game = { kind:"play", id:id, level: S.pLv[id] || Object.keys(TMPlay.levels(id))[0] }; go("game"); });
     on("[data-phw]", "click", function(){ var id = this.dataset.phw; S.pHw = S.pHw === id ? null : id; tabGames(body); });
     var x = $("#ghw-x"); if(x) x.onclick = function(){ S.pHw = null; tabGames(body); };
+    var ga = $("#ghw-all");
+    if(ga){
+      var gcount = function(){ var n = $$(".ghw-s").filter(function(c){ return c.checked; }).length; $("#ghw-n").textContent = ga.checked ? "Everyone gets it, new students too." : n ? n + " student" + (n === 1 ? "" : "s") + " selected" : "Pick one or more students."; };
+      ga.onchange = function(){ $$(".ghw-s").forEach(function(c){ c.checked = false; c.disabled = ga.checked; }); gcount(); };
+      $$(".ghw-s").forEach(function(c){ c.onchange = gcount; });
+    }
     var go2 = $("#ghw-go");
     if(go2) go2.onclick = async function(){
-      var id = S.pHw, lv = S.pLv[id] || Object.keys(TMPlay.levels(id))[0], sid = $("#ghw-st").value, due = $("#ghw-due").value, btn = this; btn.disabled = true;
+      var id = S.pHw, lv = S.pLv[id] || Object.keys(TMPlay.levels(id))[0], due = $("#ghw-due").value, btn = this;
+      var ids = $("#ghw-all").checked ? ["all"] : $$(".ghw-s").filter(function(c){ return c.checked; }).map(function(c){ return c.value; });
+      if(!ids.length){ toast("Pick at least one student."); return; }
+      btn.disabled = true;
       try {
-        var created = await Store.saveAssignment({ studentId:sid, skills:[], games:[{ id:id, level:lv }], target:0, due:due });
-        Store.queueNotice({ sid: created.studentId, kind: "new_homework", refId: created.id, createdAt: Date.now(),
-          text: gameHwText(created.games) + (created.due ? "\n📅 " + dueInfo(created.due).text : "") }).catch(function(){});
-        var who = sid === "all" ? "all students" : ((studs.filter(function(st){ return st.id === sid; })[0] || {}).name || "the student");
+        for(var i = 0; i < ids.length; i++){
+          var created = await Store.saveAssignment({ studentId:ids[i], skills:[], games:[{ id:id, level:lv }], target:0, due:due });
+          Store.queueNotice({ sid: created.studentId, kind: "new_homework", refId: created.id, createdAt: Date.now(),
+            text: gameHwText(created.games) + (created.due ? "\n📅 " + dueInfo(created.due).text : "") }).catch(function(){});
+        }
+        var who = ids[0] === "all" ? "all students" : ids.length > 1 ? ids.length + " students" : ((studs.filter(function(st){ return st.id === ids[0]; })[0] || {}).name || "the student");
         S.pHw = null; S.ghwOpen = true; toast("Game given to " + who + "."); tabGames(body);
       } catch(e){ btn.disabled = false; toast("Could not save. Please try again."); }
     };
@@ -14529,7 +14548,7 @@ var Store = (function(){
   function setCount(el, n){ if(!el) return; el.textContent = n > 99 ? "99+" : n; el.style.display = n ? "" : "none"; }
   function bubbleHTML(m, mine){
     var ref = m.ref ? '<div class="m-ref"><span>📌 '+esc(m.ref.title || "Question")+'</span>'+esc(m.ref.q || "")+(m.ref.given ? '<em>My answer: '+esc(m.ref.given)+'</em>' : "")+'</div>' : "";
-    var txt = m.text ? '<div class="m-text">'+esc(m.text).replace(/\n/g, "<br>")+'</div>' : "";
+    var txt = m.text ? '<div class="m-text">'+linkify(esc(m.text)).replace(/\n/g, "<br>")+'</div>' : "";
     return '<div class="msg '+(mine ? "me" : "them")+'"><div class="bubble">'+ref+txt+'<span class="m-time">'+fmtClock(m.at)+'</span></div></div>';
   }
   function threadHTML(list, me, emptyText){
@@ -14662,7 +14681,7 @@ var Store = (function(){
     if(owner) Store.listBookings().then(function(l){ var n = l.filter(function(r){ return r.status === "new"; }).length; setCount(document.getElementById("tbk-count"), n); heroCount("th-bk", n); }).catch(function(){});
     if(owner) Store.listReviews(true).then(function(l){ var n = l.filter(function(r){ return !r.approved; }).length; setCount(document.getElementById("trv-count"), n); heroCount("th-rv", n); }).catch(function(){});
     setCount(document.getElementById("tmsg-count"), Object.keys(S.chats || {}).reduce(function(s, k){ return s + ((S.chats[k] || {}).unreadTeacher || 0); }, 0));
-    on("[data-tab]", "click", function(){ S.tTab = this.dataset.tab; S.tStudent = null; S.draft = null; S.creds = null; S.qDraft = null; S.qView = null; S.pDraft = null; render(); });
+    on("[data-tab]", "click", function(){ S.tTab = this.dataset.tab; S.hwHide = false; S.tStudent = null; S.draft = null; S.creds = null; S.qDraft = null; S.qView = null; S.pDraft = null; render(); });
     var body = $("#tab-body");
     if(S.tTab === "students") return S.tStudent ? tabStudentDetail(body) : tabStudents(body);
     if(S.tTab === "teachers") return owner ? tabTeachers(body) : null;
@@ -14860,7 +14879,7 @@ var Store = (function(){
 
     var h = '<button class="link" id="d-back">← All students</button>'+
       (S.creds ? credsCard(S.creds) : "")+
-      '<div class="detail-head"><span class="ini big" style="--h:'+warmHue(st.name)+'">'+initials(st.name)+'</span><div class="dh-info"><h2>'+esc(st.name)+'</h2><div class="muted" style="margin-top:2px;">Login: <code>'+esc(st.login || "")+'</code></div><div style="display:flex;align-items:center;gap:8px;margin-top:6px;"><label for="d-grade" style="margin:0;">Grade</label>'+
+      '<div class="detail-head"><span class="ini big" style="--h:'+warmHue(st.name)+'">'+initials(st.name)+'</span><div class="dh-info"><div class="dh-name" id="d-namebox"><h2>'+esc(st.name)+'</h2><button class="btn ghost sm" id="d-rename" title="Edit name">✏️ Edit name</button></div><div class="muted" style="margin-top:2px;">Login: <code>'+esc(st.login || "")+'</code></div><div style="display:flex;align-items:center;gap:8px;margin-top:6px;"><label for="d-grade" style="margin:0;">Grade</label>'+
       '<select id="d-grade" style="width:auto;padding:6px 10px;">'+(st.grade ? "" : '<option value="" selected>Not set</option>')+gradeOptions(st.grade)+'</select>'+
       (Store.isOwner() && (S.teachers || []).length ? '<label for="d-teacher" style="margin:0 0 0 10px;">Teacher</label><select id="d-teacher" style="width:auto;padding:6px 10px;"><option value="">Me</option>'+S.teachers.map(function(t){ return '<option value="'+t.id+'"'+(st.teacherId === t.id ? " selected" : "")+'>'+esc(t.name)+'</option>'; }).join("")+'</select>' : "")+'</div></div>'+
       '<div class="gr-open"><b>Grades this student can practice</b><small>Tap to open or close a grade. If none is chosen, the student sees only their own grade.</small><div class="chips" id="d-grades">'+
@@ -14976,6 +14995,22 @@ var Store = (function(){
       var pw = makePassword();
       await Store.updateStudent(st.id, { password: pw });
       S.creds = { name: st.name, login: st.login, password: pw }; render();
+    };
+    $("#d-rename").onclick = function(){
+      var box = $("#d-namebox");
+      box.innerHTML = '<input id="d-name" type="text" maxlength="60" value="'+esc(st.name)+'" aria-label="Student name"><button class="btn gold sm" id="d-name-save">Save</button><button class="link" id="d-name-x">Cancel</button>';
+      var inp = $("#d-name"); inp.focus(); inp.select();
+      $("#d-name-x").onclick = function(){ render(); };
+      var save = async function(){
+        var v = inp.value.replace(/\s+/g, " ").trim();
+        if(!v){ toast("Type a name first."); return; }
+        if(v === st.name){ render(); return; }
+        $("#d-name-save").disabled = true;
+        try{ await Store.updateStudent(st.id, { name: v }); toast("Saved: " + v); render(); }
+        catch(e){ $("#d-name-save").disabled = false; toast("Couldn't save the name. Try again."); }
+      };
+      $("#d-name-save").onclick = save;
+      inp.addEventListener("keydown", function(e){ if(e.key === "Enter"){ e.preventDefault(); save(); } if(e.key === "Escape") render(); });
     };
     armConfirm($("#d-del"), async function(){ await Store.deleteStudent(st.id); S.tStudent = null; toast("Deleted " + st.name + "."); render(); });
   }
@@ -15292,6 +15327,7 @@ var Store = (function(){
 
     var h = '<p class="muted" style="margin:0 0 12px;">Point at a skill to see a sample question. Click it to try it the way your students see it. Tick the box next to a skill to give it as homework.</p>' + gradeChips(S.tGrade, "data-tgrade") + (S.tGrade === "SAT" ? '<div class="card rv-strip sat-strip"><img class="sat-strip-pi" src="/img/pi-trophy.webp" alt=""><div><b>SAT Math practice test</b><small>Two adaptive modules of '+SAT_N+' questions, '+SAT_MIN+' minutes each, with an estimated 200 to 800 score. To let a student take it, open “SAT” in the student\'s grades. Their scores show on their page.</small></div><button class="btn gold" data-sattry>Try the test ▶</button></div>' : "") +
       '<div class="card rv-strip"><span class="dc-ico">🖨</span><div><b>Worksheets for '+esc(gradeName(S.tGrade))+'</b><small>Press 🖨 next to a topic, or print a mixed review of the whole grade. In the print window choose “Save as PDF” to keep a file.</small></div>'+
+      '<label class="ws-n-l">Answers <select id="ws-mode"><option value="typed"'+(S.wsMode !== "mc" ? " selected" : "")+'>Write-in</option><option value="mc"'+(S.wsMode === "mc" ? " selected" : "")+'>Multiple choice</option></select></label>'+
       '<label class="ws-n-l">Questions <select id="ws-n"><option'+(S.wsCount === 8 ? " selected" : "")+'>8</option><option'+(S.wsCount === 12 ? " selected" : "")+'>12</option><option'+(S.wsCount === 20 ? " selected" : "")+'>20</option></select></label>'+
       '<button class="btn gold" data-ws="">🖨 Whole-grade review</button></div>';
     h += '<div class="sk-cols sk-pickable">';
@@ -15305,7 +15341,8 @@ var Store = (function(){
         sets.map(function(t){ return '<label class="sk-pick sk-set"><input type="checkbox" data-sk="c:'+t.id+'"'+(ad.skills.indexOf("c:"+t.id) >= 0 ? " checked" : "")+' aria-label="Give as homework"><span>'+esc(t.title)+'</span></label>'; }).join("")+'</div></section>';
     }
     h += '</div>';
-    h += '<div class="hw-bar card" id="hw-bar"><div class="hw-count"><b id="a-count">'+countText()+'</b><span class="hw-acts" id="a-acts"'+(ad.skills.length ? "" : " hidden")+'><button class="link-btn" id="a-ws">🖨 Worksheet</button><button class="link-btn" id="a-quiz">📝 Make a quiz</button><button class="link-btn" id="a-live">▶ Play now</button><button class="link-btn" id="a-clear">Clear</button></span></div>'+
+    h += '<button class="btn gold sm hw-show" id="hw-show"'+(S.hwHide ? "" : " hidden")+'>📌 Homework bar</button>';
+    h += '<div class="hw-bar card" id="hw-bar"'+(S.hwHide ? " hidden" : "")+'><div class="hw-corner"><button class="btn ghost sm" id="a-cancel"'+(ad.skills.length ? "" : " hidden")+'>✕ Cancel</button><button class="hw-x" id="hw-hide" title="Hide this bar" aria-label="Hide this bar">×</button></div><div class="hw-count"><b id="a-count">'+countText()+'</b><span class="hw-acts" id="a-acts"'+(ad.skills.length ? "" : " hidden")+'><button class="link-btn" id="a-ws">🖨 Worksheet</button><button class="link-btn" id="a-quiz">📝 Make a quiz</button><button class="link-btn" id="a-live">▶ Play now</button><button class="link-btn" id="a-clear">Clear</button></span></div>'+
       '<label>Student<select id="a-st"><option value="all">'+allLabel()+'</option>'+studs.map(function(s){ return '<option value="'+s.id+'"'+(ad.studentId === s.id ? " selected" : "")+'>'+esc(s.name)+'</option>'; }).join("")+'</select></label>'+
       '<label>Target SmartScore<select id="a-target">'+[70,80,90,100].map(function(t){ return '<option'+(ad.target === t ? " selected" : "")+'>'+t+'</option>'; }).join("")+'</select></label>'+
       '<label>Due date<input id="a-due" type="date" value="'+esc(ad.due)+'"></label>'+
@@ -15326,6 +15363,7 @@ var Store = (function(){
       $("#a-acts").hidden = !ad.skills.length; $("#a-create").disabled = !ad.skills.length;
       $$(".sk-all").forEach(function(c){ var ks = c.dataset.cat.split(","), n = ks.filter(function(k){ return ad.skills.indexOf(k) >= 0; }).length; c.checked = n === ks.length; c.indeterminate = n > 0 && n < ks.length; });
       $("#hw-bar").classList.toggle("has", ad.skills.length > 0);
+      $("#a-cancel").hidden = !ad.skills.length;
     }
     sync();
     on("[data-sk]", "change", function(){
@@ -15334,6 +15372,9 @@ var Store = (function(){
       if(this.parentNode.classList) this.parentNode.classList.toggle("on", this.checked);
       sync();
     });
+    $("#a-cancel").onclick = function(){ $("#a-clear").click(); toast("Selection cleared."); };
+    $("#hw-hide").onclick = function(){ S.hwHide = true; $("#hw-bar").hidden = true; $("#hw-show").hidden = false; };
+    $("#hw-show").onclick = function(){ S.hwHide = false; $("#hw-bar").hidden = false; $("#hw-show").hidden = true; };
     $("#a-clear").onclick = function(){ ad.skills = []; $$("[data-sk]").forEach(function(c){ c.checked = false; if(c.parentNode.classList) c.parentNode.classList.remove("on"); }); sync(); };
     // tick a whole section at once
     on(".sk-all", "change", function(){
@@ -15390,6 +15431,7 @@ var Store = (function(){
       } catch(e){ btn.disabled = false; toast("Could not save. Please try again."); }
     };
     $("#ws-n").onchange = function(){ S.wsCount = +this.value; };
+    $("#ws-mode").onchange = function(){ S.wsMode = this.value; };
     on("[data-ws]", "click", function(e){
       e.stopPropagation(); var tk = this.dataset.ws, tps = gradeTopics(S.tGrade);
       if(tk){ var t = tps.filter(function(x){ return x.key === tk; })[0]; if(t) openWorksheet(t.topic, gradeName(S.tGrade) + ", " + t.letter + ". " + t.cat, t.skills, S.wsCount); }
@@ -15416,7 +15458,7 @@ var Store = (function(){
   /* quiz questions made by the question generator: frozen copies of a practice question */
   function genQuizQ(key){
     for(var t = 0; t < 4; t++){
-      var q = null; try{ q = TM.generate(key); }catch(e){}
+      var q = null; try{ q = toMC(TM.generate(key)); }catch(e){}
       if(!q) continue;
       var g = { id:Store.uid("q"), type:"gen", key:key, q:q.q, vis:q.vis || "", a:q.a, show:q.show, pre:q.pre || "", unit:q.unit || "", prompt:textOf(q.q) };
       if(q.ex && String(q.ex).length < 4000) g.ex = q.ex;
@@ -15428,6 +15470,61 @@ var Store = (function(){
     var list = [], out = [];
     while(list.length < count && keys.length){ shuffled(keys).forEach(function(k){ if(list.length < count) list.push(k); }); }
     list.forEach(function(k){ var g = genQuizQ(k); if(g) out.push(g); });
+    return out;
+  }
+  /* Quizzes and review tests are all multiple choice: a typed-answer question gets the right
+     answer plus three believable wrong ones (off by one or ten, place value slips, flipped fractions…). */
+  function toMC(q){
+    if(!q || !q.a || q.a.kind === "mcq") return q;
+    if(["num","text","frac","set","rem"].indexOf(q.a.kind) < 0) return q;
+    var right = textOf(q.show);
+    if(!right || right.length > 60) return q;
+    var nums = [], re = /-?\d[\d,]*(?:\.\d+)?|−\d[\d,]*(?:\.\d+)?/g, m;
+    while((m = re.exec(right))) nums.push({ s:m[0], i:m.index });
+    if(!nums.length) return q;
+    var isTime = /\d+:\d\d/.test(right);
+    function fmt(v, like){
+      var neg = v < 0, a = Math.abs(v), dec = (like.split(".")[1] || "").length;
+      var s = dec ? a.toFixed(dec) : String(Math.round(a));
+      if(/,/.test(like) || (a >= 10000 && !isTime)){ var p = s.split("."); p[0] = p[0].replace(/\B(?=(\d{3})+(?!\d))/g, ","); s = p.join("."); }
+      if(isTime && /^0\d$/.test(like.replace(/^[-−]/, ""))) s = (a < 10 ? "0" : "") + s;
+      return (neg ? (like.indexOf("−") >= 0 ? "−" : "-") : "") + s;
+    }
+    function variants(tok){
+      var v = parseFloat(tok.replace(/,/g, "").replace("−", "-")), dec = (tok.split(".")[1] || "").length, near = [], far = [];
+      if(isNaN(v)) return [near, far];
+      var step = dec ? Math.pow(10, -dec) : 1, a = Math.abs(v);
+      var z = 0; if(!dec && a >= 100){ var t = a; while(t % 10 === 0 && t > 0){ z++; t /= 10; } }
+      function put(list, x){
+        if(!dec && Math.round(x) !== x) return;
+        if(v >= 0 && x < 0 && !/[-−]/.test(right)) return;
+        if(isTime && x > 59 && tok.length === 2) return;
+        list.push(fmt(+x.toFixed(6), tok));
+      }
+      if(z >= 2){ var p = Math.pow(10, z); [v*10, v/10, v+p, v-p].forEach(function(x){ put(near, x); }); [v*100, v/100, v+p/10].forEach(function(x){ put(far, x); }); }
+      else {
+        [v+step, v-step, v+2*step, v-2*step].forEach(function(x){ put(near, x); });
+        [v+10*step, v-10*step, a >= 10 ? v*10 : v+3*step, a >= 10 ? v/10 : v+5*step, -v].forEach(function(x){ put(far, x); });
+      }
+      var d = tok.replace(/[^\d]/g, ""); if(d.length === 2 && d[0] !== d[1] && !dec) near.push(fmt(+(d[1] + d[0]), tok));
+      return [near, far];
+    }
+    var nearP = [], farP = [];
+    nums.forEach(function(n){ var vv = variants(n.s); vv[0].forEach(function(w){ if(w !== n.s) nearP.push(right.slice(0, n.i) + w + right.slice(n.i + n.s.length)); }); vv[1].forEach(function(w){ if(w !== n.s) farP.push(right.slice(0, n.i) + w + right.slice(n.i + n.s.length)); }); });
+    var fr = right.match(/^(\d+)\/(\d+)$/); if(fr && fr[1] !== fr[2]) nearP.unshift(fr[2] + "/" + fr[1]);
+    var pool = shuffled(nearP).slice(0, 2).concat(shuffled(farP), shuffled(nearP).slice(2));
+    var wrong = [], seen = {}; seen[right] = 1;
+    for(var i = 0; i < pool.length && wrong.length < 3; i++){
+      var c = pool[i]; if(seen[c]) continue; seen[c] = 1;
+      var ok = false; try{ ok = TM.check(q.a, c).st === "ok"; }catch(e){}
+      if(!ok) wrong.push(c);
+    }
+    if(wrong.length < 3) return q;
+    function lab(s){ return esc((q.pre && right.indexOf(q.pre) !== 0 ? q.pre + " " : "") + s + (q.unit && s.indexOf(q.unit) < 0 ? " " + q.unit : "")); }
+    var opts = shuffled([right].concat(wrong));
+    var out = Object.assign({}, q);
+    out.a = { kind:"mcq", options: opts.map(lab), correct: opts.indexOf(right) };
+    out.pre = ""; out.unit = ""; out.hint = "";
     return out;
   }
   function textOf(html){ var d = document.createElement("div"); d.innerHTML = String(html || ""); return (d.textContent || "").replace(/\s+/g, " ").trim(); }
@@ -17431,6 +17528,36 @@ html:root:not(#x) body .sat-col i{display:block;width:100%;border-radius:8px 8px
 html:root:not(#x) body .sat-col span{font-weight:800;font-size:13px;}
 html:root:not(#x) body .sat-col small{font-size:11px;color:var(--ink-soft);}
 @media (max-width:640px){html:root:not(#x) body .sat-tools{margin-left:0;} html:root:not(#x) body .sat-ref-g{grid-template-columns:1fr;} html:root:not(#x) body .sat-score{font-size:52px;}}
+
+html:root:not(#x) body .dh-name{display:flex;align-items:center;gap:10px;flex-wrap:wrap;}
+html:root:not(#x) body .dh-name #d-name{width:min(320px,60vw);font-size:20px;font-weight:800;padding:6px 10px;}
+
+html:root:not(#x) body .hw-bar[hidden]{display:none !important;}
+html:root:not(#x) body .hw-corner{position:absolute;top:-17px;right:14px;display:flex;align-items:center;gap:8px;}
+html:root:not(#x) body .hw-corner #a-cancel{background:var(--card);box-shadow:0 4px 12px rgba(20,30,70,.15);}
+html:root:not(#x) body .hw-corner #a-cancel{border-color:#e0533f;color:#c43f32;font-weight:800;}
+html:root:not(#x) body .hw-x{width:30px;height:30px;border-radius:50%;border:1px solid var(--line);background:var(--card);font-size:20px;line-height:1;cursor:pointer;color:var(--ink-soft);}
+html:root:not(#x) body .hw-x:hover{background:var(--sky-bg);}
+html:root:not(#x) body .hw-show{position:sticky;bottom:14px;z-index:30;float:right;margin:10px 0;box-shadow:0 8px 20px rgba(20,30,70,.18);}
+html:root:not(#x) body .hw-show[hidden]{display:none !important;}
+html:root:not(#x) body .hw-bar{margin-top:30px;}
+
+html:root:not(#x) body .m-text a.m-link{color:inherit;text-decoration:underline;text-underline-offset:2px;word-break:break-all;font-weight:700;}
+
+html:root:not(#x) body .ghw-who{display:flex;flex-direction:column;gap:6px;width:100%;}
+html:root:not(#x) body .ghw-who b{font-size:13px;}
+html:root:not(#x) body .ghw-form .ghw-who label{display:flex !important;flex-direction:row !important;align-items:center;justify-content:flex-start;gap:8px;font-weight:700;font-size:14px;margin:0;cursor:pointer;text-align:left;}
+html:root:not(#x) body .ghw-who input[type=checkbox]{width:18px !important;height:18px;margin:0;flex:0 0 auto;}
+html:root:not(#x) body .ghw-studs{display:grid;grid-template-columns:1fr 1fr;gap:4px 12px;max-height:180px;overflow:auto;padding:8px 10px;border:1px solid var(--line);border-radius:12px;background:var(--card);}
+html:root:not(#x) body .ghw-studs label{font-weight:600;font-size:13.5px;}
+html:root:not(#x) body .ghw-who small{color:var(--ink-soft);font-size:12px;}
+
+/* games: four per row on wide screens */
+html:root:not(#x) body .game-grid{grid-template-columns:repeat(4,minmax(0,1fr));gap:14px;}
+@media (max-width:1280px){html:root:not(#x) body .game-grid{grid-template-columns:repeat(3,minmax(0,1fr));}}
+@media (max-width:980px){html:root:not(#x) body .game-grid{grid-template-columns:repeat(2,minmax(0,1fr));}}
+@media (max-width:560px){html:root:not(#x) body .game-grid{grid-template-columns:1fr;}}
+html:root:not(#x) body .game-grid .ghw-studs{grid-template-columns:1fr;}
 </style>
 <script id="skprev-js">
 (function(){
