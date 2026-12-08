@@ -1647,7 +1647,7 @@
   .sg-tz{font-weight:700;color:var(--ink);background:var(--sky-bg);border-radius:999px;padding:3px 10px;}
   .sg-wrap{overflow-x:auto;border:1px solid var(--line);border-radius:10px;}
   .sg-wrap + .sg-wrap{margin-top:10px;}
-  table.sg{border-collapse:separate;border-spacing:0;table-layout:fixed;font-size:12px;}
+  table.sg{border-collapse:separate;border-spacing:0;width:100%;table-layout:auto;font-size:12px;}
   .sg th,.sg td{border-right:1px solid var(--line);border-bottom:1px solid var(--line);padding:0;text-align:center;}
   .sg tr:last-child td,.sg tr:last-child th{border-bottom:0;}
   .sg thead th{background:var(--sky-bg);font-weight:800;color:var(--ink);padding:4px 0;min-width:44px;white-space:nowrap;line-height:1.05;font-size:12px;}
@@ -1674,13 +1674,10 @@
   @media print{ body.printing-sch .sg-colors{display:none !important;} }
   .sg td.sg-free:hover,.sg td.sg-free:focus-visible{background:var(--sky-bg);color:var(--brand);font-weight:800;font-size:16px;}
   .sg td.sg-busy{padding:2px;vertical-align:middle;}
-  .sg td.sg-busy .sg-it{background:color-mix(in srgb,var(--c) 30%,#fff);border-left:4px solid var(--c);min-height:34px;}
-  .sg-more{font-size:10px;font-weight:800;color:var(--bad);}
-  .sg td.clash .sg-it{box-shadow:inset 0 0 0 2px var(--bad);}
   .sg-it{position:relative;display:flex;flex-direction:column;justify-content:center;min-height:34px;padding:3px 15px 3px 6px;border-radius:6px;text-align:left;background:color-mix(in srgb,var(--c) 30%,#fff);border-left:4px solid var(--c);-webkit-print-color-adjust:exact;print-color-adjust:exact;}
   .sg-it + .sg-it{margin-top:2px;}
   [data-theme="dark"] .sg-it{background:color-mix(in srgb,var(--c) 40%,#1b2233);}
-  .sg-it .sch-n{font-weight:800;font-size:12.5px;line-height:1.15;white-space:normal;word-break:keep-all;overflow-wrap:normal;}
+  .sg-it .sch-n{font-weight:800;font-size:12.5px;line-height:1.15;white-space:normal;overflow-wrap:normal;word-break:keep-all;}
   .sg-it small{font-size:10px;font-weight:600;color:var(--ink-soft);white-space:nowrap;}
   .sg-it .sch-x{top:1px;right:1px;width:14px;height:14px;line-height:14px;font-size:12px;}
   .sg td.clash .sg-it{border-left-color:var(--bad);}
@@ -15634,25 +15631,29 @@ var Store = (function(){
     var fl = function(m){ return Math.floor(m / 30) * 30; }, LO = 8 * 60, HI = 22 * 60, MID = 14 * 60;
     all.forEach(function(x){ LO = Math.min(LO, fl(slotMin(x.s))); HI = Math.max(HI, Math.ceil((slotMin(x.s) + (x.s.m || 60)) / 30) * 30); });
     var hmS = function(m){ var h = Math.floor(m / 60) % 24, mm = m % 60; return (h % 12 || 12) + ":" + (mm < 10 ? "0" : "") + mm; };
-    var colW = Math.min(180, Math.max(60, Math.ceil(Math.max.apply(null, [0].concat(all.map(function(x){ return Math.max.apply(null, String(x.st.name).trim().split(/\s+/).map(function(w){ return w.length; })); }))) * 7.6) + 24));
     function sgTable(lo, hi, title){
       var slots = []; for(var t = lo; t < hi; t += 30) slots.push(t); var N = slots.length;
-      var head = '<tr><th class="sg-day sg-corner">'+title+'</th>'+slots.map(function(tm){ return '<th class="'+(tm % 60 ? "half" : "")+'" style="width:'+colW+'px">'+hmS(tm)+(tm % 60 ? "" : '<small>'+(tm < 720 ? "AM" : "PM")+'</small>')+'</th>'; }).join("")+'</tr>';
+      var head = '<tr><th class="sg-day sg-corner">'+title+'</th>'+slots.map(function(tm){ return '<th class="'+(tm % 60 ? "half" : "")+'">'+hmS(tm)+(tm % 60 ? "" : '<small>'+(tm < 720 ? "AM" : "PM")+'</small>')+'</th>'; }).join("")+'</tr>';
       var body = WD3.map(function(d, k){
         var day = k + 1, mine = all.filter(function(x){ return +x.s.d === day; }), r = '<tr class="'+(day === today ? "today" : "")+(day >= 6 ? " wkend" : "")+'" style="--dc:'+dayCol[k]+'"><th class="sg-day">'+WD3[k]+(day === today ? '<small>today</small>' : "")+'</th>', i = 0;
-        /* one cell = one half hour = one student, like the Excel sheet */
-        for(i = 0; i < N; i++){
-          var t0 = slots[i], here = mine.filter(function(x){ var a = slotMin(x.s); return a < t0 + 30 && a + (x.s.m || 60) > t0; });
-          if(!here.length){ r += '<td class="sg-free'+(t0 % 60 ? "" : " hr")+'" tabindex="0" data-scnew="'+day+'|'+t0+'" title="'+WDF[k]+' '+hm12(t0)+': add a lesson"><span>+</span></td>'; continue; }
-          var x = here[0], a = slotMin(x.s), first = fl(a) === t0 || i === 0, live = day === today && nowMin >= t0 && nowMin < t0 + 30;
-          r += '<td class="sg-busy'+(t0 % 60 ? "" : " hr")+(here.length > 1 ? " clash" : "")+(live ? " live" : "")+'" style="--c:'+stColor(x.st)+'" title="'+esc(here.map(function(y){ var b = slotMin(y.s); return y.st.name + ", " + hm12(b) + " – " + hm12(b + (y.s.m || 60)); }).join("\n"))+'">'+
-            '<div class="sg-it"><button class="sch-n" data-scopen="'+x.st.id+'">'+esc(x.st.name)+'</button>'+
-            (here.length > 1 ? '<span class="sg-more" title="Overlaps another lesson">⚠ +'+(here.length - 1)+'</span>' : "")+
-            (first ? '<button class="sch-x" data-scdel="'+x.st.id+':'+x.i+'" title="Remove this lesson" aria-label="Remove '+esc(x.st.name)+' '+WD3[k]+' '+hm12(a)+'">×</button>' : "")+'</div></td>';
+        var colOf = function(x){ return slots.indexOf(fl(slotMin(x.s))); }, lastOf = function(x){ return slots.indexOf(fl(Math.min(slotMin(x.s) + (x.s.m || 60), hi) - 1)); };
+        while(i < N){
+          var here = mine.filter(function(x){ return colOf(x) === i; });
+          if(!here.length){ r += '<td class="sg-free'+(slots[i] % 60 ? "" : " hr")+'" tabindex="0" data-scnew="'+day+'|'+slots[i]+'" title="'+WDF[k]+' '+hm12(slots[i])+': add a lesson"><span>+</span></td>'; i++; continue; }
+          var end = i, grow = true;
+          while(grow){ grow = false; here.forEach(function(x){ var e = lastOf(x); if(e > end){ end = e; grow = true; } });
+            mine.forEach(function(x){ var c2 = colOf(x); if(c2 > i && c2 <= end && here.indexOf(x) < 0){ here.push(x); grow = true; } }); }
+          end = Math.min(end, N - 1);
+          var live = day === today && here.some(function(x){ var a = slotMin(x.s); return nowMin >= a && nowMin < a + (x.s.m || 60); });
+          r += '<td class="sg-busy'+(slots[i] % 60 ? "" : " hr")+(here.length > 1 && here.some(function(x){ return bad[x.j]; }) ? " clash" : "")+(live ? " live" : "")+'" colspan="'+(end - i + 1)+'">'+here.map(function(x){ var a = slotMin(x.s), first = String(x.st.name).trim().split(/\s+/)[0];
+            return '<div class="sg-it" style="--c:'+stColor(x.st)+'" title="'+esc(x.st.name)+', '+hm12(a)+' – '+hm12(a + (x.s.m || 60))+'"><button class="sch-n" data-scopen="'+x.st.id+'">'+esc(x.st.name)+(bad[x.j] ? ' ⚠' : "")+'</button>'+
+              ((x.s.m || 60) > 30 ? '<small>'+hmS(a)+'–'+hmS(a + (x.s.m || 60))+'</small>' : "")+
+              '<button class="sch-x" data-scdel="'+x.st.id+':'+x.i+'" title="Remove this lesson" aria-label="Remove '+esc(x.st.name)+' '+WD3[k]+' '+hm12(a)+'">×</button></div>'; }).join("")+'</td>';
+          i = end + 1;
         }
         return r + '</tr>';
       }).join("");
-      return '<div class="sg-wrap"><table class="sg" style="width:max(100%, '+(66 + slots.length * colW)+'px)" aria-label="'+title+' lessons"><thead>'+head+'</thead><tbody>'+body+'</tbody></table></div>';
+      return '<div class="sg-wrap"><table class="sg" aria-label="'+title+' lessons"><thead>'+head+'</thead><tbody>'+body+'</tbody></table></div>';
     }
     var gridHTML = '<div class="card sg-card"><div class="sg-top"><span class="muted">Tap an empty cell to add a lesson. Tap a name to open the student, × to remove.</span><span class="sg-tz">🕒 New York time, now <b>'+hm12(nowMin)+'</b></span></div>'+
       sgTable(LO, MID, "Morning")+sgTable(MID, HI, "Afternoon")+
