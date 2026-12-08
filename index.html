@@ -1623,6 +1623,25 @@
 
   /* weekly schedule */
 
+  .tp-card{padding:12px;margin-bottom:14px;}
+  .tp-top{display:flex;align-items:baseline;gap:10px;flex-wrap:wrap;margin-bottom:8px;font-size:13px;}
+  .tp-top h3{font-size:16px;margin:0;}
+  table.tp{border-collapse:separate;border-spacing:0;font-size:12.5px;min-width:100%;}
+  .tp th,.tp td{border-right:1px solid var(--line);border-bottom:1px solid var(--line);padding:5px 7px;text-align:left;vertical-align:top;}
+  .tp tr:last-child td,.tp tr:last-child th{border-bottom:0;}
+  .tp thead th{background:var(--sky-bg);font-weight:800;color:var(--ink);white-space:nowrap;}
+  .tp thead th small{display:block;font-size:10.5px;font-weight:600;color:var(--ink-soft);}
+  .tp thead th.tp-today{background:color-mix(in srgb,var(--brand) 18%,var(--sky-bg));}
+  .tp th.tp-name{position:sticky;left:0;z-index:1;background:var(--card-strong);min-width:150px;vertical-align:middle;}
+  .tp td.tp-c{min-width:96px;max-width:170px;cursor:pointer;color:var(--ink);line-height:1.25;}
+  .tp td.tp-c:hover,.tp td.tp-c:focus-visible{background:var(--sky-bg);}
+  .tp td.has{background:color-mix(in srgb,var(--leaf) 9%,transparent);font-weight:600;}
+  .tp td.plan .tp-plus{color:var(--ink-soft);opacity:.55;font-weight:800;}
+  .tp-abs{color:var(--bad);font-weight:700;}
+  .tp-ok{color:var(--leaf);font-weight:800;}
+  .tp td input{width:100% !important;min-width:120px;height:30px;padding:2px 6px !important;margin:0;font-size:12.5px;}
+  @media print{ body.printing-sch .tp-card{display:none !important;} }
+
   .sg-card{padding:12px;margin-bottom:14px;}
   .sg-top{display:flex;justify-content:space-between;align-items:center;gap:10px;flex-wrap:wrap;margin-bottom:8px;font-size:13px;}
   .sg-tz{font-weight:700;color:var(--ink);background:var(--sky-bg);border-radius:999px;padding:3px 10px;}
@@ -15598,6 +15617,7 @@ var Store = (function(){
     var studs = (await Store.listStudents()).sort(function(a, b){ return a.name.localeCompare(b.name); });
     if(!studs.length){ el.innerHTML = '<div class="card empty"><img class="pi-empty" src="/img/pi-read.webp" alt="" loading="lazy"><h3 style="font-size:18px;">No students yet</h3><p class="muted">Add a student first, then set their lesson times here.</p></div>'; return; }
     var todayHTML = await todayPanelHTML(studs);
+    var topicsBox = await topicsHTML(studs);
     var prefs = await Store.getPrefs(), dayCol = DAY_DEF.map(function(c, k){ var v = (prefs.dayColors || [])[k]; return /^#[0-9a-f]{6}$/i.test(v || "") ? v : c; });
     var tz = SCH_TZ, nyNow = nowIn(tz), today = nyNow.wd, nowMin = nyNow.min;
     var all = []; studs.forEach(function(st){ (st.schedule || []).forEach(function(s, i){ all.push({ st:st, s:s, i:i }); }); });
@@ -15642,13 +15662,14 @@ var Store = (function(){
         '<div class="sgc-row"><b>Students</b>'+studs.map(function(st){ return '<label class="sgc"><input type="color" data-stcol="'+st.id+'" value="'+stColor(st)+'"><span>'+esc(st.name)+'</span></label>'; }).join("")+'</div></details></div>';
     var none = studs.filter(function(s){ return !who[s.id]; });
     el.innerHTML = '<div class="section-title"><div><h2 style="font-size:20px;">Weekly schedule</h2><p class="muted" style="margin:2px 0 0;">Set each student\'s lesson times once. Students see them on their page, in their own time zone.</p></div>'+
-        '<button class="btn ghost sm" id="sc-print">🖨 Print</button></div>'+gridHTML+
+        '<button class="btn ghost sm" id="sc-print">🖨 Print</button></div>'+gridHTML+topicsBox+
       '<div class="stats pay-stats"><div class="stat"><b>'+all.length+'</b><small>lessons a week</small></div><div class="stat"><b>'+(Math.round(mins / 6) / 10)+'</b><small>hours a week</small></div><div class="stat"><b>'+Object.keys(who).length+' / '+studs.length+'</b><small>students scheduled</small></div></div>'+
       todayHTML+
       '<div class="card sch-add" id="sch-add"><h3>Add a lesson</h3>'+slotFormHTML(studs)+'<p class="muted sch-tz">All times are <b>New York time</b> (now '+hm12(nowMin)+'). Students see them in their own time.'+(other ? ' '+other+' lesson'+(other === 1 ? " was" : "s were")+' set in another time zone.' : "")+'</p></div>'+
       (none.length ? '<p class="muted sch-none">No lesson time yet: '+none.map(function(s){ return '<button class="link" data-scopen="'+s.id+'">'+esc(s.name)+'</button>'; }).join(", ")+'</p>' : "");
     bindSlotForm(null, render);
     bindTodayPanel(studs);
+    bindTopics(studs);
     var colBox = $(".sg-colors"); if(colBox) colBox.addEventListener("toggle", function(){ S.schColors = colBox.open; });
     on("[data-daycol]", "change", function(){ var k = +this.dataset.daycol; dayCol[k] = this.value; Store.savePrefs({ dayColors: dayCol }).then(render, function(){ toast("Couldn't save the colour."); }); });
     if($("#sgc-dreset")) $("#sgc-dreset").onclick = function(){ Store.savePrefs({ dayColors: DAY_DEF.slice() }).then(render); };
@@ -15766,6 +15787,51 @@ var Store = (function(){
       catch(e){ this.disabled = false; toast("Couldn't save. Try again."); }
     });
     on("[data-tdundo]", "click", async function(){ var p = this.dataset.tdundo.split("|"); this.disabled = true; await unlogLesson(p[0], nowIn(SCH_TZ).dk, p[1]).catch(function(){}); render(); });
+  }
+  /* ----- Excel "Лист2": what was taught to whom, last 30 days (New York dates), newest first ----- */
+  function dkAdd(dk, n){ var p = dk.split("-").map(Number), d = new Date(Date.UTC(p[0], p[1] - 1, p[2] + n)); return d.getUTCFullYear() + "-" + String(d.getUTCMonth() + 1).padStart(2, "0") + "-" + String(d.getUTCDate()).padStart(2, "0"); }
+  function dkWd(dk){ var p = dk.split("-").map(Number); return (new Date(Date.UTC(p[0], p[1] - 1, p[2])).getUTCDay() + 6) % 7 + 1; }
+  async function topicsHTML(studs){
+    var today = nowIn(SCH_TZ).dk, from = dkAdd(today, -29);
+    var logs = await Promise.all(studs.map(function(st){ return Store.getLessonLog(st.id).catch(function(){ return []; }); }));
+    var rows = [], dates = {};
+    studs.forEach(function(st, i){
+      var lg = logs[i].filter(function(x){ return x.date >= from && x.date <= today; }), wds = (st.schedule || []).map(function(x){ return +x.d; });
+      if(!lg.length && !wds.length) return;
+      lg.forEach(function(x){ dates[x.date] = 1; });
+      for(var k = 0; k < 30; k++){ var dk = dkAdd(today, -k); if(wds.indexOf(dkWd(dk)) >= 0) dates[dk] = 1; }
+      rows.push({ st:st, lg:lg, wds:wds });
+    });
+    if(!rows.length) return "";
+    var cols = Object.keys(dates).sort().reverse();
+    var head = '<tr><th class="tp-name">Student</th>'+cols.map(function(dk){ return '<th'+(dk === today ? ' class="tp-today"' : "")+'>'+WD3[dkWd(dk) - 1]+'<small>'+esc(fmtDay(dk))+'</small></th>'; }).join("")+'</tr>';
+    var body = rows.map(function(r){
+      return '<tr><th class="tp-name"><button class="sch-n" data-scopen="'+r.st.id+'">'+esc(r.st.name)+'</button></th>'+cols.map(function(dk){
+        var es = r.lg.filter(function(x){ return x.date === dk; }), planned = r.wds.indexOf(dkWd(dk)) >= 0;
+        var txt = es.map(function(x){ return x.s === "absent" ? '<span class="tp-abs">✗ absent</span>' : x.topic ? esc(x.topic) : '<span class="tp-ok">✓</span>'; }).join("<br>");
+        return '<td class="tp-c'+(es.length ? " has" : planned ? " plan" : "")+'" tabindex="0" data-tpcell="'+r.st.id+'|'+dk+'" title="'+esc(r.st.name)+', '+esc(fmtDay(dk))+(es.length ? "" : ": click to write the topic")+'">'+(txt || (planned ? '<span class="tp-plus">+</span>' : ""))+'</td>';
+      }).join("")+'</tr>';
+    }).join("");
+    return '<div class="card tp-card"><div class="tp-top"><h3>Topics covered, last 30 days</h3><span class="muted">Click a cell to write or change what you taught that day.</span></div>'+
+      '<div class="sg-wrap tp-wrap"><table class="tp"><thead>'+head+'</thead><tbody>'+body+'</tbody></table></div></div>';
+  }
+  function bindTopics(studs){
+    var byId = {}; studs.forEach(function(s){ byId[s.id] = s; });
+    on("[data-tpcell]", "click", async function(){
+      var td = this; if(td.querySelector("input")) return;
+      var p = td.dataset.tpcell.split("|"), st = byId[p[0]], dk = p[1];
+      var log = await Store.getLessonLog(st.id).catch(function(){ return []; }), cur = log.filter(function(x){ return x.date === dk; })[0];
+      var slot = (st.schedule || []).filter(function(x){ return +x.d === dkWd(dk); })[0];
+      td.innerHTML = '<input type="text" maxlength="80" placeholder="Topic" value="'+esc(cur ? cur.topic || "" : "")+'">';
+      var inp = td.querySelector("input"), done = false; inp.focus(); inp.select();
+      async function save(){ if(done) return; done = true; var v = inp.value.trim();
+        if(!cur && !v){ render(); return; }
+        try{ await logLesson(st, { date: dk, t: cur ? (cur.t || "") : (slot ? slot.t : ""), topic: v, s: cur ? cur.s : "done" }); toast("Saved ✓"); }catch(e){ toast("Couldn't save. Try again."); }
+        render(); }
+      inp.addEventListener("keydown", function(e){ if(e.key === "Enter"){ e.preventDefault(); save(); } if(e.key === "Escape"){ done = true; render(); } });
+      inp.addEventListener("blur", save);
+    });
+    on("[data-tpcell]", "keydown", function(e){ if(e.key === "Enter" && e.target === this) this.click(); });
   }
   /* the lesson log on a student's page in the teacher studio */
   async function lessonLogHTML(st){
