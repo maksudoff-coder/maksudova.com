@@ -122,6 +122,7 @@ async function canRead(c, path, data){
     case "billing": case "bookings": case "outbox": return c.owner;
     case "reviews": return c.owner || !!(data && data.approved);
     case "chats": case "boards": return c.self(id) || await c.mgr(id);
+    case "prefs": return (c.owner || c.teacher) && id === c.u.uid;
   }
   return false;
 }
@@ -147,6 +148,7 @@ async function canWrite(c, path, before, after){
     case "bookings": if(!before && after) return true; return c.owner;
     case "outbox": if(!before && after) return c.signed; return c.owner;
     case "chats": case "boards": return c.self(id) || await c.mgr(id);
+    case "prefs": return (c.owner || c.teacher) && id === c.u.uid && s.length === 2;
   }
   return false;
 }

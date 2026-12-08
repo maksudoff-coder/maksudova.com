@@ -1633,19 +1633,30 @@
   .sg thead th{background:var(--sky-bg);font-weight:800;color:var(--ink);padding:4px 0;min-width:44px;white-space:nowrap;line-height:1.05;font-size:12px;}
   .sg thead th small{display:block;font-size:9px;color:var(--ink-soft);}
   .sg thead th.half{font-weight:600;color:var(--ink-soft);font-size:11px;}
-  .sg th.sg-day{position:sticky;left:0;z-index:1;background:var(--card-strong);text-align:left;padding:0 8px;width:62px;font-family:var(--title-font);font-size:13px;color:var(--ink);}
+  .sg th.sg-day{position:sticky;left:0;z-index:1;background:var(--dc,var(--card-strong));-webkit-print-color-adjust:exact;print-color-adjust:exact;text-align:left;padding:0 8px;width:62px;font-family:var(--title-font);font-size:13px;color:var(--ink);}
   .sg th.sg-day small{display:block;font-family:inherit;font-size:10px;color:var(--brand);font-weight:800;}
   .sg thead th.sg-corner{background:var(--sky-bg);z-index:2;font-size:12px;}
   .sg tr.today th.sg-day{box-shadow:inset 4px 0 0 var(--brand);}
   .sg tr.wkend th.sg-day{color:var(--brand);}
   .sg td{height:40px;}
   .sg td.hr,.sg thead th:not(.half):not(.sg-corner){border-left:1px solid color-mix(in srgb,var(--ink-soft) 35%,transparent);}
-  .sg td.sg-free{cursor:pointer;color:transparent;}
+  .sg td.sg-free{cursor:pointer;color:transparent;background:color-mix(in srgb,var(--dc,transparent) 45%,transparent);-webkit-print-color-adjust:exact;print-color-adjust:exact;}
+  [data-theme="dark"] .sg td.sg-free{background:color-mix(in srgb,var(--dc,transparent) 10%,transparent);}
+  [data-theme="dark"] .sg th.sg-day{background:color-mix(in srgb,var(--dc) 18%,var(--card-strong));}
+  .sg-colors{margin-top:10px;font-size:13px;}
+  .sg-colors summary{cursor:pointer;font-weight:800;color:var(--ink);}
+  .sgc-row{display:flex;flex-wrap:wrap;align-items:center;gap:6px 10px;margin-top:8px;}
+  .sgc-row > b{min-width:70px;color:var(--ink-soft);}
+  .sgc{display:inline-flex !important;flex-direction:row !important;align-items:center;gap:5px;margin:0;padding:3px 8px 3px 3px;border:1px solid var(--line);border-radius:999px;background:var(--card-strong);cursor:pointer;font-weight:700;color:var(--ink);}
+  .sgc input[type=color]{width:24px;height:24px;padding:0;border:0;border-radius:50%;background:none;cursor:pointer;}
+  .sgc input[type=color]::-webkit-color-swatch-wrapper{padding:0;}
+  .sgc input[type=color]::-webkit-color-swatch{border:1px solid rgba(0,0,0,.15);border-radius:50%;}
+  @media print{ body.printing-sch .sg-colors{display:none !important;} }
   .sg td.sg-free:hover,.sg td.sg-free:focus-visible{background:var(--sky-bg);color:var(--brand);font-weight:800;font-size:16px;}
   .sg td.sg-busy{padding:2px;vertical-align:middle;}
-  .sg-it{position:relative;display:flex;flex-direction:column;justify-content:center;min-height:34px;padding:2px 14px 2px 6px;border-radius:6px;text-align:left;background:hsl(var(--h) 90% 87%);border-left:3px solid hsl(var(--h) 75% 50%);overflow:hidden;}
+  .sg-it{position:relative;display:flex;flex-direction:column;justify-content:center;min-height:34px;padding:2px 14px 2px 6px;border-radius:6px;text-align:left;background:color-mix(in srgb,var(--c) 30%,#fff);border-left:4px solid var(--c);overflow:hidden;-webkit-print-color-adjust:exact;print-color-adjust:exact;}
   .sg-it + .sg-it{margin-top:2px;}
-  [data-theme="dark"] .sg-it{background:hsl(var(--h) 35% 26%);}
+  [data-theme="dark"] .sg-it{background:color-mix(in srgb,var(--c) 40%,#1b2233);}
   .sg-it .sch-n{font-weight:800;font-size:12.5px;line-height:1.1;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;max-width:100%;}
   .sg-it small{font-size:10px;font-weight:600;color:var(--ink-soft);white-space:nowrap;}
   .sg-it .sch-x{top:1px;right:1px;width:14px;height:14px;line-height:14px;font-size:12px;}
@@ -11858,6 +11869,8 @@ var Store = (function(){
 
     /* --- review tests, coins and avatar (students/{sid}/meta/...) --- */
     getReviewResults: function(sid){ return meta(sid, "reviews").get().then(function(s){ return (s.exists && s.data().r) || {}; }); },
+    getPrefs: function(){ return session ? db.doc("prefs/" + session.uid).get().then(function(s){ return s.exists ? s.data() : {}; }).catch(function(){ return {}; }) : Promise.resolve({}); },
+    savePrefs: function(patch){ return db.doc("prefs/" + session.uid).set(clean(patch), { merge:true }); },
     getLessonLog: function(sid){ return meta(sid, "lessons").get().then(function(s){ return (s.exists && s.data().list) || []; }); },
     saveLessonLog: function(sid, list){ return meta(sid, "lessons").set({ list: list.map(clean) }); },
     getSatResults: function(sid){ return meta(sid, "sat").get().then(function(s){ return (s.exists && s.data().h) || []; }); },
@@ -15570,11 +15583,17 @@ var Store = (function(){
     var st = await Store.getStudent(sid), list = (st.schedule || []).slice(); list.splice(idx, 1);
     await Store.updateStudent(sid, { schedule: list }); after();
   }
+  /* colours: each student and each weekday can have its own */
+  function hslHex(h, sat, l){ sat /= 100; l /= 100; var f = function(n){ var k = (n + h / 30) % 12, c = l - sat * Math.min(l, 1 - l) * Math.max(-1, Math.min(k - 3, 9 - k, 1)); return Math.round(255 * c).toString(16).padStart(2, "0"); }; return "#" + f(0) + f(8) + f(4); }
+  var ST_PAL = ["#2F6BFF","#F08A24","#22A45D","#9B51E0","#E5484D","#0EA5B7","#D9A400","#E0569B","#5B6CFF","#7A8B12","#C2410C","#0F766E"];
+  function stColor(st){ if(/^#[0-9a-f]{6}$/i.test(st.schColor || "")) return st.schColor; var h = 0; String(st.name || "").split("").forEach(function(c){ h = (h * 31 + c.charCodeAt(0)) % 9973; }); return ST_PAL[h % ST_PAL.length]; }
+  var DAY_DEF = ["#E8F0FF","#FFF1E6","#EAF8EF","#F6EDFF","#FFF8DB","#FFE9EE","#E6F7F8"];
   /* the teacher's week, Monday to Sunday */
   async function tabSchedule(el){
     var studs = (await Store.listStudents()).sort(function(a, b){ return a.name.localeCompare(b.name); });
     if(!studs.length){ el.innerHTML = '<div class="card empty"><img class="pi-empty" src="/img/pi-read.webp" alt="" loading="lazy"><h3 style="font-size:18px;">No students yet</h3><p class="muted">Add a student first, then set their lesson times here.</p></div>'; return; }
     var todayHTML = await todayPanelHTML(studs);
+    var prefs = await Store.getPrefs(), dayCol = DAY_DEF.map(function(c, k){ var v = (prefs.dayColors || [])[k]; return /^#[0-9a-f]{6}$/i.test(v || "") ? v : c; });
     var tz = myTz(), today = (new Date().getDay() + 6) % 7 + 1, nowMin = new Date().getHours() * 60 + new Date().getMinutes();
     var all = []; studs.forEach(function(st){ (st.schedule || []).forEach(function(s, i){ all.push({ st:st, s:s, i:i }); }); });
     all.sort(function(a, b){ return slotSort(a.s, b.s); });
@@ -15591,7 +15610,7 @@ var Store = (function(){
       var slots = []; for(var t = lo; t < hi; t += 30) slots.push(t); var N = slots.length;
       var head = '<tr><th class="sg-day sg-corner">'+title+'</th>'+slots.map(function(tm){ return '<th class="'+(tm % 60 ? "half" : "")+'">'+hmS(tm)+(tm % 60 ? "" : '<small>'+(tm < 720 ? "AM" : "PM")+'</small>')+'</th>'; }).join("")+'</tr>';
       var body = WD3.map(function(d, k){
-        var day = k + 1, mine = all.filter(function(x){ return +x.s.d === day; }), r = '<tr class="'+(day === today ? "today" : "")+(day >= 6 ? " wkend" : "")+'"><th class="sg-day">'+WD3[k]+(day === today ? '<small>today</small>' : "")+'</th>', i = 0;
+        var day = k + 1, mine = all.filter(function(x){ return +x.s.d === day; }), r = '<tr class="'+(day === today ? "today" : "")+(day >= 6 ? " wkend" : "")+'" style="--dc:'+dayCol[k]+'"><th class="sg-day">'+WD3[k]+(day === today ? '<small>today</small>' : "")+'</th>', i = 0;
         var colOf = function(x){ return slots.indexOf(fl(slotMin(x.s))); }, lastOf = function(x){ return slots.indexOf(fl(Math.min(slotMin(x.s) + (x.s.m || 60), hi) - 1)); };
         while(i < N){
           var here = mine.filter(function(x){ return colOf(x) === i; });
@@ -15602,7 +15621,7 @@ var Store = (function(){
           end = Math.min(end, N - 1);
           var live = day === today && here.some(function(x){ var a = slotMin(x.s); return nowMin >= a && nowMin < a + (x.s.m || 60); });
           r += '<td class="sg-busy'+(slots[i] % 60 ? "" : " hr")+(here.length > 1 && here.some(function(x){ return bad[x.j]; }) ? " clash" : "")+(live ? " live" : "")+'" colspan="'+(end - i + 1)+'">'+here.map(function(x){ var a = slotMin(x.s), first = String(x.st.name).trim().split(/\s+/)[0];
-            return '<div class="sg-it" style="--h:'+warmHue(x.st.name)+'" title="'+esc(x.st.name)+', '+hm12(a)+' – '+hm12(a + (x.s.m || 60))+'"><button class="sch-n" data-scopen="'+x.st.id+'">'+esc(first)+(bad[x.j] ? ' ⚠' : "")+'</button>'+
+            return '<div class="sg-it" style="--c:'+stColor(x.st)+'" title="'+esc(x.st.name)+', '+hm12(a)+' – '+hm12(a + (x.s.m || 60))+'"><button class="sch-n" data-scopen="'+x.st.id+'">'+esc(first)+(bad[x.j] ? ' ⚠' : "")+'</button>'+
               ((x.s.m || 60) > 30 ? '<small>'+hmS(a)+'–'+hmS(a + (x.s.m || 60))+'</small>' : "")+
               '<button class="sch-x" data-scdel="'+x.st.id+':'+x.i+'" title="Remove this lesson" aria-label="Remove '+esc(x.st.name)+' '+WD3[k]+' '+hm12(a)+'">×</button></div>'; }).join("")+'</td>';
           i = end + 1;
@@ -15612,7 +15631,10 @@ var Store = (function(){
       return '<div class="sg-wrap"><table class="sg" aria-label="'+title+' lessons"><thead>'+head+'</thead><tbody>'+body+'</tbody></table></div>';
     }
     var gridHTML = '<div class="card sg-card"><div class="sg-top"><span class="muted">Tap an empty cell to add a lesson. Tap a name to open the student, × to remove.</span></div>'+
-      sgTable(LO, MID, "Morning")+sgTable(MID, HI, "Afternoon")+'</div>';
+      sgTable(LO, MID, "Morning")+sgTable(MID, HI, "Afternoon")+
+      '<details class="sg-colors"'+(S.schColors ? " open" : "")+'><summary>🎨 Colours</summary>'+
+        '<div class="sgc-row"><b>Days</b>'+WD3.map(function(d, k){ return '<label class="sgc"><input type="color" data-daycol="'+k+'" value="'+dayCol[k]+'"><span>'+d+'</span></label>'; }).join("")+'<button class="link" id="sgc-dreset">Reset</button></div>'+
+        '<div class="sgc-row"><b>Students</b>'+studs.map(function(st){ return '<label class="sgc"><input type="color" data-stcol="'+st.id+'" value="'+stColor(st)+'"><span>'+esc(st.name)+'</span></label>'; }).join("")+'</div></details></div>';
     var none = studs.filter(function(s){ return !who[s.id]; });
     el.innerHTML = '<div class="section-title"><div><h2 style="font-size:20px;">Weekly schedule</h2><p class="muted" style="margin:2px 0 0;">Set each student\'s lesson times once. Students see them on their page, in their own time zone.</p></div>'+
         '<button class="btn ghost sm" id="sc-print">🖨 Print</button></div>'+gridHTML+
@@ -15622,6 +15644,10 @@ var Store = (function(){
       (none.length ? '<p class="muted sch-none">No lesson time yet: '+none.map(function(s){ return '<button class="link" data-scopen="'+s.id+'">'+esc(s.name)+'</button>'; }).join(", ")+'</p>' : "");
     bindSlotForm(null, render);
     bindTodayPanel(studs);
+    var colBox = $(".sg-colors"); if(colBox) colBox.addEventListener("toggle", function(){ S.schColors = colBox.open; });
+    on("[data-daycol]", "change", function(){ var k = +this.dataset.daycol; dayCol[k] = this.value; Store.savePrefs({ dayColors: dayCol }).then(render, function(){ toast("Couldn't save the colour."); }); });
+    if($("#sgc-dreset")) $("#sgc-dreset").onclick = function(){ Store.savePrefs({ dayColors: DAY_DEF.slice() }).then(render); };
+    on("[data-stcol]", "change", function(){ Store.updateStudent(this.dataset.stcol, { schColor: this.value }).then(render, function(){ toast("Couldn't save the colour."); }); });
     if(!window.__sgPop){ window.__sgPop = 1; document.addEventListener("click", function(e){ var pp = document.querySelector(".sg-pop"); if(pp && !pp.contains(e.target) && !e.target.closest("[data-scnew]")) pp.remove(); });
       document.addEventListener("keydown", function(e){ if(e.key === "Escape"){ var pp = document.querySelector(".sg-pop"); if(pp) pp.remove(); } }); }
     var oldPop = document.querySelector(".sg-pop"); if(oldPop) oldPop.remove();

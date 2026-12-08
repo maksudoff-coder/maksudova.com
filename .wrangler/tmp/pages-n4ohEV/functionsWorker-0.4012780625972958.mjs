@@ -1,7 +1,7 @@
 var __defProp = Object.defineProperty;
 var __name = (target, value) => __defProp(target, "name", { value, configurable: true });
 
-// ../.wrangler/tmp/bundle-pYf4Vi/strip-cf-connecting-ip-header.js
+// ../.wrangler/tmp/bundle-w6Y3ck/strip-cf-connecting-ip-header.js
 function stripCfConnectingIPHeader(input, init) {
   const request = new Request(input, init);
   request.headers.delete("CF-Connecting-IP");
@@ -257,6 +257,8 @@ async function canRead(c, path, data) {
     case "chats":
     case "boards":
       return c.self(id) || await c.mgr(id);
+    case "prefs":
+      return (c.owner || c.teacher) && id === c.u.uid;
   }
   return false;
 }
@@ -321,6 +323,8 @@ async function canWrite(c, path, before, after) {
     case "chats":
     case "boards":
       return c.self(id) || await c.mgr(id);
+    case "prefs":
+      return (c.owner || c.teacher) && id === c.u.uid && s.length === 2;
   }
   return false;
 }
@@ -1081,7 +1085,7 @@ var jsonError = /* @__PURE__ */ __name(async (request, env, _ctx, middlewareCtx)
 }, "jsonError");
 var middleware_miniflare3_json_error_default = jsonError;
 
-// ../.wrangler/tmp/bundle-pYf4Vi/middleware-insertion-facade.js
+// ../.wrangler/tmp/bundle-w6Y3ck/middleware-insertion-facade.js
 var __INTERNAL_WRANGLER_MIDDLEWARE__ = [
   middleware_ensure_req_body_drained_default,
   middleware_miniflare3_json_error_default
@@ -1113,7 +1117,7 @@ function __facade_invoke__(request, env, ctx, dispatch, finalMiddleware) {
 }
 __name(__facade_invoke__, "__facade_invoke__");
 
-// ../.wrangler/tmp/bundle-pYf4Vi/middleware-loader.entry.ts
+// ../.wrangler/tmp/bundle-w6Y3ck/middleware-loader.entry.ts
 var __Facade_ScheduledController__ = class {
   constructor(scheduledTime, cron, noRetry) {
     this.scheduledTime = scheduledTime;

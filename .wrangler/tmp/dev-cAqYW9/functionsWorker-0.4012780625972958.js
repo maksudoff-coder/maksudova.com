@@ -294,6 +294,8 @@ async function canRead(c, path, data) {
     case "chats":
     case "boards":
       return c.self(id) || await c.mgr(id);
+    case "prefs":
+      return (c.owner || c.teacher) && id === c.u.uid;
   }
   return false;
 }
@@ -360,6 +362,8 @@ async function canWrite(c, path, before, after) {
     case "chats":
     case "boards":
       return c.self(id) || await c.mgr(id);
+    case "prefs":
+      return (c.owner || c.teacher) && id === c.u.uid && s.length === 2;
   }
   return false;
 }
