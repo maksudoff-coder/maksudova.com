@@ -1625,6 +1625,7 @@
 
   .sg-card{padding:12px;margin-bottom:14px;}
   .sg-top{display:flex;justify-content:space-between;align-items:center;gap:10px;flex-wrap:wrap;margin-bottom:8px;font-size:13px;}
+  .sg-tz{font-weight:700;color:var(--ink);background:var(--sky-bg);border-radius:999px;padding:3px 10px;}
   .sg-wrap{overflow-x:auto;border:1px solid var(--line);border-radius:10px;}
   .sg-wrap + .sg-wrap{margin-top:10px;}
   table.sg{border-collapse:separate;border-spacing:0;width:100%;table-layout:fixed;font-size:12px;}
@@ -15511,7 +15512,11 @@ var Store = (function(){
   }
   /* ----- weekly schedule: students/{id}.schedule = [{ d:1..7 (Mon..Sun), t:"HH:MM", m:minutes }], schTz = the teacher's time zone ----- */
   var WD3 = ["Mon","Tue","Wed","Thu","Fri","Sat","Sun"], WDF = ["Monday","Tuesday","Wednesday","Thursday","Friday","Saturday","Sunday"];
-  function myTz(){ try{ return Intl.DateTimeFormat().resolvedOptions().timeZone || "UTC"; }catch(e){ return "UTC"; } }
+  /* lesson times are New York time for everyone; students see them converted to their own clock */
+  var SCH_TZ = "America/New_York";
+  function myTz(){ return SCH_TZ; }
+  function nowIn(tz){ var n = Date.now(), d = new Date(n + tzOff(tz, n));
+    return { wd: (d.getUTCDay() + 6) % 7 + 1, min: d.getUTCHours() * 60 + d.getUTCMinutes(), dk: d.getUTCFullYear() + "-" + String(d.getUTCMonth() + 1).padStart(2, "0") + "-" + String(d.getUTCDate()).padStart(2, "0") }; }
   function tzOff(tz, ms){
     try{ var p = {}; new Intl.DateTimeFormat("en-US", { timeZone:tz, hourCycle:"h23", year:"numeric", month:"numeric", day:"numeric", hour:"numeric", minute:"numeric", second:"numeric" })
       .formatToParts(new Date(ms)).forEach(function(x){ p[x.type] = x.value; });
@@ -15532,7 +15537,7 @@ var Store = (function(){
     return null;
   }
   function nextLesson(st){
-    var tz = st.schTz || myTz(), best = null;
+    var tz = SCH_TZ, best = null;
     (st.schedule || []).forEach(function(s){ var t = slotNext(s, tz); if(t != null && (!best || t < best.at)) best = { at:t, s:s }; });
     return best;
   }
@@ -15594,12 +15599,12 @@ var Store = (function(){
     if(!studs.length){ el.innerHTML = '<div class="card empty"><img class="pi-empty" src="/img/pi-read.webp" alt="" loading="lazy"><h3 style="font-size:18px;">No students yet</h3><p class="muted">Add a student first, then set their lesson times here.</p></div>'; return; }
     var todayHTML = await todayPanelHTML(studs);
     var prefs = await Store.getPrefs(), dayCol = DAY_DEF.map(function(c, k){ var v = (prefs.dayColors || [])[k]; return /^#[0-9a-f]{6}$/i.test(v || "") ? v : c; });
-    var tz = myTz(), today = (new Date().getDay() + 6) % 7 + 1, nowMin = new Date().getHours() * 60 + new Date().getMinutes();
+    var tz = SCH_TZ, nyNow = nowIn(tz), today = nyNow.wd, nowMin = nyNow.min;
     var all = []; studs.forEach(function(st){ (st.schedule || []).forEach(function(s, i){ all.push({ st:st, s:s, i:i }); }); });
     all.sort(function(a, b){ return slotSort(a.s, b.s); });
     var bad = clashes(all), mins = all.reduce(function(n, x){ return n + (x.s.m || 60); }, 0), who = {};
     all.forEach(function(x){ who[x.st.id] = 1; });
-    var other = all.filter(function(x){ return x.st.schTz && x.st.schTz !== tz; }).length;
+    var other = 0;
     /* Excel-style week: days down the side, half-hour columns across */
     all.forEach(function(x, j){ x.j = j; });
     /* the whole week at once, every half hour: a morning table and an afternoon table, one above the other */
@@ -15630,7 +15635,7 @@ var Store = (function(){
       }).join("");
       return '<div class="sg-wrap"><table class="sg" aria-label="'+title+' lessons"><thead>'+head+'</thead><tbody>'+body+'</tbody></table></div>';
     }
-    var gridHTML = '<div class="card sg-card"><div class="sg-top"><span class="muted">Tap an empty cell to add a lesson. Tap a name to open the student, × to remove.</span></div>'+
+    var gridHTML = '<div class="card sg-card"><div class="sg-top"><span class="muted">Tap an empty cell to add a lesson. Tap a name to open the student, × to remove.</span><span class="sg-tz">🕒 New York time, now <b>'+hm12(nowMin)+'</b></span></div>'+
       sgTable(LO, MID, "Morning")+sgTable(MID, HI, "Afternoon")+
       '<details class="sg-colors"'+(S.schColors ? " open" : "")+'><summary>🎨 Colours</summary>'+
         '<div class="sgc-row"><b>Days</b>'+WD3.map(function(d, k){ return '<label class="sgc"><input type="color" data-daycol="'+k+'" value="'+dayCol[k]+'"><span>'+d+'</span></label>'; }).join("")+'<button class="link" id="sgc-dreset">Reset</button></div>'+
@@ -15640,7 +15645,7 @@ var Store = (function(){
         '<button class="btn ghost sm" id="sc-print">🖨 Print</button></div>'+gridHTML+
       '<div class="stats pay-stats"><div class="stat"><b>'+all.length+'</b><small>lessons a week</small></div><div class="stat"><b>'+(Math.round(mins / 6) / 10)+'</b><small>hours a week</small></div><div class="stat"><b>'+Object.keys(who).length+' / '+studs.length+'</b><small>students scheduled</small></div></div>'+
       todayHTML+
-      '<div class="card sch-add" id="sch-add"><h3>Add a lesson</h3>'+slotFormHTML(studs)+'<p class="muted sch-tz">Times are in your time zone: <b>'+esc(tz.replace(/_/g, " "))+'</b>.'+(other ? ' '+other+' lesson'+(other === 1 ? " was" : "s were")+' set in another time zone.' : "")+'</p></div>'+
+      '<div class="card sch-add" id="sch-add"><h3>Add a lesson</h3>'+slotFormHTML(studs)+'<p class="muted sch-tz">All times are <b>New York time</b> (now '+hm12(nowMin)+'). Students see them in their own time.'+(other ? ' '+other+' lesson'+(other === 1 ? " was" : "s were")+' set in another time zone.' : "")+'</p></div>'+
       (none.length ? '<p class="muted sch-none">No lesson time yet: '+none.map(function(s){ return '<button class="link" data-scopen="'+s.id+'">'+esc(s.name)+'</button>'; }).join(", ")+'</p>' : "");
     bindSlotForm(null, render);
     bindTodayPanel(studs);
@@ -15694,7 +15699,7 @@ var Store = (function(){
     var list = st.schedule || [], rec = (log || []).filter(function(x){ return x.s === "done" && x.topic; }).slice(-3).reverse();
     var topics = rec.length ? '<div class="sch-topics"><b>Recent lessons</b><ul>'+rec.map(function(x){ return '<li>'+esc(fmtDay(x.date))+': '+esc(x.topic)+'</li>'; }).join("")+'</ul></div>' : "";
     if(!list.length) return topics ? '<div class="card sch-mine">'+topics+'</div>' : "";
-    var tz = st.schTz || myTz(), rows = list.map(function(s){ var at = slotNext(s, tz); return { s:s, at:at }; }).filter(function(x){ return x.at != null; })
+    var tz = SCH_TZ, rows = list.map(function(s){ var at = slotNext(s, tz); return { s:s, at:at }; }).filter(function(x){ return x.at != null; })
       .sort(function(a, b){ return a.at - b.at; });
     var nx = rows[0];
     return '<div class="card sch-mine"><div class="sch-mine-h"><span class="sch-cal" aria-hidden="true">📆</span><div><b>My lessons</b><small>Every week, in your time</small></div>'+
@@ -15738,7 +15743,7 @@ var Store = (function(){
   }
   /* today's lessons with Done / Absent and the topic */
   async function todayPanelHTML(studs){
-    var today = (new Date().getDay() + 6) % 7 + 1, dk = dayKey(), rows = [];
+    var nyT = nowIn(SCH_TZ), today = nyT.wd, dk = nyT.dk, rows = [];
     studs.forEach(function(st){ (st.schedule || []).forEach(function(s){ if(+s.d === today) rows.push({ st:st, s:s }); }); });
     rows.sort(function(a, b){ return slotMin(a.s) - slotMin(b.s); });
     if(!rows.length) return '<div class="card sch-today"><h3>Today</h3><p class="muted" style="margin:0;">No lessons on the schedule today.</p></div>';
@@ -15757,10 +15762,10 @@ var Store = (function(){
     on("[data-tdmark]", "click", async function(){
       var p = this.dataset.tdmark.split("|"), st = byId[p[1]], inp = document.querySelector('[data-tdtopic="'+p[1]+'|'+p[2]+'"]');
       this.disabled = true;
-      try{ await logLesson(st, { date: dayKey(), t: p[2], topic: inp ? inp.value.trim() : "", s: p[0] }); toast(p[0] === "done" ? "Lesson marked as done ✓" : "Marked absent."); render(); }
+      try{ await logLesson(st, { date: nowIn(SCH_TZ).dk, t: p[2], topic: inp ? inp.value.trim() : "", s: p[0] }); toast(p[0] === "done" ? "Lesson marked as done ✓" : "Marked absent."); render(); }
       catch(e){ this.disabled = false; toast("Couldn't save. Try again."); }
     });
-    on("[data-tdundo]", "click", async function(){ var p = this.dataset.tdundo.split("|"); this.disabled = true; await unlogLesson(p[0], dayKey(), p[1]).catch(function(){}); render(); });
+    on("[data-tdundo]", "click", async function(){ var p = this.dataset.tdundo.split("|"); this.disabled = true; await unlogLesson(p[0], nowIn(SCH_TZ).dk, p[1]).catch(function(){}); render(); });
   }
   /* the lesson log on a student's page in the teacher studio */
   async function lessonLogHTML(st){
