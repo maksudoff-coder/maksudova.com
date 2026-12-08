@@ -1623,6 +1623,36 @@
 
   /* weekly schedule */
 
+  .sg-card{padding:14px;margin-bottom:14px;}
+  .sg-top{display:flex;justify-content:space-between;align-items:center;gap:10px;flex-wrap:wrap;margin-bottom:10px;font-size:13px;}
+  .sg-all{display:flex !important;flex-direction:row !important;align-items:center;gap:6px;font-size:13px;margin:0;cursor:pointer;}
+  .sg-wrap{overflow-x:auto;border:1px solid var(--line);border-radius:12px;}
+  table.sg{border-collapse:separate;border-spacing:0;width:max-content;min-width:100%;table-layout:fixed;font-size:13px;}
+  .sg th,.sg td{border:1px solid var(--line);padding:0;text-align:center;}
+  .sg thead th{background:var(--sky-bg);font-weight:800;color:var(--ink);padding:5px 2px;width:64px;white-space:nowrap;line-height:1.1;}
+  .sg thead th small{display:block;font-size:10px;color:var(--ink-soft);}
+  .sg thead th.half{font-weight:600;color:var(--ink-soft);}
+  .sg th.sg-day{position:sticky;left:0;z-index:1;background:var(--card-strong);text-align:left;padding:8px 10px;width:112px;font-family:var(--title-font);font-size:14px;color:var(--ink);}
+  .sg th.sg-day small{display:block;font-family:inherit;font-size:11px;color:var(--brand);font-weight:800;}
+  .sg thead th.sg-corner{background:var(--sky-bg);z-index:2;}
+  .sg tr.today th.sg-day{box-shadow:inset 4px 0 0 var(--brand);}
+  .sg td{height:52px;}
+  .sg th.gap,.sg td.gap{border-left:3px double var(--ink-soft);}
+  .sg td.sg-free{cursor:pointer;color:transparent;}
+  .sg td.sg-free:hover,.sg td.sg-free:focus-visible{background:var(--sky-bg);color:var(--brand);font-weight:800;font-size:18px;}
+  .sg td.sg-busy{padding:3px;vertical-align:middle;}
+  .sg-it{position:relative;display:flex;flex-direction:column;justify-content:center;gap:1px;min-height:44px;padding:4px 20px 4px 8px;border-radius:8px;text-align:left;background:hsl(var(--h) 90% 88%);border-left:4px solid hsl(var(--h) 75% 52%);}
+  .sg-it + .sg-it{margin-top:3px;}
+  [data-theme="dark"] .sg-it{background:hsl(var(--h) 35% 26%);}
+  .sg-it .sch-n{font-weight:800;font-size:14px;line-height:1.15;}
+  .sg-it small{font-size:11px;font-weight:600;color:var(--ink-soft);white-space:nowrap;}
+  .sg-it .sch-x{top:3px;right:3px;}
+  .sg td.clash .sg-it{border-left-color:var(--bad);}
+  .sg td.live .sg-it{box-shadow:0 0 0 2px var(--leaf);}
+  .sg-pop{position:absolute;z-index:60;display:flex;flex-direction:column;gap:8px;padding:12px;width:230px;box-shadow:0 12px 32px rgba(20,30,60,.22);}
+  .sg-pop .pq-b{display:flex;gap:8px;}
+  @media print{ body.printing-sch .sg-top,body.printing-sch .sch-today,body.printing-sch .sg-free span{display:none !important;} body.printing-sch .sg-wrap{overflow:visible;} body.printing-sch .sg-it{-webkit-print-color-adjust:exact;print-color-adjust:exact;} }
+
   .sch-today{margin-bottom:14px;}
   .sch-today h3{font-size:16px;margin:0 0 4px;}
   .sch-sub{margin:0 0 10px;font-size:13px;}
@@ -15549,26 +15579,70 @@ var Store = (function(){
     var bad = clashes(all), mins = all.reduce(function(n, x){ return n + (x.s.m || 60); }, 0), who = {};
     all.forEach(function(x){ who[x.st.id] = 1; });
     var other = all.filter(function(x){ return x.st.schTz && x.st.schTz !== tz; }).length;
-    var cols = WD3.map(function(d, k){
-      var day = k + 1, items = all.map(function(x, j){ x.j = j; return x; }).filter(function(x){ return +x.s.d === day; });
-      return '<div class="sch-col'+(day === today ? " today" : "")+'"><div class="sch-h"><b>'+WDF[k]+'</b><small>'+(items.length ? items.length + (items.length === 1 ? " lesson" : " lessons") : "free")+'</small></div>'+
-        items.map(function(x){ var a = slotMin(x.s), live = day === today && nowMin >= a && nowMin < a + (x.s.m || 60);
-          return '<div class="sch-it'+(bad[x.j] ? " clash" : "")+(live ? " live" : "")+'" style="--h:'+warmHue(x.st.name)+'">'+
-            '<span class="sch-t">'+hm12(a)+'<small>– '+hm12(a + (x.s.m || 60))+'</small></span>'+
-            '<button class="sch-n" data-scopen="'+x.st.id+'" title="Open '+esc(x.st.name)+'">'+esc(x.st.name)+'</button>'+
-            (bad[x.j] ? '<span class="sch-warn" title="Overlaps another lesson">⚠ overlaps</span>' : live ? '<span class="sch-live">● now</span>' : "")+
-            '<button class="sch-x" data-scdel="'+x.st.id+':'+x.i+'" title="Remove this lesson" aria-label="Remove '+esc(x.st.name)+' '+WD3[k]+' '+hm12(a)+'">×</button></div>'; }).join("")+'</div>';
+    /* Excel-style week: days down the side, half-hour columns across */
+    all.forEach(function(x, j){ x.j = j; });
+    /* like the Excel sheet: only the half-hours that have lessons, unless "show all" is on */
+    var used = {}, fl = function(m){ return Math.floor(m / 30) * 30; };
+    all.forEach(function(x){ var a = fl(slotMin(x.s)), e = slotMin(x.s) + (x.s.m || 60); for(var t = a; t < e; t += 30) used[t] = 1; });
+    if(S.schAll || !all.length){ var lo0 = S.schAll ? 7 * 60 : 15 * 60, hi0 = S.schAll ? 22 * 60 : 21 * 60; for(var t0 = lo0; t0 < hi0; t0 += 30) used[t0] = 1; }
+    var slots = Object.keys(used).map(Number).sort(function(a, b){ return a - b; }), N = slots.length;
+    var head = '<tr><th class="sg-day sg-corner">Day</th>'+slots.map(function(tm, c){ var gap = c && tm - slots[c - 1] > 30;
+      return '<th class="'+(tm % 60 ? "half" : "")+(gap ? " gap" : "")+'">'+hm12(tm).replace(" ", "<small>")+'</small></th>'; }).join("")+'</tr>';
+    var rowsH = WD3.map(function(d, k){
+      var day = k + 1, mine = all.filter(function(x){ return +x.s.d === day; }), r = '<tr class="'+(day === today ? "today" : "")+'"><th class="sg-day">'+WDF[k]+(day === today ? '<small>today</small>' : "")+'</th>', i = 0;
+      var colOf = function(x){ return slots.indexOf(fl(slotMin(x.s))); }, lastOf = function(x){ return slots.indexOf(fl(slotMin(x.s) + (x.s.m || 60) - 1)); };
+      while(i < N){
+        var here = mine.filter(function(x){ return colOf(x) === i; });
+        if(!here.length){ r += '<td class="sg-free'+(i && slots[i] - slots[i - 1] > 30 ? " gap" : "")+'" tabindex="0" data-scnew="'+day+'|'+slots[i]+'" title="'+WD3[k]+' '+hm12(slots[i])+': add a lesson"><span>+</span></td>'; i++; continue; }
+        var end = i, grow = true;
+        while(grow){ grow = false; here.forEach(function(x){ var e = lastOf(x); if(e > end){ end = e; grow = true; } });
+          mine.forEach(function(x){ var c2 = colOf(x); if(c2 > i && c2 <= end && here.indexOf(x) < 0){ here.push(x); grow = true; } }); }
+        end = Math.min(end, N - 1);
+        var live = day === today && here.some(function(x){ var a = slotMin(x.s); return nowMin >= a && nowMin < a + (x.s.m || 60); });
+        r += '<td class="sg-busy'+(i && slots[i] - slots[i - 1] > 30 ? " gap" : "")+(here.length > 1 && here.some(function(x){ return bad[x.j]; }) ? " clash" : "")+(live ? " live" : "")+'" colspan="'+(end - i + 1)+'">'+here.map(function(x){ var a = slotMin(x.s);
+          return '<div class="sg-it" style="--h:'+warmHue(x.st.name)+'"><button class="sch-n" data-scopen="'+x.st.id+'" title="Open '+esc(x.st.name)+'">'+esc(x.st.name)+'</button>'+
+            '<small>'+hm12(a)+' – '+hm12(a + (x.s.m || 60))+(bad[x.j] ? ' ⚠' : "")+'</small>'+
+            '<button class="sch-x" data-scdel="'+x.st.id+':'+x.i+'" title="Remove this lesson" aria-label="Remove '+esc(x.st.name)+' '+WD3[k]+' '+hm12(a)+'">×</button></div>'; }).join("")+'</td>';
+        i = end + 1;
+      }
+      return r + '</tr>';
     }).join("");
+    var gridHTML = '<div class="card sg-card"><div class="sg-top"><span class="muted">Tap an empty cell to add a lesson, a name to open the student. To add at another time, turn on all hours.</span>'+
+      '<label class="sg-all"><input type="checkbox" id="sc-allday"'+(S.schAll ? " checked" : "")+'> Show all hours (7 AM – 10 PM)</label></div>'+
+      '<div class="sg-wrap"><table class="sg" aria-label="Weekly lessons"><thead>'+head+'</thead><tbody>'+rowsH+'</tbody></table></div></div>';
     var none = studs.filter(function(s){ return !who[s.id]; });
     el.innerHTML = '<div class="section-title"><div><h2 style="font-size:20px;">Weekly schedule</h2><p class="muted" style="margin:2px 0 0;">Set each student\'s lesson times once. Students see them on their page, in their own time zone.</p></div>'+
-        '<button class="btn ghost sm" id="sc-print">🖨 Print</button></div>'+
+        '<button class="btn ghost sm" id="sc-print">🖨 Print</button></div>'+gridHTML+
       '<div class="stats pay-stats"><div class="stat"><b>'+all.length+'</b><small>lessons a week</small></div><div class="stat"><b>'+(Math.round(mins / 6) / 10)+'</b><small>hours a week</small></div><div class="stat"><b>'+Object.keys(who).length+' / '+studs.length+'</b><small>students scheduled</small></div></div>'+
       todayHTML+
-      '<div class="card sch-add"><h3>Add a lesson</h3>'+slotFormHTML(studs)+'<p class="muted sch-tz">Times are in your time zone: <b>'+esc(tz.replace(/_/g, " "))+'</b>.'+(other ? ' '+other+' lesson'+(other === 1 ? " was" : "s were")+' set in another time zone.' : "")+'</p></div>'+
-      '<div class="sch-grid" role="table" aria-label="Lessons by day">'+cols+'</div>'+
+      '<div class="card sch-add" id="sch-add"><h3>Add a lesson</h3>'+slotFormHTML(studs)+'<p class="muted sch-tz">Times are in your time zone: <b>'+esc(tz.replace(/_/g, " "))+'</b>.'+(other ? ' '+other+' lesson'+(other === 1 ? " was" : "s were")+' set in another time zone.' : "")+'</p></div>'+
       (none.length ? '<p class="muted sch-none">No lesson time yet: '+none.map(function(s){ return '<button class="link" data-scopen="'+s.id+'">'+esc(s.name)+'</button>'; }).join(", ")+'</p>' : "");
     bindSlotForm(null, render);
     bindTodayPanel(studs);
+    if(!window.__sgPop){ window.__sgPop = 1; document.addEventListener("click", function(e){ var pp = document.querySelector(".sg-pop"); if(pp && !pp.contains(e.target) && !e.target.closest("[data-scnew]")) pp.remove(); });
+      document.addEventListener("keydown", function(e){ if(e.key === "Escape"){ var pp = document.querySelector(".sg-pop"); if(pp) pp.remove(); } }); }
+    var oldPop = document.querySelector(".sg-pop"); if(oldPop) oldPop.remove();
+    $("#sc-allday").onchange = function(){ S.schAll = this.checked; render(); };
+    /* quick add from an empty cell */
+    on("[data-scnew]", "click", function(ev){
+      var old = document.querySelector(".sg-pop"); if(old) old.remove();
+      var p = this.dataset.scnew.split("|"), d = +p[0], m0 = +p[1], t = String(Math.floor(m0 / 60)).padStart(2, "0") + ":" + String(m0 % 60).padStart(2, "0");
+      var pop = document.createElement("div"); pop.className = "sg-pop card"; pop.setAttribute("role", "dialog");
+      pop.innerHTML = '<b>'+WDF[d - 1]+', '+hm12(m0)+'</b><select id="pq-st" aria-label="Student">'+studs.map(function(x){ return '<option value="'+x.id+'">'+esc(x.name)+'</option>'; }).join("")+'</select>'+
+        '<select id="pq-m" aria-label="Length">'+[30, 45, 60, 90].map(function(m){ return '<option value="'+m+'"'+(m === 60 ? " selected" : "")+'>'+m+' min</option>'; }).join("")+'</select>'+
+        '<div class="pq-b"><button class="btn gold sm" id="pq-ok">Add</button><button class="btn ghost sm" id="pq-no">Cancel</button></div>';
+      document.body.appendChild(pop);
+      var r = this.getBoundingClientRect(), w = pop.offsetWidth;
+      pop.style.left = Math.max(8, Math.min(window.innerWidth - w - 8, r.left + r.width / 2 - w / 2)) + "px"; pop.style.top = (r.bottom + window.scrollY + 6) + "px";
+      pop.querySelector("#pq-st").focus();
+      pop.querySelector("#pq-no").onclick = function(){ pop.remove(); };
+      pop.querySelector("#pq-ok").onclick = async function(){ var b = this; b.disabled = true;
+        try{ var st = await Store.getStudent(pop.querySelector("#pq-st").value), list = (st.schedule || []).slice();
+          if(!list.some(function(x){ return +x.d === d && x.t === t; })) list.push({ d:d, t:t, m: +pop.querySelector("#pq-m").value });
+          await Store.updateStudent(st.id, { schedule: list.sort(slotSort), schTz: myTz() }); pop.remove(); toast("Added ✓"); render();
+        }catch(e){ b.disabled = false; toast("Couldn't save. Try again."); } };
+      ev.stopPropagation();
+    });
     on("[data-scdel]", "click", function(){ var p = this.dataset.scdel.split(":"), b = this; b.disabled = true; removeSlot(p[0], +p[1], render).catch(function(){ b.disabled = false; toast("Couldn't remove. Try again."); }); });
     on("[data-scopen]", "click", function(){ S.tTab = "students"; S.tStudent = this.dataset.scopen; render(); });
     $("#sc-print").onclick = function(){ document.body.classList.add("printing-sch"); window.print(); setTimeout(function(){ document.body.classList.remove("printing-sch"); }, 500); };
