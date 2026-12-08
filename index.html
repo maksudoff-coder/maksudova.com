@@ -449,22 +449,29 @@
   .cert-bg{z-index:120;overflow-y:auto;align-items:safe center;}
   .cert-bg .cert-modal{margin:auto;max-height:none;}
   .cert-bg .cert-modal{max-width:780px;padding-top:56px;overflow:visible;}
-  .cert2{position:relative;background:radial-gradient(1.5px 1.5px at 12% 20%,#fff 50%,transparent 51%),radial-gradient(1px 1px at 30% 80%,#fff 50%,transparent 51%),radial-gradient(1.5px 1.5px at 70% 12%,#fff 50%,transparent 51%),radial-gradient(1px 1px at 88% 60%,#fff 50%,transparent 51%),radial-gradient(1.2px 1.2px at 52% 92%,#fff 50%,transparent 51%),radial-gradient(1px 1px at 6% 66%,#fff 50%,transparent 51%),linear-gradient(135deg,#0B1A3E,#1B2F73);
-    border:4px solid #2EC5D6;border-radius:30px;padding:18px 18px 22px;box-shadow:0 24px 60px rgba(5,12,40,.45);color:#14275C;}
-  .c2-paper{position:relative;background:#FFFDF8;border-radius:22px;padding:70px 26px 26px;text-align:center;box-shadow:inset 0 0 0 3px #2EC5D6,inset 0 0 0 7px #FFFDF8,inset 0 0 0 9px rgba(240,122,85,.5);}
+  .cert2{position:relative;background:linear-gradient(135deg,var(--f1,#0B1A3E),var(--f2,#1B2F73));
+    border:4px solid var(--ring,#2EC5D6);border-radius:30px;padding:18px 18px 22px;box-shadow:0 24px 60px rgba(5,12,40,.45);color:#14275C;}
+  .cert2.stars{background:radial-gradient(1.5px 1.5px at 12% 20%,#fff 50%,transparent 51%),radial-gradient(1px 1px at 30% 80%,#fff 50%,transparent 51%),radial-gradient(1.5px 1.5px at 70% 12%,#fff 50%,transparent 51%),radial-gradient(1px 1px at 88% 60%,#fff 50%,transparent 51%),radial-gradient(1.2px 1.2px at 52% 92%,#fff 50%,transparent 51%),radial-gradient(1px 1px at 6% 66%,#fff 50%,transparent 51%),radial-gradient(1.4px 1.4px at 94% 30%,#fff 50%,transparent 51%),radial-gradient(1px 1px at 40% 6%,#fff 50%,transparent 51%),linear-gradient(135deg,var(--f1),var(--f2));}
+  .cert2.t-rocket{background:radial-gradient(60px 34px at 8% 96%,rgba(255,255,255,.7) 60%,transparent 62%),radial-gradient(80px 40px at 20% 100%,rgba(255,255,255,.7) 60%,transparent 62%),radial-gradient(70px 36px at 86% 98%,rgba(255,255,255,.7) 60%,transparent 62%),radial-gradient(50px 28px at 92% 6%,rgba(255,255,255,.6) 60%,transparent 62%),linear-gradient(160deg,var(--f1),var(--f2));}
+  .cert2.t-party{background:radial-gradient(4px 4px at 10% 14%,#7C3AED 60%,transparent 62%),radial-gradient(4px 4px at 22% 86%,#2EC5D6 60%,transparent 62%),radial-gradient(4px 4px at 64% 6%,#fff 60%,transparent 62%),radial-gradient(4px 4px at 90% 40%,#7C3AED 60%,transparent 62%),radial-gradient(4px 4px at 80% 92%,#fff 60%,transparent 62%),radial-gradient(4px 4px at 4% 52%,#2EC5D6 60%,transparent 62%),linear-gradient(135deg,var(--f1),var(--f2));}
+  .c2-paper{position:relative;background:var(--paper,#FFFDF8);border-radius:22px;padding:70px 26px 26px;text-align:center;box-shadow:inset 0 0 0 3px var(--l1,#2EC5D6),inset 0 0 0 7px var(--paper,#FFFDF8),inset 0 0 0 9px var(--l2,rgba(240,122,85,.5));}
+  .c2-wreath{position:absolute;left:50%;top:50%;width:170px;height:150px;transform:translate(-50%,-48%);z-index:-1;pointer-events:none;}
+  .c2-seal{z-index:0;}
+  .c2-deco{position:absolute;height:auto;transform:rotate(var(--rot,0deg));filter:drop-shadow(0 8px 14px rgba(0,0,0,.28));pointer-events:none;z-index:2;}
   .c2-logo{position:absolute;left:50%;top:-62px;width:118px;height:118px;transform:translateX(-50%);border-radius:50%;filter:drop-shadow(0 8px 18px rgba(0,0,0,.35));}
-  .c2-kicker{font-family:'Fredoka','Onest',sans-serif;font-weight:600;font-size:26px;color:#F07A55;}
-  .c2-small{font-weight:600;color:#5D6A8C;font-size:14.5px;margin-top:10px;}
-  .c2-name{font-family:'Fredoka','Onest',sans-serif;font-weight:600;font-size:46px;line-height:1.1;margin-top:4px;padding:0 18px 6px;border-bottom:3px solid #2EC5D6;display:inline-block;color:#14275C;}
-  .c2-skill{font-family:'Fredoka','Onest',sans-serif;font-weight:600;font-size:27px;line-height:1.2;color:#F07A55;margin-top:6px;}
-  .c2-meta{font-weight:500;color:#5D6A8C;font-size:13.5px;margin-top:2px;}
+  .c2-kicker{font-family:'Fredoka','Onest',sans-serif;font-weight:600;font-size:26px;color:var(--tt,#F07A55);}
+  .c2-small{font-weight:600;color:var(--mu,#5D6A8C);font-size:14.5px;margin-top:10px;}
+  .c2-name{font-family:'Fredoka','Onest',sans-serif;font-weight:600;font-size:46px;line-height:1.1;margin-top:4px;padding:0 18px 6px;border-bottom:3px solid var(--l1,#2EC5D6);display:inline-block;color:var(--nm,#14275C);}
+  .c2-skill{font-family:'Fredoka','Onest',sans-serif;font-weight:600;font-size:27px;line-height:1.2;color:var(--sk,#F07A55);margin-top:6px;}
+  .c2-meta{font-weight:500;color:var(--mu,#5D6A8C);font-size:13.5px;margin-top:2px;}
   .c2-foot{display:grid;grid-template-columns:1fr auto 1fr;align-items:end;gap:16px;margin:24px 70px 0;}
-  .c2-foot b{display:block;border-bottom:2px solid #14275C;padding-bottom:4px;font-family:'Fredoka','Onest',sans-serif;font-weight:600;font-size:15px;color:#14275C;}
-  .c2-foot small{display:block;color:#5D6A8C;font-weight:600;font-size:12px;margin-top:4px;}
+  .c2-foot b{display:block;border-bottom:2px solid var(--nm,#14275C);padding-bottom:4px;font-family:'Fredoka','Onest',sans-serif;font-weight:600;font-size:15px;color:var(--nm,#14275C);}
+  .c2-foot small{display:block;color:var(--mu,#5D6A8C);font-weight:600;font-size:12px;margin-top:4px;}
   .c2-seal{position:relative;width:96px;height:96px;display:flex;flex-direction:column;align-items:center;justify-content:center;color:#fff;
     background:radial-gradient(circle,#0B1A3E 0 52%,#2EC5D6 53% 56%,#0B1A3E 57% 63%,transparent 64%),conic-gradient(from 0deg,#F6B93B 0 5%,#FFD36B 5% 10%,#F6B93B 10% 15%,#FFD36B 15% 20%,#F6B93B 20% 25%,#FFD36B 25% 30%,#F6B93B 30% 35%,#FFD36B 35% 40%,#F6B93B 40% 45%,#FFD36B 45% 50%,#F6B93B 50% 55%,#FFD36B 55% 60%,#F6B93B 60% 65%,#FFD36B 65% 70%,#F6B93B 70% 75%,#FFD36B 75% 80%,#F6B93B 80% 85%,#FFD36B 85% 90%,#F6B93B 90% 95%,#FFD36B 95% 100%);border-radius:50%;}
+  .c2-seal{color:var(--s4,#fff);background:radial-gradient(circle,var(--s2) 0 52%,var(--s3) 53% 56%,var(--s2) 57% 63%,transparent 64%),repeating-conic-gradient(var(--s1) 0 5%,color-mix(in srgb,var(--s1) 70%,#fff) 5% 10%) !important;}
   .c2-seal span{font-family:'Fredoka','Onest',sans-serif;font-weight:600;font-size:28px;line-height:1;}
-  .c2-seal small{font-size:8.5px;font-weight:700;color:#2EC5D6;letter-spacing:.06em;margin-top:2px;}
+  .c2-seal small{font-size:8.5px;font-weight:700;color:var(--s3,#2EC5D6);letter-spacing:.06em;margin-top:2px;}
   .c2-pi{position:absolute;bottom:-14px;height:150px;width:auto;filter:drop-shadow(0 8px 14px rgba(0,0,0,.3));pointer-events:none;}
   .c2-pi.l{left:-34px;} .c2-pi.r{right:-34px;}
   .cert-bg .btn-row{margin-top:20px;flex-wrap:wrap;}
@@ -13161,6 +13168,27 @@ var Store = (function(){
      ===================================================================== */
   function certSentence(c){ return c.score >= 100 ? "for mastering the skill" : "for reaching a SmartScore of " + c.score + " in"; }
   var CERT_ART = { trophy: "/img/cert/pi-trophy.webp", flowers: "/img/cert/pi-flowers.webp", balloons: "/img/cert/pi-balloons.webp" };
+  var CA = function(n){ return "/img/cert/pi-" + n + ".webp"; };
+  /* five looks; a certificate opens in a different one each time. deco: [src, left %, top %, width %, turn°] */
+  var CERT_THEMES = [
+    { id:"space", frame:["#0B1A3E","#1B2F73"], stars:1, ring:"#2EC5D6", paper:"#FFFDF8", l1:"#2EC5D6", l2:"rgba(240,122,85,.5)", title:"#F07A55", name:"#14275C", skill:"#F07A55", mut:"#5D6A8C", seal:["#F6B93B","#0B1A3E","#2EC5D6","#FFFFFF"], L:CA("trophy"), R:CA("flowers"), deco:[] },
+    { id:"rocket", frame:["#2B6FE8","#7DD3FC"], clouds:1, stars:0, ring:"#FFFFFF", paper:"#FFFFFF", l1:"#2B6FE8", l2:"rgba(43,111,232,.25)", title:"#2B6FE8", name:"#0F2A5C", skill:"#F07A55", mut:"#5D6A8C", seal:["#F07A55","#FFFFFF","#2B6FE8","#0F2A5C"], L:CA("riding"), R:CA("star"), deco:[[CA("planet"), 80, -7, 17, 8]] },
+    { id:"party", frame:["#FF8A65","#FFC94D"], confetti:1, stars:0, ring:"#FFFFFF", paper:"#FFF9F0", l1:"#F07A55", l2:"rgba(246,185,59,.6)", title:"#E0563A", name:"#3A2140", skill:"#7C3AED", mut:"#7A6170", seal:["#7C3AED","#FFFFFF","#FFC94D","#3A2140"], L:CA("party"), R:CA("balloons"), deco:[] },
+    { id:"gold", frame:["#FFF4DD","#F3DDAE"], stars:0, laurel:1, ring:"#C9972F", paper:"#FFFDF6", l1:"#C9972F", l2:"rgba(201,151,47,.45)", title:"#A87414", name:"#14275C", skill:"#14275C", mut:"#7A6A4E", seal:["#C9972F","#14275C","#F6D27A","#FFFFFF"], L:CA("grad"), R:CA("trophy"), deco:[] },
+    { id:"galaxy", frame:["#3B1C8C","#C2185B"], stars:1, ring:"#FFB3D9", paper:"#FFFDFB", l1:"#7C3AED", l2:"rgba(194,24,91,.35)", title:"#C2185B", name:"#2A1659", skill:"#7C3AED", mut:"#6B5E85", seal:["#FFB3D9","#2A1659","#7C3AED","#FFFFFF"], L:"/img/kid-girl.webp", R:CA("astro"), deco:[[CA("rocket"), 84, -9, 12, 14], [CA("planet"), -4, -6, 14, -10]] }
+  ];
+  function wreathSVG(col){
+    var h = '<svg class="c2-wreath" viewBox="-85 -75 170 150" aria-hidden="true">';
+    [-1, 1].forEach(function(side){ for(var k = 0; k < 8; k++){ var a = Math.PI / 2 + side * (0.55 + k * 0.27), cx = Math.cos(a) * 66, cy = Math.sin(a) * 60, deg = (a + side * 1.25) * 180 / Math.PI;
+      h += '<ellipse cx="0" cy="0" rx="11" ry="4.5" fill="'+col+'" transform="translate('+cx.toFixed(1)+' '+cy.toFixed(1)+') rotate('+deg.toFixed(0)+')"/>'; } });
+    return h + '</svg>';
+  }
+  function pickCertTheme(){
+    var last = -1; try{ last = +localStorage.getItem("tm-cert-theme"); }catch(e){}
+    var i = Math.floor(Math.random() * CERT_THEMES.length); if(i === last) i = (i + 1 + Math.floor(Math.random() * (CERT_THEMES.length - 1))) % CERT_THEMES.length;
+    try{ localStorage.setItem("tm-cert-theme", i); }catch(e){}
+    return CERT_THEMES[i];
+  }
   /* balloons, confetti and flowers float over the screen for a few seconds */
   function certParty(){
     if(REDUCED) return function(){};
@@ -13178,10 +13206,11 @@ var Store = (function(){
     return function(){ clearTimeout(t); box.remove(); };
   }
   function openCert(c){
-    var bg = document.createElement("div"); bg.className = "modal-bg cert-bg";
+    var bg = document.createElement("div"), T = pickCertTheme(); bg.className = "modal-bg cert-bg";
+    var tv = "--f1:"+T.frame[0]+";--f2:"+T.frame[1]+";--ring:"+T.ring+";--paper:"+T.paper+";--l1:"+T.l1+";--l2:"+T.l2+";--tt:"+T.title+";--nm:"+T.name+";--sk:"+T.skill+";--mu:"+T.mut+";--s1:"+T.seal[0]+";--s2:"+T.seal[1]+";--s3:"+T.seal[2]+";--s4:"+T.seal[3];
     var when = new Date(c.date).toLocaleDateString("en-US",{month:"long",day:"numeric",year:"numeric"});
     bg.innerHTML = '<div class="cert-modal pop-in" role="dialog" aria-label="Certificate">'+
-      '<div class="cert2"><div class="c2-paper">'+
+      '<div class="cert2 t-'+T.id+(T.stars ? " stars" : "")+'" style="'+tv+'"><div class="c2-paper">'+
         '<img class="c2-logo" src="'+LOGO_BADGE+'" alt="Tutor Maksudova">'+
         '<div class="c2-kicker">Certificate of Achievement</div>'+
         '<div class="c2-small">This certificate is awarded to</div>'+
@@ -13190,9 +13219,10 @@ var Store = (function(){
         '<div class="c2-skill">'+esc(c.title)+'</div>'+
         '<div class="c2-meta">'+esc(c.sub)+'</div>'+
         '<div class="c2-foot"><div><b>'+esc(when)+'</b><small>Date</small></div>'+
-          '<div class="c2-seal"><span>'+(c.score >= 100 ? "100" : c.score)+'</span><small>SmartScore</small></div>'+
+          '<div class="c2-seal">'+(T.laurel ? wreathSVG(T.l1) : "")+'<span>'+(c.score >= 100 ? "100" : c.score)+'</span><small>SmartScore</small></div>'+
           '<div><b>Tutor Maksudova</b><small>Teacher</small></div></div>'+
-      '</div><img class="c2-pi l" src="'+CERT_ART.trophy+'" alt=""><img class="c2-pi r" src="'+CERT_ART.flowers+'" alt=""></div>'+
+      '</div><img class="c2-pi l" src="'+T.L+'" alt=""><img class="c2-pi r" src="'+T.R+'" alt="">'+
+      T.deco.map(function(d){ return '<img class="c2-deco" src="'+d[0]+'" alt="" style="left:'+d[1]+'%;top:'+d[2]+'%;width:'+d[3]+'%;--rot:'+d[4]+'deg">'; }).join("")+'</div>'+
       '<div class="btn-row center"><button class="btn gold" id="c-save">Save as image</button><button class="btn ghost" id="c-again">🎉 Celebrate again</button><button class="btn ghost" id="c-close">Close</button></div></div>';
     document.body.appendChild(bg);
     var stopCel = certParty();
@@ -13202,7 +13232,7 @@ var Store = (function(){
     bg.addEventListener("click", function(e){ if(e.target === bg) close(); });
     bg.querySelector("#c-close").onclick = close;
     bg.querySelector("#c-again").onclick = function(){ stopCel(); stopCel = certParty(); };
-    bg.querySelector("#c-save").onclick = function(){ saveCert(c); };
+    bg.querySelector("#c-save").onclick = function(){ saveCert(c, T); };
     bg.querySelector("#c-close").focus();
   }
   function wrapLines(ctx, text, maxW){
@@ -13211,60 +13241,66 @@ var Store = (function(){
     if(line) lines.push(line); return lines;
   }
   function loadImg(src){ return new Promise(function(res){ var im = new Image(); im.onload = function(){ res(im); }; im.onerror = function(){ res(null); }; im.src = src; }); }
-  async function certBlob(c){
+  async function certBlob(c, T){
+    T = T || CERT_THEMES[0];
     try{ if(document.fonts){ await Promise.all([document.fonts.load("600 40px Fredoka"), document.fonts.load("600 30px Onest"), document.fonts.load("700 30px Onest")]); await document.fonts.ready; } }catch(e){}
     var W = 1600, H = 1130, cv = document.createElement("canvas"); cv.width = W; cv.height = H;
-    var x = cv.getContext("2d"), F = "'Fredoka','Onest',sans-serif", N = "'Onest','Segoe UI',sans-serif";
-    var NAVY = "#0B1A3E", INK = "#14275C", CY = "#2EC5D6", CO = "#F07A55", MUT = "#5D6A8C";
+    var x = cv.getContext("2d"), F = "'Fredoka','Onest',sans-serif", N = "'Onest','Segoe UI',sans-serif", i;
     function rr(px,py,w,h,r){ x.beginPath(); x.moveTo(px+r,py); x.arcTo(px+w,py,px+w,py+h,r); x.arcTo(px+w,py+h,px,py+h,r); x.arcTo(px,py+h,px,py,r); x.arcTo(px,py,px+w,py,r); x.closePath(); }
-    var pics = await Promise.all([loadImg(LOGO_BADGE), loadImg(CERT_ART.trophy), loadImg(CERT_ART.flowers)]);
-    // space frame
-    var g = x.createLinearGradient(0, 0, W, H); g.addColorStop(0, "#0B1A3E"); g.addColorStop(1, "#1B2F73"); x.fillStyle = g; x.fillRect(0, 0, W, H);
+    var pics = await Promise.all([loadImg(LOGO_BADGE), loadImg(T.L), loadImg(T.R)].concat(T.deco.map(function(d){ return loadImg(d[0]); })));
     var seed = 7; function rnd(){ seed = (seed * 9301 + 49297) % 233280; return seed / 233280; }
-    for(var i = 0; i < 160; i++){ x.globalAlpha = .35 + rnd() * .6; x.fillStyle = "#FFFFFF"; x.beginPath(); x.arc(rnd() * W, rnd() * H, rnd() * 2.2 + .4, 0, 7); x.fill(); }
+    // frame
+    var g = x.createLinearGradient(0, 0, W, H); g.addColorStop(0, T.frame[0]); g.addColorStop(1, T.frame[1]); x.fillStyle = g; x.fillRect(0, 0, W, H);
+    if(T.stars) for(i = 0; i < 170; i++){ x.globalAlpha = .3 + rnd() * .6; x.fillStyle = "#FFFFFF"; x.beginPath(); x.arc(rnd() * W, rnd() * H, rnd() * 2.2 + .4, 0, 7); x.fill(); }
+    if(T.clouds){ x.globalAlpha = .55; x.fillStyle = "#FFFFFF"; [[120,1050,1],[420,1090,1.3],[1250,1060,1.2],[1500,1000,.9],[200,90,.8],[1400,110,1]].forEach(function(cl){ var cx = cl[0], cy = cl[1], k = cl[2]; [[0,0,60],[55,-20,48],[105,5,55],[-50,10,42]].forEach(function(b){ x.beginPath(); x.arc(cx + b[0]*k, cy + b[1]*k, b[2]*k, 0, 7); x.fill(); }); }); }
+    if(T.confetti){ var cc = ["#7C3AED","#2EC5D6","#FFFFFF","#E0563A","#3DD68C","#FF8FB1"]; for(i = 0; i < 140; i++){ x.globalAlpha = .85; x.fillStyle = cc[i % cc.length]; x.save(); x.translate(rnd() * W, rnd() * H); x.rotate(rnd() * 6); x.fillRect(-7, -4, 14, 8); x.restore(); } }
     x.globalAlpha = 1;
-    rr(26, 26, W - 52, H - 52, 44); x.lineWidth = 6; x.strokeStyle = CY; x.stroke();
+    rr(26, 26, W - 52, H - 52, 44); x.lineWidth = 6; x.strokeStyle = T.ring; x.stroke();
     // paper
-    rr(92, 120, W - 184, H - 210, 36); x.fillStyle = "#FFFDF8"; x.shadowColor = "rgba(0,0,0,.35)"; x.shadowBlur = 30; x.fill(); x.shadowBlur = 0;
-    rr(112, 140, W - 224, H - 250, 26); x.lineWidth = 3; x.strokeStyle = CY; x.stroke();
-    rr(122, 150, W - 244, H - 270, 20); x.lineWidth = 2; x.strokeStyle = "rgba(240,122,85,.55)"; x.stroke();
-    // soft corner shapes
-    x.globalAlpha = .08; x.fillStyle = CY; x.font = "600 150px " + F; x.fillText("π", 170, 330); x.fillStyle = CO; x.fillText("∑", W - 290, 330); x.globalAlpha = 1;
-    // logo over the top edge
+    rr(92, 120, W - 184, H - 210, 36); x.fillStyle = T.paper; x.shadowColor = "rgba(0,0,0,.28)"; x.shadowBlur = 30; x.fill(); x.shadowBlur = 0;
+    rr(112, 140, W - 224, H - 250, 26); x.lineWidth = 3; x.strokeStyle = T.l1; x.stroke();
+    rr(122, 150, W - 244, H - 270, 20); x.lineWidth = 2; x.strokeStyle = T.l2; x.stroke();
+    x.globalAlpha = .08; x.fillStyle = T.l1; x.font = "600 150px " + F; x.fillText("π", 170, 330); x.fillStyle = T.title; x.fillText("∑", W - 290, 330); x.globalAlpha = 1;
+    // decorations on the frame
+    T.deco.forEach(function(d, k){ var im = pics[3 + k]; if(!im) return; var w = W * d[3] / 100, h = w * im.height / im.width; x.save(); x.translate(W * d[1] / 100 + w / 2, H * d[2] / 100 + h / 2 + 40); x.rotate(d[4] * Math.PI / 180); x.drawImage(im, -w / 2, -h / 2, w, h); x.restore(); });
     if(pics[0]){ x.save(); x.shadowColor = "rgba(0,0,0,.35)"; x.shadowBlur = 24; x.drawImage(pics[0], W/2 - 105, 18, 210, 210); x.restore(); }
     x.textAlign = "center";
-    x.fillStyle = CO; x.font = "600 46px " + F; x.fillText("Certificate of Achievement", W/2, 290);
-    x.fillStyle = MUT; x.font = "600 28px " + N; x.fillText("This certificate is awarded to", W/2, 348);
-    x.fillStyle = INK; x.font = "600 98px " + F; x.fillText(c.name, W/2, 452, W - 420);
+    x.fillStyle = T.title; x.font = "600 46px " + F; x.fillText("Certificate of Achievement", W/2, 290);
+    x.fillStyle = T.mut; x.font = "600 28px " + N; x.fillText("This certificate is awarded to", W/2, 348);
+    x.fillStyle = T.name; x.font = "600 98px " + F; x.fillText(c.name, W/2, 452, W - 420);
     var nw = Math.min(W - 420, x.measureText(c.name).width) / 2 + 40;
-    x.strokeStyle = CY; x.lineWidth = 4; x.beginPath(); x.moveTo(W/2 - nw, 484); x.lineTo(W/2 + nw, 484); x.stroke();
-    x.fillStyle = MUT; x.font = "600 28px " + N; x.fillText(certSentence(c), W/2, 544);
-    x.fillStyle = CO; x.font = "600 58px " + F;
-    var lines = wrapLines(x, c.title, W - 520); lines.slice(0, 2).forEach(function(l, i){ x.fillText(l, W/2, 618 + i * 64); });
+    x.strokeStyle = T.l1; x.lineWidth = 4; x.beginPath(); x.moveTo(W/2 - nw, 484); x.lineTo(W/2 + nw, 484); x.stroke();
+    x.fillStyle = T.mut; x.font = "600 28px " + N; x.fillText(certSentence(c), W/2, 544);
+    x.fillStyle = T.skill; x.font = "600 58px " + F;
+    var lines = wrapLines(x, c.title, W - 520); lines.slice(0, 2).forEach(function(l, k){ x.fillText(l, W/2, 618 + k * 64); });
     var yMeta = 618 + Math.min(lines.length, 2) * 64 - 8;
-    x.fillStyle = MUT; x.font = "500 26px " + N; x.fillText(c.sub, W/2, yMeta);
-    // robots
-    if(pics[1]){ var h1 = 290, w1 = h1 * pics[1].width / pics[1].height; x.drawImage(pics[1], 60, H - h1 - 18, w1, h1); }
-    if(pics[2]){ var h2 = 290, w2 = h2 * pics[2].width / pics[2].height; x.drawImage(pics[2], W - w2 - 50, H - h2 - 18, w2, h2); }
+    x.fillStyle = T.mut; x.font = "500 26px " + N; x.fillText(c.sub, W/2, yMeta);
+    // characters in the bottom corners
+    if(pics[1]){ var h1 = 290, w1 = Math.min(300, h1 * pics[1].width / pics[1].height); h1 = w1 * pics[1].height / pics[1].width; x.drawImage(pics[1], 64, H - h1 - 18, w1, h1); }
+    if(pics[2]){ var h2 = 290, w2 = Math.min(300, h2 * pics[2].width / pics[2].height); h2 = w2 * pics[2].height / pics[2].width; x.drawImage(pics[2], W - w2 - 54, H - h2 - 18, w2, h2); }
     // footer
-    var fy = H - 210, L = W/2 - 300, R = W/2 + 300;
-    x.strokeStyle = INK; x.lineWidth = 2;
-    [L, R].forEach(function(px){ x.beginPath(); x.moveTo(px - 140, fy); x.lineTo(px + 140, fy); x.stroke(); });
-    x.fillStyle = INK; x.font = "600 32px " + F;
+    var fy = H - 210, L = W/2 - 300, Rx = W/2 + 300;
+    x.strokeStyle = T.name; x.lineWidth = 2;
+    [L, Rx].forEach(function(px){ x.beginPath(); x.moveTo(px - 140, fy); x.lineTo(px + 140, fy); x.stroke(); });
+    x.fillStyle = T.name; x.font = "600 32px " + F;
     x.fillText(new Date(c.date).toLocaleDateString("en-US",{month:"long",day:"numeric",year:"numeric"}), L, fy - 16);
-    x.fillText("Tutor Maksudova", R, fy - 16);
-    x.fillStyle = MUT; x.font = "600 22px " + N; x.fillText("Date", L, fy + 32); x.fillText("Teacher", R, fy + 32);
-    // star seal
+    x.fillText("Tutor Maksudova", Rx, fy - 16);
+    x.fillStyle = T.mut; x.font = "600 22px " + N; x.fillText("Date", L, fy + 32); x.fillText("Teacher", Rx, fy + 32);
+    // seal
     var sx = W/2, sy = fy - 14;
-    x.fillStyle = "#F6B93B"; x.beginPath(); for(i = 0; i < 32; i++){ var a = i * Math.PI / 16, rad = i % 2 ? 88 : 102; x.lineTo(sx + Math.cos(a) * rad, sy + Math.sin(a) * rad); } x.closePath(); x.fill();
-    x.fillStyle = NAVY; x.beginPath(); x.arc(sx, sy, 76, 0, 7); x.fill();
-    x.strokeStyle = CY; x.lineWidth = 4; x.beginPath(); x.arc(sx, sy, 66, 0, 7); x.stroke();
-    x.fillStyle = "#FFFFFF"; x.font = "600 56px " + F; x.fillText(String(c.score), sx, sy + 14);
-    x.fillStyle = CY; x.font = "700 12px " + N; x.fillText("SMARTSCORE", sx, sy + 38);
+    if(T.laurel){ x.fillStyle = T.l1; x.globalAlpha = .8;
+      [-1, 1].forEach(function(side){ for(var k = 0; k < 8; k++){ var a = Math.PI / 2 + side * (0.55 + k * 0.27), cx = sx + Math.cos(a) * 128, cy = sy + Math.sin(a) * 118;
+        x.save(); x.translate(cx, cy); x.rotate(a + side * 1.25); x.beginPath(); x.ellipse(0, 0, 22, 9, 0, 0, 7); x.fill(); x.restore(); } });
+      x.globalAlpha = 1; }
+    x.fillStyle = T.seal[0]; x.beginPath(); for(i = 0; i < 32; i++){ var a = i * Math.PI / 16, rad = i % 2 ? 88 : 102; x.lineTo(sx + Math.cos(a) * rad, sy + Math.sin(a) * rad); } x.closePath(); x.fill();
+    x.fillStyle = T.seal[1]; x.beginPath(); x.arc(sx, sy, 76, 0, 7); x.fill();
+    x.strokeStyle = T.seal[2]; x.lineWidth = 4; x.beginPath(); x.arc(sx, sy, 66, 0, 7); x.stroke();
+    x.fillStyle = T.seal[3]; x.font = "600 56px " + F; x.fillText(String(c.score), sx, sy + 14);
+    x.fillStyle = T.seal[2]; x.font = "700 12px " + N; x.fillText("SMARTSCORE", sx, sy + 38);
     return await new Promise(function(res){ cv.toBlob(res, "image/png"); });
   }
-  async function saveCert(c){
-    var blob = await certBlob(c);
+  async function saveCert(c, T){
+    var blob = await certBlob(c, T);
     var name = ("Certificate - " + c.name + " - " + c.title).replace(/[\\/:*?"<>|]+/g, "") + ".png";
     var dl = null;
     try{ if(window.claude && typeof window.claude.use === "function") dl = await window.claude.use("downloads"); }catch(e){ dl = null; }
