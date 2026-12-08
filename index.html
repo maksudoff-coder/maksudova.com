@@ -12265,6 +12265,12 @@ var Store = (function(){
 
   /* ---------- routing ---------- */
   function go(view){
+    var from = S.view, where = function(){ return S.tTab + "|" + S.sTab; };
+    // opening a game remembers the scroll spot; coming back returns to it
+    if(view === "game" && from !== "game") S.gameReturn = { view: from, y: window.scrollY, k: where() };
+    var gr = from === "game" && S.gameReturn && S.gameReturn.view === view && S.gameReturn.k === where() ? S.gameReturn : null;
+    if(from === "game") S.gameReturn = null;
+    if(gr) setTimeout(function(){ restoreY(gr.y); }, 0);
     if(view !== S.view) window.scrollTo(0, 0);
     if(view !== "blog" && view !== "post" && view !== "privacy" && view !== "consent" && /^#(blog|post\/|privacy|consent\/)/.test(location.hash)) setHash("");
     S.view = view; render();
@@ -13226,6 +13232,15 @@ var Store = (function(){
     var spot = S.backSpot; S.backSpot = null;
     if(P && P.preview){ go("teacher"); } else go("student-home");
     if(spot && P && spot.key === P.key) restoreSpot(spot);
+  }
+  // scroll back to y once the page is long enough (tabs load their content a moment later)
+  function restoreY(y){
+    var tries = 0, ok = 0;
+    (function t(){
+      if(document.documentElement.scrollHeight - window.innerHeight >= y - 2) window.scrollTo(0, y);
+      if(Math.abs(window.scrollY - y) <= 2){ if(++ok >= 4) return; } else ok = 0;
+      if(tries++ < 80) setTimeout(t, 50);
+    })();
   }
   // put the list back where it was: the same skill row at the same height on screen
   function restoreSpot(spot){
