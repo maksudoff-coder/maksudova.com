@@ -1620,6 +1620,80 @@
   /* payments */
   .pay-stats{display:flex;gap:12px;flex-wrap:wrap;margin:0 0 14px;}
   .pay-stats .stat{flex:1 1 160px;}
+
+  /* weekly schedule */
+
+  .sch-today{margin-bottom:14px;}
+  .sch-today h3{font-size:16px;margin:0 0 4px;}
+  .sch-sub{margin:0 0 10px;font-size:13px;}
+  .td-row{display:flex;align-items:center;gap:10px;flex-wrap:wrap;padding:9px 0;border-top:1px dashed var(--line);}
+  .td-t{font-weight:800;min-width:72px;color:var(--ink);}
+  .td-n{min-width:120px;color:var(--ink);}
+  .td-row > input{flex:1 1 200px !important;min-width:160px;}
+  .td-row.done .td-done{color:var(--leaf);font-weight:700;}
+  .td-row.absent .td-done{color:var(--bad);font-weight:700;}
+  .td-done{flex:1 1 200px;}
+  .pkg{display:inline-block;font-size:12px;font-weight:800;padding:3px 9px;border-radius:999px;background:var(--sky-bg);color:var(--ink);}
+  .pkg.low{background:#FFF1C2;color:#7A5A00;}
+  .pkg.end,.pkg.owe{background:var(--bad-bg);color:var(--bad);}
+  .ll-top{display:flex;align-items:center;gap:10px;flex-wrap:wrap;margin-bottom:10px;font-weight:700;color:var(--ink);}
+  .ll-form{display:flex;gap:8px;flex-wrap:wrap;margin-bottom:10px;}
+  .ll-form > *{width:auto !important;flex:0 0 auto;margin:0;}
+  .ll-form #ll-topic{flex:1 1 220px !important;}
+  .td-row > input{width:auto !important;margin:0;padding-top:8px;padding-bottom:8px;}
+  .sch-topics{margin:12px 0 0;padding:10px 0 0;border-top:1px dashed var(--line);font-size:14px;}
+  .sch-topics b{display:block;font-size:13px;color:var(--ink-soft);margin-bottom:4px;}
+  .sch-topics li{margin:2px 0;}
+  .sch-add h3{font-size:16px;margin:0 0 10px;}
+  .sch-form{display:flex;flex-wrap:wrap;gap:12px 14px;align-items:flex-end;}
+  .sch-form label{display:flex;flex-direction:column;gap:5px;font-size:13px;font-weight:700;color:var(--ink-soft);margin:0;}
+  .sch-form select,.sch-form input{min-width:120px;}
+  .sch-form input[type=time]{height:44px;padding:0 12px;border:1.5px solid var(--line);border-radius:10px;background:var(--card-strong);color:var(--ink);font:inherit;font-weight:700;}
+  .sch-days{display:flex;gap:4px;flex-wrap:wrap;}
+  .sch-days .chip{min-width:44px;justify-content:center;}
+  .sch-tz{margin:10px 0 0;font-size:13px;}
+  .sch-grid{display:grid;grid-template-columns:repeat(7,minmax(128px,1fr));gap:8px;margin:14px 0 6px;overflow-x:auto;padding-bottom:4px;}
+  .sch-col{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:8px;min-height:150px;display:flex;flex-direction:column;gap:6px;}
+  .sch-col.today{border-color:var(--brand);box-shadow:0 0 0 2px color-mix(in srgb,var(--brand) 25%,transparent);}
+  .sch-h{display:flex;flex-direction:column;padding:2px 4px 6px;border-bottom:1px dashed var(--line);}
+  .sch-h b{font-family:var(--title-font);font-size:15px;color:var(--ink);}
+  .sch-h small{font-size:12px;color:var(--ink-soft);}
+  .sch-col.today .sch-h small::before{content:"Today · ";color:var(--brand);font-weight:800;}
+  .sch-it{position:relative;border-radius:10px;padding:7px 24px 7px 9px;background:hsl(var(--h) 85% 94%);border-left:4px solid hsl(var(--h) 70% 55%);display:flex;flex-direction:column;gap:2px;}
+  [data-theme="dark"] .sch-it{background:hsl(var(--h) 30% 22%);}
+  .sch-t{font-weight:800;font-size:13px;color:var(--ink);}
+  .sch-t small{font-weight:600;color:var(--ink-soft);margin-left:4px;}
+  .sch-n{all:unset;cursor:pointer;font-weight:700;font-size:14px;color:var(--ink);overflow-wrap:anywhere;}
+  .sch-n:hover,.sch-n:focus-visible{text-decoration:underline;}
+  .sch-x{all:unset;cursor:pointer;position:absolute;top:4px;right:6px;width:18px;height:18px;line-height:18px;text-align:center;border-radius:50%;color:var(--ink-soft);font-size:15px;}
+  .sch-x:hover,.sch-x:focus-visible{background:var(--bad-bg);color:var(--bad);}
+  .sch-it.clash{border-left-color:var(--bad);}
+  .sch-warn{font-size:11px;font-weight:800;color:var(--bad);}
+  .sch-it.live{box-shadow:0 0 0 2px var(--leaf);}
+  .sch-live{font-size:11px;font-weight:800;color:var(--leaf);}
+  .sch-none{font-size:13px;}
+  .sch-pills{display:flex;flex-wrap:wrap;gap:8px;}
+  .sch-pill{position:relative;display:inline-flex;gap:6px;align-items:center;padding:6px 28px 6px 12px;border-radius:999px;background:var(--sky-bg);font-size:14px;color:var(--ink);}
+  .sch-pill .sch-x{top:50%;transform:translateY(-50%);}
+  .sch-more{margin-top:10px;}
+  .sch-more summary{cursor:pointer;font-weight:700;color:var(--brand);margin-bottom:10px;}
+  .sch-mine{margin-bottom:14px;}
+  .sch-mine-h{display:flex;align-items:center;gap:10px;flex-wrap:wrap;margin-bottom:10px;}
+  .sch-mine-h div{display:flex;flex-direction:column;}
+  .sch-mine-h small{color:var(--ink-soft);font-size:12px;}
+  .sch-cal{font-size:26px;}
+  .sch-next{margin-left:auto;background:var(--sky-bg);border-radius:999px;padding:5px 12px;font-size:14px;}
+  .sch-week{display:flex;gap:8px;flex-wrap:wrap;}
+  .sch-day{display:flex;flex-direction:column;align-items:center;min-width:84px;padding:8px 10px;border-radius:12px;border:1px solid var(--line);background:var(--card-strong);}
+  .sch-day b{font-family:var(--title-font);font-size:15px;}
+  .sch-day span{font-weight:800;font-size:14px;}
+  .sch-day small{font-size:11px;color:var(--ink-soft);}
+  .sch-day.nx{border-color:var(--brand);box-shadow:0 0 0 2px color-mix(in srgb,var(--brand) 25%,transparent);}
+  @media print{
+    body.printing-sch .d-side,body.printing-sch .sch-add,body.printing-sch .pay-stats,body.printing-sch #sc-print,body.printing-sch .sch-x,body.printing-sch .sch-none,body.printing-sch .d-hero{display:none !important;}
+    body.printing-sch .sch-grid{grid-template-columns:repeat(7,1fr);overflow:visible;}
+    body.printing-sch .sch-it{-webkit-print-color-adjust:exact;print-color-adjust:exact;}
+  }
   .owe{color:#DC3545;font-weight:800;}
   .t-table tr.on td{background:var(--sky-bg);}
   .pay-card{margin-top:14px;}
@@ -11752,6 +11826,8 @@ var Store = (function(){
 
     /* --- review tests, coins and avatar (students/{sid}/meta/...) --- */
     getReviewResults: function(sid){ return meta(sid, "reviews").get().then(function(s){ return (s.exists && s.data().r) || {}; }); },
+    getLessonLog: function(sid){ return meta(sid, "lessons").get().then(function(s){ return (s.exists && s.data().list) || []; }); },
+    saveLessonLog: function(sid, list){ return meta(sid, "lessons").set({ list: list.map(clean) }); },
     getSatResults: function(sid){ return meta(sid, "sat").get().then(function(s){ return (s.exists && s.data().h) || []; }); },
     addSatResult: function(sid, r){ var d = meta(sid, "sat"); return d.get().then(function(s){ var h = ((s.exists && s.data().h) || []).concat([clean(r)]).slice(-30); return d.set({ h: h }); }); },
     saveReviewResult: function(sid, key, r){ var o = {}; o[key] = clean(r); return meta(sid, "reviews").set({ r: o }, { merge:true }); },
@@ -12812,7 +12888,7 @@ var Store = (function(){
       h += '<section class="d-hero">'+floaters()+'<div class="d-hero-txt"><span class="d-date">'+gr.i+' '+esc(todayLabel())+'</span>'+
         '<h2>'+gr.t+', '+esc(first)+'! <span class="d-wave" aria-hidden="true">👋</span></h2>'+
         '<p>'+(left ? 'You have <b>'+left+'</b> thing'+(left === 1 ? "" : "s")+' to do.' : "You're all caught up. Amazing work!")+' '+
-          (streak.current ? 'Keep your 🔥 <b>'+streak.current+'-day</b> streak going!' : 'Practise today to start a streak 🔥')+'</p>'+
+          (streak.current ? 'Keep your 🔥 <b>'+streak.current+'-day</b> streak going!' : 'Practise today to start a streak 🔥')+(nextLesson(st) ? '<br>📆 Next lesson: <b>'+esc(lessonWhen(nextLesson(st).at, true))+'</b>' : '')+'</p>'+
         '<div class="d-hero-cta">'+(zoomHref(st.zoom) ? '<a class="btn d-cta zoom-cta" href="'+esc(zoomHref(st.zoom))+'" target="_blank" rel="noopener">🎥 Join my lesson</a>' : "")+'<button class="btn d-cta" data-stab="practice">Practice now <span aria-hidden="true">→</span></button><button class="btn d-cta alt" data-board>🖊 My board</button></div></div>'+
         '<img class="d-kids" src="/img/kids-cheer.webp" alt="" aria-hidden="true" decoding="async">'+'<div class="d-goal" title="Questions answered today">'+goalRing(todayN, GOAL)+'<div class="d-goal-n"><b>'+todayN+'</b><small>of '+GOAL+'</small></div><span class="d-goal-l">'+(todayN >= GOAL ? "Goal done! 🎉" : "Today\'s goal")+'</span></div></section>';
     } else {
@@ -12874,6 +12950,7 @@ var Store = (function(){
       if(botU && !(st.tgChats || []).some(function(c){ return c.role === "student"; }))
         h += '<div class="card tg-banner"><span class="tg-ico">📲</span><div><b>Get your homework in Telegram</b><small>Open the bot, choose “I\'m a student” and sign in with your login and password.</small></div>'+
           '<a class="btn gold sm" href="https://t.me/'+esc(botU)+'" target="_blank" rel="noopener">Open bot</a></div>';
+      h += schedStudentHTML(st, await Store.getLessonLog(st.id).catch(function(){ return []; }));
       openQuizzes.forEach(function(q){
         var due = dueInfo(q.due), started = myQRes[myQuizzes.indexOf(q)];
         h += '<div class="card assign quiz-card"><div class="assign-head"><b>📝 Quiz: '+esc(q.title)+'</b><span class="due '+due.cls+'">'+due.text+'</span></div>'+
@@ -14962,17 +15039,17 @@ var Store = (function(){
   /* =====================================================================
      TEACHER PANEL
      ===================================================================== */
-  var TABS = [["students","Students"],["teachers","Teachers"],["messages","💬 Messages"],["skills","Skills"],["sets","My practice sets"],["quizzes","📝 Quizzes"],["games","🎮 Games"],["bookings","📅 Requests"],["payments","💵 Payments"],["reviews","⭐ Feedback"],["blog","📰 Blog"],["settings","Settings"]];
+  var TABS = [["students","Students"],["teachers","Teachers"],["messages","💬 Messages"],["skills","Skills"],["sets","My practice sets"],["quizzes","📝 Quizzes"],["games","🎮 Games"],["schedule","📆 Schedule"],["bookings","📅 Requests"],["payments","💵 Payments"],["reviews","⭐ Feedback"],["blog","📰 Blog"],["settings","Settings"]];
   async function viewTeacher(){
     if(!S.teacher) return go("teacher-login");
     var saved0 = entrySaved(), prof = saved0 ? fixProfile(saved0.p) : await getProfile(), gr = greeting(), overview = S.tTab === "students" && !S.tStudent;
     var owner = Store.isOwner(), meT = Store.me() || {}, tName = owner ? (prof.name || "Tutor Maksudova") : (meT.name || "Teacher");
-    var TEACH_TABS = ["students", "messages", "skills", "sets", "quizzes", "games", "account"];
+    var TEACH_TABS = ["students", "schedule", "messages", "skills", "sets", "quizzes", "games", "account"];
     if(!owner && TEACH_TABS.indexOf(S.tTab) < 0) S.tTab = "students";
     if(owner && !S.tList){ S.tList = true; Store.listTeachers().then(function(l){ S.teachers = l; S.hasTeachers = l.length > 0; }).catch(function(){}); }
     var tfirst = (function(n){ var f = String(n || "").trim().split(/\s+/)[0]; return (/^tutor$/i.test(f) || !f) ? "teacher" : f; })(owner ? prof.name : meT.name);
     var TNAV = { students:["Students","students"], teachers:["Teachers","teachers"], messages:["Messages","chat"], assignments:["Assignments","clip"], skills:["Skills","layers"], sets:["Practice sets","folder"],
-      quizzes:["Quizzes","quiz"], games:["Games","game"], account:["My account","gear"], bookings:["Requests","cal"], payments:["Payments","wallet"], reviews:["Feedback","star"], blog:["Blog","blog"], settings:["Settings","gear"] };
+      quizzes:["Quizzes","quiz"], games:["Games","game"], schedule:["Schedule","cal"], account:["My account","gear"], bookings:["Requests","cal"], payments:["Payments","wallet"], reviews:["Feedback","star"], blog:["Blog","blog"], settings:["Settings","gear"] };
     var th = '<div class="dash dash-t"><aside class="d-side">' +
       '<div class="d-brand d-brand-t">'+mascotSVG(50)+'<div><b>'+esc(tName)+'</b><small>Teacher studio</small></div></div>'+
       '<nav class="d-nav" role="tablist" aria-label="Teacher menu"><i class="d-ind" aria-hidden="true"></i>' + TABS.concat(owner ? [] : [["account","My account"]]).filter(function(t){ return owner ? t[0] !== "account" : TEACH_TABS.indexOf(t[0]) >= 0; }).map(function(t){ var m = TNAV[t[0]] || [t[1], "todo"];
@@ -15019,6 +15096,7 @@ var Store = (function(){
     if(S.tTab === "skills") return tabSkills(body);
     if(S.tTab === "sets") return S.draft ? tabSetEditor(body) : tabSets(body);
     if(S.tTab === "games") return tabGames(body);
+    if(S.tTab === "schedule") return tabSchedule(body);
     if(S.tTab === "settings") return owner ? tabSettings(body) : null;
     if(S.tTab === "account") return tabAccount(body);
   }
@@ -15236,6 +15314,8 @@ var Store = (function(){
       }); });
       h += '</tbody></table></div>';
     }
+    h += schedDetailHTML(st);
+    h += await lessonLogHTML(st);
     var qzAll = await Store.listQuizzes().catch(function(){ return []; });
     var myQz = qzAll.filter(function(q){ return !q.live && (q.studentId === st.id || (q.studentId === "all" && (q.teacherId || "") === (st.teacherId || ""))); }).sort(function(a, b){ return (b.createdAt || 0) - (a.createdAt || 0); });
     if(myQz.length){
@@ -15277,6 +15357,8 @@ var Store = (function(){
     }
     el.innerHTML = h;
     $("#d-back").onclick = function(){ S.tStudent = null; S.creds = null; render(); };
+    bindSchedDetail(st);
+    bindLessonLog(st);
     on("[data-cert]", "click", function(){ openCert(certs[+this.dataset.cert]); });
     $("#d-grade").onchange = async function(){ await Store.updateStudent(st.id, { grade: this.value }); toast("Grade updated."); render(); };
     on("[data-dg]", "click", async function(){
@@ -15381,6 +15463,220 @@ var Store = (function(){
     b = b || {}; var rate = +b.rate || 0, lessons = (b.lessons || []).reduce(function(s, l){ return s + (+l.count || 1); }, 0);
     var due = (b.lessons || []).reduce(function(s, l){ return s + (+l.count || 1) * (l.rate != null ? +l.rate : rate); }, 0), paid = (b.payments || []).reduce(function(s, x){ return s + (+x.amount || 0); }, 0);
     return { rate: rate, lessons: lessons, due: due, paid: paid, balance: due - paid };
+  }
+  /* ----- weekly schedule: students/{id}.schedule = [{ d:1..7 (Mon..Sun), t:"HH:MM", m:minutes }], schTz = the teacher's time zone ----- */
+  var WD3 = ["Mon","Tue","Wed","Thu","Fri","Sat","Sun"], WDF = ["Monday","Tuesday","Wednesday","Thursday","Friday","Saturday","Sunday"];
+  function myTz(){ try{ return Intl.DateTimeFormat().resolvedOptions().timeZone || "UTC"; }catch(e){ return "UTC"; } }
+  function tzOff(tz, ms){
+    try{ var p = {}; new Intl.DateTimeFormat("en-US", { timeZone:tz, hourCycle:"h23", year:"numeric", month:"numeric", day:"numeric", hour:"numeric", minute:"numeric", second:"numeric" })
+      .formatToParts(new Date(ms)).forEach(function(x){ p[x.type] = x.value; });
+      return Date.UTC(+p.year, +p.month - 1, +p.day, +p.hour % 24, +p.minute, +p.second) - Math.floor(ms / 1000) * 1000; }catch(e){ return 0; }
+  }
+  function slotMin(s){ var a = String(s.t || "0:0").split(":"); return (+a[0]) * 60 + (+a[1] || 0); }
+  function hm12(min){ min = ((min % 1440) + 1440) % 1440; var h = Math.floor(min / 60), m = min % 60; return (h % 12 || 12) + ":" + (m < 10 ? "0" : "") + m + " " + (h < 12 ? "AM" : "PM"); }
+  function slotSort(a, b){ return a.d - b.d || slotMin(a) - slotMin(b); }
+  /* the next start (ms) of a weekly lesson set in time zone tz; a lesson that is on right now counts */
+  function slotNext(s, tz, from){
+    from = from || Date.now(); var off = tzOff(tz, from), loc = new Date(from + off), mm = slotMin(s);
+    for(var k = 0; k < 9; k++){
+      var wall = Date.UTC(loc.getUTCFullYear(), loc.getUTCMonth(), loc.getUTCDate() + k, Math.floor(mm / 60), mm % 60);
+      if((new Date(wall).getUTCDay() + 6) % 7 + 1 !== +s.d) continue;
+      var inst = wall - tzOff(tz, wall - off);
+      if(inst + (s.m || 60) * 60000 > from) return inst;
+    }
+    return null;
+  }
+  function nextLesson(st){
+    var tz = st.schTz || myTz(), best = null;
+    (st.schedule || []).forEach(function(s){ var t = slotNext(s, tz); if(t != null && (!best || t < best.at)) best = { at:t, s:s }; });
+    return best;
+  }
+  function lessonWhen(at, long){
+    var d = new Date(at), now = new Date(), tm = d.toLocaleTimeString("en-US", { hour:"numeric", minute:"2-digit" });
+    var dk = function(x){ return x.getFullYear() + "-" + x.getMonth() + "-" + x.getDate(); }, tmr = new Date(now.getTime() + 864e5);
+    if(at <= now.getTime()) return "now";
+    if(dk(d) === dk(now)) return "today at " + tm;
+    if(dk(d) === dk(tmr)) return "tomorrow at " + tm;
+    return d.toLocaleDateString("en-US", { weekday: long ? "long" : "short" }) + " at " + tm;
+  }
+  /* lessons that overlap on the same day */
+  function clashes(list){
+    var bad = {};
+    list.forEach(function(a, i){ list.forEach(function(b, j){ if(i < j && +a.s.d === +b.s.d){ var a0 = slotMin(a.s), b0 = slotMin(b.s);
+      if(a0 < b0 + (b.s.m || 60) && b0 < a0 + (a.s.m || 60)){ bad[i] = 1; bad[j] = 1; } } }); });
+    return bad;
+  }
+  function slotFormHTML(studs, pre){
+    var durs = [30, 45, 50, 60, 90, 120];
+    return '<div class="sch-form">'+
+      (studs ? '<label>Student<select id="sc-st">'+studs.map(function(s){ return '<option value="'+s.id+'">'+esc(s.name)+'</option>'; }).join("")+'</select></label>' : "")+
+      '<label>Day<span class="sch-days" role="group" aria-label="Days">'+WD3.map(function(d, i){ return '<button type="button" class="chip small'+(pre && pre.d === i + 1 ? " active" : "")+'" data-scday="'+(i + 1)+'" aria-pressed="'+(pre && pre.d === i + 1 ? "true" : "false")+'">'+d+'</button>'; }).join("")+'</span></label>'+
+      '<label>Start<input type="time" id="sc-t" value="'+esc((pre && pre.t) || "16:00")+'" step="300"></label>'+
+      '<label>Length<select id="sc-m">'+durs.map(function(m){ return '<option value="'+m+'"'+(m === ((pre && pre.m) || 60) ? " selected" : "")+'>'+m+' min</option>'; }).join("")+'</select></label>'+
+      '<button class="btn gold sm" id="sc-add">+ Add to schedule</button></div>';
+  }
+  /* wire the form; sid is fixed on a student page, or read from the select */
+  function bindSlotForm(sid0, after){
+    on("[data-scday]", "click", function(){ var on1 = this.getAttribute("aria-pressed") !== "true"; this.setAttribute("aria-pressed", on1); this.classList.toggle("active", on1); });
+    var add = $("#sc-add"); if(!add) return;
+    add.onclick = async function(){
+      var sid = sid0 || ($("#sc-st") || {}).value, t = ($("#sc-t") || {}).value, m = +(($("#sc-m") || {}).value || 60);
+      var days = $$('[data-scday][aria-pressed="true"]').map(function(b){ return +b.dataset.scday; });
+      if(!sid) return toast("Add a student first.");
+      if(!days.length) return toast("Pick at least one day.");
+      if(!/^\d{1,2}:\d{2}$/.test(t || "")) return toast("Set a start time.");
+      add.disabled = true;
+      try{
+        var st = await Store.getStudent(sid), list = (st.schedule || []).slice();
+        days.forEach(function(d){ if(!list.some(function(s){ return +s.d === d && s.t === t; })) list.push({ d:d, t:t, m:m }); });
+        await Store.updateStudent(sid, { schedule: list.sort(slotSort), schTz: myTz() });
+        toast("Added to " + st.name + "'s schedule ✓"); after();
+      }catch(e){ add.disabled = false; toast((e && e.message) || "Couldn't save. Try again."); }
+    };
+  }
+  async function removeSlot(sid, idx, after){
+    var st = await Store.getStudent(sid), list = (st.schedule || []).slice(); list.splice(idx, 1);
+    await Store.updateStudent(sid, { schedule: list }); after();
+  }
+  /* the teacher's week, Monday to Sunday */
+  async function tabSchedule(el){
+    var studs = (await Store.listStudents()).sort(function(a, b){ return a.name.localeCompare(b.name); });
+    if(!studs.length){ el.innerHTML = '<div class="card empty"><img class="pi-empty" src="/img/pi-read.webp" alt="" loading="lazy"><h3 style="font-size:18px;">No students yet</h3><p class="muted">Add a student first, then set their lesson times here.</p></div>'; return; }
+    var todayHTML = await todayPanelHTML(studs);
+    var tz = myTz(), today = (new Date().getDay() + 6) % 7 + 1, nowMin = new Date().getHours() * 60 + new Date().getMinutes();
+    var all = []; studs.forEach(function(st){ (st.schedule || []).forEach(function(s, i){ all.push({ st:st, s:s, i:i }); }); });
+    all.sort(function(a, b){ return slotSort(a.s, b.s); });
+    var bad = clashes(all), mins = all.reduce(function(n, x){ return n + (x.s.m || 60); }, 0), who = {};
+    all.forEach(function(x){ who[x.st.id] = 1; });
+    var other = all.filter(function(x){ return x.st.schTz && x.st.schTz !== tz; }).length;
+    var cols = WD3.map(function(d, k){
+      var day = k + 1, items = all.map(function(x, j){ x.j = j; return x; }).filter(function(x){ return +x.s.d === day; });
+      return '<div class="sch-col'+(day === today ? " today" : "")+'"><div class="sch-h"><b>'+WDF[k]+'</b><small>'+(items.length ? items.length + (items.length === 1 ? " lesson" : " lessons") : "free")+'</small></div>'+
+        items.map(function(x){ var a = slotMin(x.s), live = day === today && nowMin >= a && nowMin < a + (x.s.m || 60);
+          return '<div class="sch-it'+(bad[x.j] ? " clash" : "")+(live ? " live" : "")+'" style="--h:'+warmHue(x.st.name)+'">'+
+            '<span class="sch-t">'+hm12(a)+'<small>– '+hm12(a + (x.s.m || 60))+'</small></span>'+
+            '<button class="sch-n" data-scopen="'+x.st.id+'" title="Open '+esc(x.st.name)+'">'+esc(x.st.name)+'</button>'+
+            (bad[x.j] ? '<span class="sch-warn" title="Overlaps another lesson">⚠ overlaps</span>' : live ? '<span class="sch-live">● now</span>' : "")+
+            '<button class="sch-x" data-scdel="'+x.st.id+':'+x.i+'" title="Remove this lesson" aria-label="Remove '+esc(x.st.name)+' '+WD3[k]+' '+hm12(a)+'">×</button></div>'; }).join("")+'</div>';
+    }).join("");
+    var none = studs.filter(function(s){ return !who[s.id]; });
+    el.innerHTML = '<div class="section-title"><div><h2 style="font-size:20px;">Weekly schedule</h2><p class="muted" style="margin:2px 0 0;">Set each student\'s lesson times once. Students see them on their page, in their own time zone.</p></div>'+
+        '<button class="btn ghost sm" id="sc-print">🖨 Print</button></div>'+
+      '<div class="stats pay-stats"><div class="stat"><b>'+all.length+'</b><small>lessons a week</small></div><div class="stat"><b>'+(Math.round(mins / 6) / 10)+'</b><small>hours a week</small></div><div class="stat"><b>'+Object.keys(who).length+' / '+studs.length+'</b><small>students scheduled</small></div></div>'+
+      todayHTML+
+      '<div class="card sch-add"><h3>Add a lesson</h3>'+slotFormHTML(studs)+'<p class="muted sch-tz">Times are in your time zone: <b>'+esc(tz.replace(/_/g, " "))+'</b>.'+(other ? ' '+other+' lesson'+(other === 1 ? " was" : "s were")+' set in another time zone.' : "")+'</p></div>'+
+      '<div class="sch-grid" role="table" aria-label="Lessons by day">'+cols+'</div>'+
+      (none.length ? '<p class="muted sch-none">No lesson time yet: '+none.map(function(s){ return '<button class="link" data-scopen="'+s.id+'">'+esc(s.name)+'</button>'; }).join(", ")+'</p>' : "");
+    bindSlotForm(null, render);
+    bindTodayPanel(studs);
+    on("[data-scdel]", "click", function(){ var p = this.dataset.scdel.split(":"), b = this; b.disabled = true; removeSlot(p[0], +p[1], render).catch(function(){ b.disabled = false; toast("Couldn't remove. Try again."); }); });
+    on("[data-scopen]", "click", function(){ S.tTab = "students"; S.tStudent = this.dataset.scopen; render(); });
+    $("#sc-print").onclick = function(){ document.body.classList.add("printing-sch"); window.print(); setTimeout(function(){ document.body.classList.remove("printing-sch"); }, 500); };
+  }
+  /* one student's lessons on their page in the teacher studio */
+  function schedDetailHTML(st){
+    var list = (st.schedule || []).slice().sort(slotSort), nx = nextLesson(st);
+    return '<h2 class="sec">Weekly lessons</h2><div class="card sch-one">'+
+      (list.length ? '<div class="sch-pills">'+list.map(function(s){ var i = (st.schedule || []).indexOf(s), a = slotMin(s);
+        return '<span class="sch-pill"><b>'+WD3[s.d - 1]+'</b> '+hm12(a)+' – '+hm12(a + (s.m || 60))+'<button class="sch-x" data-scdel="'+st.id+':'+i+'" aria-label="Remove">×</button></span>'; }).join("")+'</div>'+
+        (nx ? '<p class="muted" style="margin:8px 0 0;">Next lesson: <b>'+esc(lessonWhen(nx.at, true))+'</b></p>' : "")
+      : '<p class="muted" style="margin:0 0 6px;">No lesson times yet. Add them below and '+esc(String(st.name).split(" ")[0])+' will see them.</p>')+
+      '<details class="sch-more"'+(list.length ? "" : " open")+'><summary>+ Add a lesson time</summary>'+slotFormHTML(null)+'</details></div>';
+  }
+  function bindSchedDetail(st){
+    bindSlotForm(st.id, render);
+    on("[data-scdel]", "click", function(){ var p = this.dataset.scdel.split(":"), b = this; b.disabled = true; removeSlot(p[0], +p[1], render).catch(function(){ b.disabled = false; toast("Couldn't remove. Try again."); }); });
+  }
+  /* the student's own card */
+  function schedStudentHTML(st, log){
+    var list = st.schedule || [], rec = (log || []).filter(function(x){ return x.s === "done" && x.topic; }).slice(-3).reverse();
+    var topics = rec.length ? '<div class="sch-topics"><b>Recent lessons</b><ul>'+rec.map(function(x){ return '<li>'+esc(fmtDay(x.date))+': '+esc(x.topic)+'</li>'; }).join("")+'</ul></div>' : "";
+    if(!list.length) return topics ? '<div class="card sch-mine">'+topics+'</div>' : "";
+    var tz = st.schTz || myTz(), rows = list.map(function(s){ var at = slotNext(s, tz); return { s:s, at:at }; }).filter(function(x){ return x.at != null; })
+      .sort(function(a, b){ return a.at - b.at; });
+    var nx = rows[0];
+    return '<div class="card sch-mine"><div class="sch-mine-h"><span class="sch-cal" aria-hidden="true">📆</span><div><b>My lessons</b><small>Every week, in your time</small></div>'+
+      (nx ? '<span class="sch-next">Next: <b>'+esc(lessonWhen(nx.at, false))+'</b></span>' : "")+'</div><div class="sch-week">'+
+      rows.slice().sort(function(a, b){ var da = new Date(a.at), db = new Date(b.at); return ((da.getDay() + 6) % 7) - ((db.getDay() + 6) % 7) || (da.getHours() * 60 + da.getMinutes()) - (db.getHours() * 60 + db.getMinutes()); }).map(function(x){
+        var d = new Date(x.at), e = new Date(x.at + (x.s.m || 60) * 60000), f = { hour:"numeric", minute:"2-digit" };
+        return '<div class="sch-day'+(x === nx ? " nx" : "")+'"><b>'+d.toLocaleDateString("en-US", { weekday:"short" })+'</b><span>'+d.toLocaleTimeString("en-US", f)+'</span><small>'+(x.s.m || 60)+' min</small></div>'; }).join("")+'</div>'+topics+'</div>';
+  }
+  /* ----- lesson log: students/{sid}/meta/lessons { list:[{ date, t, topic, s:"done"|"absent" }] }; a done lesson also goes to Payments ----- */
+  function pkgInfo(b){
+    if(!b) return null; var sm = billSum(b); if(!sm.rate) return null;
+    var left = Math.floor(-sm.balance / sm.rate + 1e-9);
+    return { left: left, owe: sm.balance > 0.004 ? sm.balance : 0 };
+  }
+  function pkgChip(p){
+    if(!p) return "";
+    if(p.owe) return '<span class="pkg owe" title="Lessons taught but not paid yet">💵 owes '+money2(p.owe)+'</span>';
+    if(p.left <= 0) return '<span class="pkg end" title="All paid lessons are used">📦 0 left, time to pay</span>';
+    return '<span class="pkg'+(p.left <= 1 ? " low" : "")+'" title="Paid lessons left">📦 '+p.left+' left</span>';
+  }
+  async function logLesson(st, entry){
+    var list = await Store.getLessonLog(st.id);
+    list = list.filter(function(x){ return !(x.date === entry.date && (x.t || "") === (entry.t || "")); });
+    list.push(entry); list.sort(function(a, b){ return (a.date + (a.t || "")).localeCompare(b.date + (b.t || "")); });
+    await Store.saveLessonLog(st.id, list.slice(-300));
+    if(entry.s === "done" && Store.isOwner()){
+      var all = await Store.listBilling(), b = Object.assign({ rate:0, lessons:[], payments:[] }, all[st.id] || {});
+      if(b.rate && !b.lessons.some(function(l){ return l.log && l.date === entry.date && (l.t || "") === (entry.t || ""); })){
+        b.lessons.push({ date: entry.date, count:1, rate:b.rate, note: entry.topic || "", log:1, t: entry.t || "" });
+        await Store.saveBilling(st.id, b);
+      }
+    }
+  }
+  async function unlogLesson(sid, date, t){
+    var list = (await Store.getLessonLog(sid)).filter(function(x){ return !(x.date === date && (x.t || "") === (t || "")); });
+    await Store.saveLessonLog(sid, list);
+    if(Store.isOwner()){
+      var all = await Store.listBilling(), b = all[sid];
+      if(b && b.lessons){ var n = b.lessons.length; b.lessons = b.lessons.filter(function(l){ return !(l.log && l.date === date && (l.t || "") === (t || "")); }); if(b.lessons.length !== n) await Store.saveBilling(sid, b); }
+    }
+  }
+  /* today's lessons with Done / Absent and the topic */
+  async function todayPanelHTML(studs){
+    var today = (new Date().getDay() + 6) % 7 + 1, dk = dayKey(), rows = [];
+    studs.forEach(function(st){ (st.schedule || []).forEach(function(s){ if(+s.d === today) rows.push({ st:st, s:s }); }); });
+    rows.sort(function(a, b){ return slotMin(a.s) - slotMin(b.s); });
+    if(!rows.length) return '<div class="card sch-today"><h3>Today</h3><p class="muted" style="margin:0;">No lessons on the schedule today.</p></div>';
+    var logs = await Promise.all(rows.map(function(r){ return Store.getLessonLog(r.st.id).catch(function(){ return []; }); }));
+    var bill = Store.isOwner() ? await Store.listBilling().catch(function(){ return {}; }) : null;
+    return '<div class="card sch-today"><h3>Today</h3><p class="muted sch-sub">Mark each lesson when it ends. A done lesson is counted in Payments, and the student sees the topic.</p>'+
+      rows.map(function(r, i){
+        var a = slotMin(r.s), got = logs[i].filter(function(x){ return x.date === dk && (x.t || "") === r.s.t; })[0], key = r.st.id + "|" + r.s.t;
+        return '<div class="td-row'+(got ? " " + got.s : "")+'"><span class="td-t">'+hm12(a)+'</span><b class="td-n">'+esc(r.st.name)+'</b>'+(bill ? pkgChip(pkgInfo(bill[r.st.id])) : "")+
+          (got ? '<span class="td-done">'+(got.s === "done" ? "✓ Done" : "✗ Absent")+(got.topic ? ': '+esc(got.topic) : "")+'</span><button class="btn ghost sm" data-tdundo="'+esc(key)+'">Undo</button>'
+               : '<input type="text" data-tdtopic="'+esc(key)+'" maxlength="80" placeholder="Topic, e.g. long division"><button class="btn gold sm" data-tdmark="done|'+esc(key)+'">✓ Done</button><button class="btn ghost sm" data-tdmark="absent|'+esc(key)+'">✗ Absent</button>')+'</div>';
+      }).join("")+'</div>';
+  }
+  function bindTodayPanel(studs){
+    var byId = {}; studs.forEach(function(s){ byId[s.id] = s; });
+    on("[data-tdmark]", "click", async function(){
+      var p = this.dataset.tdmark.split("|"), st = byId[p[1]], inp = document.querySelector('[data-tdtopic="'+p[1]+'|'+p[2]+'"]');
+      this.disabled = true;
+      try{ await logLesson(st, { date: dayKey(), t: p[2], topic: inp ? inp.value.trim() : "", s: p[0] }); toast(p[0] === "done" ? "Lesson marked as done ✓" : "Marked absent."); render(); }
+      catch(e){ this.disabled = false; toast("Couldn't save. Try again."); }
+    });
+    on("[data-tdundo]", "click", async function(){ var p = this.dataset.tdundo.split("|"); this.disabled = true; await unlogLesson(p[0], dayKey(), p[1]).catch(function(){}); render(); });
+  }
+  /* the lesson log on a student's page in the teacher studio */
+  async function lessonLogHTML(st){
+    var list = (await Store.getLessonLog(st.id).catch(function(){ return []; })).slice().reverse();
+    var bill = Store.isOwner() ? (await Store.listBilling().catch(function(){ return {}; }))[st.id] : null, p = pkgInfo(bill);
+    var done = list.filter(function(x){ return x.s === "done"; }).length, miss = list.length - done;
+    return '<h2 class="sec">Lesson log</h2><div class="card ll-card"><div class="ll-top"><span>'+done+' done'+(miss ? ', '+miss+' absent' : "")+'</span>'+pkgChip(p)+(Store.isOwner() && !p ? '<span class="muted" style="font-size:13px;">Set a price in Payments to count paid lessons.</span>' : "")+'</div>'+
+      '<div class="ll-form"><input type="date" id="ll-d" value="'+dayKey()+'" aria-label="Date"><input type="text" id="ll-topic" maxlength="80" placeholder="Topic covered"><select id="ll-s" aria-label="Status"><option value="done">✓ Done</option><option value="absent">✗ Absent</option></select><button class="btn gold sm" id="ll-add">Add</button></div>'+
+      (list.length ? '<div class="table-wrap"><table class="t-table"><thead><tr><th>Date</th><th>Topic</th><th>Status</th><th></th></tr></thead><tbody>'+list.slice(0, 60).map(function(x){
+        return '<tr><td>'+esc(fmtDay(x.date))+(x.t ? ' <span class="muted">'+hm12(slotMin(x))+'</span>' : "")+'</td><td>'+(x.topic ? esc(x.topic) : '<span class="muted">—</span>')+'</td><td>'+(x.s === "done" ? '<span class="ok">✓ Done</span>' : '<span class="owe">✗ Absent</span>')+'</td>'+
+          '<td style="text-align:right;"><button class="btn ghost sm" data-lldel="'+esc(x.date+"|"+(x.t || ""))+'">Delete</button></td></tr>'; }).join("")+'</tbody></table></div>' : '<p class="muted" style="margin:8px 0 0;">No lessons logged yet. Mark lessons in Schedule → Today, or add one here.</p>')+'</div>';
+  }
+  function bindLessonLog(st){
+    var add = $("#ll-add"); if(!add) return;
+    add.onclick = async function(){ add.disabled = true;
+      try{ await logLesson(st, { date: $("#ll-d").value || dayKey(), t:"", topic: $("#ll-topic").value.trim(), s: $("#ll-s").value }); toast("Lesson added ✓"); render(); }
+      catch(e){ add.disabled = false; toast("Couldn't save. Try again."); } };
+    $$("[data-lldel]").forEach(function(btn){ armConfirm(btn, function(){ var p = btn.dataset.lldel.split("|"); unlogLesson(st.id, p[0], p[1]).then(render, render); }); });
   }
   async function tabPayments(el){
     var studs = (await Store.listStudents()).sort(function(a, b){ return a.name.localeCompare(b.name); }), all = await Store.listBilling();
