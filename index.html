@@ -444,6 +444,59 @@
   .cert-seal{width:78px;height:78px;border-radius:50%;background:#fff;border:7px solid #D2A866;display:flex;align-items:center;justify-content:center;
     font-family:'Nunito',system-ui,-apple-system,'Segoe UI',sans-serif;font-weight:800;font-size:26px;color:#4A3022;box-shadow:0 0 0 3px #FFFBF3,0 0 0 5px #D2A866;}
   .cert-modal .btn-row{margin-top:14px;}
+
+  /* certificate: space frame like the logo, robots, celebration */
+  .cert-bg{z-index:120;overflow-y:auto;align-items:safe center;}
+  .cert-bg .cert-modal{margin:auto;max-height:none;}
+  .cert-bg .cert-modal{max-width:780px;padding-top:56px;overflow:visible;}
+  .cert2{position:relative;background:radial-gradient(1.5px 1.5px at 12% 20%,#fff 50%,transparent 51%),radial-gradient(1px 1px at 30% 80%,#fff 50%,transparent 51%),radial-gradient(1.5px 1.5px at 70% 12%,#fff 50%,transparent 51%),radial-gradient(1px 1px at 88% 60%,#fff 50%,transparent 51%),radial-gradient(1.2px 1.2px at 52% 92%,#fff 50%,transparent 51%),radial-gradient(1px 1px at 6% 66%,#fff 50%,transparent 51%),linear-gradient(135deg,#0B1A3E,#1B2F73);
+    border:4px solid #2EC5D6;border-radius:30px;padding:18px 18px 22px;box-shadow:0 24px 60px rgba(5,12,40,.45);color:#14275C;}
+  .c2-paper{position:relative;background:#FFFDF8;border-radius:22px;padding:70px 26px 26px;text-align:center;box-shadow:inset 0 0 0 3px #2EC5D6,inset 0 0 0 7px #FFFDF8,inset 0 0 0 9px rgba(240,122,85,.5);}
+  .c2-logo{position:absolute;left:50%;top:-62px;width:118px;height:118px;transform:translateX(-50%);border-radius:50%;filter:drop-shadow(0 8px 18px rgba(0,0,0,.35));}
+  .c2-kicker{font-family:'Fredoka','Onest',sans-serif;font-weight:600;font-size:26px;color:#F07A55;}
+  .c2-small{font-weight:600;color:#5D6A8C;font-size:14.5px;margin-top:10px;}
+  .c2-name{font-family:'Fredoka','Onest',sans-serif;font-weight:600;font-size:46px;line-height:1.1;margin-top:4px;padding:0 18px 6px;border-bottom:3px solid #2EC5D6;display:inline-block;color:#14275C;}
+  .c2-skill{font-family:'Fredoka','Onest',sans-serif;font-weight:600;font-size:27px;line-height:1.2;color:#F07A55;margin-top:6px;}
+  .c2-meta{font-weight:500;color:#5D6A8C;font-size:13.5px;margin-top:2px;}
+  .c2-foot{display:grid;grid-template-columns:1fr auto 1fr;align-items:end;gap:16px;margin:24px 70px 0;}
+  .c2-foot b{display:block;border-bottom:2px solid #14275C;padding-bottom:4px;font-family:'Fredoka','Onest',sans-serif;font-weight:600;font-size:15px;color:#14275C;}
+  .c2-foot small{display:block;color:#5D6A8C;font-weight:600;font-size:12px;margin-top:4px;}
+  .c2-seal{position:relative;width:96px;height:96px;display:flex;flex-direction:column;align-items:center;justify-content:center;color:#fff;
+    background:radial-gradient(circle,#0B1A3E 0 52%,#2EC5D6 53% 56%,#0B1A3E 57% 63%,transparent 64%),conic-gradient(from 0deg,#F6B93B 0 5%,#FFD36B 5% 10%,#F6B93B 10% 15%,#FFD36B 15% 20%,#F6B93B 20% 25%,#FFD36B 25% 30%,#F6B93B 30% 35%,#FFD36B 35% 40%,#F6B93B 40% 45%,#FFD36B 45% 50%,#F6B93B 50% 55%,#FFD36B 55% 60%,#F6B93B 60% 65%,#FFD36B 65% 70%,#F6B93B 70% 75%,#FFD36B 75% 80%,#F6B93B 80% 85%,#FFD36B 85% 90%,#F6B93B 90% 95%,#FFD36B 95% 100%);border-radius:50%;}
+  .c2-seal span{font-family:'Fredoka','Onest',sans-serif;font-weight:600;font-size:28px;line-height:1;}
+  .c2-seal small{font-size:8.5px;font-weight:700;color:#2EC5D6;letter-spacing:.06em;margin-top:2px;}
+  .c2-pi{position:absolute;bottom:-14px;height:150px;width:auto;filter:drop-shadow(0 8px 14px rgba(0,0,0,.3));pointer-events:none;}
+  .c2-pi.l{left:-34px;} .c2-pi.r{right:-34px;}
+  .cert-bg .btn-row{margin-top:20px;flex-wrap:wrap;}
+  @media (max-width:620px){ .c2-name{font-size:32px;} .c2-skill{font-size:21px;} .c2-foot{margin:20px 0 0;grid-template-columns:1fr;justify-items:center;} .c2-pi{height:96px;bottom:-10px;} .c2-pi.l{left:-14px;} .c2-pi.r{right:-14px;} .c2-paper{padding-bottom:70px;} }
+  @media (prefers-reduced-motion: no-preference){
+    .cert-bg .cert2{animation:c2in .7s cubic-bezier(.2,1.4,.4,1) both;}
+    .cert-bg .c2-logo{animation:c2logo .8s .25s cubic-bezier(.2,1.6,.4,1) both;}
+    .cert-bg .c2-pi.l{animation:c2pl .7s .45s cubic-bezier(.2,1.5,.4,1) both, c2bob 2.6s 1.2s ease-in-out infinite;}
+    .cert-bg .c2-pi.r{animation:c2pr .7s .6s cubic-bezier(.2,1.5,.4,1) both, c2bob 2.6s 1.5s ease-in-out infinite;}
+    .cert-bg .c2-seal{animation:c2seal .7s .9s cubic-bezier(.2,1.7,.4,1) both;}
+  }
+  @keyframes c2in{from{opacity:0;transform:scale(.7) rotate(-3deg);}to{opacity:1;transform:none;}}
+  @keyframes c2logo{from{opacity:0;transform:translateX(-50%) scale(.2) rotate(-200deg);}to{opacity:1;transform:translateX(-50%);}}
+  @keyframes c2pl{from{opacity:0;transform:translate(-60px,40px) rotate(-20deg);}to{opacity:1;transform:none;}}
+  @keyframes c2pr{from{opacity:0;transform:translate(60px,40px) rotate(20deg);}to{opacity:1;transform:none;}}
+  @keyframes c2bob{0%,100%{translate:0 0;}50%{translate:0 -8px;}}
+  @keyframes c2seal{from{opacity:0;transform:scale(0) rotate(-180deg);}to{opacity:1;transform:none;}}
+  .cel{position:fixed;inset:0;pointer-events:none;z-index:130;overflow:hidden;transition:opacity .6s;}
+  .cel.out{opacity:0;}
+  .cel-b{position:absolute;bottom:-160px;width:54px;height:66px;transform:scale(var(--s));animation:celUp var(--t) var(--d) cubic-bezier(.35,.1,.6,1) both;}
+  .cel-b b{position:absolute;inset:0;border-radius:50% 50% 48% 48% / 56% 56% 44% 44%;background:radial-gradient(circle at 32% 28%,rgba(255,255,255,.75) 0 9%,transparent 10%),radial-gradient(circle at 50% 45%,var(--c),color-mix(in srgb,var(--c) 70%,#000));animation:celSway 1.8s ease-in-out infinite alternate;}
+  .cel-b b::before{content:"";position:absolute;left:50%;bottom:-6px;width:10px;height:8px;margin-left:-5px;background:color-mix(in srgb,var(--c) 75%,#000);clip-path:polygon(50% 0,100% 100%,0 100%);}
+  .cel-b::after{content:"";position:absolute;left:50%;top:100%;width:1.5px;height:90px;background:rgba(255,255,255,.7);}
+  .cel-c{position:absolute;top:-20px;width:10px;height:14px;background:var(--c);animation:celFall var(--t) var(--d) linear both;}
+  .cel-f{position:absolute;top:-50px;width:var(--sz);height:var(--sz);animation:celFall var(--t) var(--d) ease-in both;}
+  .cel-f svg{width:100%;height:100%;display:block;filter:drop-shadow(0 2px 3px rgba(0,0,0,.2));}
+  .cel-pi{position:absolute;left:4%;bottom:-260px;height:240px;animation:celPi 6.5s .2s cubic-bezier(.3,.1,.5,1) both;filter:drop-shadow(0 10px 18px rgba(0,0,0,.35));}
+  @keyframes celUp{0%{transform:translate(0,0) scale(var(--s));}100%{transform:translate(var(--w),calc(-100vh - 260px)) scale(var(--s));}}
+  @keyframes celSway{from{transform:rotate(-7deg);}to{transform:rotate(7deg);}}
+  @keyframes celFall{0%{transform:translate(0,0) rotate(0);opacity:1;}85%{opacity:1;}100%{transform:translate(var(--x),105vh) rotate(var(--r,540deg));opacity:0;}}
+  @keyframes celPi{0%{transform:translate(0,0) rotate(-6deg);}35%{transform:translate(4vw,-62vh) rotate(5deg);}55%{transform:translate(2vw,-58vh) rotate(-4deg);}100%{transform:translate(10vw,calc(-100vh - 300px)) rotate(6deg);}}
+  @media print{ .cel{display:none;} }
   @media (max-width:520px){ .cert-name{font-size:32px;} .cert-skill{font-size:21px;} .cert-foot{grid-template-columns:1fr;justify-items:center;} }
   .creds{display:flex;justify-content:space-between;align-items:center;gap:16px;flex-wrap:wrap;margin-bottom:16px;border-color:var(--leaf);background:linear-gradient(135deg,var(--leaf-bg),var(--card) 70%);}
   .creds p{margin:4px 0 8px;}
@@ -13107,26 +13160,48 @@ var Store = (function(){
      CERTIFICATES
      ===================================================================== */
   function certSentence(c){ return c.score >= 100 ? "for mastering the skill" : "for reaching a SmartScore of " + c.score + " in"; }
+  var CERT_ART = { trophy: "/img/cert/pi-trophy.webp", flowers: "/img/cert/pi-flowers.webp", balloons: "/img/cert/pi-balloons.webp" };
+  /* balloons, confetti and flowers float over the screen for a few seconds */
+  function certParty(){
+    if(REDUCED) return function(){};
+    var box = document.createElement("div"); box.className = "cel"; box.setAttribute("aria-hidden", "true");
+    var COL = ["#F07A55","#2EC5D6","#F6B93B","#1E3A8A","#FF8FB1","#7C5CFF","#3DD68C"], h = "", r = function(a, b){ return a + Math.random() * (b - a); };
+    for(var i = 0; i < 16; i++){ var c = COL[i % COL.length];
+      h += '<i class="cel-b" style="left:'+r(2, 94).toFixed(1)+'%;--c:'+c+';--d:'+r(0, 1.6).toFixed(2)+'s;--t:'+r(5.2, 7.4).toFixed(2)+'s;--s:'+r(.75, 1.15).toFixed(2)+';--w:'+r(-22, 22).toFixed(0)+'px"><b></b></i>'; }
+    for(i = 0; i < 70; i++) h += '<i class="cel-c" style="left:'+r(0, 100).toFixed(1)+'%;--c:'+COL[i % COL.length]+';--d:'+r(0, 2.2).toFixed(2)+'s;--t:'+r(2.8, 4.6).toFixed(2)+'s;--x:'+r(-80, 80).toFixed(0)+'px;--r:'+r(360, 1080).toFixed(0)+'deg;'+(i % 3 ? "" : "border-radius:50%;")+'"></i>';
+    var FL = '<svg viewBox="0 0 40 40"><g fill="var(--c)"><circle cx="20" cy="9" r="8"/><circle cx="31" cy="17" r="8"/><circle cx="27" cy="30" r="8"/><circle cx="13" cy="30" r="8"/><circle cx="9" cy="17" r="8"/></g><circle cx="20" cy="20" r="6" fill="#FFD84D"/></svg>';
+    for(i = 0; i < 16; i++) h += '<i class="cel-f" style="left:'+r(0, 96).toFixed(1)+'%;--c:'+["#FF8FB1","#F07A55","#2EC5D6","#B9A3FF","#FFFFFF"][i % 5]+';--d:'+r(.2, 2.4).toFixed(2)+'s;--t:'+r(3.4, 5.4).toFixed(2)+'s;--x:'+r(-60, 60).toFixed(0)+'px;--sz:'+r(18, 34).toFixed(0)+'px">'+FL+'</i>';
+    h += '<img class="cel-pi" src="'+CERT_ART.balloons+'" alt="">';
+    box.innerHTML = h; document.body.appendChild(box);
+    try{ window.tmSfx && window.tmSfx.play("win"); }catch(e){}
+    var t = setTimeout(function(){ box.classList.add("out"); setTimeout(function(){ box.remove(); }, 700); }, 7000);
+    return function(){ clearTimeout(t); box.remove(); };
+  }
   function openCert(c){
-    var bg = document.createElement("div"); bg.className = "modal-bg";
+    var bg = document.createElement("div"); bg.className = "modal-bg cert-bg";
+    var when = new Date(c.date).toLocaleDateString("en-US",{month:"long",day:"numeric",year:"numeric"});
     bg.innerHTML = '<div class="cert-modal pop-in" role="dialog" aria-label="Certificate">'+
-      '<div class="cert"><div class="cert-in">'+fullLogo("cert-logo")+
-        '<div class="cert-kicker">Certificate of Achievement</div>'+
-        '<div class="cert-small">This certificate is awarded to</div>'+
-        '<div class="cert-name">'+esc(c.name)+'</div>'+
-        '<div class="cert-small">'+esc(certSentence(c))+'</div>'+
-        '<div class="cert-skill">'+esc(c.title)+'</div>'+
-        '<div class="cert-meta">'+esc(c.sub)+'</div>'+
-        '<div class="cert-foot"><div><b>'+esc(new Date(c.date).toLocaleDateString("en-US",{month:"long",day:"numeric",year:"numeric"}))+'</b><small>Date</small></div>'+
-        '<div class="cert-seal">'+(c.score >= 100 ? "100" : c.score)+'</div>'+
-        '<div><b>Tutor Maksudova</b><small>Teacher</small></div></div></div></div>'+
-      '<div class="btn-row center"><button class="btn gold" id="c-save">Save as image</button><button class="btn ghost" id="c-close">Close</button></div></div>';
+      '<div class="cert2"><div class="c2-paper">'+
+        '<img class="c2-logo" src="'+LOGO_BADGE+'" alt="Tutor Maksudova">'+
+        '<div class="c2-kicker">Certificate of Achievement</div>'+
+        '<div class="c2-small">This certificate is awarded to</div>'+
+        '<div class="c2-name">'+esc(c.name)+'</div>'+
+        '<div class="c2-small">'+esc(certSentence(c))+'</div>'+
+        '<div class="c2-skill">'+esc(c.title)+'</div>'+
+        '<div class="c2-meta">'+esc(c.sub)+'</div>'+
+        '<div class="c2-foot"><div><b>'+esc(when)+'</b><small>Date</small></div>'+
+          '<div class="c2-seal"><span>'+(c.score >= 100 ? "100" : c.score)+'</span><small>SmartScore</small></div>'+
+          '<div><b>Tutor Maksudova</b><small>Teacher</small></div></div>'+
+      '</div><img class="c2-pi l" src="'+CERT_ART.trophy+'" alt=""><img class="c2-pi r" src="'+CERT_ART.flowers+'" alt=""></div>'+
+      '<div class="btn-row center"><button class="btn gold" id="c-save">Save as image</button><button class="btn ghost" id="c-again">🎉 Celebrate again</button><button class="btn ghost" id="c-close">Close</button></div></div>';
     document.body.appendChild(bg);
-    function close(){ bg.remove(); document.removeEventListener("keydown", onKey); }
+    var stopCel = certParty();
+    function close(){ stopCel(); bg.remove(); document.removeEventListener("keydown", onKey); }
     function onKey(e){ if(e.key === "Escape") close(); }
     document.addEventListener("keydown", onKey);
     bg.addEventListener("click", function(e){ if(e.target === bg) close(); });
     bg.querySelector("#c-close").onclick = close;
+    bg.querySelector("#c-again").onclick = function(){ stopCel(); stopCel = certParty(); };
     bg.querySelector("#c-save").onclick = function(){ saveCert(c); };
     bg.querySelector("#c-close").focus();
   }
@@ -13135,46 +13210,57 @@ var Store = (function(){
     words.forEach(function(w){ var t = line ? line + " " + w : w; if(ctx.measureText(t).width > maxW && line){ lines.push(line); line = w; } else line = t; });
     if(line) lines.push(line); return lines;
   }
+  function loadImg(src){ return new Promise(function(res){ var im = new Image(); im.onload = function(){ res(im); }; im.onerror = function(){ res(null); }; im.src = src; }); }
   async function certBlob(c){
-    try{ if(document.fonts && document.fonts.ready) await document.fonts.ready; }catch(e){}
+    try{ if(document.fonts){ await Promise.all([document.fonts.load("600 40px Fredoka"), document.fonts.load("600 30px Onest"), document.fonts.load("700 30px Onest")]); await document.fonts.ready; } }catch(e){}
     var W = 1600, H = 1130, cv = document.createElement("canvas"); cv.width = W; cv.height = H;
-    var x = cv.getContext("2d"), D = "'Handlee','Comic Sans MS',cursive", N = "'Nunito','Segoe UI',sans-serif";
+    var x = cv.getContext("2d"), F = "'Fredoka','Onest',sans-serif", N = "'Onest','Segoe UI',sans-serif";
+    var NAVY = "#0B1A3E", INK = "#14275C", CY = "#2EC5D6", CO = "#F07A55", MUT = "#5D6A8C";
     function rr(px,py,w,h,r){ x.beginPath(); x.moveTo(px+r,py); x.arcTo(px+w,py,px+w,py+h,r); x.arcTo(px+w,py+h,px,py+h,r); x.arcTo(px,py+h,px,py,r); x.arcTo(px,py,px+w,py,r); x.closePath(); }
-    x.fillStyle = "#F6EEDF"; x.fillRect(0,0,W,H);
-    rr(40,40,W-80,H-80,48); x.fillStyle = "#FFFBF3"; x.fill(); x.lineWidth = 14; x.strokeStyle = "#4A3022"; x.stroke();
-    rr(78,78,W-156,H-156,34); x.lineWidth = 4; x.strokeStyle = "#D2A866"; x.stroke();
-    // corner math symbols
-    x.globalAlpha = .13; x.font = "700 120px " + D; x.fillStyle = "#C99A55"; x.fillText("π", 130, 250); x.fillStyle = "#4A3022"; x.fillText("∑", W-230, 250);
+    var pics = await Promise.all([loadImg(LOGO_BADGE), loadImg(CERT_ART.trophy), loadImg(CERT_ART.flowers)]);
+    // space frame
+    var g = x.createLinearGradient(0, 0, W, H); g.addColorStop(0, "#0B1A3E"); g.addColorStop(1, "#1B2F73"); x.fillStyle = g; x.fillRect(0, 0, W, H);
+    var seed = 7; function rnd(){ seed = (seed * 9301 + 49297) % 233280; return seed / 233280; }
+    for(var i = 0; i < 160; i++){ x.globalAlpha = .35 + rnd() * .6; x.fillStyle = "#FFFFFF"; x.beginPath(); x.arc(rnd() * W, rnd() * H, rnd() * 2.2 + .4, 0, 7); x.fill(); }
     x.globalAlpha = 1;
-    // logo
-    try{
-      var img = new Image();
-      await new Promise(function(res, rej){ img.onload = res; img.onerror = rej; img.src = LOGO_BADGE; });
-      x.drawImage(img, W/2 - 78, 100, 156, 156);
-    }catch(e){}
+    rr(26, 26, W - 52, H - 52, 44); x.lineWidth = 6; x.strokeStyle = CY; x.stroke();
+    // paper
+    rr(92, 120, W - 184, H - 210, 36); x.fillStyle = "#FFFDF8"; x.shadowColor = "rgba(0,0,0,.35)"; x.shadowBlur = 30; x.fill(); x.shadowBlur = 0;
+    rr(112, 140, W - 224, H - 250, 26); x.lineWidth = 3; x.strokeStyle = CY; x.stroke();
+    rr(122, 150, W - 244, H - 270, 20); x.lineWidth = 2; x.strokeStyle = "rgba(240,122,85,.55)"; x.stroke();
+    // soft corner shapes
+    x.globalAlpha = .08; x.fillStyle = CY; x.font = "600 150px " + F; x.fillText("π", 170, 330); x.fillStyle = CO; x.fillText("∑", W - 290, 330); x.globalAlpha = 1;
+    // logo over the top edge
+    if(pics[0]){ x.save(); x.shadowColor = "rgba(0,0,0,.35)"; x.shadowBlur = 24; x.drawImage(pics[0], W/2 - 105, 18, 210, 210); x.restore(); }
     x.textAlign = "center";
-    x.fillStyle = "#4A3022"; x.font = "800 40px " + D; x.fillText("Certificate of Achievement", W/2, 318);
-    x.fillStyle = "#7F7064"; x.font = "700 30px " + N; x.fillText("This certificate is awarded to", W/2, 378);
-    x.fillStyle = "#352820"; x.font = "800 96px " + D; x.fillText(c.name, W/2, 480, W-300);
-    x.strokeStyle = "#E4D2B0"; x.lineWidth = 3; x.beginPath(); x.moveTo(W/2-360, 510); x.lineTo(W/2+360, 510); x.stroke();
-    x.fillStyle = "#7F7064"; x.font = "700 30px " + N; x.fillText(certSentence(c), W/2, 572);
-    x.fillStyle = "#A8702F"; x.font = "800 60px " + D;
-    var lines = wrapLines(x, c.title, W-360); lines.slice(0,2).forEach(function(l, i){ x.fillText(l, W/2, 650 + i*66); });
-    var yMeta = 650 + Math.min(lines.length,2)*66 - 10;
-    x.fillStyle = "#7F7064"; x.font = "700 28px " + N; x.fillText(c.sub, W/2, yMeta);
+    x.fillStyle = CO; x.font = "600 46px " + F; x.fillText("Certificate of Achievement", W/2, 290);
+    x.fillStyle = MUT; x.font = "600 28px " + N; x.fillText("This certificate is awarded to", W/2, 348);
+    x.fillStyle = INK; x.font = "600 98px " + F; x.fillText(c.name, W/2, 452, W - 420);
+    var nw = Math.min(W - 420, x.measureText(c.name).width) / 2 + 40;
+    x.strokeStyle = CY; x.lineWidth = 4; x.beginPath(); x.moveTo(W/2 - nw, 484); x.lineTo(W/2 + nw, 484); x.stroke();
+    x.fillStyle = MUT; x.font = "600 28px " + N; x.fillText(certSentence(c), W/2, 544);
+    x.fillStyle = CO; x.font = "600 58px " + F;
+    var lines = wrapLines(x, c.title, W - 520); lines.slice(0, 2).forEach(function(l, i){ x.fillText(l, W/2, 618 + i * 64); });
+    var yMeta = 618 + Math.min(lines.length, 2) * 64 - 8;
+    x.fillStyle = MUT; x.font = "500 26px " + N; x.fillText(c.sub, W/2, yMeta);
+    // robots
+    if(pics[1]){ var h1 = 290, w1 = h1 * pics[1].width / pics[1].height; x.drawImage(pics[1], 60, H - h1 - 18, w1, h1); }
+    if(pics[2]){ var h2 = 290, w2 = h2 * pics[2].width / pics[2].height; x.drawImage(pics[2], W - w2 - 50, H - h2 - 18, w2, h2); }
     // footer
-    var fy = H - 250;
-    x.strokeStyle = "#352820"; x.lineWidth = 2;
-    [[W/2-430],[W/2+430]].forEach(function(p){ x.beginPath(); x.moveTo(p[0]-190, fy); x.lineTo(p[0]+190, fy); x.stroke(); });
-    x.fillStyle = "#352820"; x.font = "800 34px " + D;
-    x.fillText(new Date(c.date).toLocaleDateString("en-US",{month:"long",day:"numeric",year:"numeric"}), W/2-430, fy-16);
-    x.fillText("Tutor Maksudova", W/2+430, fy-16);
-    x.fillStyle = "#7F7064"; x.font = "700 24px " + N; x.fillText("Date", W/2-430, fy+36); x.fillText("Teacher", W/2+430, fy+36);
-    // seal
-    x.fillStyle = "#D2A866"; x.beginPath(); for(var i=0;i<24;i++){ var ang = i*Math.PI/12, rad = i%2 ? 92 : 104; x.lineTo(W/2+Math.cos(ang)*rad, fy-10+Math.sin(ang)*rad); } x.closePath(); x.fill();
-    x.fillStyle = "#FFFBF3"; x.beginPath(); x.arc(W/2, fy-10, 74, 0, 7); x.fill();
-    x.fillStyle = "#4A3022"; x.font = "800 58px " + D; x.fillText(String(c.score), W/2, fy+8);
-    x.font = "800 18px " + N; x.fillText("SMARTSCORE", W/2, fy+38);
+    var fy = H - 210, L = W/2 - 300, R = W/2 + 300;
+    x.strokeStyle = INK; x.lineWidth = 2;
+    [L, R].forEach(function(px){ x.beginPath(); x.moveTo(px - 140, fy); x.lineTo(px + 140, fy); x.stroke(); });
+    x.fillStyle = INK; x.font = "600 32px " + F;
+    x.fillText(new Date(c.date).toLocaleDateString("en-US",{month:"long",day:"numeric",year:"numeric"}), L, fy - 16);
+    x.fillText("Tutor Maksudova", R, fy - 16);
+    x.fillStyle = MUT; x.font = "600 22px " + N; x.fillText("Date", L, fy + 32); x.fillText("Teacher", R, fy + 32);
+    // star seal
+    var sx = W/2, sy = fy - 14;
+    x.fillStyle = "#F6B93B"; x.beginPath(); for(i = 0; i < 32; i++){ var a = i * Math.PI / 16, rad = i % 2 ? 88 : 102; x.lineTo(sx + Math.cos(a) * rad, sy + Math.sin(a) * rad); } x.closePath(); x.fill();
+    x.fillStyle = NAVY; x.beginPath(); x.arc(sx, sy, 76, 0, 7); x.fill();
+    x.strokeStyle = CY; x.lineWidth = 4; x.beginPath(); x.arc(sx, sy, 66, 0, 7); x.stroke();
+    x.fillStyle = "#FFFFFF"; x.font = "600 56px " + F; x.fillText(String(c.score), sx, sy + 14);
+    x.fillStyle = CY; x.font = "700 12px " + N; x.fillText("SMARTSCORE", sx, sy + 38);
     return await new Promise(function(res){ cv.toBlob(res, "image/png"); });
   }
   async function saveCert(c){
