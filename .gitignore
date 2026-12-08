@@ -2,3 +2,6 @@
 *.zip
 node_modules/
 *service-account*.json
+.wrangler/
+.dev.vars
+.env*
