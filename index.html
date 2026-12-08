@@ -1623,30 +1623,32 @@
 
   /* weekly schedule */
 
-  .sg-card{padding:14px;margin-bottom:14px;}
-  .sg-top{display:flex;justify-content:space-between;align-items:center;gap:10px;flex-wrap:wrap;margin-bottom:10px;font-size:13px;}
-  .sg-all{display:flex !important;flex-direction:row !important;align-items:center;gap:6px;font-size:13px;margin:0;cursor:pointer;}
-  .sg-wrap{overflow-x:auto;border:1px solid var(--line);border-radius:12px;}
-  table.sg{border-collapse:separate;border-spacing:0;width:max-content;min-width:100%;table-layout:fixed;font-size:13px;}
-  .sg th,.sg td{border:1px solid var(--line);padding:0;text-align:center;}
-  .sg thead th{background:var(--sky-bg);font-weight:800;color:var(--ink);padding:5px 2px;width:64px;white-space:nowrap;line-height:1.1;}
-  .sg thead th small{display:block;font-size:10px;color:var(--ink-soft);}
-  .sg thead th.half{font-weight:600;color:var(--ink-soft);}
-  .sg th.sg-day{position:sticky;left:0;z-index:1;background:var(--card-strong);text-align:left;padding:8px 10px;width:112px;font-family:var(--title-font);font-size:14px;color:var(--ink);}
-  .sg th.sg-day small{display:block;font-family:inherit;font-size:11px;color:var(--brand);font-weight:800;}
-  .sg thead th.sg-corner{background:var(--sky-bg);z-index:2;}
+  .sg-card{padding:12px;margin-bottom:14px;}
+  .sg-top{display:flex;justify-content:space-between;align-items:center;gap:10px;flex-wrap:wrap;margin-bottom:8px;font-size:13px;}
+  .sg-wrap{overflow-x:auto;border:1px solid var(--line);border-radius:10px;}
+  .sg-wrap + .sg-wrap{margin-top:10px;}
+  table.sg{border-collapse:separate;border-spacing:0;width:100%;table-layout:fixed;font-size:12px;}
+  .sg th,.sg td{border-right:1px solid var(--line);border-bottom:1px solid var(--line);padding:0;text-align:center;}
+  .sg tr:last-child td,.sg tr:last-child th{border-bottom:0;}
+  .sg thead th{background:var(--sky-bg);font-weight:800;color:var(--ink);padding:4px 0;min-width:44px;white-space:nowrap;line-height:1.05;font-size:12px;}
+  .sg thead th small{display:block;font-size:9px;color:var(--ink-soft);}
+  .sg thead th.half{font-weight:600;color:var(--ink-soft);font-size:11px;}
+  .sg th.sg-day{position:sticky;left:0;z-index:1;background:var(--card-strong);text-align:left;padding:0 8px;width:62px;font-family:var(--title-font);font-size:13px;color:var(--ink);}
+  .sg th.sg-day small{display:block;font-family:inherit;font-size:10px;color:var(--brand);font-weight:800;}
+  .sg thead th.sg-corner{background:var(--sky-bg);z-index:2;font-size:12px;}
   .sg tr.today th.sg-day{box-shadow:inset 4px 0 0 var(--brand);}
-  .sg td{height:52px;}
-  .sg th.gap,.sg td.gap{border-left:3px double var(--ink-soft);}
+  .sg tr.wkend th.sg-day{color:var(--brand);}
+  .sg td{height:40px;}
+  .sg td.hr,.sg thead th:not(.half):not(.sg-corner){border-left:1px solid color-mix(in srgb,var(--ink-soft) 35%,transparent);}
   .sg td.sg-free{cursor:pointer;color:transparent;}
-  .sg td.sg-free:hover,.sg td.sg-free:focus-visible{background:var(--sky-bg);color:var(--brand);font-weight:800;font-size:18px;}
-  .sg td.sg-busy{padding:3px;vertical-align:middle;}
-  .sg-it{position:relative;display:flex;flex-direction:column;justify-content:center;gap:1px;min-height:44px;padding:4px 20px 4px 8px;border-radius:8px;text-align:left;background:hsl(var(--h) 90% 88%);border-left:4px solid hsl(var(--h) 75% 52%);}
-  .sg-it + .sg-it{margin-top:3px;}
+  .sg td.sg-free:hover,.sg td.sg-free:focus-visible{background:var(--sky-bg);color:var(--brand);font-weight:800;font-size:16px;}
+  .sg td.sg-busy{padding:2px;vertical-align:middle;}
+  .sg-it{position:relative;display:flex;flex-direction:column;justify-content:center;min-height:34px;padding:2px 14px 2px 6px;border-radius:6px;text-align:left;background:hsl(var(--h) 90% 87%);border-left:3px solid hsl(var(--h) 75% 50%);overflow:hidden;}
+  .sg-it + .sg-it{margin-top:2px;}
   [data-theme="dark"] .sg-it{background:hsl(var(--h) 35% 26%);}
-  .sg-it .sch-n{font-weight:800;font-size:14px;line-height:1.15;}
-  .sg-it small{font-size:11px;font-weight:600;color:var(--ink-soft);white-space:nowrap;}
-  .sg-it .sch-x{top:3px;right:3px;}
+  .sg-it .sch-n{font-weight:800;font-size:12.5px;line-height:1.1;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;max-width:100%;}
+  .sg-it small{font-size:10px;font-weight:600;color:var(--ink-soft);white-space:nowrap;}
+  .sg-it .sch-x{top:1px;right:1px;width:14px;height:14px;line-height:14px;font-size:12px;}
   .sg td.clash .sg-it{border-left-color:var(--bad);}
   .sg td.live .sg-it{box-shadow:0 0 0 2px var(--leaf);}
   .sg-pop{position:absolute;z-index:60;display:flex;flex-direction:column;gap:8px;padding:12px;width:230px;box-shadow:0 12px 32px rgba(20,30,60,.22);}
@@ -15581,35 +15583,36 @@ var Store = (function(){
     var other = all.filter(function(x){ return x.st.schTz && x.st.schTz !== tz; }).length;
     /* Excel-style week: days down the side, half-hour columns across */
     all.forEach(function(x, j){ x.j = j; });
-    /* like the Excel sheet: only the half-hours that have lessons, unless "show all" is on */
-    var used = {}, fl = function(m){ return Math.floor(m / 30) * 30; };
-    all.forEach(function(x){ var a = fl(slotMin(x.s)), e = slotMin(x.s) + (x.s.m || 60); for(var t = a; t < e; t += 30) used[t] = 1; });
-    if(S.schAll || !all.length){ var lo0 = S.schAll ? 7 * 60 : 15 * 60, hi0 = S.schAll ? 22 * 60 : 21 * 60; for(var t0 = lo0; t0 < hi0; t0 += 30) used[t0] = 1; }
-    var slots = Object.keys(used).map(Number).sort(function(a, b){ return a - b; }), N = slots.length;
-    var head = '<tr><th class="sg-day sg-corner">Day</th>'+slots.map(function(tm, c){ var gap = c && tm - slots[c - 1] > 30;
-      return '<th class="'+(tm % 60 ? "half" : "")+(gap ? " gap" : "")+'">'+hm12(tm).replace(" ", "<small>")+'</small></th>'; }).join("")+'</tr>';
-    var rowsH = WD3.map(function(d, k){
-      var day = k + 1, mine = all.filter(function(x){ return +x.s.d === day; }), r = '<tr class="'+(day === today ? "today" : "")+'"><th class="sg-day">'+WDF[k]+(day === today ? '<small>today</small>' : "")+'</th>', i = 0;
-      var colOf = function(x){ return slots.indexOf(fl(slotMin(x.s))); }, lastOf = function(x){ return slots.indexOf(fl(slotMin(x.s) + (x.s.m || 60) - 1)); };
-      while(i < N){
-        var here = mine.filter(function(x){ return colOf(x) === i; });
-        if(!here.length){ r += '<td class="sg-free'+(i && slots[i] - slots[i - 1] > 30 ? " gap" : "")+'" tabindex="0" data-scnew="'+day+'|'+slots[i]+'" title="'+WD3[k]+' '+hm12(slots[i])+': add a lesson"><span>+</span></td>'; i++; continue; }
-        var end = i, grow = true;
-        while(grow){ grow = false; here.forEach(function(x){ var e = lastOf(x); if(e > end){ end = e; grow = true; } });
-          mine.forEach(function(x){ var c2 = colOf(x); if(c2 > i && c2 <= end && here.indexOf(x) < 0){ here.push(x); grow = true; } }); }
-        end = Math.min(end, N - 1);
-        var live = day === today && here.some(function(x){ var a = slotMin(x.s); return nowMin >= a && nowMin < a + (x.s.m || 60); });
-        r += '<td class="sg-busy'+(i && slots[i] - slots[i - 1] > 30 ? " gap" : "")+(here.length > 1 && here.some(function(x){ return bad[x.j]; }) ? " clash" : "")+(live ? " live" : "")+'" colspan="'+(end - i + 1)+'">'+here.map(function(x){ var a = slotMin(x.s);
-          return '<div class="sg-it" style="--h:'+warmHue(x.st.name)+'"><button class="sch-n" data-scopen="'+x.st.id+'" title="Open '+esc(x.st.name)+'">'+esc(x.st.name)+'</button>'+
-            '<small>'+hm12(a)+' – '+hm12(a + (x.s.m || 60))+(bad[x.j] ? ' ⚠' : "")+'</small>'+
-            '<button class="sch-x" data-scdel="'+x.st.id+':'+x.i+'" title="Remove this lesson" aria-label="Remove '+esc(x.st.name)+' '+WD3[k]+' '+hm12(a)+'">×</button></div>'; }).join("")+'</td>';
-        i = end + 1;
-      }
-      return r + '</tr>';
-    }).join("");
-    var gridHTML = '<div class="card sg-card"><div class="sg-top"><span class="muted">Tap an empty cell to add a lesson, a name to open the student. To add at another time, turn on all hours.</span>'+
-      '<label class="sg-all"><input type="checkbox" id="sc-allday"'+(S.schAll ? " checked" : "")+'> Show all hours (7 AM – 10 PM)</label></div>'+
-      '<div class="sg-wrap"><table class="sg" aria-label="Weekly lessons"><thead>'+head+'</thead><tbody>'+rowsH+'</tbody></table></div></div>';
+    /* the whole week at once, every half hour: a morning table and an afternoon table, one above the other */
+    var fl = function(m){ return Math.floor(m / 30) * 30; }, LO = 8 * 60, HI = 22 * 60, MID = 14 * 60;
+    all.forEach(function(x){ LO = Math.min(LO, fl(slotMin(x.s))); HI = Math.max(HI, Math.ceil((slotMin(x.s) + (x.s.m || 60)) / 30) * 30); });
+    var hmS = function(m){ var h = Math.floor(m / 60) % 24, mm = m % 60; return (h % 12 || 12) + ":" + (mm < 10 ? "0" : "") + mm; };
+    function sgTable(lo, hi, title){
+      var slots = []; for(var t = lo; t < hi; t += 30) slots.push(t); var N = slots.length;
+      var head = '<tr><th class="sg-day sg-corner">'+title+'</th>'+slots.map(function(tm){ return '<th class="'+(tm % 60 ? "half" : "")+'">'+hmS(tm)+(tm % 60 ? "" : '<small>'+(tm < 720 ? "AM" : "PM")+'</small>')+'</th>'; }).join("")+'</tr>';
+      var body = WD3.map(function(d, k){
+        var day = k + 1, mine = all.filter(function(x){ return +x.s.d === day; }), r = '<tr class="'+(day === today ? "today" : "")+(day >= 6 ? " wkend" : "")+'"><th class="sg-day">'+WD3[k]+(day === today ? '<small>today</small>' : "")+'</th>', i = 0;
+        var colOf = function(x){ return slots.indexOf(fl(slotMin(x.s))); }, lastOf = function(x){ return slots.indexOf(fl(Math.min(slotMin(x.s) + (x.s.m || 60), hi) - 1)); };
+        while(i < N){
+          var here = mine.filter(function(x){ return colOf(x) === i; });
+          if(!here.length){ r += '<td class="sg-free'+(slots[i] % 60 ? "" : " hr")+'" tabindex="0" data-scnew="'+day+'|'+slots[i]+'" title="'+WDF[k]+' '+hm12(slots[i])+': add a lesson"><span>+</span></td>'; i++; continue; }
+          var end = i, grow = true;
+          while(grow){ grow = false; here.forEach(function(x){ var e = lastOf(x); if(e > end){ end = e; grow = true; } });
+            mine.forEach(function(x){ var c2 = colOf(x); if(c2 > i && c2 <= end && here.indexOf(x) < 0){ here.push(x); grow = true; } }); }
+          end = Math.min(end, N - 1);
+          var live = day === today && here.some(function(x){ var a = slotMin(x.s); return nowMin >= a && nowMin < a + (x.s.m || 60); });
+          r += '<td class="sg-busy'+(slots[i] % 60 ? "" : " hr")+(here.length > 1 && here.some(function(x){ return bad[x.j]; }) ? " clash" : "")+(live ? " live" : "")+'" colspan="'+(end - i + 1)+'">'+here.map(function(x){ var a = slotMin(x.s), first = String(x.st.name).trim().split(/\s+/)[0];
+            return '<div class="sg-it" style="--h:'+warmHue(x.st.name)+'" title="'+esc(x.st.name)+', '+hm12(a)+' – '+hm12(a + (x.s.m || 60))+'"><button class="sch-n" data-scopen="'+x.st.id+'">'+esc(first)+(bad[x.j] ? ' ⚠' : "")+'</button>'+
+              ((x.s.m || 60) > 30 ? '<small>'+hmS(a)+'–'+hmS(a + (x.s.m || 60))+'</small>' : "")+
+              '<button class="sch-x" data-scdel="'+x.st.id+':'+x.i+'" title="Remove this lesson" aria-label="Remove '+esc(x.st.name)+' '+WD3[k]+' '+hm12(a)+'">×</button></div>'; }).join("")+'</td>';
+          i = end + 1;
+        }
+        return r + '</tr>';
+      }).join("");
+      return '<div class="sg-wrap"><table class="sg" aria-label="'+title+' lessons"><thead>'+head+'</thead><tbody>'+body+'</tbody></table></div>';
+    }
+    var gridHTML = '<div class="card sg-card"><div class="sg-top"><span class="muted">Tap an empty cell to add a lesson. Tap a name to open the student, × to remove.</span></div>'+
+      sgTable(LO, MID, "Morning")+sgTable(MID, HI, "Afternoon")+'</div>';
     var none = studs.filter(function(s){ return !who[s.id]; });
     el.innerHTML = '<div class="section-title"><div><h2 style="font-size:20px;">Weekly schedule</h2><p class="muted" style="margin:2px 0 0;">Set each student\'s lesson times once. Students see them on their page, in their own time zone.</p></div>'+
         '<button class="btn ghost sm" id="sc-print">🖨 Print</button></div>'+gridHTML+
@@ -15622,7 +15625,6 @@ var Store = (function(){
     if(!window.__sgPop){ window.__sgPop = 1; document.addEventListener("click", function(e){ var pp = document.querySelector(".sg-pop"); if(pp && !pp.contains(e.target) && !e.target.closest("[data-scnew]")) pp.remove(); });
       document.addEventListener("keydown", function(e){ if(e.key === "Escape"){ var pp = document.querySelector(".sg-pop"); if(pp) pp.remove(); } }); }
     var oldPop = document.querySelector(".sg-pop"); if(oldPop) oldPop.remove();
-    $("#sc-allday").onchange = function(){ S.schAll = this.checked; render(); };
     /* quick add from an empty cell */
     on("[data-scnew]", "click", function(ev){
       var old = document.querySelector(".sg-pop"); if(old) old.remove();
