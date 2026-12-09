@@ -547,6 +547,21 @@
   .lsn-svg .mv.my{stroke:#2EC5D6;}
   .lsn-svg .pt{fill:#7C3AED;opacity:0;transition:opacity .3s;} .lsn-svg .pt.on{opacity:1;}
   .lsn-svg .ptl{font-size:15px;font-weight:700;fill:#7C3AED;opacity:0;} .lsn-svg .ptl.on{opacity:1;}
+  .lsn-fcs .fc{display:inline-block;padding:0 4px;border-radius:6px;transition:all .3s;} .lsn-fcs .fc.on{background:#D7F3F7;} .lsn-fcs .fc.gcf{background:#F07A55;color:#fff;font-weight:800;}
+  .lsn-pies{display:flex;gap:10px;justify-content:center;flex-wrap:wrap;} .lsn-pies svg{width:clamp(60px,9vw,100px);height:auto;}
+  table.lsn-pv{width:auto !important;min-width:0 !important;margin:4px auto;border-collapse:separate;border-spacing:3px;}
+  .lsn-pv th{font-size:11px !important;color:#5D6A8C !important;font-weight:700 !important;padding:2px 6px !important;background:#EEF2FA !important;border-radius:6px;text-transform:none !important;white-space:nowrap;}
+  .lsn-pv td{font-family:'Fredoka','Onest',sans-serif;font-weight:600;font-size:1.5em;text-align:center;padding:2px 8px;border-radius:8px;background:#fff;border:2px solid #E2E8F5;}
+  .lsn-pv td.hi{background:#FFE1D6;border-color:#F07A55;color:#C2410C;} .lsn-pv .pt{background:none !important;border:0 !important;padding:0 !important;font-weight:800;}
+  .lsn-stack{display:inline-flex;flex-direction:column;font-family:'Fredoka','Onest',sans-serif;font-weight:600;font-size:1.8em;letter-spacing:.08em;}
+  .lsn-stack .dg{display:inline-block;padding:0 2px;border-radius:6px;transition:background .3s;} .lsn-stack .dg.hot{background:#FFF1C2;color:#C2410C;}
+  .z{color:#F07A55;}
+  table.lsn-tbl{width:auto !important;min-width:0 !important;margin:4px auto;border-collapse:collapse;font-size:.9em;}
+  .lsn-tbl th,.lsn-tbl td{border:1px solid #D5DCEE !important;padding:3px 14px !important;text-align:center;font-size:inherit !important;} .lsn-tbl th{background:#EEF2FA !important;color:#14275C !important;text-transform:none !important;}
+  .lsn-hops{display:flex;flex-wrap:wrap;gap:8px;justify-content:center;}
+  .hop{display:inline-grid;place-items:center;min-width:2.6em;height:2.6em;border-radius:50%;background:#EEF2FA;color:#9AA3BD;font-weight:800;font-family:'Fredoka','Onest',sans-serif;transition:all .35s;}
+  .hop.on{background:#D7F3F7;color:#14275C;} .hop.miss{background:#FFF1C2;color:#C2410C;} .hop.got{background:#22A45D;color:#fff;transform:scale(1.12);}
+  .pairs b{color:#F07A55;} .pfp{color:#7C3AED;}
   .lsn-col td.crossed{text-decoration:line-through;text-decoration-color:#E5484D;text-decoration-thickness:3px;}
   .lf{display:inline-flex;flex-direction:column;align-items:center;vertical-align:middle;line-height:1.05;margin:0 .15em;}
   .lf i{font-style:normal;padding:0 .15em;} .lf i:first-child{border-bottom:.08em solid currentColor;}
@@ -13726,7 +13741,7 @@ var Store = (function(){
     function mixedSay(n, d){ var w = Math.floor(n/d), r = n % d; return w ? (r ? w + " and " + fracSay(r, d) : String(w)) : fracSay(r, d); }
     function mixedHTML(n, d){ var w = Math.floor(n/d), r = n % d; return w ? '<b>'+w+'</b>'+(r ? fracHTML(r, d) : "") : fracHTML(r, d); }
     var PLACE = ["ones","tens","hundreds","thousands","ten thousands","hundred thousands","millions","ten millions"];
-    var DPLACE = ["tenths","hundredths","thousandths"];
+    var DPLACE = ["tenths","hundredths","thousandths","ten-thousandths","hundred-thousandths"];
     function placeName(c, dp){ return c < dp ? DPLACE[dp - 1 - c] : PLACE[c - dp]; }
 
     /* ---------- column add/subtract for whole numbers, decimals and money ---------- */
@@ -14150,6 +14165,197 @@ var Store = (function(){
         S("Put the point there. That's " + x + " comma " + y + ".", function(bd){ onCls(bd, ".pt"); onCls(bd, ".ptl"); add(bd, '✓ Over <b>'+x+'</b>, up <b>'+y+'</b>', "lsn-ans lsn-center"); }),
         S("Remember: x comes first, like walking along the hall before you take the stairs up.", function(bd){ add(bd, "💡 (x, y): along the corridor, then up the stairs.", "lsn-tip lsn-center"); })];
     }
+    /* ---------- fractions: equivalent, lowest terms, mixed numbers ---------- */
+    function tplEquiv(sk, prm){
+      var b = pickR([2, 3, 4, 5, 6]), a = ri(1, b - 1), k = pickR([2, 3, 4]), missTop = Math.random() < 0.5;
+      if(gcd(a, b) > 1){ a = 1; }
+      var A = a * k, B = b * k;
+      return [S("Equivalent fractions name the same amount. Let's find a fraction equal to " + fracSay(a, b) + " with a denominator of " + B + ".", function(bd){ bd.innerHTML = ""; add(bd, '<div class="lsn-big">'+fracHTML(a, b)+' = '+fracHTML("?", B)+'</div>', "lsn-center"); }, { clear:1 }),
+        S("What do we multiply " + b + " by to get " + B + "? " + b + " times " + k + " is " + B + ".", function(bd){ add(bd, b+' × <b>'+k+'</b> = '+B, "lsn-line lsn-center"); }),
+        S("Do the same to the top: " + a + " times " + k + " is " + A + ".", function(bd){ add(bd, fracHTML(a, b)+' = '+fracHTML(a+"×"+k, b+"×"+k)+' = '+fracHTML(A, B), "lsn-line lsn-center"); }),
+        S("Look: the bars are the same length. " + fracSay(a, b) + " and " + fracSay(A, B) + " are equal.", function(bd){ add(bd, '<div class="lsn-bars"><div>'+bar(a, b, "c1")+'<small>'+a+'/'+b+'</small></div><div>'+bar(A, B, "c2")+'<small>'+A+'/'+B+'</small></div></div>', "lsn-center"); }),
+        S("Rule: multiply or divide the top and bottom by the same number.", function(bd){ add(bd, '✓ '+fracHTML(a, b)+' = '+fracHTML(A, B)+'&nbsp;&nbsp;💡 same number on top and bottom', "lsn-ans lsn-center"); })];
+    }
+    function factorsOf(n){ var f = []; for(var i = 1; i <= n; i++) if(n % i === 0) f.push(i); return f; }
+    function tplLowest(sk, prm){
+      var b, a, g; do{ var base = pickR([[1,2],[1,3],[2,3],[3,4],[1,4],[2,5],[3,5],[5,6],[3,8],[5,8]]), k = pickR([2, 3, 4, 5, 6]); a = base[0]*k; b = base[1]*k; g = gcd(a, b); }while(b > 48);
+      var fa = factorsOf(a), fb = factorsOf(b);
+      return [S("Let's write " + fracSay(a, b) + " in lowest terms.", function(bd){ bd.innerHTML = ""; add(bd, '<div class="lsn-big">'+fracHTML(a, b)+'</div>', "lsn-center"); }, { clear:1 }),
+        S("List the factors of " + a + " and of " + b + ".", function(bd){ add(bd, 'Factors of '+a+': '+fa.map(function(x){ return '<span class="fc'+(b % x === 0 ? " cm" : "")+'">'+x+'</span>'; }).join(", ")+'<br>Factors of '+b+': '+fb.map(function(x){ return '<span class="fc'+(a % x === 0 ? " cm" : "")+'">'+x+'</span>'; }).join(", "), "lsn-line lsn-center lsn-fcs"); }),
+        S("The greatest factor they share is " + g + ".", function(bd){ qa(bd, ".fc.cm").forEach(function(e){ if(+e.textContent === g) e.classList.add("gcf"); else e.classList.add("on"); }); }),
+        S("Divide the top and bottom by " + g + ". " + a + " divided by " + g + " is " + (a/g) + ", and " + b + " divided by " + g + " is " + (b/g) + ".", function(bd){ add(bd, fracHTML(a, b)+' = '+fracHTML(a+"÷"+g, b+"÷"+g)+' = '+fracHTML(a/g, b/g), "lsn-line lsn-center"); }),
+        S("So " + fracSay(a, b) + " in lowest terms is " + fracSay(a/g, b/g) + ".", function(bd){ add(bd, '✓ <b>'+fracHTML(a/g, b/g)+'</b>', "lsn-ans lsn-center"); })];
+    }
+    function pies(n, d){ var h = "", w = Math.ceil(n / d); for(var p = 0; p < w; p++){ var on = Math.min(d, n - p*d), sl = ""; for(var i = 0; i < d; i++){ var a1 = -Math.PI/2 + i*2*Math.PI/d, a2 = a1 + 2*Math.PI/d;
+      sl += '<path class="slice'+(i < on ? " sh on" : "")+'" d="M50 50 L'+(50+44*Math.cos(a1))+' '+(50+44*Math.sin(a1))+' A44 44 0 0 1 '+(50+44*Math.cos(a2))+' '+(50+44*Math.sin(a2))+' Z"/>'; } h += svg(100, 100, sl, "pie"); } return '<div class="lsn-pies">'+h+'</div>'; }
+    function tplMixedConv(sk, prm){
+      var mode = (prm && prm.mode) || "toMixed", d = pickR([2, 3, 4, 5, 6, 8]), w = ri(1, 3), r = ri(1, d - 1); while(gcd(r, d) > 1) r = ri(1, d - 1); var n = w * d + r;
+      if(mode === "toImp") return [S("Let's write " + w + " and " + fracSay(r, d) + " as an improper fraction.", function(bd){ bd.innerHTML = ""; add(bd, '<div class="lsn-big">'+mixedHTML(n, d)+' = '+fracHTML("?", d)+'</div>', "lsn-center"); add(bd, pies(n, d), "lsn-center"); }, { clear:1 }),
+        S("Each whole has " + d + " " + (DEN[d] || "part") + "s. " + w + " wholes is " + w + " times " + d + ", which is " + (w*d) + " pieces.", function(bd){ add(bd, w+' × '+d+' = '+(w*d), "lsn-line lsn-center"); }),
+        S("Add the " + r + " extra pieces: " + (w*d) + " plus " + r + " is " + n + ".", function(bd){ add(bd, (w*d)+' + '+r+' = '+n, "lsn-line lsn-center"); }),
+        S("Keep the same denominator. So it's " + fracSay(n, d) + ".", function(bd){ add(bd, '✓ '+mixedHTML(n, d)+' = <b>'+fracHTML(n, d)+'</b>&nbsp;&nbsp;💡 whole × bottom + top', "lsn-ans lsn-center"); })];
+      return [S("Let's write " + fracSay(n, d) + " as a mixed number.", function(bd){ bd.innerHTML = ""; add(bd, '<div class="lsn-big">'+fracHTML(n, d)+' = ?</div>', "lsn-center"); add(bd, pies(n, d), "lsn-center"); }, { clear:1 }),
+        S("How many wholes? Divide: " + n + " divided by " + d + " is " + w + " with " + r + " left over.", function(bd){ add(bd, n+' ÷ '+d+' = '+w+' R'+r, "lsn-line lsn-center"); }),
+        S("That's " + w + " whole" + (w > 1 ? "s" : "") + " and " + fracSay(r, d) + ". Look at the circles.", function(bd){ add(bd, w+' wholes + '+fracHTML(r, d), "lsn-line lsn-center"); }),
+        S("So " + fracSay(n, d) + " equals " + w + " and " + fracSay(r, d) + ".", function(bd){ add(bd, '✓ '+fracHTML(n, d)+' = <b>'+mixedHTML(n, d)+'</b>', "lsn-ans lsn-center"); })];
+    }
+    function tplMixedAdd(sk, prm, g){
+      var mode = (prm && prm.mode) || "mixedAdd", sub = /Sub/.test(mode) && !/AddSub/.test(mode); if(/AddSub|NoReg/.test(mode)) sub = Math.random() < 0.5;
+      var d = pickR([3, 4, 5, 6, 8]), w1 = ri(2, 5), w2 = ri(1, w1 - 1), f1 = ri(1, d - 1), f2 = ri(1, d - 1), reg = !/NoReg/.test(mode);
+      for(var tr = 0; tr < 30 && (f1 === f2 || (!sub && f1 + f2 === d)); tr++){ f1 = ri(1, d - 1); f2 = ri(1, d - 1); }
+      if(!reg){ if(sub && f2 > f1){ var t = f1; f1 = f2; f2 = t; } if(!sub && f1 + f2 >= d){ f2 = Math.max(1, d - f1 - 1); if(f2 < 1){ f1 = 1; f2 = 1; } } }
+      var n1 = w1 * d + f1, n2 = w2 * d + f2, res = sub ? n1 - n2 : n1 + n2, ws = sub ? w1 - w2 : w1 + w2, fs = sub ? f1 - f2 : f1 + f2;
+      var steps = [S("Let's find " + mixedSay(n1, d) + (sub ? " minus " : " plus ") + mixedSay(n2, d) + ".", function(bd){ bd.innerHTML = ""; add(bd, '<div class="lsn-big">'+mixedHTML(n1, d)+(sub ? " − " : " + ")+mixedHTML(n2, d)+' = ?</div>', "lsn-center"); }, { clear:1 })];
+      if(sub && f2 > f1){
+        steps.push(S(fracSay(f1, d) + " is less than " + fracSay(f2, d) + ", so regroup: take 1 whole from " + w1 + ". " + w1 + " and " + fracSay(f1, d) + " becomes " + (w1 - 1) + " and " + fracSay(f1 + d, d) + ".", function(bd){ add(bd, mixedHTML(n1, d)+' = <b>'+(w1-1)+'</b>'+fracHTML(f1 + d, d), "lsn-line lsn-center"); }));
+        ws = w1 - 1 - w2; fs = f1 + d - f2;
+      }
+      steps.push(S((sub ? "Subtract" : "Add") + " the whole numbers: " + ws + ". " + (sub ? "Subtract" : "Add") + " the fractions: " + fracSay(fs, d) + ".", function(bd){ add(bd, 'Wholes: '+ws+' &nbsp;·&nbsp; Fractions: '+fracHTML(fs, d), "lsn-line lsn-center"); }));
+      if(fs >= d) steps.push(S(fracSay(fs, d) + " is more than one whole, so it's 1 and " + fracSay(fs - d, d) + ". Add that 1 to the wholes.", function(bd){ add(bd, fracHTML(fs, d)+' = 1'+(fs > d ? fracHTML(fs - d, d) : "")+' → '+(ws + 1)+(fs > d ? fracHTML(fs - d, d) : ""), "lsn-line lsn-center"); }));
+      var sp = simp(res, d), ans = mixedSay(sp[0], sp[1]);
+      steps.push(S("So the answer is " + ans + ".", function(bd){ add(bd, '✓ <b>'+mixedHTML(sp[0], sp[1])+'</b>', "lsn-ans lsn-center"); }));
+      return steps;
+    }
+
+    /* ---------- place value charts (whole numbers and decimals) ---------- */
+    function pvChart(str, hi){
+      var parts = str.split("."), ip = parts[0], dp = parts[1] || "", cols = [];
+      for(var i = 0; i < ip.length; i++) cols.push({ d: ip[i], n: PLACE[ip.length - 1 - i] });
+      for(i = 0; i < dp.length; i++) cols.push({ d: dp[i], n: DPLACE[i] });
+      return '<table class="lsn-pv"><tr>'+cols.map(function(c, i){ return '<th>'+c.n+'</th>'+(i === ip.length - 1 && dp ? '<th class="pt"></th>' : ""); }).join("")+'</tr><tr>'+cols.map(function(c, i){ return '<td class="'+(i === hi ? "hi" : "")+'">'+c.d+'</td>'+(i === ip.length - 1 && dp ? '<td class="pt">.</td>' : ""); }).join("")+'</tr></table>';
+    }
+    function tplPlaceValue(sk, prm, g){
+      var mode = (prm && prm.mode) || "value", dec = /kDec/.test(g), str, n;
+      if(dec){ var ip = ri(1, 99), dps = pickR([1, 2, 2, 3].slice(0, g === "kDec5" ? 4 : 2)); str = String(ip) + "." + String(ri(1, Math.pow(10, dps) - 1)).padStart(dps, "0"); if(/0$/.test(str)) str = str.slice(0, -1) + "7"; }
+      else { n = ri(10000, 999999); str = String(n); }
+      var digits = str.replace(".", ""), ipLen = str.split(".")[0].length, k; do{ k = ri(0, digits.length - 1); }while(digits[k] === "0");
+      var d = +digits[k], pl = k < ipLen ? PLACE[ipLen - 1 - k] : DPLACE[k - ipLen], val = k < ipLen ? d * Math.pow(10, ipLen - 1 - k) : d / Math.pow(10, k - ipLen + 1);
+      var valS = k < ipLen ? fmtN(val) : String(+val.toFixed(3));
+      var shown = dec ? str : fmtN(+str);
+      var steps = [S("Let's look at " + shown + " in a place value chart.", function(bd){ bd.innerHTML = ""; add(bd, '<div class="lsn-big">'+shown+'</div>', "lsn-center"); add(bd, '<div class="pvbox">'+pvChart(str, -1)+'</div>', "lsn-center"); }, { clear:1 }),
+        S("Each digit has a place. The digit " + d + " is in the " + pl + " place.", function(bd){ var b = bd.querySelector(".pvbox"); if(b) b.innerHTML = pvChart(str, k); }),
+        S("So the " + d + " is worth " + (k < ipLen ? valS : d + " " + pl.replace(/s$/, d === 1 ? "" : "s")) + (k >= ipLen ? ", which is " + valS : "") + ".", function(bd){ add(bd, 'The '+d+' means <b>'+valS+'</b>', "lsn-line lsn-center"); })];
+      if(/expanded/.test(mode)){
+        var ex = []; for(var i = 0; i < digits.length; i++){ if(digits[i] === "0") continue; ex.push(i < ipLen ? fmtN(+digits[i] * Math.pow(10, ipLen - 1 - i)) : String(+(+digits[i] / Math.pow(10, i - ipLen + 1)).toFixed(3))); }
+        steps.push(S("Expanded form writes each digit's value: " + ex.join(" plus ") + ".", function(bd){ add(bd, '✓ '+shown+' = <b>'+ex.join(" + ")+'</b>', "lsn-ans lsn-center"); }));
+      } else steps.push(S("Each place is 10 times the place to its right.", function(bd){ add(bd, '✓ '+d+' in the '+pl+' place = <b>'+valS+'</b>&nbsp;&nbsp;💡 each place is 10× the one to its right', "lsn-ans lsn-center"); }));
+      return steps;
+    }
+
+    /* ---------- decimals: compare, to and from fractions, multiply, powers of ten ---------- */
+    function tplDecCmp(sk, prm){
+      var ai = ri(11, 99); if(ai % 10 === 0) ai++; var bi = ri(101, 999); if(bi % 10 === 0) bi++; var a = (ai / 10).toFixed(1), b = (bi / 100).toFixed(2); if(Math.random() < 0.5){ var t = a; a = b; b = t; }
+      if(a.split(".")[0] !== b.split(".")[0]) b = a.split(".")[0] + "." + b.split(".")[1];
+      var A = a.padEnd(Math.max(a.length, b.length), "0"), B = b.padEnd(Math.max(a.length, b.length), "0"), rel = +a > +b ? ">" : +a < +b ? "<" : "=", i = 0;
+      while(i < A.length && A[i] === B[i]) i++;
+      return [S("Which is greater, " + a + " or " + b + "?", function(bd){ bd.innerHTML = ""; add(bd, '<div class="lsn-big">'+a+' <span class="lsn-q-sign">?</span> '+b+'</div>', "lsn-center"); }, { clear:1 }),
+        S("Line up the decimal points. Add a zero so both have the same number of decimal places.", function(bd){ add(bd, '<div class="lsn-stack"><div>'+A.split("").map(function(c, j){ return '<span class="dg d'+j+'">'+c+'</span>'; }).join("")+'</div><div>'+B.split("").map(function(c, j){ return '<span class="dg d'+j+'">'+c+'</span>'; }).join("")+'</div></div>', "lsn-center"); }),
+        S("Compare from the left, place by place. The first place that is different: " + A[i] + " and " + B[i] + ".", function(bd){ qa(bd, ".dg.d"+i).forEach(function(e){ e.classList.add("hot"); }); }),
+        S(A[i] + " is " + (+A[i] > +B[i] ? "greater" : "less") + " than " + B[i] + ", so " + a + " is " + (rel === ">" ? "greater than " : "less than ") + b + ".", function(bd){ var q = bd.querySelector(".lsn-q-sign"); if(q){ q.textContent = rel; q.classList.add("done"); } add(bd, '✓ '+a+' <b>'+rel+'</b> '+b, "lsn-ans lsn-center"); })];
+    }
+    function tplFracDec(sk, prm){
+      var mode = (prm && prm.mode) || "f2d", toFrac = /d2f/.test(mode), base = pickR([[1,2,"5/10"],[1,4,"25/100"],[3,4,"75/100"],[1,5,"2/10"],[2,5,"4/10"],[3,5,"6/10"],[7,20,"35/100"],[9,25,"36/100"]]);
+      if(/10$/.test(mode) || toFrac){ var den = pickR([10, 100]), num = den === 10 ? ri(1, 9) : ri(11, 99); if(num % 10 === 0) num++; base = [num, den, num + "/" + den]; }
+      var n = base[0], d = base[1], eq = base[2].split("/").map(Number), decS = String(eq[0] / eq[1]).replace(/^0/, "0");
+      if(toFrac) return [S("Let's write " + decS + " as a fraction.", function(bd){ bd.innerHTML = ""; add(bd, '<div class="lsn-big">'+decS+' = ?</div>', "lsn-center"); }, { clear:1 }),
+        S("The last digit is in the " + (eq[1] === 10 ? "tenths" : "hundredths") + " place, so the denominator is " + eq[1] + ".", function(bd){ add(bd, '<div class="pvbox">'+pvChart(decS, decS.length - 2)+'</div>', "lsn-center"); }),
+        S("Read it: " + fracSay(eq[0], eq[1]) + ".", function(bd){ var sp = simp(eq[0], eq[1]); add(bd, '✓ '+decS+' = <b>'+fracHTML(eq[0], eq[1])+'</b>'+(sp[1] !== eq[1] ? ' = '+fracHTML(sp[0], sp[1]) : ""), "lsn-ans lsn-center"); })];
+      var steps = [S("Let's write " + fracSay(n, d) + " as a decimal.", function(bd){ bd.innerHTML = ""; add(bd, '<div class="lsn-big">'+fracHTML(n, d)+' = ?</div>', "lsn-center"); }, { clear:1 })];
+      if(d !== eq[1]) steps.push(S("Make the denominator 10 or 100. Multiply top and bottom by " + (eq[1] / d) + ": " + fracSay(eq[0], eq[1]) + ".", function(bd){ add(bd, fracHTML(n, d)+' = '+fracHTML(n+"×"+(eq[1]/d), d+"×"+(eq[1]/d))+' = '+fracHTML(eq[0], eq[1]), "lsn-line lsn-center"); }));
+      steps.push(S(fracSay(eq[0], eq[1]) + " is " + decS + ".", function(bd){ add(bd, '<div class="pvbox">'+pvChart(decS, -1)+'</div>', "lsn-center"); add(bd, '✓ '+fracHTML(n, d)+' = <b>'+decS+'</b>', "lsn-ans lsn-center"); }));
+      steps.push(S("Tenths have one digit after the point. Hundredths have two.", function(bd){ add(bd, "💡 tenths → 0.7 &nbsp;·&nbsp; hundredths → 0.07 or 0.23", "lsn-tip lsn-center"); }));
+      return steps;
+    }
+    function tplPow10(sk, prm, g){
+      var mode = (prm && prm.mode) || "", div = /div/i.test(mode), dec = /dec|by01|div$|divMiss/.test(mode) || g === "kPow10" && Math.random() < 0.5, p = pickR([10, 100, 1000]), zeros = String(p).length - 1;
+      var n = dec ? +(ri(11, 999) / 100).toFixed(2) : ri(3, 99), res = div ? n / p : n * p, resS = String(+res.toFixed(6));
+      if(/^(tens|mt|x10|zeros)$/.test(mode)){ div = false; n = ri(2, 9); var m = ri(2, 9); p = m * Math.pow(10, ri(1, 3)); res = n * p; resS = fmtN(res);
+        return [S("Let's find " + n + " times " + fmtN(p) + ".", function(bd){ bd.innerHTML = ""; add(bd, '<div class="lsn-big">'+n+' × '+fmtN(p)+' = ?</div>', "lsn-center"); }, { clear:1 }),
+          S("Use the basic fact first: " + n + " times " + m + " is " + (n*m) + ".", function(bd){ add(bd, n+' × '+m+' = '+(n*m), "lsn-line lsn-center"); }),
+          S(fmtN(p) + " has " + (String(p).length - 1) + " zero" + (String(p).length > 2 ? "s" : "") + ". Add the same number of zeros to " + (n*m) + ".", function(bd){ add(bd, (n*m)+' → '+(n*m)+'<b class="z">'+"0".repeat(String(p).length - 1)+'</b>', "lsn-line lsn-center"); }),
+          S("So " + n + " times " + fmtN(p) + " is " + resS + ".", function(bd){ add(bd, '✓ '+n+' × '+fmtN(p)+' = <b>'+resS+'</b>', "lsn-ans lsn-center"); })];
+      }
+      return [S("Let's find " + n + (div ? " divided by " : " times ") + fmtN(p) + ".", function(bd){ bd.innerHTML = ""; add(bd, '<div class="lsn-big">'+n+(div ? ' ÷ ' : ' × ')+fmtN(p)+' = ?</div>', "lsn-center"); }, { clear:1 }),
+        S((div ? "Dividing" : "Multiplying") + " by " + fmtN(p) + " moves every digit " + zeros + " place" + (zeros > 1 ? "s" : "") + " to the " + (div ? "right" : "left") + ". That's the same as moving the decimal point " + zeros + " place" + (zeros > 1 ? "s" : "") + " to the " + (div ? "left" : "right") + ".", function(bd){ add(bd, '<div class="pvbox">'+pvChart(String(n).indexOf(".") < 0 ? String(n) : String(n), -1)+'</div>', "lsn-center"); add(bd, (div ? '← ' : '→ ')+'point moves '+zeros+' place'+(zeros > 1 ? "s" : ""), "lsn-line lsn-center"); }),
+        S("So the answer is " + resS + ".", function(bd){ add(bd, '<div class="pvbox">'+pvChart(resS.indexOf(".") < 0 ? resS : resS, -1)+'</div>', "lsn-center"); add(bd, '✓ '+n+(div ? ' ÷ ' : ' × ')+fmtN(p)+' = <b>'+resS+'</b>', "lsn-ans lsn-center"); }),
+        S("Tip: count the zeros in " + fmtN(p) + ". That's how many places to move.", function(bd){ add(bd, "💡 zeros in 10, 100, 1,000 = places to move", "lsn-tip lsn-center"); })];
+    }
+    function tplDecMul(sk, prm){
+      var mode = (prm && prm.mode) || "mul1", two = /mulH|mulT|point/.test(mode), a = two ? +(ri(11, 99) / 10).toFixed(1) : +(ri(12, 999) / 100).toFixed(2), b = two ? +(ri(2, 9) / (mode === "mulT" ? 100 : 10)).toFixed(2) : ri(2, 9);
+      var da = (String(a).split(".")[1] || "").length, db = (String(b).split(".")[1] || "").length, A = Math.round(a * Math.pow(10, da)), B = Math.round(b * Math.pow(10, db)), P = A * B, places = da + db, res = +(P / Math.pow(10, places)).toFixed(places);
+      return [S("Let's find " + a + " times " + b + ".", function(bd){ bd.innerHTML = ""; add(bd, '<div class="lsn-big">'+a+' × '+b+' = ?</div>', "lsn-center"); }, { clear:1 }),
+        S("First ignore the decimal points and multiply whole numbers: " + A + " times " + B + " is " + P + ".", function(bd){ add(bd, A+' × '+B+' = '+fmtN(P), "lsn-line lsn-center"); }),
+        S("Now count the digits after the decimal points: " + a + " has " + da + (db ? ", and " + b + " has " + db : "") + ". That's " + places + " in all.", function(bd){ add(bd, a+' → '+da+(db ? ' &nbsp;+&nbsp; '+b+' → '+db : "")+' = <b>'+places+'</b> decimal place'+(places > 1 ? "s" : ""), "lsn-line lsn-center"); }),
+        S("Put " + places + " digit" + (places > 1 ? "s" : "") + " after the point in " + P + ". The answer is " + res + ".", function(bd){ add(bd, '✓ '+a+' × '+b+' = <b>'+res+'</b>', "lsn-ans lsn-center"); }),
+        S("Check with an estimate: about " + Math.round(a) + " times " + (b >= 1 ? Math.round(b) : b) + " is close.", function(bd){ add(bd, "💡 Estimate to check where the point goes.", "lsn-tip lsn-center"); })];
+    }
+
+    /* ---------- measurement conversions ---------- */
+    var CONV = { cLen:[["feet","inches",12],["yards","feet",3],["yards","inches",36]], cWeight:[["pounds","ounces",16],["tons","pounds",2000]], cVol:[["gallons","quarts",4],["quarts","pints",2],["pints","cups",2],["cups","fluid ounces",8]],
+      mLen:[["meters","centimeters",100],["kilometers","meters",1000],["centimeters","millimeters",10]], mMass:[["kilograms","grams",1000]], mVol:[["liters","milliliters",1000]] };
+    function tplConvert(sk, prm){
+      var sys = (prm && prm.sys) || "c", keys = Object.keys(CONV).filter(function(k){ return k === sys || (sys.length === 1 && k[0] === sys); }); if(!keys.length) keys = ["cLen"];
+      var c = pickR(CONV[pickR(keys)]), n = ri(2, 9), res = n * c[2], one = { feet:"foot", inches:"inch" }[c[0]] || c[0].replace(/s$/, "");
+      return [S("Let's convert " + n + " " + c[0] + " to " + c[1] + ".", function(bd){ bd.innerHTML = ""; add(bd, '<div class="lsn-big">'+n+' '+c[0]+' = ? '+c[1]+'</div>', "lsn-center"); }, { clear:1 }),
+        S("Remember: 1 " + one + " equals " + fmtN(c[2]) + " " + c[1] + ".", function(bd){ add(bd, '1 '+one+' = <b>'+fmtN(c[2])+'</b> '+c[1], "lsn-line lsn-center"); }),
+        S("We're going from a bigger unit to a smaller unit, so we'll get more of them. Multiply: " + n + " times " + fmtN(c[2]) + " is " + fmtN(res) + ".", function(bd){ var t = '<table class="lsn-tbl"><tr><th>'+c[0]+'</th><th>'+c[1]+'</th></tr>'; for(var i = 1; i <= Math.min(n, 5); i++) t += '<tr><td>'+i+'</td><td>'+fmtN(i*c[2])+'</td></tr>'; if(n > 5) t += '<tr><td>'+n+'</td><td><b>'+fmtN(res)+'</b></td></tr>'; add(bd, t + '</table>', "lsn-center"); add(bd, n+' × '+fmtN(c[2])+' = '+fmtN(res), "lsn-line lsn-center"); }),
+        S("So " + n + " " + c[0] + " is " + fmtN(res) + " " + c[1] + ".", function(bd){ add(bd, '✓ <b>'+fmtN(res)+' '+c[1]+'</b>&nbsp;&nbsp;💡 big → small: multiply · small → big: divide', "lsn-ans lsn-center"); })];
+    }
+
+    /* ---------- factors, multiples, primes, patterns ---------- */
+    function tplFactors(sk, prm){
+      var mode = (prm && prm.mode) || "pairs";
+      if(mode === "multiples"){ var b = ri(3, 9), m = []; for(var i = 1; i <= 8; i++) m.push(b * i);
+        return [S("Multiples of " + b + " are what you get when you skip count by " + b + ".", function(bd){ bd.innerHTML = ""; add(bd, '<div class="lsn-hops">'+m.map(function(x, i){ return '<span class="hop h'+i+'">'+x+'</span>'; }).join("")+'</div>', "lsn-center"); }, { clear:1 }),
+          S(m.slice(0, 5).join(", ") + ", and so on.", function(bd){ qa(bd, ".hop").forEach(function(e){ e.classList.add("on"); }); }),
+          S("Each one is " + b + " times a counting number. For example, " + b + " times 4 is " + (b*4) + ".", function(bd){ add(bd, b+' × 1, '+b+' × 2, '+b+' × 3, …', "lsn-line lsn-center"); }),
+          S("To check if a number is a multiple of " + b + ", divide by " + b + ". If there's no remainder, it is a multiple.", function(bd){ add(bd, '✓ '+(b*7)+' ÷ '+b+' = 7 → multiple &nbsp;·&nbsp; '+(b*7+1)+' ÷ '+b+' → remainder → not a multiple', "lsn-ans lsn-center"); })];
+      }
+      if(mode === "prime"){ var pr = pickR([7, 11, 13, 17, 19, 23, 29, 31]), co = pickR([12, 15, 18, 21, 24, 27]);
+        return [S("A prime number has exactly two factors: 1 and itself. A composite number has more than two.", function(bd){ bd.innerHTML = ""; add(bd, '<b>Prime</b>: exactly 2 factors &nbsp;·&nbsp; <b>Composite</b>: more than 2', "lsn-line lsn-center"); }, { clear:1 }),
+          S("Is " + pr + " prime? Its only factors are 1 and " + pr + ". So " + pr + " is prime.", function(bd){ add(bd, pr+': factors 1, '+pr+' → <b>prime</b>', "lsn-line lsn-center"); }),
+          S("Is " + co + " prime? " + co + " has factors " + factorsOf(co).join(", ") + ". That's more than two, so " + co + " is composite.", function(bd){ add(bd, co+': factors '+factorsOf(co).join(", ")+' → <b>composite</b>', "lsn-line lsn-center"); }),
+          S("Remember: 1 is neither prime nor composite, and 2 is the only even prime.", function(bd){ add(bd, "💡 1 is neither · 2 is the only even prime", "lsn-tip lsn-center"); })];
+      }
+      var n = pickR([12, 16, 18, 20, 24, 30, 36]), pairs = factorsOf(n).filter(function(x){ return x * x <= n; }).map(function(x){ return [x, n / x]; });
+      var steps = [S("Let's find all the factor pairs of " + n + ". A factor pair is two numbers that multiply to make " + n + ".", function(bd){ bd.innerHTML = ""; add(bd, '<div class="lsn-big">'+n+'</div>', "lsn-center"); }, { clear:1 })];
+      pairs.forEach(function(p){ steps.push(S(p[0] + " times " + p[1] + " is " + n + ".", function(bd){ add(bd, '<span class="pairs"><b>'+p[0]+'</b> × <b>'+p[1]+'</b> = '+n+'</span>', "lsn-line lsn-center"); })); });
+      steps.push(S("Stop when the numbers meet in the middle. The factors of " + n + " are " + factorsOf(n).join(", ") + ".", function(bd){ add(bd, '✓ Factors of '+n+': <b>'+factorsOf(n).join(", ")+'</b>', "lsn-ans lsn-center"); }));
+      return steps;
+    }
+    function tplPattern(sk, prm){
+      var mode = (prm && prm.mode) || "missing", mult = mode === "mult", st = ri(2, 30), d = mult ? pickR([2, 3]) : pickR([3, 4, 5, 6, 7, 9, 11, 25]), seq = [st];
+      for(var i = 1; i < 6; i++) seq.push(mult ? seq[i-1] * d : seq[i-1] + d);
+      if(mult) seq[0] = st = ri(1, 5), seq = [st, st*d, st*d*d, st*d*d*d, st*d*d*d*d, st*Math.pow(d, 5)];
+      var hide = 4;
+      return [S("Let's find the missing number in this pattern.", function(bd){ bd.innerHTML = ""; add(bd, '<div class="lsn-hops">'+seq.map(function(x, i){ return '<span class="hop on'+(i === hide ? " miss" : "")+'">'+(i === hide ? "?" : fmtN(x))+'</span>'; }).join("")+'</div>', "lsn-center"); }, { clear:1 }),
+        S("Look at how each number changes. " + seq[0] + " to " + seq[1] + (mult ? " is times " + d : " is plus " + d) + ". " + seq[1] + " to " + seq[2] + (mult ? " is times " + d : " is plus " + d) + " again.", function(bd){ add(bd, 'Rule: <b>'+(mult ? "× " : "+ ")+d+'</b>', "lsn-line lsn-center"); }),
+        S("So the missing number is " + seq[3] + (mult ? " times " : " plus ") + d + ", which is " + seq[4] + ".", function(bd){ var m = bd.querySelector(".hop.miss"); if(m){ m.textContent = fmtN(seq[4]); m.classList.add("got"); } add(bd, '✓ '+fmtN(seq[3])+(mult ? ' × ' : ' + ')+d+' = <b>'+fmtN(seq[4])+'</b>', "lsn-ans lsn-center"); }),
+        S("Check: the next number, " + seq[5] + ", follows the same rule.", function(bd){ add(bd, "💡 Check the rule works for every step.", "lsn-tip lsn-center"); })];
+    }
+    function tplLcmPf(sk, prm){
+      var mode = (prm && prm.mode) || "lcm";
+      if(mode === "pf"){ var n = pickR([12, 18, 20, 24, 28, 30, 36, 40, 45, 48]), x = n, fs = [], tree = [];
+        for(var p = 2; x > 1; ){ if(x % p === 0){ fs.push(p); tree.push([x, p, x / p]); x /= p; } else p++; }
+        var steps = [S("Let's find the prime factorization of " + n + " with a factor tree.", function(bd){ bd.innerHTML = ""; add(bd, '<div class="lsn-big">'+n+'</div>', "lsn-center"); }, { clear:1 })];
+        tree.filter(function(t){ return t[2] > 1; }).forEach(function(t){ steps.push(S(t[0] + " equals " + t[1] + " times " + t[2] + "." + (t[2] > 1 && factorsOf(t[2]).length > 2 ? " Keep breaking " + t[2] + "." : ""), function(bd){ add(bd, t[0]+' → <b class="pfp">'+t[1]+'</b> × '+t[2], "lsn-line lsn-center"); })); });
+        steps.push(S("Stop when every branch is prime. So " + n + " equals " + fs.join(" times ") + ".", function(bd){ add(bd, '✓ '+n+' = <b>'+fs.join(" × ")+'</b>', "lsn-ans lsn-center"); }));
+        return steps; }
+      var a = pickR([3, 4, 6, 8, 9]), b = pickR([4, 5, 6, 10, 12].filter(function(x){ return x !== a; })), l = a * b / gcd(a, b), ma = [], mb = [];
+      for(var i = 1; i * a <= l; i++) ma.push(a * i); for(i = 1; i * b <= l; i++) mb.push(b * i);
+      return [S("The least common multiple of " + a + " and " + b + " is the smallest number that is a multiple of both.", function(bd){ bd.innerHTML = ""; add(bd, 'LCM of <b>'+a+'</b> and <b>'+b+'</b>', "lsn-line lsn-center"); }, { clear:1 }),
+        S("List multiples of " + a + ": " + ma.join(", ") + ".", function(bd){ add(bd, a+': '+ma.map(function(x){ return '<span class="fc'+(x === l ? " gcf" : "")+'">'+x+'</span>'; }).join(", "), "lsn-line lsn-center lsn-fcs"); }),
+        S("List multiples of " + b + ": " + mb.join(", ") + ".", function(bd){ add(bd, b+': '+mb.map(function(x){ return '<span class="fc'+(x === l ? " gcf" : "")+'">'+x+'</span>'; }).join(", "), "lsn-line lsn-center lsn-fcs"); }),
+        S("The first number in both lists is " + l + ". That's the least common multiple.", function(bd){ add(bd, '✓ LCM = <b>'+l+'</b>', "lsn-ans lsn-center"); })];
+    }
+    function tplDecRound(sk, prm){
+      var n = +(ri(1001, 99999) / 1000).toFixed(3), to = pickR(["whole", "tenth", "hundredth"]), f = to === "whole" ? 1 : to === "tenth" ? 10 : 100, r = Math.round(n * f) / f, s = n.toFixed(3);
+      var pos = s.indexOf(".") + (to === "whole" ? 0 : to === "tenth" ? 1 : 2), digit = s[to === "whole" ? s.indexOf(".") - 1 : pos], next = s[to === "whole" ? s.indexOf(".") + 1 : pos + 1];
+      return [S("Let's round " + s + " to the nearest " + to + ".", function(bd){ bd.innerHTML = ""; add(bd, '<div class="lsn-big">'+s+'</div>', "lsn-center"); }, { clear:1 }),
+        S("The " + (to === "whole" ? "ones" : to + "s") + " digit is " + digit + ". Look at the digit to its right: " + next + ".", function(bd){ add(bd, 'Rounding digit: <b>'+digit+'</b> &nbsp;·&nbsp; next digit: <b>'+next+'</b>', "lsn-line lsn-center"); }),
+        S(+next >= 5 ? next + " is 5 or more, so round up." : next + " is less than 5, so keep the digit the same.", function(bd){ add(bd, +next >= 5 ? "5 or more → round up" : "less than 5 → stay", "lsn-line lsn-center"); }),
+        S("So " + s + " rounds to " + r.toFixed(to === "whole" ? 0 : to === "tenth" ? 1 : 2) + ".", function(bd){ add(bd, '✓ '+s+' ≈ <b>'+r.toFixed(to === "whole" ? 0 : to === "tenth" ? 1 : 2)+'</b>', "lsn-ans lsn-center"); })];
+    }
     var TEMPLATES = [
       { test: function(g, p){ return g === "kBig" && p && (p.mode === "spell" || p.mode === "words"); }, make: tplWords },
       { test: function(g, p){ return g === "kAr" && p && (p.op === "+" || p.op === "-") && /^d\d$/.test(p.a || "") && /^d\d$/.test(p.b || "") && !p.form; }, make: tplColumns },
@@ -14172,7 +14378,21 @@ var Store = (function(){
       { test: function(g, p){ var m = (p && p.mode) || ""; return g === "kVol5" && /^(cubes|formula|cube|expr)$/.test(m); }, make: tplVolume },
       { test: function(g, p){ return g === "graph" && p === "bar"; }, make: tplBarGraph },
       { test: function(g){ return g === "linePlot"; }, make: tplLinePlot },
-      { test: function(g, p){ var m = (p && p.mode) || ""; return g === "kCoord5" && /^(read|which|describe)$/.test(m); }, make: tplCoord }
+      { test: function(g, p){ var m = (p && p.mode) || ""; return g === "kCoord5" && /^(read|which|describe)$/.test(m); }, make: tplCoord },
+      { test: function(g, p){ var m = (p && p.mode) || ""; return (g === "kFr4" && /^(eqMD|eqArea|eqId|eqPattern)$/.test(m)) || (g === "kFrac3" && m === "eqvNl"); }, make: tplEquiv },
+      { test: function(g, p){ return g === "kFr4" && p && p.mode === "lowest"; }, make: tplLowest },
+      { test: function(g, p){ return g === "kFr4" && p && /^(toMixed|toImp|idMixed)$/.test(p.mode); }, make: tplMixedConv },
+      { test: function(g, p){ var m = (p && p.mode) || ""; return (g === "kFr4" && /^(mixedNoReg|mixedAdd|mixedSub|mixedAddSub)$/.test(m)); }, make: tplMixedAdd },
+      { test: function(g, p){ var m = (p && p.mode) || ""; return (g === "kBig" && /^(names|value|expanded)$/.test(m)) || (/^kDec[45]$/.test(g) && /^(pv|expanded)$/.test(m)); }, make: tplPlaceValue },
+      { test: function(g, p){ var m = (p && p.mode) || ""; return /^kDec[45]$/.test(g) && m === "cmp"; }, make: tplDecCmp },
+      { test: function(g, p){ var m = (p && p.mode) || ""; return /^kDec[45]$/.test(g) && /^(f2d10|f2d|d2f)$/.test(m); }, make: tplFracDec },
+      { test: function(g, p){ var m = (p && p.mode) || ""; return (g === "kPow10" && /^(decMult|div|wholeExp|multPattern|divPattern)$/.test(m)) || (g === "kMul4" && /^(tens|mt|x10)$/.test(m)) || (g === "kWhole5" && m === "zeros"); }, make: tplPow10 },
+      { test: function(g, p){ var m = (p && p.mode) || ""; return g === "kDec5" && /^(mul1|mulH|mulT|point|mulMulti)$/.test(m); }, make: tplDecMul },
+      { test: function(g, p){ return g === "kMeas4" && p && p.mode === "conv"; }, make: tplConvert },
+      { test: function(g, p){ var m = (p && p.mode) || ""; return g === "kFactor" && /^(pairs|identify|allPairs|multiples|prime)$/.test(m); }, make: tplFactors },
+      { test: function(g, p){ var m = (p && p.mode) || ""; return g === "kPat4" && /^(missing|mult|rule)$/.test(m); }, make: tplPattern },
+      { test: function(g, p){ var m = (p && p.mode) || ""; return g === "kFactor5" && /^(pf|lcm)$/.test(m); }, make: tplLcmPf },
+      { test: function(g, p){ return g === "kDec5" && p && p.mode === "round"; }, make: tplDecRound }
     ];
     function has(key){ var sk = TM.SKILLS[key]; return !!(sk && (sk.grade === "4" || sk.grade === "5") && sk.g); }
     function build(key){
