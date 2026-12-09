@@ -562,6 +562,14 @@
   .hop{display:inline-grid;place-items:center;min-width:2.6em;height:2.6em;border-radius:50%;background:#EEF2FA;color:#9AA3BD;font-weight:800;font-family:'Fredoka','Onest',sans-serif;transition:all .35s;}
   .hop.on{background:#D7F3F7;color:#14275C;} .hop.miss{background:#FFF1C2;color:#C2410C;} .hop.got{background:#22A45D;color:#fff;transform:scale(1.12);}
   .pairs b{color:#F07A55;} .pfp{color:#7C3AED;}
+  .lsn-svg{overflow:hidden;} .lsn-svg.plane{max-height:60cqh;} .lsn-svg .ln{stroke:#14275C;stroke-width:3;} .lsn-svg .ln.faint{stroke:#C9D3EA;stroke-dasharray:6 5;} .lsn-svg .ln.main{stroke:#2B6FE8;stroke-width:4;} .lsn-svg .ln.two{stroke:#F07A55;stroke-width:4;}
+  .lsn-svg .pt2{fill:#7C3AED;} .lsn-svg .pt2.end{fill:#F07A55;} .lsn-svg .pt2.hit{fill:#22A45D;r:8;} .lsn-svg .ptl2{font-size:12px;font-weight:700;fill:#7C3AED;} .lsn-svg .ptl2.hit{fill:#22A45D;font-size:14px;}
+  .lsn-svg .jump{fill:none;stroke:#F07A55;stroke-width:3;stroke-dasharray:4 3;}
+  .lsn-svg .ray-sol{stroke:#2B6FE8;stroke-width:7;stroke-linecap:round;} .lsn-svg .ic{fill:#fff;stroke:#2B6FE8;stroke-width:4;} .lsn-svg .ic.cl{fill:#2B6FE8;}
+  .bal b{color:#F07A55;} .flip{color:#E5484D;font-size:1.3em;} .scale{font-size:2em;}
+  .lsn-sys{display:inline-block;font-family:'Fredoka','Onest',sans-serif;font-weight:600;font-size:1.35em;border-left:4px solid #2EC5D6;padding:2px 14px;text-align:left;line-height:1.5;}
+  .okrow td{background:#E7F8EE !important;font-weight:800;}
+  .lsn-board s{text-decoration-color:#E5484D;text-decoration-thickness:2px;}
   .lsn-col td.crossed{text-decoration:line-through;text-decoration-color:#E5484D;text-decoration-thickness:3px;}
   .lf{display:inline-flex;flex-direction:column;align-items:center;vertical-align:middle;line-height:1.05;margin:0 .15em;}
   .lf i{font-style:normal;padding:0 .15em;} .lf i:first-child{border-bottom:.08em solid currentColor;}
@@ -14356,6 +14364,276 @@ var Store = (function(){
         S(+next >= 5 ? next + " is 5 or more, so round up." : next + " is less than 5, so keep the digit the same.", function(bd){ add(bd, +next >= 5 ? "5 or more → round up" : "less than 5 → stay", "lsn-line lsn-center"); }),
         S("So " + s + " rounds to " + r.toFixed(to === "whole" ? 0 : to === "tenth" ? 1 : 2) + ".", function(bd){ add(bd, '✓ '+s+' ≈ <b>'+r.toFixed(to === "whole" ? 0 : to === "tenth" ? 1 : 2)+'</b>', "lsn-ans lsn-center"); })];
     }
+    /* ================= Grade 8 and Algebra 1 ================= */
+    function sgn(n){ return n < 0 ? "−" + Math.abs(n) : String(n); }
+    function sayN(n){ return n < 0 ? "negative " + Math.abs(n) : String(n); }
+    function term(c, v, first){ if(c === 0) return ""; var a = Math.abs(c), s = c < 0 ? (first ? "−" : " − ") : (first ? "" : " + "); return s + (a === 1 && v ? "" : a) + (v || ""); }
+    /* coordinate grid from -R..R; returns { svg, px(x), py(y) } */
+    function plane(R, inner){
+      var S0 = 260, c = S0 / 2, u = (S0 - 20) / (2 * R), g = "";
+      for(var i = -R; i <= R; i++){ g += '<line class="gl" x1="'+(c + i*u)+'" y1="10" x2="'+(c + i*u)+'" y2="'+(S0-10)+'"/><line class="gl" x1="10" y1="'+(c - i*u)+'" x2="'+(S0-10)+'" y2="'+(c - i*u)+'"/>';
+        if(i && i % 2 === 0) g += '<text class="ax" x="'+(c + i*u)+'" y="'+(c + 14)+'">'+i+'</text><text class="ax" x="'+(c - 10)+'" y="'+(c - i*u + 4)+'">'+i+'</text>'; }
+      g += '<line class="axl" x1="10" y1="'+c+'" x2="'+(S0-10)+'" y2="'+c+'"/><line class="axl" x1="'+c+'" y1="10" x2="'+c+'" y2="'+(S0-10)+'"/>';
+      return svg(S0, S0, g + (inner || ""), "coord plane");
+    }
+    function P(R){ var S0 = 260, c = S0 / 2, u = (S0 - 20) / (2 * R); return { x: function(x){ return c + x*u; }, y: function(y){ return c - y*u; }, u: u }; }
+    function lineSeg(R, m, b, cls){ var p = P(R), x1 = -R, x2 = R, y1 = m*x1 + b, y2 = m*x2 + b; return '<line class="ln '+(cls || "")+'" x1="'+p.x(x1)+'" y1="'+p.y(y1)+'" x2="'+p.x(x2)+'" y2="'+p.y(y2)+'"/>'; }
+    function dot(R, x, y, cls, lbl){ var p = P(R); return '<circle class="pt2 '+(cls || "")+'" cx="'+p.x(x)+'" cy="'+p.y(y)+'" r="6"/>'+(lbl ? '<text class="ptl2 '+(cls || "")+'" x="'+(p.x(x) + 8)+'" y="'+(p.y(y) - 8)+'">'+lbl+'</text>' : ""); }
+    function swapPlane(bd, html){ var b = bd.querySelector(".planebox"); if(b) b.innerHTML = html; }
+
+    /* integers: number line and sign rules */
+    function numLine(lo, hi, marks){ var W = 380, u = (W - 40) / (hi - lo), x = function(v){ return 20 + (v - lo) * u; }, h = '<line class="axl" x1="10" y1="60" x2="'+(W-10)+'" y2="60"/>';
+      for(var v = lo; v <= hi; v++) h += '<line class="tk" x1="'+x(v)+'" y1="54" x2="'+x(v)+'" y2="66"/>'+(v % 2 === 0 || hi - lo <= 12 ? '<text class="ax" x="'+x(v)+'" y="84">'+v+'</text>' : "");
+      return svg(W, 95, h + (marks ? marks(x) : ""), "nl"); }
+    function tplIntegers(sk, prm){
+      var mode = (prm && prm.mode) || "add", mul = /mult|div|mdRule|any/.test(mode) && !/add/.test(mode);
+      if(mode === "any") mul = Math.random() < 0.5;
+      if(mul){ var a = ri(2, 9) * pickR([1, -1]), b = ri(2, 9) * pickR([1, -1]), r = a * b, same = (a < 0) === (b < 0);
+        return [S("Let's multiply " + sayN(a) + " times " + sayN(b) + ".", function(bd){ bd.innerHTML = ""; add(bd, '<div class="lsn-big">('+sgn(a)+') × ('+sgn(b)+') = ?</div>', "lsn-center"); }, { clear:1 }),
+          S("First multiply the numbers without signs: " + Math.abs(a) + " times " + Math.abs(b) + " is " + Math.abs(r) + ".", function(bd){ add(bd, Math.abs(a)+' × '+Math.abs(b)+' = '+Math.abs(r), "lsn-line lsn-center"); }),
+          S("Now the sign. " + (same ? "The signs are the same, so the answer is positive." : "The signs are different, so the answer is negative."), function(bd){ add(bd, '<table class="lsn-tbl"><tr><td>+ × +</td><td>+</td></tr><tr><td>− × −</td><td>+</td></tr><tr><td>+ × −</td><td>−</td></tr><tr><td>− × +</td><td>−</td></tr></table>', "lsn-center"); }),
+          S("So the answer is " + sayN(r) + ". The same rule works for division.", function(bd){ add(bd, '✓ ('+sgn(a)+') × ('+sgn(b)+') = <b>'+sgn(r)+'</b>&nbsp;&nbsp;💡 same signs +, different signs −', "lsn-ans lsn-center"); })]; }
+      var a2 = ri(-8, 8) || 3, b2 = ri(-8, 8) || -4, sub = /sub/.test(mode) || Math.random() < 0.4, bb = sub ? -b2 : b2, r2 = a2 + bb, lo = Math.min(-10, a2, r2) , hi = Math.max(10, a2, r2);
+      var steps = [S("Let's find " + sayN(a2) + (sub ? " minus " : " plus ") + sayN(b2) + ".", function(bd){ bd.innerHTML = ""; add(bd, '<div class="lsn-big">'+sgn(a2)+(sub ? ' − ' : ' + ')+'('+sgn(b2)+') = ?</div>', "lsn-center"); add(bd, '<div class="nlbox">'+numLine(lo, hi, function(x){ return '<circle class="pt2" cx="'+x(a2)+'" cy="60" r="7"/>'; })+'</div>', "lsn-center"); }, { clear:1 })];
+      if(sub) steps.push(S("Subtracting is the same as adding the opposite. So " + sayN(a2) + " minus " + sayN(b2) + " becomes " + sayN(a2) + " plus " + sayN(bb) + ".", function(bd){ add(bd, sgn(a2)+' − ('+sgn(b2)+') = '+sgn(a2)+' + ('+sgn(bb)+')', "lsn-line lsn-center"); }));
+      steps.push(S("Start at " + sayN(a2) + ". Adding " + (bb < 0 ? "a negative number moves left " : "a positive number moves right ") + Math.abs(bb) + ".", function(bd){ var b = bd.querySelector(".nlbox"); if(b) b.innerHTML = numLine(lo, hi, function(x){ return '<path class="jump" d="M'+x(a2)+' 52 Q'+((x(a2)+x(r2))/2)+' 6 '+x(r2)+' 52"/><circle class="pt2" cx="'+x(a2)+'" cy="60" r="7"/><circle class="pt2 end" cx="'+x(r2)+'" cy="60" r="7"/>'; }); }));
+      steps.push(S("You land on " + sayN(r2) + ".", function(bd){ add(bd, '✓ '+sgn(a2)+(sub ? ' − ' : ' + ')+'('+sgn(b2)+') = <b>'+sgn(r2)+'</b>', "lsn-ans lsn-center"); }));
+      return steps;
+    }
+
+    /* solving equations: keep the balance */
+    function tplEquation(sk, prm, g){
+      var mode = (prm && prm.mode) || "two", x = ri(-6, 9) || 4, a = ri(2, 7) * pickR([1, 1, -1]), b = ri(-12, 15) || 5, c, steps = [];
+      if(mode === "one"){ var op = pickR(["+", "×"]);
+        if(op === "+"){ c = x + b; steps.push(S("Solve x " + (b < 0 ? "minus " + (-b) : "plus " + b) + " equals " + sayN(c) + ".", function(bd){ bd.innerHTML = ""; add(bd, '<div class="lsn-big">x '+(b < 0 ? "− "+(-b) : "+ "+b)+' = '+sgn(c)+'</div>', "lsn-center"); }, { clear:1 }));
+          steps.push(S("To get x alone, undo the " + (b < 0 ? "minus " + (-b) + ": add " + (-b) : "plus " + b + ": subtract " + b) + " on both sides. That keeps the equation balanced.", function(bd){ add(bd, '<span class="bal">x '+(b < 0 ? "− "+(-b)+" <b>+ "+(-b)+"</b>" : "+ "+b+" <b>− "+b+"</b>")+' = '+sgn(c)+' <b>'+(b < 0 ? "+ "+(-b) : "− "+b)+'</b></span>', "lsn-line lsn-center"); }));
+        } else { c = a * x; steps.push(S("Solve " + sayN(a) + " x equals " + sayN(c) + ".", function(bd){ bd.innerHTML = ""; add(bd, '<div class="lsn-big">'+sgn(a)+'x = '+sgn(c)+'</div>', "lsn-center"); }, { clear:1 }));
+          steps.push(S("x is multiplied by " + sayN(a) + ". Undo it: divide both sides by " + sayN(a) + ".", function(bd){ add(bd, '<span class="bal">'+fracHTML(sgn(a)+"x", sgn(a))+' = '+fracHTML(sgn(c), sgn(a))+'</span>', "lsn-line lsn-center"); })); }
+        steps.push(S("So x equals " + sayN(x) + ".", function(bd){ add(bd, '✓ <b>x = '+sgn(x)+'</b>', "lsn-ans lsn-center"); }));
+      } else if(mode === "both"){
+        var d = a - ri(1, 4) * pickR([1, -1]); if(d === a || d === 0) d = a - 2; var e = a * x + b - d * x;
+        steps.push(S("Solve " + term(a, "x", true).replace("−", "negative ") + " " + (b < 0 ? "minus " + (-b) : "plus " + b) + " equals " + term(d, "x", true) + " " + (e < 0 ? "minus " + (-e) : "plus " + e) + ". There are x's on both sides.", function(bd){ bd.innerHTML = ""; add(bd, '<div class="lsn-big">'+term(a, "x", true)+term(b, "", false)+' = '+term(d, "x", true)+term(e, "", false)+'</div>', "lsn-center"); }, { clear:1 }));
+        steps.push(S("Get the x's on one side: " + (d < 0 ? "add " + (-d) : "subtract " + d) + "x from both sides.", function(bd){ add(bd, term(a - d, "x", true)+term(b, "", false)+' = '+sgn(e), "lsn-line lsn-center"); }));
+        steps.push(S("Now get the numbers on the other side: " + (b < 0 ? "add " + (-b) : "subtract " + b) + " from both sides.", function(bd){ add(bd, term(a - d, "x", true)+' = '+sgn(e - b), "lsn-line lsn-center"); }));
+        steps.push(S("Divide both sides by " + sayN(a - d) + ". x equals " + sayN(x) + ".", function(bd){ add(bd, 'x = '+fracHTML(sgn(e - b), sgn(a - d))+' = <b>'+sgn(x)+'</b>', "lsn-line lsn-center"); }));
+        steps.push(S("Check: put " + sayN(x) + " back into both sides. They match.", function(bd){ add(bd, '✓ <b>x = '+sgn(x)+'</b>&nbsp;&nbsp;💡 check: '+(a*x+b)+' = '+(d*x+e), "lsn-ans lsn-center"); }));
+      } else {
+        c = a * x + b;
+        steps.push(S("Solve " + sayN(a) + " x " + (b < 0 ? "minus " + (-b) : "plus " + b) + " equals " + sayN(c) + ". Think of a balance: whatever we do to one side, we do to the other.", function(bd){ bd.innerHTML = ""; add(bd, '<div class="lsn-big">'+term(a, "x", true)+term(b, "", false)+' = '+sgn(c)+'</div>', "lsn-center"); add(bd, '<div class="scale">⚖️</div>', "lsn-center"); }, { clear:1 }));
+        steps.push(S("Step 1: undo the " + (b < 0 ? "minus " + (-b) + ". Add " + (-b) : "plus " + b + ". Subtract " + b) + " on both sides.", function(bd){ add(bd, term(a, "x", true)+term(b, "", false)+' <b>'+(b < 0 ? "+ "+(-b) : "− "+b)+'</b> = '+sgn(c)+' <b>'+(b < 0 ? "+ "+(-b) : "− "+b)+'</b> &nbsp;→&nbsp; '+term(a, "x", true)+' = '+sgn(c - b), "lsn-line lsn-center"); }));
+        steps.push(S("Step 2: undo the multiplication. Divide both sides by " + sayN(a) + ".", function(bd){ add(bd, 'x = '+fracHTML(sgn(c - b), sgn(a))+' = '+sgn(x), "lsn-line lsn-center"); }));
+        steps.push(S("So x equals " + sayN(x) + ". Check: " + sayN(a) + " times " + sayN(x) + (b < 0 ? " minus " + (-b) : " plus " + b) + " is " + sayN(c) + ".", function(bd){ add(bd, '✓ <b>x = '+sgn(x)+'</b>&nbsp;&nbsp;💡 undo + and − first, then × and ÷', "lsn-ans lsn-center"); }));
+      }
+      return steps;
+    }
+
+    /* inequalities: solve and graph */
+    function ineqLine(v, sym){ var closed = /≤|≥/.test(sym), right = />|≥/.test(sym), lo = v - 6, hi = v + 6;
+      return numLine(lo, hi, function(x){ return '<line class="ray-sol" x1="'+x(v)+'" y1="60" x2="'+(right ? x(hi) + 8 : x(lo) - 8)+'" y2="60"/><circle class="ic'+(closed ? " cl" : "")+'" cx="'+x(v)+'" cy="60" r="8"/>'; }); }
+    function tplInequality(sk, prm){
+      var mode = (prm && prm.mode) || "two", sym = pickR(["<", ">", "≤", "≥"]), flipS = { "<":">", ">":"<", "≤":"≥", "≥":"≤" }, x = ri(-5, 8), a = /addSub|graph$|sol|fromNl/.test(mode) ? 1 : ri(2, 6) * pickR([1, -1]), b = /mulDiv/.test(mode) ? 0 : ri(-9, 9) || 4;
+      var c = a * x + b, neg = a < 0, fin = neg ? flipS[sym] : sym, steps = [];
+      var symW = { "<":"is less than", ">":"is greater than", "≤":"is less than or equal to", "≥":"is greater than or equal to" };
+      if(/^graph$/.test(mode)){ return [S("Let's graph x " + symW[sym] + " " + sayN(x) + ".", function(bd){ bd.innerHTML = ""; add(bd, '<div class="lsn-big">x '+sym+' '+sgn(x)+'</div>', "lsn-center"); }, { clear:1 }),
+        S(/≤|≥/.test(sym) ? "The sign includes equal to, so use a closed, filled-in circle at " + sayN(x) + "." : "The sign doesn't include equal to, so use an open circle at " + sayN(x) + ".", function(bd){ add(bd, ineqLine(x, sym), "lsn-center"); }),
+        S("Shade to the " + (/>|≥/.test(sym) ? "right, because x is bigger." : "left, because x is smaller."), function(bd){ add(bd, '✓ '+(/≤|≥/.test(sym) ? "● closed" : "○ open")+' circle, shade '+(/>|≥/.test(sym) ? "right →" : "← left"), "lsn-ans lsn-center"); })]; }
+      steps.push(S("Solve " + (a === 1 ? "x" : sayN(a) + " x") + (b ? (b < 0 ? " minus " + (-b) : " plus " + b) : "") + " " + symW[sym] + " " + sayN(c) + ". We solve it like an equation.", function(bd){ bd.innerHTML = ""; add(bd, '<div class="lsn-big">'+term(a, "x", true)+term(b, "", false)+' '+sym+' '+sgn(c)+'</div>', "lsn-center"); }, { clear:1 }));
+      if(b) steps.push(S((b < 0 ? "Add " + (-b) : "Subtract " + b) + " on both sides.", function(bd){ add(bd, term(a, "x", true)+' '+sym+' '+sgn(c - b), "lsn-line lsn-center"); }));
+      if(a !== 1) steps.push(S("Divide both sides by " + sayN(a) + "." + (neg ? " Careful! Dividing by a negative number flips the inequality sign." : ""), function(bd){ add(bd, 'x <b class="'+(neg ? "flip" : "")+'">'+fin+'</b> '+sgn(x)+(neg ? '&nbsp;&nbsp;<span class="lsn-bad" style="text-decoration:none">sign flipped!</span>' : ""), "lsn-line lsn-center"); }));
+      steps.push(S("So x " + symW[fin] + " " + sayN(x) + ". On a number line: " + (/≤|≥/.test(fin) ? "a closed circle" : "an open circle") + " at " + sayN(x) + ", shaded to the " + (/>|≥/.test(fin) ? "right." : "left."), function(bd){ add(bd, ineqLine(x, fin), "lsn-center"); add(bd, '✓ <b>x '+fin+' '+sgn(x)+'</b>', "lsn-ans lsn-center"); }));
+      return steps;
+    }
+
+    /* slope and lines */
+    function tplSlope(sk, prm){
+      var R = 6, x1 = ri(-5, 0), y1 = ri(-4, 2), run = ri(1, 4), rise = ri(-4, 4) || 2, x2 = x1 + run, y2 = y1 + rise; if(y2 > 5 || y2 < -5){ rise = -rise; y2 = y1 + rise; }
+      var sp = simp(Math.abs(rise), run), mS = (rise < 0 ? "−" : "") + (sp[1] === 1 ? sp[0] : sp[0] + "/" + sp[1]), p = P(R);
+      var base = dot(R, x1, y1, "", "("+x1+", "+y1+")") + dot(R, x2, y2, "", "("+x2+", "+y2+")");
+      var tri = '<line class="mv mx on" x1="'+p.x(x1)+'" y1="'+p.y(y1)+'" x2="'+p.x(x2)+'" y2="'+p.y(y1)+'"/><line class="mv my on" x1="'+p.x(x2)+'" y1="'+p.y(y1)+'" x2="'+p.x(x2)+'" y2="'+p.y(y2)+'"/>';
+      return [S("Slope tells how steep a line is: rise over run. Let's find the slope between (" + x1 + ", " + y1 + ") and (" + x2 + ", " + y2 + ").", function(bd){ bd.innerHTML = ""; add(bd, '<div class="planebox">'+plane(R, lineSeg(R, rise/run, y1 - rise/run*x1, "faint") + base)+'</div>', "lsn-center"); }, { clear:1 }),
+        S("Run: go right from " + sayN(x1) + " to " + sayN(x2) + ". That's " + run + ".", function(bd){ swapPlane(bd, plane(R, lineSeg(R, rise/run, y1 - rise/run*x1, "faint") + base + tri.split("<line")[0] + '<line' + tri.split("<line")[1])); }),
+        S("Rise: go " + (rise > 0 ? "up " : "down ") + Math.abs(rise) + ", from " + sayN(y1) + " to " + sayN(y2) + ". So the rise is " + sayN(rise) + ".", function(bd){ swapPlane(bd, plane(R, lineSeg(R, rise/run, y1 - rise/run*x1, "faint") + base + tri)); }),
+        S("Slope equals rise over run, " + sayN(rise) + " over " + run + ". The formula: y2 minus y1, over x2 minus x1.", function(bd){ add(bd, 'm = '+fracHTML("y₂ − y₁", "x₂ − x₁")+' = '+fracHTML(y2+" − ("+y1+")", x2+" − ("+x1+")")+' = '+fracHTML(sgn(rise), run), "lsn-line lsn-center"); }),
+        S("So the slope is " + mS.replace("−", "negative ").replace("/", " over ") + "." + (rise < 0 ? " A negative slope goes down from left to right." : " A positive slope goes up from left to right."), function(bd){ add(bd, '✓ <b>m = '+mS+'</b>', "lsn-ans lsn-center"); })];
+    }
+    function tplSlopeIntercept(sk, prm){
+      var R = 6, m = pickR([1, 2, -1, -2, 3, -3]), den = pickR([1, 1, 2]), b = ri(-3, 3), mm = m / den, mS = den === 1 ? sgn(m) : (m < 0 ? "−" : "") + Math.abs(m) + "/" + den;
+      if(Math.abs(mm) * 3 + Math.abs(b) > 6) b = 0;
+      var eq = 'y = ' + (mm === 1 ? "" : mm === -1 ? "−" : mS) + 'x' + term(b, "", false), p = P(R);
+      var b1 = dot(R, 0, b, "", "(0, "+b+")"), pt2 = dot(R, den, b + m, "", "("+den+", "+(b + m)+")");
+      var tri = '<line class="mv mx on" x1="'+p.x(0)+'" y1="'+p.y(b)+'" x2="'+p.x(den)+'" y2="'+p.y(b)+'"/><line class="mv my on" x1="'+p.x(den)+'" y1="'+p.y(b)+'" x2="'+p.x(den)+'" y2="'+p.y(b + m)+'"/>';
+      return [S("Let's graph " + eq.replace("−", "negative ") + ". This is slope-intercept form: y equals m x plus b.", function(bd){ bd.innerHTML = ""; add(bd, '<div class="lsn-big">'+eq+'</div>', "lsn-center"); add(bd, '<div class="planebox">'+plane(R, "")+'</div>', "lsn-center"); }, { clear:1 }),
+        S("b is the y-intercept: " + sayN(b) + ". Put a point at zero, " + sayN(b) + " on the y-axis.", function(bd){ swapPlane(bd, plane(R, b1)); add(bd, 'b = '+sgn(b)+' → start at (0, '+b+')', "lsn-line lsn-center"); }),
+        S("m is the slope: " + mS.replace("−", "negative ").replace("/", " over ") + ". From that point, go right " + den + " and " + (m > 0 ? "up " : "down ") + Math.abs(m) + ".", function(bd){ swapPlane(bd, plane(R, b1 + tri + pt2)); add(bd, 'm = '+mS+' → right '+den+', '+(m > 0 ? "up " : "down ")+Math.abs(m), "lsn-line lsn-center"); }),
+        S("Draw a line through the two points. That's the graph.", function(bd){ swapPlane(bd, plane(R, lineSeg(R, mm, b, "main") + b1 + pt2)); add(bd, '✓ '+eq, "lsn-ans lsn-center"); })];
+    }
+    function tplSystem(sk, prm){
+      var mode = (prm && prm.mode) || "subst", x = ri(-3, 4), y = ri(-3, 4), steps = [];
+      if(mode === "graph" || mode === "classG"){ var m1 = pickR([1, 2, -1]), m2 = pickR([-2, -1, 1, 3].filter(function(v){ return v !== m1; })), b1 = y - m1*x, b2 = y - m2*x, R = 6;
+        if(Math.abs(b1) > 6 || Math.abs(b2) > 6){ x = 1; y = 2; b1 = y - m1*x; b2 = y - m2*x; }
+        return [S("Solve the system by graphing: y equals " + m1 + " x " + (b1 < 0 ? "minus " + (-b1) : "plus " + b1) + ", and y equals " + m2 + " x " + (b2 < 0 ? "minus " + (-b2) : "plus " + b2) + ".", function(bd){ bd.innerHTML = ""; add(bd, '<div class="lsn-sys">y = '+(m1 === 1 ? "" : m1 === -1 ? "−" : sgn(m1))+'x'+term(b1, "", false)+'<br>y = '+(m2 === 1 ? "" : m2 === -1 ? "−" : sgn(m2))+'x'+term(b2, "", false)+'</div>', "lsn-center"); add(bd, '<div class="planebox">'+plane(R, "")+'</div>', "lsn-center"); }, { clear:1 }),
+          S("Graph the first line.", function(bd){ swapPlane(bd, plane(R, lineSeg(R, m1, b1, "main"))); }),
+          S("Graph the second line.", function(bd){ swapPlane(bd, plane(R, lineSeg(R, m1, b1, "main") + lineSeg(R, m2, b2, "two"))); }),
+          S("The lines cross at (" + x + ", " + y + "). That point works in both equations, so it's the solution.", function(bd){ swapPlane(bd, plane(R, lineSeg(R, m1, b1, "main") + lineSeg(R, m2, b2, "two") + dot(R, x, y, "hit", "("+x+", "+y+")"))); add(bd, '✓ Solution: <b>('+x+', '+y+')</b>', "lsn-ans lsn-center"); })]; }
+      if(mode === "subst"){
+        var m = pickR([1, 2, 3, -1, -2]), k = y - m * x, a2s = ri(1, 4), c2s = pickR([1, 2, 3, -1]); if(a2s + c2s * m === 0) a2s++;
+        var d2s = a2s * x + c2s * y, E1 = 'y = '+(m === 1 ? "" : m === -1 ? "−" : sgn(m))+'x'+term(k, "", false), E2 = term(a2s, "x", true)+term(c2s, "y", false)+' = '+sgn(d2s);
+        steps.push(S("Solve by substitution. Equation 1 already says what y equals.", function(bd){ bd.innerHTML = ""; add(bd, '<div class="lsn-sys">'+E1+'<br>'+E2+'</div>', "lsn-center"); }, { clear:1 }));
+        steps.push(S("Substitute: replace y in equation 2 with " + E1.slice(4).replace(/−/g, "minus ") + ".", function(bd){ add(bd, term(a2s, "x", true)+' '+(c2s < 0 ? "−" : "+")+' '+(Math.abs(c2s) === 1 ? "" : Math.abs(c2s))+'(<b>'+E1.slice(4)+'</b>) = '+sgn(d2s), "lsn-line lsn-center"); }));
+        steps.push(S("Simplify and solve for x: " + sayN(a2s + c2s * m) + " x " + (c2s * k < 0 ? "minus " + (-c2s * k) : "plus " + (c2s * k)) + " equals " + sayN(d2s) + ", so x equals " + sayN(x) + ".", function(bd){ add(bd, term(a2s + c2s * m, "x", true)+term(c2s * k, "", false)+' = '+sgn(d2s)+' → x = '+sgn(x), "lsn-line lsn-center"); }));
+        steps.push(S("Put x back into equation 1: y equals " + sayN(y) + ".", function(bd){ add(bd, 'y = '+sgn(m)+'('+sgn(x)+')'+term(k, "", false)+' = '+sgn(y), "lsn-line lsn-center"); }));
+        steps.push(S("The solution is " + sayN(x) + " comma " + sayN(y) + ".", function(bd){ add(bd, '✓ <b>('+x+', '+y+')</b>', "lsn-ans lsn-center"); }));
+        return steps;
+      }
+      var a1 = ri(1, 3), c1 = ri(1, 3) * pickR([1, -1]), a2 = ri(1, 4), c2 = -c1;
+      var d1 = a1*x + c1*y, d2 = a2*x + c2*y;
+      var e1 = term(a1, "x", true) + term(c1, "y", false) + " = " + sgn(d1), e2 = term(a2, "x", true) + term(c2, "y", false) + " = " + sgn(d2);
+      steps.push(S("Solve the system by elimination. Equation 1: " + e1.replace(/−/g, "minus ") + ". Equation 2: " + e2.replace(/−/g, "minus ") + ".", function(bd){ bd.innerHTML = ""; add(bd, '<div class="lsn-sys">'+e1+'<br>'+e2+'</div>', "lsn-center"); }, { clear:1 }));
+      steps.push(S("The y terms are opposites: " + sayN(c1) + " y and " + sayN(c2) + " y. Add the equations and the y's cancel.", function(bd){ add(bd, term(a1 + a2, "x", true)+' = '+sgn(d1)+' + ('+sgn(d2)+') = '+sgn(d1 + d2), "lsn-line lsn-center"); }));
+      steps.push(S("Divide: x equals " + sayN(x) + ".", function(bd){ add(bd, 'x = '+sgn(x), "lsn-line lsn-center"); }));
+      steps.push(S("Put x equals " + sayN(x) + " back into equation 1: " + sayN(a1*x) + " plus " + sayN(c1) + " y equals " + sayN(d1) + ", so y equals " + sayN(y) + ".", function(bd){ add(bd, sgn(a1*x)+term(c1, "y", false)+' = '+sgn(d1)+' → y = '+sgn(y), "lsn-line lsn-center"); }));
+      steps.push(S("The solution is " + sayN(x) + " comma " + sayN(y) + ". Check it in both equations.", function(bd){ add(bd, '✓ <b>('+x+', '+y+')</b>', "lsn-ans lsn-center"); }));
+      return steps;
+    }
+
+    /* exponents, scientific notation, roots, Pythagoras */
+    function tplExponents(sk, prm){
+      var mode = (prm && prm.mode) || "mulI", base = /V$/.test(mode) || /mono/.test(mode) ? "x" : String(ri(2, 5)), m = ri(2, 6), n = ri(2, 5), steps = [];
+      if(/neg|Zero/.test(mode)){ var b2 = ri(2, 5), k = ri(1, 3);
+        return [S("What does a negative exponent mean? Let's find " + b2 + " to the power negative " + k + ".", function(bd){ bd.innerHTML = ""; add(bd, '<div class="lsn-big">'+b2+'<sup>−'+k+'</sup> = ?</div>', "lsn-center"); }, { clear:1 }),
+          S("Look at the pattern: each time the exponent goes down by 1, we divide by " + b2 + ".", function(bd){ var h = ""; for(var e = 3; e >= -k; e--) h += b2+'<sup>'+(e < 0 ? "−"+(-e) : e)+'</sup> = '+(e >= 0 ? Math.pow(b2, e) : fracHTML(1, Math.pow(b2, -e)))+(e > -k ? '&nbsp;&nbsp;·&nbsp;&nbsp;' : ""); add(bd, h, "lsn-line lsn-center"); }),
+          S("So a negative exponent means one over the positive power: " + b2 + " to the negative " + k + " is 1 over " + Math.pow(b2, k) + ". And any number to the zero power is 1.", function(bd){ add(bd, '✓ '+b2+'<sup>−'+k+'</sup> = '+fracHTML(1, b2+'<sup>'+k+'</sup>')+' = <b>'+fracHTML(1, Math.pow(b2, k))+'</b>&nbsp;&nbsp;💡 a<sup>0</sup> = 1', "lsn-ans lsn-center"); })]; }
+      if(/^(eval|understand|decFrac)$/.test(mode)){ var bb = ri(2, 6), ee = ri(2, 4), rr = Math.pow(bb, ee);
+        return [S("Let's find " + bb + " to the power " + ee + ".", function(bd){ bd.innerHTML = ""; add(bd, '<div class="lsn-big">'+bb+'<sup>'+ee+'</sup> = ?</div>', "lsn-center"); }, { clear:1 }),
+          S("The exponent " + ee + " tells how many times to use " + bb + " as a factor.", function(bd){ add(bd, Array(ee).fill(bb).join(" × "), "lsn-line lsn-center"); }),
+          S("Multiply: the answer is " + rr + ".", function(bd){ add(bd, '✓ '+bb+'<sup>'+ee+'</sup> = <b>'+rr+'</b>&nbsp;&nbsp;💡 not '+bb+' × '+ee, "lsn-ans lsn-center"); })]; }
+      var div = /div|Div/.test(mode), pow = /pow|Pow/.test(mode), res = pow ? m * n : div ? m - n : m + n;
+      if(div && res <= 0){ var t = m; m = n + 3; n = t > 1 ? t - 1 : 1; res = m - n; }
+      var expr = pow ? '('+base+'<sup>'+m+'</sup>)<sup>'+n+'</sup>' : base+'<sup>'+m+'</sup> '+(div ? "÷" : "·")+' '+base+'<sup>'+n+'</sup>';
+      steps.push(S("Let's simplify " + base + " to the " + m + (pow ? ", all to the " + n : (div ? " divided by " : " times ") + base + " to the " + n) + ".", function(bd){ bd.innerHTML = ""; add(bd, '<div class="lsn-big">'+expr+'</div>', "lsn-center"); }, { clear:1 }));
+      steps.push(S(pow ? "That's " + base + " to the " + m + ", " + n + " times over." : div ? "Write it out. The " + n + " factors on the bottom cancel " + n + " on the top." : "Write it out: " + m + " factors of " + base + ", then " + n + " more.", function(bd){
+        add(bd, pow ? Array(n).fill(base+'<sup>'+m+'</sup>').join(" · ") : div ? fracHTML(Array(m).fill(base).map(function(v, i){ return i < n ? '<s>'+v+'</s>' : v; }).join("·"), Array(n).fill('<s>'+base+'</s>').join("·")) : '('+Array(m).fill(base).join("·")+') · ('+Array(n).fill(base).join("·")+')', "lsn-line lsn-center"); }));
+      steps.push(S(pow ? "Rule: power of a power, multiply the exponents. " + m + " times " + n + " is " + res + "." : div ? "Rule: same base, divide, subtract the exponents. " + m + " minus " + n + " is " + res + "." : "Rule: same base, multiply, add the exponents. " + m + " plus " + n + " is " + res + ".", function(bd){
+        add(bd, '✓ '+expr+' = '+base+'<sup>'+(pow ? m+"·"+n : div ? m+"−"+n : m+"+"+n)+'</sup> = <b>'+base+'<sup>'+res+'</sup></b>', "lsn-ans lsn-center"); }));
+      return steps;
+    }
+    function tplSci(sk, prm){
+      var mode = (prm && prm.mode) || "sci";
+      if(/^(mul|div)$/.test(mode)){ var a = ri(11, 49) / 10, b = ri(11, 29) / 10, p = ri(2, 6), q = ri(2, 5), div = mode === "div"; if(div && a < b){ var t = a; a = b; b = t; }
+        var c = div ? a / b : a * b, e = div ? p - q : p + q, cS = +c.toFixed(3), adj = cS >= 10 ? 1 : cS < 1 ? -1 : 0, fin = +(cS / Math.pow(10, adj)).toFixed(3);
+        return [S("Let's " + (div ? "divide" : "multiply") + " numbers in scientific notation.", function(bd){ bd.innerHTML = ""; add(bd, '<div class="lsn-big">('+a+' × 10<sup>'+p+'</sup>) '+(div ? "÷" : "×")+' ('+b+' × 10<sup>'+q+'</sup>)</div>', "lsn-center"); }, { clear:1 }),
+          S((div ? "Divide" : "Multiply") + " the front numbers: " + a + (div ? " divided by " : " times ") + b + " is about " + cS + ".", function(bd){ add(bd, a+(div ? " ÷ " : " × ")+b+' = '+cS, "lsn-line lsn-center"); }),
+          S((div ? "Subtract" : "Add") + " the exponents of 10: " + p + (div ? " minus " : " plus ") + q + " is " + e + ".", function(bd){ add(bd, '10<sup>'+p+'</sup> '+(div ? "÷" : "×")+' 10<sup>'+q+'</sup> = 10<sup>'+e+'</sup>', "lsn-line lsn-center"); }),
+          S(adj ? "The front number must be at least 1 and less than 10, so adjust: " + fin + " times 10 to the " + (e + adj) + "." : "The front number is between 1 and 10, so we're done.", function(bd){ add(bd, '✓ <b>'+fin+' × 10<sup>'+(e + adj)+'</sup></b>', "lsn-ans lsn-center"); })]; }
+      var digits = String(ri(12, 987)), exp = ri(3, 7), small = Math.random() < 0.4, num = small ? "0." + "0".repeat(exp - 1) + digits : digits + "0".repeat(exp + 1 - digits.length), coef = digits[0] + (digits.length > 1 ? "." + digits.slice(1) : "");
+      var ePow = small ? -exp : digits.length - 1 + Math.max(0, exp + 1 - digits.length);
+      return [S("Let's write " + (small ? num : fmtN(+num)) + " in scientific notation: a number from 1 to 10, times a power of 10.", function(bd){ bd.innerHTML = ""; add(bd, '<div class="lsn-big">'+(small ? num : fmtN(+num))+'</div>', "lsn-center"); }, { clear:1 }),
+        S("Move the decimal point so there's one digit in front: " + coef + ".", function(bd){ add(bd, 'First part: <b>'+coef+'</b>', "lsn-line lsn-center"); }),
+        S("Count how many places it moved: " + Math.abs(ePow) + ". " + (small ? "The number was small, less than 1, so the exponent is negative." : "The number was big, so the exponent is positive."), function(bd){ add(bd, 'moved '+Math.abs(ePow)+' places '+(small ? "→ right → negative" : "← left → positive"), "lsn-line lsn-center"); }),
+        S("So it's " + coef + " times 10 to the " + sayN(ePow) + ".", function(bd){ add(bd, '✓ <b>'+coef+' × 10<sup>'+(ePow < 0 ? "−"+(-ePow) : ePow)+'</sup></b>', "lsn-ans lsn-center"); })];
+    }
+    function tplRoots(sk, prm){
+      var mode = (prm && prm.mode) || "sqrt", cube = /cube/.test(mode), r = ri(2, cube ? 6 : 13), n = cube ? r*r*r : r*r, est = /est/.test(mode);
+      if(est && !cube){ var k = ri(3, 11), m = k*k + ri(2, 2*k - 1);
+        return [S("Let's estimate the square root of " + m + ".", function(bd){ bd.innerHTML = ""; add(bd, '<div class="lsn-big">√'+m+' ≈ ?</div>', "lsn-center"); }, { clear:1 }),
+          S("Find the perfect squares around it: " + k + " squared is " + (k*k) + ", and " + (k+1) + " squared is " + ((k+1)*(k+1)) + ".", function(bd){ add(bd, (k*k)+' < '+m+' < '+((k+1)*(k+1)), "lsn-line lsn-center"); }),
+          S("So the square root of " + m + " is between " + k + " and " + (k + 1) + ", closer to " + (m - k*k < (k+1)*(k+1) - m ? k : k + 1) + ".", function(bd){ add(bd, '✓ '+k+' < √'+m+' < '+(k+1), "lsn-ans lsn-center"); })]; }
+      return [S("Let's find the " + (cube ? "cube" : "square") + " root of " + n + ".", function(bd){ bd.innerHTML = ""; add(bd, '<div class="lsn-big">'+(cube ? "∛" : "√")+n+' = ?</div>', "lsn-center"); }, { clear:1 }),
+        S("Ask: what number times itself " + (cube ? "three times" : "") + " makes " + n + "?", function(bd){ add(bd, '? × ?'+(cube ? " × ?" : "")+' = '+n, "lsn-line lsn-center"); }),
+        S(r + (cube ? " times " + r + " times " + r : " times " + r) + " is " + n + ". So the answer is " + r + ".", function(bd){ add(bd, '✓ '+r+' × '+r+(cube ? ' × '+r : "")+' = '+n+' → <b>'+(cube ? "∛" : "√")+n+' = '+r+'</b>', "lsn-ans lsn-center"); })];
+    }
+    function tplPythag(sk, prm){
+      var mode = (prm && prm.mode) || "hyp", T = pickR([[3,4,5],[6,8,10],[5,12,13],[8,15,17],[9,12,15]]), a = T[0], b = T[1], c = T[2], leg = mode === "leg" || (mode === "either" && Math.random() < 0.5);
+      var fig = svg(300, 200, '<polygon class="fill tri" points="40,170 260,170 40,40"/><path class="arc" d="M40 150 L60 150 L60 170"/><text class="lb" x="150" y="192">'+b+'</text><text class="lb" x="22" y="110">'+(leg ? "?" : a)+'</text><text class="lb q" x="165" y="95">'+(leg ? c : "c")+'</text>');
+      if(leg) return [S("A right triangle has a hypotenuse of " + c + " and a leg of " + b + ". Let's find the other leg.", function(bd){ bd.innerHTML = ""; add(bd, fig, "lsn-center"); }, { clear:1 }),
+        S("The Pythagorean theorem: a squared plus b squared equals c squared. c is the longest side, across from the right angle.", function(bd){ add(bd, '<b>a² + b² = c²</b>', "lsn-line lsn-center"); }),
+        S("Put in the numbers: a squared plus " + (b*b) + " equals " + (c*c) + ".", function(bd){ add(bd, 'a² + '+b+'² = '+c+'² → a² + '+(b*b)+' = '+(c*c), "lsn-line lsn-center"); }),
+        S("Subtract: a squared is " + (c*c - b*b) + ". The square root is " + a + ".", function(bd){ add(bd, '✓ a² = '+(c*c - b*b)+' → <b>a = '+a+'</b>', "lsn-ans lsn-center"); })];
+      return [S("A right triangle has legs " + a + " and " + b + ". Let's find the hypotenuse, the longest side.", function(bd){ bd.innerHTML = ""; add(bd, fig, "lsn-center"); }, { clear:1 }),
+        S("The Pythagorean theorem: a squared plus b squared equals c squared.", function(bd){ add(bd, '<b>a² + b² = c²</b>', "lsn-line lsn-center"); }),
+        S(a + " squared is " + (a*a) + ". " + b + " squared is " + (b*b) + ". Add them: " + (a*a + b*b) + ".", function(bd){ add(bd, a+'² + '+b+'² = '+(a*a)+' + '+(b*b)+' = '+(c*c), "lsn-line lsn-center"); }),
+        S("c squared is " + (c*c) + ", so c is the square root: " + c + ".", function(bd){ add(bd, '✓ c = √'+(c*c)+' = <b>'+c+'</b>', "lsn-ans lsn-center"); })];
+    }
+    function tplDistance(sk, prm){
+      var R = 6, T = pickR([[3,4,5],[6,8,10],[5,12,13]]), x1 = ri(-5, 0), y1 = ri(-5, 0), dx = T[0] <= 6 ? T[0] : 3, dy = T[1] <= 8 ? Math.min(T[1], 8) : 4, x2, y2;
+      if(T[2] === 13 || T[2] === 10){ T = [3, 4, 5]; } dx = T[0]; dy = T[1]; x2 = x1 + dx; y2 = y1 + dy; if(x2 > 6 || y2 > 6){ x1 = -2; y1 = -2; x2 = x1 + dx; y2 = y1 + dy; }
+      var p = P(R), tri = '<line class="mv mx on" x1="'+p.x(x1)+'" y1="'+p.y(y1)+'" x2="'+p.x(x2)+'" y2="'+p.y(y1)+'"/><line class="mv my on" x1="'+p.x(x2)+'" y1="'+p.y(y1)+'" x2="'+p.x(x2)+'" y2="'+p.y(y2)+'"/><line class="ln main" x1="'+p.x(x1)+'" y1="'+p.y(y1)+'" x2="'+p.x(x2)+'" y2="'+p.y(y2)+'"/>';
+      var dots = dot(R, x1, y1, "", "("+x1+", "+y1+")") + dot(R, x2, y2, "", "("+x2+", "+y2+")");
+      return [S("Let's find the distance between (" + x1 + ", " + y1 + ") and (" + x2 + ", " + y2 + ").", function(bd){ bd.innerHTML = ""; add(bd, '<div class="planebox">'+plane(R, dots)+'</div>', "lsn-center"); }, { clear:1 }),
+        S("Draw a right triangle. Across: " + dx + ". Up: " + dy + ".", function(bd){ swapPlane(bd, plane(R, tri + dots)); add(bd, 'Δx = '+dx+', Δy = '+dy, "lsn-line lsn-center"); }),
+        S("Use the Pythagorean theorem: d equals the square root of " + dx + " squared plus " + dy + " squared.", function(bd){ add(bd, 'd = √('+dx+'² + '+dy+'²) = √'+(dx*dx + dy*dy), "lsn-line lsn-center"); }),
+        S("So the distance is " + T[2] + ".", function(bd){ add(bd, '✓ <b>d = '+T[2]+'</b>', "lsn-ans lsn-center"); })];
+    }
+
+    /* polynomials and quadratics */
+    function poly2(a, b, c, v){ v = v || "x"; return term(a, v + "²", true) + term(b, v, !a) + term(c, "", !a && !b); }
+    function tplBinomial(sk, prm){
+      var mode = (prm && prm.mode) || "binom", p = ri(1, 6) * pickR([1, -1]), q = ri(1, 6) * pickR([1, -1]);
+      if(mode === "special"){ q = pickR([p, -p]); }
+      if(mode === "mono"){ var k = ri(2, 5), b1 = ri(1, 6), c1 = ri(-6, 6) || 2;
+        return [S("Multiply " + k + " x times the quantity " + b1 + " x " + (c1 < 0 ? "minus " + (-c1) : "plus " + c1) + ".", function(bd){ bd.innerHTML = ""; add(bd, '<div class="lsn-big">'+k+'x('+term(b1, "x", true)+term(c1, "", false)+')</div>', "lsn-center"); }, { clear:1 }),
+          S("Use the distributive property: multiply " + k + "x by each term inside.", function(bd){ add(bd, k+'x · '+b1+'x = '+(k*b1)+'x² &nbsp;&nbsp; '+k+'x · ('+sgn(c1)+') = '+sgn(k*c1)+'x', "lsn-line lsn-center"); }),
+          S("So the answer is " + (k*b1) + " x squared " + (k*c1 < 0 ? "minus " + (-k*c1) : "plus " + (k*c1)) + " x.", function(bd){ add(bd, '✓ <b>'+poly2(k*b1, k*c1, 0)+'</b>', "lsn-ans lsn-center"); })]; }
+      var B = p + q, C = p * q;
+      var box = function(n){ var cells = [["x²", (q < 0 ? "−" : "") + Math.abs(q) + "x"], [(p < 0 ? "−" : "") + Math.abs(p) + "x", sgn(C)]], k = 0;
+        return '<table class="lsn-area"><tr><td class="corner">×</td><th>x</th><th>'+sgn(q)+'</th></tr><tr><th>x</th>'+[0,1].map(function(c){ var on = k++ < n; return '<td class="c'+c+(on ? " on" : "")+'">'+(on ? cells[0][c] : "")+'</td>'; }).join("")+'</tr><tr><th>'+sgn(p)+'</th>'+[0,1].map(function(c){ var on = k++ < n; return '<td class="c'+(c+1)+(on ? " on" : "")+'">'+(on ? cells[1][c] : "")+'</td>'; }).join("")+'</tr></table>'; };
+      return [S("Multiply the binomials: x " + (p < 0 ? "minus " + (-p) : "plus " + p) + ", times x " + (q < 0 ? "minus " + (-q) : "plus " + q) + ".", function(bd){ bd.innerHTML = ""; add(bd, '<div class="lsn-big">(x'+term(p, "", false)+')(x'+term(q, "", false)+')</div>', "lsn-center"); redraw(bd, box(0)); }, { clear:1 }),
+        S("Use a box. Multiply each term by each term. x times x is x squared.", function(bd){ redraw(bd, box(1)); }),
+        S("x times " + sayN(q) + " is " + sayN(q) + " x.", function(bd){ redraw(bd, box(2)); }),
+        S(sayN(p) + " times x is " + sayN(p) + " x.", function(bd){ redraw(bd, box(3)); }),
+        S(sayN(p) + " times " + sayN(q) + " is " + sayN(C) + ".", function(bd){ redraw(bd, box(4)); }),
+        S("Combine the x terms: " + sayN(p) + " x plus " + sayN(q) + " x is " + sayN(B) + " x. So the answer is " + poly2(1, B, C).replace(/−/g, "minus ").replace(/²/g, " squared") + ".", function(bd){ add(bd, '✓ <b>'+poly2(1, B, C)+'</b>', "lsn-ans lsn-center"); })];
+    }
+    function tplFactorQuad(sk, prm){
+      var p = ri(1, 7) * pickR([1, -1]), q = ri(1, 7) * pickR([1, -1]), B = p + q, C = p * q, pairs = [];
+      for(var i = 1; i <= Math.abs(C); i++) if(Math.abs(C) % i === 0){ var j = C / i; pairs.push([i, j]); pairs.push([-i, -j]); }
+      pairs = pairs.filter(function(pr, k){ return pairs.findIndex(function(z){ return z[0] === pr[1] && z[1] === pr[0]; }) >= k || pr[0] === pr[1]; }).slice(0, 6);
+      return [S("Let's factor " + poly2(1, B, C).replace(/−/g, "minus ").replace(/²/g, " squared") + ".", function(bd){ bd.innerHTML = ""; add(bd, '<div class="lsn-big">'+poly2(1, B, C)+'</div>', "lsn-center"); }, { clear:1 }),
+        S("Find two numbers that multiply to " + sayN(C) + " and add to " + sayN(B) + ".", function(bd){ add(bd, '? × ? = <b>'+sgn(C)+'</b> &nbsp;&nbsp; ? + ? = <b>'+sgn(B)+'</b>', "lsn-line lsn-center"); }),
+        S("Try factor pairs of " + sayN(C) + ".", function(bd){ add(bd, '<table class="lsn-tbl"><tr><th>pair</th><th>sum</th></tr>'+pairs.map(function(pr){ var ok = pr[0] + pr[1] === B; return '<tr class="'+(ok ? "okrow" : "")+'"><td>'+sgn(pr[0])+', '+sgn(pr[1])+'</td><td>'+sgn(pr[0] + pr[1])+(ok ? " ✓" : "")+'</td></tr>'; }).join("")+'</table>', "lsn-center"); }),
+        S(sayN(p) + " and " + sayN(q) + " work. So the factors are x " + (p < 0 ? "minus " + (-p) : "plus " + p) + " and x " + (q < 0 ? "minus " + (-q) : "plus " + q) + ".", function(bd){ add(bd, '✓ <b>(x'+term(p, "", false)+')(x'+term(q, "", false)+')</b>&nbsp;&nbsp;💡 check by multiplying back', "lsn-ans lsn-center"); })];
+    }
+    function tplQuadSolve(sk, prm){
+      var mode = (prm && prm.mode) || "factor", r1 = ri(-6, 6) || 2, r2 = ri(-6, 6) || -3, B = -(r1 + r2), C = r1 * r2;
+      if(mode === "sqrt"){ var k = ri(2, 9); return [S("Solve x squared equals " + (k*k) + ".", function(bd){ bd.innerHTML = ""; add(bd, '<div class="lsn-big">x² = '+(k*k)+'</div>', "lsn-center"); }, { clear:1 }),
+        S("Take the square root of both sides. Remember there are two answers: positive and negative.", function(bd){ add(bd, 'x = ±√'+(k*k), "lsn-line lsn-center"); }),
+        S("So x equals " + k + " or negative " + k + ".", function(bd){ add(bd, '✓ <b>x = '+k+'</b> or <b>x = −'+k+'</b>', "lsn-ans lsn-center"); })]; }
+      if(mode === "formula" || mode === "disc"){ var D = B*B - 4*C;
+        return [S("Solve " + poly2(1, B, C).replace(/−/g, "minus ").replace(/²/g, " squared") + " equals zero with the quadratic formula.", function(bd){ bd.innerHTML = ""; add(bd, '<div class="lsn-big">'+poly2(1, B, C)+' = 0</div>', "lsn-center"); }, { clear:1 }),
+          S("Here a is 1, b is " + sayN(B) + ", and c is " + sayN(C) + ".", function(bd){ add(bd, 'a = 1, b = '+sgn(B)+', c = '+sgn(C), "lsn-line lsn-center"); }),
+          S("The formula: x equals negative b, plus or minus the square root of b squared minus 4 a c, all over 2 a.", function(bd){ add(bd, 'x = '+fracHTML("−b ± √(b² − 4ac)", "2a"), "lsn-line lsn-center"); }),
+          S("The part under the root, the discriminant, is " + sayN(B) + " squared minus 4 times " + sayN(C) + ", which is " + D + ".", function(bd){ add(bd, 'b² − 4ac = '+(B*B)+' − ('+(4*C)+') = <b>'+D+'</b>', "lsn-line lsn-center"); }),
+          S("So x equals " + sayN(-B) + " plus or minus " + Math.sqrt(D) + ", over 2. That gives " + sayN(Math.max(r1, r2)) + " and " + sayN(Math.min(r1, r2)) + ".", function(bd){ add(bd, '✓ x = '+fracHTML(sgn(-B)+" ± "+Math.sqrt(D), 2)+' → <b>x = '+sgn(Math.max(r1, r2))+'</b>, <b>x = '+sgn(Math.min(r1, r2))+'</b>', "lsn-ans lsn-center"); })]; }
+      return [S("Solve " + poly2(1, B, C).replace(/−/g, "minus ").replace(/²/g, " squared") + " equals zero by factoring.", function(bd){ bd.innerHTML = ""; add(bd, '<div class="lsn-big">'+poly2(1, B, C)+' = 0</div>', "lsn-center"); }, { clear:1 }),
+        S("Find two numbers that multiply to " + sayN(C) + " and add to " + sayN(B) + ": " + sayN(-r1) + " and " + sayN(-r2) + ".", function(bd){ add(bd, '(x'+term(-r1, "", false)+')(x'+term(-r2, "", false)+') = 0', "lsn-line lsn-center"); }),
+        S("If a product is zero, one of the factors must be zero. So x " + (r1 > 0 ? "minus " + r1 : "plus " + (-r1)) + " equals zero, or x " + (r2 > 0 ? "minus " + r2 : "plus " + (-r2)) + " equals zero.", function(bd){ add(bd, 'x'+term(-r1, "", false)+' = 0 &nbsp; or &nbsp; x'+term(-r2, "", false)+' = 0', "lsn-line lsn-center"); }),
+        S("So x equals " + sayN(r1) + " or " + sayN(r2) + ".", function(bd){ add(bd, '✓ <b>x = '+sgn(r1)+'</b> or <b>x = '+sgn(r2)+'</b>', "lsn-ans lsn-center"); })];
+    }
+
+    /* percents and proportions */
+    function tplPercent(sk, prm){
+      var mode = (prm && prm.mode) || "of", p = pickR([10, 20, 25, 30, 40, 50, 75, 15, 60]), n = pickR([40, 60, 80, 120, 200, 240, 300]), r = p * n / 100;
+      if(mode === "what"){ return [S("What percent of " + n + " is " + r + "?", function(bd){ bd.innerHTML = ""; add(bd, '<div class="lsn-big">'+r+' is ?% of '+n+'</div>', "lsn-center"); }, { clear:1 }),
+        S("Write it as a fraction: part over whole, " + r + " over " + n + ".", function(bd){ add(bd, fracHTML(r, n), "lsn-line lsn-center"); }),
+        S("Divide: " + r + " divided by " + n + " is " + (p / 100) + ". Multiply by 100 to get a percent.", function(bd){ add(bd, r+' ÷ '+n+' = '+(p/100)+' → × 100', "lsn-line lsn-center"); }),
+        S("So " + r + " is " + p + " percent of " + n + ".", function(bd){ add(bd, '✓ <b>'+p+'%</b>', "lsn-ans lsn-center"); })]; }
+      if(mode === "change"){ var o = pickR([40, 50, 80, 120, 200]), d = pickR([10, 20, 25, 50]) * pickR([1, -1]), nw = o + o * d / 100;
+        return [S("A price changes from " + o + " to " + nw + ". What is the percent of change?", function(bd){ bd.innerHTML = ""; add(bd, '<div class="lsn-big">'+o+' → '+nw+'</div>', "lsn-center"); }, { clear:1 }),
+          S("Find the change: " + nw + " minus " + o + " is " + (nw - o) + ".", function(bd){ add(bd, 'change = '+nw+' − '+o+' = '+sgn(nw - o), "lsn-line lsn-center"); }),
+          S("Divide by the original amount, " + o + ", and multiply by 100.", function(bd){ add(bd, fracHTML(sgn(nw - o), o)+' × 100 = '+sgn(d)+'%', "lsn-line lsn-center"); }),
+          S("It's a " + Math.abs(d) + " percent " + (d > 0 ? "increase." : "decrease."), function(bd){ add(bd, '✓ <b>'+Math.abs(d)+'% '+(d > 0 ? "increase" : "decrease")+'</b>', "lsn-ans lsn-center"); })]; }
+      return [S("Let's find " + p + " percent of " + n + ".", function(bd){ bd.innerHTML = ""; add(bd, '<div class="lsn-big">'+p+'% of '+n+' = ?</div>', "lsn-center"); add(bd, '<div class="lsn-bars"><div>'+bar(p / 5, 20, "c1")+'</div></div>', "lsn-center"); }, { clear:1 }),
+        S("Percent means out of 100, so " + p + " percent is " + (p / 100) + ".", function(bd){ add(bd, p+'% = '+fracHTML(p, 100)+' = '+(p/100), "lsn-line lsn-center"); }),
+        S("Multiply: " + (p / 100) + " times " + n + " is " + r + ".", function(bd){ add(bd, (p/100)+' × '+n+' = '+r, "lsn-line lsn-center"); }),
+        S("So " + p + " percent of " + n + " is " + r + ".", function(bd){ add(bd, '✓ <b>'+r+'</b>&nbsp;&nbsp;💡 10% = move the point one place left', "lsn-ans lsn-center"); })];
+    }
+    function tplProportion(sk, prm){
+      var a = ri(2, 9), b = ri(2, 12), k = ri(2, 6), c = a * k, d = b * k;
+      return [S("Solve the proportion " + a + " over " + b + " equals " + c + " over x.", function(bd){ bd.innerHTML = ""; add(bd, '<div class="lsn-big">'+fracHTML(a, b)+' = '+fracHTML(c, "x")+'</div>', "lsn-center"); }, { clear:1 }),
+        S("Cross multiply: " + a + " times x equals " + b + " times " + c + ".", function(bd){ add(bd, a+' · x = '+b+' · '+c+' = '+(b*c), "lsn-line lsn-center"); }),
+        S("Divide both sides by " + a + ": x equals " + d + ".", function(bd){ add(bd, 'x = '+(b*c)+' ÷ '+a+' = '+d, "lsn-line lsn-center"); }),
+        S("Check: " + a + " over " + b + " and " + c + " over " + d + " are equal, because both were multiplied by " + k + ".", function(bd){ add(bd, '✓ <b>x = '+d+'</b>', "lsn-ans lsn-center"); })];
+    }
     var TEMPLATES = [
       { test: function(g, p){ return g === "kBig" && p && (p.mode === "spell" || p.mode === "words"); }, make: tplWords },
       { test: function(g, p){ return g === "kAr" && p && (p.op === "+" || p.op === "-") && /^d\d$/.test(p.a || "") && /^d\d$/.test(p.b || "") && !p.form; }, make: tplColumns },
@@ -14392,9 +14670,26 @@ var Store = (function(){
       { test: function(g, p){ var m = (p && p.mode) || ""; return g === "kFactor" && /^(pairs|identify|allPairs|multiples|prime)$/.test(m); }, make: tplFactors },
       { test: function(g, p){ var m = (p && p.mode) || ""; return g === "kPat4" && /^(missing|mult|rule)$/.test(m); }, make: tplPattern },
       { test: function(g, p){ var m = (p && p.mode) || ""; return g === "kFactor5" && /^(pf|lcm)$/.test(m); }, make: tplLcmPf },
-      { test: function(g, p){ return g === "kDec5" && p && p.mode === "round"; }, make: tplDecRound }
+      { test: function(g, p){ return g === "kDec5" && p && p.mode === "round"; }, make: tplDecRound },
+      { test: function(g, p){ var m = (p && p.mode) || ""; return (g === "kInt6" && /^(add|sub|add3|mult|div|any|addCounters|subCounters)$/.test(m)) || (g === "kInt7" && /^(asRule|mdRule)$/.test(m)); }, make: tplIntegers },
+      { test: function(g, p){ var m = (p && p.mode) || ""; return (g === "kEqn7" && /^(one|two|likeTerms)$/.test(m)) || (g === "kEqn8" && /^(both|mixed)$/.test(m)); }, make: tplEquation },
+      { test: function(g, p){ var m = (p && p.mode) || ""; return (g === "kIneqA" && /^(addSub|mulDiv)$/.test(m)) || (g === "kIneq7" && /^(two|graph)$/.test(m)) || (g === "kIneq8" && /^(multi|bothI|graphMulti)$/.test(m)) || (g === "kIneq6" && /^(graph|graphSol)$/.test(m)); }, make: tplInequality },
+      { test: function(g, p){ var m = (p && p.mode) || ""; return (g === "kSlope7" && /^(two|graph)$/.test(m)) || (g === "kLin8" && m === "slopeTable"); }, make: tplSlope },
+      { test: function(g, p){ var m = (p && p.mode) || ""; return g === "kLin8" && /^(mb|graphSI|fromGraph|writeMB)$/.test(m); }, make: tplSlopeIntercept },
+      { test: function(g, p){ var m = (p && p.mode) || ""; return g === "kSys8" && /^(subst|elim|graph|classG)$/.test(m); }, make: tplSystem },
+      { test: function(g, p){ var m = (p && p.mode) || ""; return (g === "kExp8" && /^(mulI|divI|mdI|powI|mulV|divV|mdV|powV|negU|neg|negZero)$/.test(m)) || (g === "kExp7" && /^(eval|understand)$/.test(m)) || (g === "kExpA" && /^(monoMul|monoDiv|monoPow)$/.test(m)); }, make: tplExponents },
+      { test: function(g, p){ var m = (p && p.mode) || ""; return (g === "kExp7" && m === "sci") || (g === "kSci8" && /^(mul|div)$/.test(m)); }, make: tplSci },
+      { test: function(g, p){ var m = (p && p.mode) || ""; return (g === "kExp7" && /^(sqrt|estSqrt)$/.test(m)) || (g === "kRoot8" && /^(cube|cubePm|pm)$/.test(m)); }, make: tplRoots },
+      { test: function(g, p){ var m = (p && p.mode) || ""; return g === "kPyth8" && /^(hyp|leg|either)$/.test(m); }, make: tplPythag },
+      { test: function(g, p){ return g === "kCoordA" && p && p.mode === "dist"; }, make: tplDistance },
+      { test: function(g, p){ var m = (p && p.mode) || ""; return g === "kPolyA" && /^(binom|special|area|mono|binomTiles)$/.test(m); }, make: tplBinomial },
+      { test: function(g, p){ var m = (p && p.mode) || ""; return g === "kFactA" && /^(a1|tiles)$/.test(m); }, make: tplFactorQuad },
+      { test: function(g, p){ var m = (p && p.mode) || ""; return g === "kSolveQ" && /^(sqrt|zp|factor|formula|disc)$/.test(m); }, make: tplQuadSolve },
+      { test: function(g, p){ var m = (p && p.mode) || ""; return (g === "kPct6" && /^(of|what)$/.test(m)) || (g === "kPct7" && m === "change"); }, make: tplPercent },
+      { test: function(g, p){ return g === "kProp7" && p && p.mode === "solve"; }, make: tplProportion }
     ];
-    function has(key){ var sk = TM.SKILLS[key]; return !!(sk && (sk.grade === "4" || sk.grade === "5") && sk.g); }
+    var LSN_GRADES = { "4":1, "5":1, "8":1, "A1":1 };
+    function has(key){ var sk = TM.SKILLS[key]; return !!(sk && LSN_GRADES[sk.grade] && sk.g); }
     function build(key){
       var sk = TM.SKILLS[key], o = (sk.o || [])[0] || [], gname = o[0], prm = o[1], tp = null;
       TEMPLATES.forEach(function(t){ if(!tp && t.test(gname, prm)) tp = t; });
