@@ -15732,7 +15732,16 @@ var Store = (function(){
     ];
     var LSN_GRADES = { "4":1, "5":1, "8":1, "A1":1 };
     function has(key){ var sk = TM.SKILLS[key]; return !!(sk && LSN_GRADES[sk.grade] && sk.g); }
-    function build(key){
+    /* Lessons voiced by a real recording: the same seed rebuilds the same numbers, so the words match the audio. */
+    var VOICED = { "x4-v14": { seed:101, n:9, dir:"/audio/lsn/x4-v14/" }, "x5-r4": { seed:202, n:10, dir:"/audio/lsn/x5-r4/" }, "xa1-yn11": { seed:303, n:10, dir:"/audio/lsn/xa1-yn11/" } };
+    function seeded(seed, fn){ var a = seed >>> 0, orig = Math.random; Math.random = function(){ a = (a + 0x6D2B79F5) >>> 0; var t = a; t = Math.imul(t ^ (t >>> 15), t | 1); t ^= t + Math.imul(t ^ (t >>> 7), t | 61); return ((t ^ (t >>> 14)) >>> 0) / 4294967296; };
+      try{ return fn(); } finally { Math.random = orig; } }
+    function build(key, seed){
+      if(seed == null && VOICED[key]) seed = VOICED[key].seed;
+      if(seed != null) return seeded(seed, function(){ var L = build0(key); var v = VOICED[key]; if(v && v.n === L.steps.length) L.audio = v.dir; return L; });
+      return build0(key);
+    }
+    function build0(key){
       var sk = TM.SKILLS[key], o = (sk.o || [])[0] || [], gname = o[0], prm = o[1], tp = null;
       TEMPLATES.forEach(function(t){ if(!tp && t.test(gname, prm)) tp = t; });
       var intro = S("Hi! I'm Pi. In this video, you'll learn: " + sk.t + ".", function(b){
@@ -15773,15 +15782,21 @@ var Store = (function(){
       document.body.appendChild(bg);
       var board = bg.querySelector(".lsn-board"), cc = bg.querySelector(".lsn-cc"), pi = bg.querySelector(".lsn-pi"), bigPlay = bg.querySelector(".lsn-big-play");
       bg.querySelector(".lsn-stage").classList.toggle("no-cc", !st.cc);
-      function stopVoice(){ try{ window.speechSynthesis && speechSynthesis.cancel(); }catch(e){} }
+      var AU = L.audio ? new Audio() : null;
+      function stopVoice(){ try{ window.speechSynthesis && speechSynthesis.cancel(); }catch(e){} try{ if(AU){ AU.onended = AU.onerror = null; AU.pause(); } }catch(e){} }
       function setPlayBtn(){ var b = bg.querySelector('[data-a="play"]'); b.textContent = st.playing ? "❚❚" : "▶"; b.setAttribute("aria-label", st.playing ? "Pause" : "Play"); bigPlay.hidden = st.playing; }
       function paintProg(){ qa(bg, ".lsn-seg").forEach(function(s, k){ s.classList.toggle("done", k < st.i); s.classList.toggle("cur", k === st.i); }); }
       function speak(text, done){
         var tok = st.tok, fin = false, finish = function(){ if(fin || tok !== st.tok) return; fin = true; pi.classList.remove("talk"); done(); };
         var est = Math.max(1600, text.length * 62) / st.rate;
         pi.classList.add("talk");
-        if(st.muted || !window.speechSynthesis){ setTimeout(finish, est); return; }
+        if(st.muted){ setTimeout(finish, est); return; }
         stopVoice();
+        if(AU && st.i >= 0){ var failed = false; AU.src = L.audio + st.i + ".mp3"; AU.playbackRate = st.rate;
+          AU.onended = function(){ setTimeout(finish, 250); }; AU.onerror = function(){ if(failed) return; failed = true; setTimeout(finish, est); };
+          setTimeout(finish, est * 3 + 8000);
+          var pr = AU.play(); if(pr && pr.catch) pr.catch(function(){ setTimeout(finish, est); }); return; }
+        if(!window.speechSynthesis){ setTimeout(finish, est); return; }
         var u = new SpeechSynthesisUtterance(text); if(VOICE) u.voice = VOICE; u.lang = "en-US"; u.rate = 0.95 * st.rate; u.pitch = 1.05;
         u.onend = function(){ setTimeout(finish, 250); }; u.onerror = function(){ setTimeout(finish, est); };
         setTimeout(finish, est * 2 + 4000);   // safety net if the browser never ends the utterance
@@ -15830,7 +15845,7 @@ var Store = (function(){
       st.i = 0; show(0, true); paintProg(); setPlayBtn();
       bigPlay.focus();
     }
-    return { has: has, open: open, build: build };
+    return { has: has, open: open, build: build, VOICED: VOICED };
   })();
   var QLV = [null, ["Level 1", "Warm-up", "Easier numbers to get started"], ["Level 2", "Practice", "Bigger numbers and more steps"], ["Level 3", "Challenge", "The hardest questions in this skill"]];
   function pracLevel(P){ return P.lvlPick || TM.qLevel(P.rec.score); }
