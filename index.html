@@ -453,7 +453,7 @@
   .lsn-x{all:unset;cursor:pointer;width:36px;height:36px;border-radius:50%;display:grid;place-items:center;font-size:24px;background:rgba(255,255,255,.1);}
   .lsn-x:hover,.lsn-x:focus-visible{background:rgba(255,255,255,.22);}
   .lsn-stage{position:relative;aspect-ratio:16/9;background:radial-gradient(1.5px 1.5px at 8% 18%,#fff 50%,transparent 51%),radial-gradient(1px 1px at 92% 12%,#fff 50%,transparent 51%),radial-gradient(1.5px 1.5px at 85% 80%,#fff 50%,transparent 51%),radial-gradient(1px 1px at 4% 70%,#fff 50%,transparent 51%),linear-gradient(135deg,#0B1A3E,#1B2F73);}
-  .lsn-board{position:absolute;left:4%;right:4%;top:5%;bottom:17%;background:#FFFDF8;color:#14275C;border-radius:18px;padding:18px 22px 18px 22px;overflow:auto;box-shadow:inset 0 0 0 3px #2EC5D6;font-size:clamp(14px,2.1vw,20px);line-height:1.45;scroll-behavior:smooth;}
+  .lsn-board{position:absolute;left:4%;right:4%;top:5%;bottom:17%;background:#FFFDF8;color:#14275C;border-radius:18px;padding:18px 22px 18px 22px;overflow:auto;box-shadow:inset 0 0 0 3px #2EC5D6;font-size:clamp(14px,2.1vw,20px);line-height:1.45;scroll-behavior:smooth;container-type:size;}
   .lsn-stage.no-cc .lsn-board{bottom:6%;}
   .lsn-in{margin:6px 0;animation:lsnIn .45s cubic-bezier(.2,1.2,.4,1) both;}
   .lsn-board.instant .lsn-in{animation:none;}
@@ -517,6 +517,36 @@
   table.lsn-fgrid{width:auto !important;min-width:0 !important;margin:6px auto;border-collapse:collapse;}
   .lsn-fgrid td{width:34px;height:34px;border:2px solid #14275C;}
   .lsn-fgrid td.ra{background:#FFE1D6;} .lsn-fgrid td.ca{background:#D7F3F7;} .lsn-fgrid td.ra.ca{background:#7C3AED;}
+  .lsn-svg{max-width:100%;height:auto;max-height:32vh;max-height:56cqh;font-family:'Fredoka','Onest',sans-serif;}
+  .lsn-svg .fill{fill:#EAF6FF;stroke:none;}
+  .lsn-svg .sd{stroke:#14275C;stroke-width:4;stroke-linecap:round;transition:stroke .3s,stroke-width .3s;}
+  .lsn-svg .sd.on{stroke:#F07A55;stroke-width:7;}
+  .lsn-svg .lb{font-size:17px;font-weight:600;fill:#14275C;text-anchor:middle;}
+  .lsn-svg .lb.q{fill:#F07A55;}
+  .lsn-svg .cell{fill:#FFFFFF;stroke:#9AB0D6;stroke-width:1.5;transition:fill .35s;}
+  .lsn-svg .cell.on{fill:#BDEBF2;} .lsn-svg .cell.pa.on{fill:#FFD9CB;} .lsn-svg .cell.pb.on{fill:#BDEBF2;} .lsn-svg .cell.off{fill:#F4F6FB;stroke-dasharray:3 3;}
+  .lsn-svg .ray{stroke:#14275C;stroke-width:4;stroke-linecap:round;} .lsn-svg .ray.hot,.lsn-svg .pr.hot{stroke:#F07A55;}
+  .lsn-svg .arc{fill:none;stroke:#2EC5D6;stroke-width:4;} .lsn-svg .arc.a2{stroke:#F07A55;}
+  .lsn-svg .arc.sweep{stroke-dasharray:200;stroke-dashoffset:200;} .lsn-svg .arc.sweep.go{transition:stroke-dashoffset 1.6s ease;stroke-dashoffset:0;}
+  .lsn-svg .vx{fill:#14275C;} .lsn-svg .vx.hot{fill:#F07A55;r:8;}
+  .lsn-svg .lb.c1{fill:#0E7490;} .lsn-svg .lb.c2{fill:#C2410C;}
+  .lsn-svg .prot{fill:rgba(46,197,214,.12);stroke:#2EC5D6;stroke-width:2;}
+  .lsn-svg .tk{stroke:#14275C;stroke-width:2;} .lsn-svg .nm{font-size:13px;fill:#5D6A8C;text-anchor:middle;}
+  .lsn-svg .slice{fill:#FFFFFF;stroke:#14275C;stroke-width:2;transition:fill .4s;} .lsn-svg .slice.sh.on{fill:#F07A55;}
+  .lsn-svg .tri{fill:#FFE1D6;stroke:#14275C;stroke-width:4;}
+  .lsn-angs{display:flex;flex-wrap:wrap;gap:10px;justify-content:center;}
+  .lsn-ang{display:flex;flex-direction:column;align-items:center;width:clamp(120px,19%,180px);}
+  .lsn-ang svg{max-height:110px;max-height:26cqh;} .lsn-ang b{font-size:.95em;color:#F07A55;} .lsn-ang small{font-size:.7em;color:#5D6A8C;text-align:center;line-height:1.2;}
+  .lsn-svg.cubes .cube{opacity:.13;transition:opacity .4s;} .lsn-svg.cubes .cube.on{opacity:1;}
+  .lsn-svg.cubes .ft{fill:#2EC5D6;stroke:#0B1A3E;stroke-width:1.2;} .lsn-svg.cubes .tp{fill:#9BE6EF;stroke:#0B1A3E;stroke-width:1.2;} .lsn-svg.cubes .rs{fill:#1C9CAB;stroke:#0B1A3E;stroke-width:1.2;}
+  .lsn-svg .gl{stroke:#E2E8F5;stroke-width:1;} .lsn-svg .ax{font-size:12px;fill:#5D6A8C;text-anchor:middle;} .lsn-svg .axl{stroke:#14275C;stroke-width:3;}
+  .lsn-svg .bar{fill:#9AB0D6;transition:fill .3s;} .lsn-svg .bar.hot{fill:#F07A55;} .lsn-svg .bar.hot2{fill:#2EC5D6;}
+  .lsn-svg .trace{stroke:#F07A55;stroke-width:2;stroke-dasharray:5 4;opacity:0;transition:opacity .3s;} .lsn-svg .trace.on{opacity:1;}
+  .lsn-svg .xm{font-size:20px;fill:#9AB0D6;text-anchor:middle;font-weight:700;transition:fill .3s;} .lsn-svg .xm.hot{fill:#F07A55;} .lsn-svg .xm.all{fill:#14275C;} .lsn-svg .xm.hot.all{fill:#F07A55;}
+  .lsn-svg .mv{stroke:#F07A55;stroke-width:5;stroke-linecap:round;stroke-dasharray:400;stroke-dashoffset:400;} .lsn-svg .mv.on{transition:stroke-dashoffset 1.2s ease;stroke-dashoffset:0;}
+  .lsn-svg .mv.my{stroke:#2EC5D6;}
+  .lsn-svg .pt{fill:#7C3AED;opacity:0;transition:opacity .3s;} .lsn-svg .pt.on{opacity:1;}
+  .lsn-svg .ptl{font-size:15px;font-weight:700;fill:#7C3AED;opacity:0;} .lsn-svg .ptl.on{opacity:1;}
   .lsn-col td.crossed{text-decoration:line-through;text-decoration-color:#E5484D;text-decoration-thickness:3px;}
   .lf{display:inline-flex;flex-direction:column;align-items:center;vertical-align:middle;line-height:1.05;margin:0 .15em;}
   .lf i{font-style:normal;padding:0 .15em;} .lf i:first-child{border-bottom:.08em solid currentColor;}
@@ -13931,6 +13961,195 @@ var Store = (function(){
       steps.push(S("So the answer is " + fracSay(sp[0], sp[1]) + ".", function(bd){ add(bd, '✓ '+fracHTML(a, b)+' × '+fracHTML(c, d)+' = '+fracHTML(sp[0], sp[1]), "lsn-ans lsn-center"); }));
       return steps;
     }
+    /* ---------- geometry and graphs: shared svg helpers ---------- */
+    function svg(w, h, inner, cls){ return '<svg class="lsn-svg '+(cls || "")+'" viewBox="0 0 '+w+' '+h+'" xmlns="http://www.w3.org/2000/svg">'+inner+'</svg>'; }
+    function onCls(bd, sel, cls){ qa(bd, sel).forEach(function(e){ e.classList.add(cls || "on"); }); }
+    var UNITS = ["cm", "in", "ft", "m", "yd"];
+
+    /* perimeter */
+    function tplPerimeter(sk, prm){
+      var mode = (prm && prm.mode) || "perimPoly", u = pickR(UNITS), steps = [];
+      if(mode === "perimPoly"){
+        var shape = pickR(["tri", "pent", "quad"]), pts, sides;
+        if(shape === "tri"){ pts = [[60,200],[340,200],[150,40]]; } else if(shape === "quad"){ pts = [[50,200],[350,200],[300,50],[110,60]]; } else { pts = [[80,210],[320,210],[360,110],[200,25],[40,110]]; }
+        sides = pts.map(function(){ return ri(3, 15); });
+        var tot = sides.reduce(function(x, y){ return x + y; }, 0), run = 0;
+        var inner = pts.map(function(p, i){ var q = pts[(i+1) % pts.length], mx = (p[0]+q[0])/2, my = (p[1]+q[1])/2, cx = 200, cy = 130, dx = mx - cx, dy = my - cy, L = Math.sqrt(dx*dx + dy*dy) || 1;
+          return '<line class="sd s'+i+'" x1="'+p[0]+'" y1="'+p[1]+'" x2="'+q[0]+'" y2="'+q[1]+'"/><text class="lb" x="'+(mx + dx/L*22)+'" y="'+(my + dy/L*22 + 6)+'">'+sides[i]+' '+u+'</text>'; }).join("");
+        steps.push(S("The perimeter is the distance all the way around a shape. Let's find the perimeter of this " + (shape === "tri" ? "triangle" : shape === "quad" ? "quadrilateral" : "pentagon") + ".", function(bd){ bd.innerHTML = ""; add(bd, svg(400, 250, '<polygon class="fill" points="'+pts.map(function(p){ return p.join(","); }).join(" ")+'"/>'+inner), "lsn-center"); }, { clear:1 }));
+        sides.forEach(function(sd, i){ run += sd; (function(i, run){ steps.push(S(i ? "Plus " + sd + " is " + run + "." : "Start with one side: " + sd + ".", function(bd){ onCls(bd, ".sd.s"+i); })); })(i, run); });
+        steps.push(S("So the perimeter is " + tot + " " + (u === "in" ? "inches" : u === "ft" ? "feet" : u === "yd" ? "yards" : u === "m" ? "meters" : "centimeters") + ".", function(bd){ add(bd, sides.join(" + ")+' = <b>'+tot+' '+u+'</b>', "lsn-ans lsn-center"); }));
+        return steps;
+      }
+      var l = ri(6, 18), w = ri(3, l - 1), P = 2 * (l + w), sc = Math.min(300 / l, 160 / w), W = l * sc, H = w * sc, x0 = (400 - W) / 2, y0 = 30;
+      var rect = '<rect class="fill" x="'+x0+'" y="'+y0+'" width="'+W+'" height="'+H+'"/>'+
+        '<line class="sd s0" x1="'+x0+'" y1="'+y0+'" x2="'+(x0+W)+'" y2="'+y0+'"/><line class="sd s1" x1="'+(x0+W)+'" y1="'+y0+'" x2="'+(x0+W)+'" y2="'+(y0+H)+'"/><line class="sd s2" x1="'+(x0+W)+'" y1="'+(y0+H)+'" x2="'+x0+'" y2="'+(y0+H)+'"/><line class="sd s3" x1="'+x0+'" y1="'+(y0+H)+'" x2="'+x0+'" y2="'+y0+'"/>';
+      if(mode === "missing"){
+        rect += '<text class="lb" x="'+(x0+W/2)+'" y="'+(y0-8)+'">'+l+' '+u+'</text><text class="lb q" x="'+(x0+W+28)+'" y="'+(y0+H/2+6)+'">?</text>';
+        steps.push(S("This rectangle has a perimeter of " + P + " " + u + ". One side is " + l + ". What is the missing side?", function(bd){ bd.innerHTML = ""; add(bd, svg(400, 240, rect), "lsn-center"); add(bd, 'Perimeter = <b>'+P+' '+u+'</b>', "lsn-line lsn-center"); }, { clear:1 }));
+        steps.push(S("Opposite sides of a rectangle are equal, so two sides are " + l + ". That's " + (2*l) + ".", function(bd){ onCls(bd, ".sd.s0"); onCls(bd, ".sd.s2"); add(bd, l+' + '+l+' = '+(2*l), "lsn-line lsn-center"); }));
+        steps.push(S(P + " minus " + (2*l) + " is " + (2*w) + ". That's the two other sides together.", function(bd){ add(bd, P+' − '+(2*l)+' = '+(2*w), "lsn-line lsn-center"); }));
+        steps.push(S("Half of " + (2*w) + " is " + w + ". So the missing side is " + w + " " + u + ".", function(bd){ onCls(bd, ".sd.s1"); var q = bd.querySelector(".lb.q"); if(q) q.textContent = w + " " + u; add(bd, '✓ '+(2*w)+' ÷ 2 = <b>'+w+' '+u+'</b>', "lsn-ans lsn-center"); }));
+        return steps;
+      }
+      rect += '<text class="lb" x="'+(x0+W/2)+'" y="'+(y0-8)+'">'+l+' '+u+'</text><text class="lb" x="'+(x0+W+30)+'" y="'+(y0+H/2+6)+'">'+w+' '+u+'</text>';
+      steps.push(S("Let's find the perimeter of a rectangle that is " + l + " long and " + w + " wide.", function(bd){ bd.innerHTML = ""; add(bd, svg(400, 240, rect), "lsn-center"); }, { clear:1 }));
+      steps.push(S("A rectangle has two lengths and two widths. Add them all: " + l + " plus " + w + " plus " + l + " plus " + w + ".", function(bd){ onCls(bd, ".sd"); add(bd, l+' + '+w+' + '+l+' + '+w, "lsn-line lsn-center"); }));
+      steps.push(S("Or use the formula: two times the length plus two times the width. 2 times " + l + " is " + (2*l) + ", 2 times " + w + " is " + (2*w) + ".", function(bd){ add(bd, 'P = 2 × '+l+' + 2 × '+w+' = '+(2*l)+' + '+(2*w), "lsn-line lsn-center"); }));
+      steps.push(S("So the perimeter is " + P + " " + u + ".", function(bd){ add(bd, '✓ P = <b>'+P+' '+u+'</b>', "lsn-ans lsn-center"); }));
+      return steps;
+    }
+
+    /* area of rectangles and L-shapes */
+    function gridRect(x0, y0, l, w, s, cls){ var h = ""; for(var r = 0; r < w; r++) for(var c = 0; c < l; c++) h += '<rect class="cell '+(cls || "")+' r'+r+'" x="'+(x0 + c*s)+'" y="'+(y0 + r*s)+'" width="'+s+'" height="'+s+'"/>'; return h; }
+    function tplArea(sk, prm){
+      var mode = (prm && prm.mode) || "areaFormula", u = pickR(["cm", "in", "ft", "m"]), steps = [];
+      if(mode === "complex"){
+        var L1 = ri(6, 10), W1 = ri(2, 3), L2 = ri(2, 4), W2 = ri(3, 5), s = Math.min(26, 300 / L1), x0 = (400 - L1*s)/2, y0 = 20;
+        var A1 = L1 * W1, A2 = L2 * W2;
+        var fig = gridRect(x0, y0, L2, W2, s, "pa") + gridRect(x0, y0 + W2*s, L1, W1, s, "pb") +
+          '<text class="lb" x="'+(x0 + L1*s/2)+'" y="'+(y0 + (W1+W2)*s + 22)+'">'+L1+' '+u+'</text><text class="lb" x="'+(x0 + L2*s/2)+'" y="'+(y0 - 6)+'">'+L2+' '+u+'</text>'+
+          '<text class="lb" x="'+(x0 - 26)+'" y="'+(y0 + W2*s/2 + 5)+'">'+W2+'</text><text class="lb" x="'+(x0 + L1*s + 22)+'" y="'+(y0 + W2*s + W1*s/2 + 5)+'">'+W1+'</text>';
+        steps.push(S("This shape isn't a rectangle, but we can split it into two rectangles.", function(bd){ bd.innerHTML = ""; add(bd, svg(400, (W1+W2)*s + 50, fig), "lsn-center"); }, { clear:1 }));
+        steps.push(S("The top rectangle is " + L2 + " by " + W2 + ". Its area is " + A2 + " square " + u + ".", function(bd){ onCls(bd, ".cell.pa"); add(bd, L2+' × '+W2+' = '+A2, "lsn-line lsn-center"); }));
+        steps.push(S("The bottom rectangle is " + L1 + " by " + W1 + ". Its area is " + A1 + ".", function(bd){ onCls(bd, ".cell.pb"); add(bd, L1+' × '+W1+' = '+A1, "lsn-line lsn-center"); }));
+        steps.push(S("Add the two areas: " + A2 + " plus " + A1 + " is " + (A1 + A2) + " square " + u + ".", function(bd){ add(bd, '✓ '+A2+' + '+A1+' = <b>'+(A1+A2)+' sq '+u+'</b>', "lsn-ans lsn-center"); }));
+        return steps;
+      }
+      var l = ri(4, 10), w = ri(2, Math.min(6, l)), A = l * w, s2 = Math.min(30, 320 / l, 170 / w), X = (400 - l*s2)/2, Y = 24, missing = mode === "areaOrSide" && Math.random() < 0.6;
+      var fig2 = gridRect(X, Y, l, w, s2) + '<text class="lb" x="'+(X + l*s2/2)+'" y="'+(Y - 6)+'">'+l+' '+u+'</text><text class="lb'+(missing ? " q" : "")+'" x="'+(X + l*s2 + 26)+'" y="'+(Y + w*s2/2 + 5)+'">'+(missing ? "?" : w+' '+u)+'</text>';
+      if(missing){
+        steps.push(S("A rectangle has an area of " + A + " square " + u + ". Its length is " + l + ". What is the width?", function(bd){ bd.innerHTML = ""; add(bd, svg(400, w*s2 + 40, fig2.replace(/class="cell/g, 'class="cell off')), "lsn-center"); add(bd, 'Area = <b>'+A+' sq '+u+'</b>', "lsn-line lsn-center"); }, { clear:1 }));
+        steps.push(S("Area is length times width, so " + l + " times what number is " + A + "? Divide: " + A + " divided by " + l + " is " + w + ".", function(bd){ add(bd, l+' × ? = '+A+' → '+A+' ÷ '+l+' = '+w, "lsn-line lsn-center"); }));
+        steps.push(S("So the width is " + w + " " + u + ". You can see " + w + " rows of " + l + " squares.", function(bd){ qa(bd, ".cell.off").forEach(function(e){ e.classList.remove("off"); }); onCls(bd, ".cell"); var q = bd.querySelector(".lb.q"); if(q) q.textContent = w + " " + u; add(bd, '✓ width = <b>'+w+' '+u+'</b>', "lsn-ans lsn-center"); }));
+        return steps;
+      }
+      steps.push(S("Area is how many unit squares cover a shape. This rectangle is " + l + " " + u + " long and " + w + " " + u + " wide.", function(bd){ bd.innerHTML = ""; add(bd, svg(400, w*s2 + 40, fig2), "lsn-center"); }, { clear:1 }));
+      steps.push(S("One row has " + l + " squares.", function(bd){ onCls(bd, ".cell.r0"); }));
+      steps.push(S("There are " + w + " rows. So the area is " + l + " times " + w + ", which is " + A + ".", function(bd){ onCls(bd, ".cell"); add(bd, 'Area = length × width = '+l+' × '+w+' = '+A, "lsn-line lsn-center"); }));
+      steps.push(S("The area is " + A + " square " + (u === "in" ? "inches" : u === "ft" ? "feet" : u === "m" ? "meters" : "centimeters") + ".", function(bd){ add(bd, '✓ <b>'+A+' sq '+u+'</b>', "lsn-ans lsn-center"); }));
+      return steps;
+    }
+
+    /* angles */
+    function angleSVG(deg, label, cls){
+      var r = 90, cx = 120, cy = 110, a = deg * Math.PI / 180, x2 = cx + r * Math.cos(a), y2 = cy - r * Math.sin(a), ar = 30, ax = cx + ar * Math.cos(a), ay = cy - ar * Math.sin(a);
+      var arc = deg === 90 ? '<path class="arc" d="M'+(cx+18)+' '+cy+' L'+(cx+18)+' '+(cy-18)+' L'+cx+' '+(cy-18)+'"/>' : '<path class="arc" d="M'+(cx+ar)+' '+cy+' A'+ar+' '+ar+' 0 '+(deg > 180 ? 1 : 0)+' 0 '+ax+' '+ay+'"/>';
+      return svg(240, 150, '<line class="ray" x1="'+cx+'" y1="'+cy+'" x2="'+(cx+r)+'" y2="'+cy+'"/><line class="ray r2" x1="'+cx+'" y1="'+cy+'" x2="'+x2+'" y2="'+y2+'"/>'+arc+'<circle class="vx" cx="'+cx+'" cy="'+cy+'" r="4"/><text class="lb" x="120" y="142">'+label+'</text>', cls);
+    }
+    function tplAngleTypes(sk, prm){
+      var reflex = prm && prm.mode === "typesReflex", kinds = [[ri(25, 70), "acute", "less than 90°"], [90, "right", "exactly 90°"], [ri(110, 160), "obtuse", "between 90° and 180°"], [180, "straight", "exactly 180°"]];
+      if(reflex) kinds.push([ri(200, 320), "reflex", "more than 180°"]);
+      var steps = [S("Angles are named by their size, measured in degrees.", function(bd){ bd.innerHTML = ""; add(bd, '<div class="lsn-angs"></div>', "lsn-center"); }, { clear:1 })];
+      kinds.forEach(function(k){ steps.push(S("A" + (k[1] === "acute" || k[1] === "obtuse" ? "n " : " ") + k[1] + " angle is " + k[2].replace("°", " degrees").replace("°", " degrees") + ".", function(bd){ var box = bd.querySelector(".lsn-angs"); if(box) box.insertAdjacentHTML("beforeend", '<div class="lsn-ang lsn-in">'+angleSVG(k[0], k[0]+"°")+'<b>'+k[1]+'</b><small>'+k[2]+'</small></div>'); })); });
+      steps.push(S("Tip: a right angle looks like the corner of a square. Compare other angles to it.", function(bd){ add(bd, "💡 Compare with the corner of a square (90°).", "lsn-tip lsn-center"); }));
+      return steps;
+    }
+    function tplProtractor(sk, prm){
+      var deg = ri(2, 17) * 10 + pickR([0, 0, 5]), cx = 200, cy = 190, R = 160, ticks = "";
+      for(var t = 0; t <= 180; t += 10){ var a = t * Math.PI / 180, c = Math.cos(a), s = Math.sin(a); ticks += '<line class="tk" x1="'+(cx + (R-14)*c)+'" y1="'+(cy - (R-14)*s)+'" x2="'+(cx + R*c)+'" y2="'+(cy - R*s)+'"/>';
+        if(t % 30 === 0) ticks += '<text class="nm" x="'+(cx + (R-30)*c)+'" y="'+(cy - (R-30)*s + 5)+'">'+t+'</text>'; }
+      var a = deg * Math.PI / 180, ray = '<line class="ray r2 pr" x1="'+cx+'" y1="'+cy+'" x2="'+(cx + (R+12)*Math.cos(a))+'" y2="'+(cy - (R+12)*Math.sin(a))+'"/>';
+      var fig = '<path class="prot" d="M'+(cx-R)+' '+cy+' A'+R+' '+R+' 0 0 1 '+(cx+R)+' '+cy+' Z"/>'+ticks+'<line class="ray" x1="'+cx+'" y1="'+cy+'" x2="'+(cx+R+12)+'" y2="'+cy+'"/>'+ray+'<circle class="vx" cx="'+cx+'" cy="'+cy+'" r="5"/><path class="arc sweep" d="M'+(cx+50)+' '+cy+' A50 50 0 0 0 '+(cx+50*Math.cos(a))+' '+(cy-50*Math.sin(a))+'"/>';
+      return [S("Let's measure this angle with a protractor.", function(bd){ bd.innerHTML = ""; add(bd, svg(400, 215, fig, "prot-svg"), "lsn-center"); }, { clear:1 }),
+        S("First, put the center of the protractor on the vertex, the point where the two rays meet.", function(bd){ onCls(bd, ".vx", "hot"); }),
+        S("Line up one ray with the zero mark.", function(bd){ onCls(bd, ".ray:not(.r2)", "hot"); }),
+        S("Now follow the scale up from zero to the other ray. It points to " + deg + ".", function(bd){ onCls(bd, ".sweep", "go"); onCls(bd, ".pr", "hot"); }),
+        S("So the angle measures " + deg + " degrees. It is " + (deg < 90 ? "an acute" : deg === 90 ? "a right" : "an obtuse") + " angle.", function(bd){ add(bd, '✓ <b>'+deg+'°</b> ('+(deg < 90 ? "acute" : deg === 90 ? "right" : "obtuse")+')', "lsn-ans lsn-center"); })];
+    }
+    function tplAngleFraction(sk, prm){
+      var n = pickR([4, 6, 8, 10, 12]), k = ri(1, n - 1), each = 360 / n, deg = k * each, sl = "";
+      for(var i = 0; i < n; i++){ var a1 = i * 2 * Math.PI / n, a2 = (i + 1) * 2 * Math.PI / n;
+        sl += '<path class="slice'+(i < k ? " sh s"+i : "")+'" d="M120 120 L'+(120 + 100*Math.cos(a1))+' '+(120 - 100*Math.sin(a1))+' A100 100 0 0 0 '+(120 + 100*Math.cos(a2))+' '+(120 - 100*Math.sin(a2))+' Z"/>'; }
+      return [S("A full turn around a circle is 360 degrees. This circle is cut into " + n + " equal parts.", function(bd){ bd.innerHTML = ""; add(bd, svg(240, 240, sl), "lsn-center"); }, { clear:1 }),
+        S("Each part is 360 divided by " + n + ", which is " + each + " degrees.", function(bd){ add(bd, '360° ÷ '+n+' = '+each+'°', "lsn-line lsn-center"); }),
+        S("The angle covers " + k + " parts, so it is " + fracSay(k, n) + " of a turn.", function(bd){ onCls(bd, ".slice.sh"); add(bd, fracHTML(k, n)+' of a turn', "lsn-line lsn-center"); }),
+        S(k + " times " + each + " is " + deg + ". So the angle is " + deg + " degrees.", function(bd){ add(bd, '✓ '+k+' × '+each+'° = <b>'+deg+'°</b>', "lsn-ans lsn-center"); })];
+    }
+    function tplAdjacent(sk, prm, g){
+      var a = ri(2, 9) * 10 + pickR([0, 5]), b = ri(2, 8) * 10, tot = a + b, unknown = g === "unknownAngle" || Math.random() < 0.5;
+      var cx = 60, cy = 170, R = 150, A = a * Math.PI / 180, T = tot * Math.PI / 180;
+      var fig = '<line class="ray" x1="'+cx+'" y1="'+cy+'" x2="'+(cx+R)+'" y2="'+cy+'"/><line class="ray" x1="'+cx+'" y1="'+cy+'" x2="'+(cx+R*Math.cos(A))+'" y2="'+(cy-R*Math.sin(A))+'"/><line class="ray" x1="'+cx+'" y1="'+cy+'" x2="'+(cx+R*Math.cos(T))+'" y2="'+(cy-R*Math.sin(T))+'"/>'+
+        '<path class="arc a1" d="M'+(cx+50)+' '+cy+' A50 50 0 0 0 '+(cx+50*Math.cos(A))+' '+(cy-50*Math.sin(A))+'"/><path class="arc a2" d="M'+(cx+70*Math.cos(A))+' '+(cy-70*Math.sin(A))+' A70 70 0 0 0 '+(cx+70*Math.cos(T))+' '+(cy-70*Math.sin(T))+'"/>'+
+        '<text class="lb c1" x="'+(cx+80*Math.cos(A/2))+'" y="'+(cy-80*Math.sin(A/2)+5)+'">'+a+'°</text><text class="lb c2 q" x="'+(cx+100*Math.cos((A+T)/2))+'" y="'+(cy-100*Math.sin((A+T)/2)+5)+'">'+(unknown ? "?" : b+"°")+'</text>';
+      var steps = [S(unknown ? "The whole angle is " + tot + " degrees. One part is " + a + " degrees. What is the other part?" : "These two angles share a side. One is " + a + " degrees and the other is " + b + " degrees.", function(bd){ bd.innerHTML = ""; add(bd, svg(300, 190, fig), "lsn-center"); if(unknown) add(bd, 'Whole angle: <b>'+tot+'°</b>', "lsn-line lsn-center"); }, { clear:1 })];
+      if(unknown) steps.push(S("The parts add up to the whole, so subtract: " + tot + " minus " + a + " is " + b + ".", function(bd){ add(bd, tot+'° − '+a+'° = '+b+'°', "lsn-line lsn-center"); var q = bd.querySelector(".lb.q"); if(q) q.textContent = b + "°"; }));
+      else steps.push(S("Adjacent angles add up to the whole angle: " + a + " plus " + b + " is " + tot + ".", function(bd){ add(bd, a+'° + '+b+'° = '+tot+'°', "lsn-line lsn-center"); }));
+      steps.push(S(unknown ? "The missing angle is " + b + " degrees." : "The whole angle is " + tot + " degrees.", function(bd){ add(bd, '✓ <b>'+(unknown ? b : tot)+'°</b>', "lsn-ans lsn-center"); }));
+      return steps;
+    }
+    function tplTriangles(sk, prm){
+      var mode = (prm && prm.mode) || "triBoth", bySides = mode !== "triAngles";
+      var T = [{ p:"200,30 320,200 80,200", sides:"equilateral", ang:"acute", s:"all 3 sides equal", a:"all angles less than 90°", m:[1,1,1] },
+               { p:"80,200 320,200 80,40", sides:"scalene", ang:"right", s:"no sides equal", a:"one angle is 90°", m:[0,0,0] },
+               { p:"60,200 340,200 140,120", sides:"scalene", ang:"obtuse", s:"no sides equal", a:"one angle more than 90°", m:[0,0,0] },
+               { p:"200,30 300,200 100,200", sides:"isosceles", ang:"acute", s:"2 sides equal", a:"all angles less than 90°", m:[1,0,1] }];
+      var steps = [S("We can sort triangles " + (bySides ? "by their sides" : "by their angles") + (mode === "triBoth" ? " and by their angles" : "") + ".", function(bd){ bd.innerHTML = ""; add(bd, '<div class="lsn-angs"></div>', "lsn-center"); }, { clear:1 })];
+      var pickT = bySides ? [T[0], T[3], T[1]] : [T[0], T[1], T[2]];
+      pickT.forEach(function(t){ var name = bySides ? t.sides : t.ang, why = bySides ? t.s : t.a;
+        steps.push(S("A" + (/^[aeiou]/.test(name) ? "n " : " ") + name + " triangle has " + why.replace("°", " degrees") + ".", function(bd){ var box = bd.querySelector(".lsn-angs"); if(box) box.insertAdjacentHTML("beforeend", '<div class="lsn-ang lsn-in">'+svg(400, 230, '<polygon class="fill tri" points="'+t.p+'"/>'+(t.ang === "right" ? '<path class="arc" d="M80 180 L100 180 L100 200"/>' : ""))+'<b>'+name+'</b><small>'+why+'</small></div>'); })); });
+      if(mode === "triBoth") steps.push(S("A triangle gets two names, one for its sides and one for its angles. For example, a right scalene triangle.", function(bd){ add(bd, "💡 Sides: equilateral · isosceles · scalene<br>Angles: acute · right · obtuse", "lsn-tip lsn-center"); }));
+      return steps;
+    }
+
+    /* volume of prisms made of cubes */
+    function cubeSVG(l, w, h, upto){
+      var s = Math.min(30, 220 / (l + w * .6)), dx = s * .5, dy = s * .35, out = "", x0 = 40, y0 = 40 + h * s + w * dy, k = 0;
+      for(var z = 0; z < h; z++) for(var yy = w - 1; yy >= 0; yy--) for(var xx = 0; xx < l; xx++){
+        var px = x0 + xx * s + yy * dx, py = y0 - z * s - yy * dy, on = z < upto;
+        out += '<g class="cube'+(on ? " on" : "")+' z'+z+'"><path class="ft" d="M'+px+' '+py+' h'+s+' v'+(-s)+' h'+(-s)+'Z"/><path class="tp" d="M'+px+' '+(py-s)+' l'+dx+' '+(-dy)+' h'+s+' l'+(-dx)+' '+dy+'Z"/><path class="rs" d="M'+(px+s)+' '+py+' l'+dx+' '+(-dy)+' v'+(-s)+' l'+(-dx)+' '+dy+'Z"/></g>';
+      }
+      return svg(x0 * 2 + l * s + w * dx, y0 + 20, out, "cubes");
+    }
+    function tplVolume(sk, prm){
+      var mode = (prm && prm.mode) || "cubes", l = ri(3, 5), w = ri(2, 3), h = ri(2, 4), u = pickR(["cm", "in", "ft"]), V = l * w * h, layer = l * w;
+      if(mode === "cube"){ l = w = h = ri(2, 4); layer = l * w; V = l * w * h; }
+      var formula = mode === "formula" || mode === "cube";
+      var steps = [S("Volume is how many unit cubes fill a solid. This box is " + l + " long, " + w + " wide and " + h + " tall.", function(bd){ bd.innerHTML = ""; add(bd, '<div class="cubebox">'+cubeSVG(l, w, h, 0)+'</div>', "lsn-center"); add(bd, l+' × '+w+' × '+h+(formula ? ' '+u : ''), "lsn-line lsn-center"); }, { clear:1 })];
+      steps.push(S("The bottom layer has " + l + " times " + w + ", which is " + layer + " cubes.", function(bd){ var b = bd.querySelector(".cubebox"); if(b) b.innerHTML = cubeSVG(l, w, h, 1); add(bd, 'One layer: '+l+' × '+w+' = '+layer, "lsn-line lsn-center"); }));
+      for(var z = 2; z <= h; z++) (function(z){ steps.push(S("Layer " + z + ": that's " + (layer * z) + " cubes so far.", function(bd){ var b = bd.querySelector(".cubebox"); if(b) b.innerHTML = cubeSVG(l, w, h, z); })); })(z);
+      steps.push(S("There are " + h + " layers, so the volume is " + layer + " times " + h + ", which is " + V + (formula ? " cubic " + (u === "in" ? "inches" : u === "ft" ? "feet" : "centimeters") : " cubic units") + ".", function(bd){ add(bd, 'V = length × width × height = '+l+' × '+w+' × '+h+' = <b>'+V+'</b>'+(formula ? ' cu '+u : ' cubic units'), "lsn-ans lsn-center"); }));
+      return steps;
+    }
+
+    /* bar graphs and line plots */
+    var CATS = [["Apples","Bananas","Grapes","Pears"],["Soccer","Tennis","Swim","Chess"],["Red","Blue","Green","Yellow"],["Cats","Dogs","Fish","Birds"]];
+    function tplBarGraph(sk, prm){
+      var cats = pickR(CATS), step = pickR([2, 5, 10]), vals = cats.map(function(){ return ri(1, 9) * step; }), max = Math.max.apply(null, vals), top = Math.ceil(max / step / 2) * step * 2 || step * 10;
+      if(top < max) top = max; var k = ri(0, 3), j = (k + ri(1, 3)) % 4, H = 180, X0 = 50, bw = 60, bars = "", axis = "";
+      while(vals[j] === vals[k]) vals[j] = vals[j] + step <= top ? vals[j] + step : vals[j] - step;
+      for(var v = 0; v <= top; v += step * 2){ var y = 20 + H - v / top * H; axis += '<line class="gl" x1="'+X0+'" y1="'+y+'" x2="'+(X0 + 4*80 + 10)+'" y2="'+y+'"/><text class="ax" x="'+(X0-8)+'" y="'+(y+4)+'">'+v+'</text>'; }
+      cats.forEach(function(c, i){ var h = vals[i] / top * H, x = X0 + 15 + i * 80; bars += '<rect class="bar b'+i+'" x="'+x+'" y="'+(20 + H - h)+'" width="'+bw+'" height="'+h+'"/><text class="ax" x="'+(x + bw/2)+'" y="'+(20 + H + 18)+'">'+c+'</text><line class="trace t'+i+'" x1="'+X0+'" y1="'+(20 + H - h)+'" x2="'+x+'" y2="'+(20 + H - h)+'"/>'; });
+      var diff = Math.abs(vals[k] - vals[j]), more = vals[k] >= vals[j];
+      return [S("This bar graph shows votes for favorite " + cats.join(", ").toLowerCase() + ". Each line on the scale goes up by " + (step * 2) + ".", function(bd){ bd.innerHTML = ""; add(bd, svg(400, 230, axis + bars), "lsn-center"); }, { clear:1 }),
+        S("How many votes for " + cats[k] + "? Go to the top of its bar, then look across to the scale. It's " + vals[k] + ".", function(bd){ onCls(bd, ".bar.b"+k, "hot"); onCls(bd, ".trace.t"+k); add(bd, cats[k]+': <b>'+vals[k]+'</b>', "lsn-line lsn-center"); }),
+        S("Now " + cats[j] + ": " + vals[j] + ".", function(bd){ onCls(bd, ".bar.b"+j, "hot2"); onCls(bd, ".trace.t"+j); add(bd, cats[j]+': <b>'+vals[j]+'</b>', "lsn-line lsn-center"); }),
+        S("How many more votes for " + (more ? cats[k] : cats[j]) + "? Subtract: " + Math.max(vals[k], vals[j]) + " minus " + Math.min(vals[k], vals[j]) + " is " + diff + ".", function(bd){ add(bd, '✓ '+Math.max(vals[k], vals[j])+' − '+Math.min(vals[k], vals[j])+' = <b>'+diff+'</b> more', "lsn-ans lsn-center"); })];
+    }
+    function tplLinePlot(sk, prm){
+      var lo = ri(1, 5), nums = [lo, lo+1, lo+2, lo+3, lo+4, lo+5], counts = nums.map(function(){ return ri(0, 4); }), k = ri(0, 5);
+      if(!counts[k]) counts[k] = 2; var total = counts.reduce(function(x, y){ return x + y; }, 0), W = 60, out = "";
+      nums.forEach(function(n, i){ var x = 40 + i * W; out += '<line class="tk" x1="'+x+'" y1="160" x2="'+x+'" y2="170"/><text class="ax" x="'+x+'" y="190">'+n+'</text>';
+        for(var c = 0; c < counts[i]; c++) out += '<text class="xm c'+i+'" x="'+x+'" y="'+(150 - c * 24)+'">✕</text>'; });
+      out = '<line class="axl" x1="20" y1="165" x2="'+(40 + 5*W + 20)+'" y2="165"/>' + out;
+      return [S("This line plot shows how many books students read. Each X is one student.", function(bd){ bd.innerHTML = ""; add(bd, svg(400, 200, out), "lsn-center"); }, { clear:1 }),
+        S("How many students read " + nums[k] + " books? Count the X's above " + nums[k] + ": " + counts[k] + ".", function(bd){ onCls(bd, ".xm.c"+k, "hot"); add(bd, nums[k]+' books: <b>'+counts[k]+'</b> students', "lsn-line lsn-center"); }),
+        S("How many students in all? Count every X: " + total + ".", function(bd){ onCls(bd, ".xm", "all"); add(bd, '✓ '+counts.join(" + ")+' = <b>'+total+'</b> students', "lsn-ans lsn-center"); })];
+    }
+
+    /* coordinate plane */
+    function tplCoord(sk, prm){
+      var x = ri(1, 9), y = ri(1, 9), s = 20, O = [30, 220], g = "";
+      for(var i = 0; i <= 10; i++){ g += '<line class="gl" x1="'+(O[0] + i*s)+'" y1="'+(O[1] - 10*s)+'" x2="'+(O[0] + i*s)+'" y2="'+O[1]+'"/><line class="gl" x1="'+O[0]+'" y1="'+(O[1] - i*s)+'" x2="'+(O[0] + 10*s)+'" y2="'+(O[1] - i*s)+'"/>';
+        g += '<text class="ax" x="'+(O[0] + i*s)+'" y="'+(O[1] + 16)+'">'+i+'</text>'+(i ? '<text class="ax" x="'+(O[0] - 12)+'" y="'+(O[1] - i*s + 4)+'">'+i+'</text>' : ""); }
+      g += '<line class="axl" x1="'+O[0]+'" y1="'+O[1]+'" x2="'+(O[0] + 10*s + 6)+'" y2="'+O[1]+'"/><line class="axl" x1="'+O[0]+'" y1="'+O[1]+'" x2="'+O[0]+'" y2="'+(O[1] - 10*s - 6)+'"/>'+
+        '<line class="mv mx" x1="'+O[0]+'" y1="'+O[1]+'" x2="'+(O[0] + x*s)+'" y2="'+O[1]+'"/><line class="mv my" x1="'+(O[0] + x*s)+'" y1="'+O[1]+'" x2="'+(O[0] + x*s)+'" y2="'+(O[1] - y*s)+'"/><circle class="pt" cx="'+(O[0] + x*s)+'" cy="'+(O[1] - y*s)+'" r="7"/><text class="ptl" x="'+(O[0] + x*s + 10)+'" y="'+(O[1] - y*s - 10)+'">('+x+', '+y+')</text>';
+      return [S("Let's graph the point " + x + " comma " + y + ". The first number tells how far to go right. The second tells how far to go up.", function(bd){ bd.innerHTML = ""; add(bd, svg(260, 240, g, "coord"), "lsn-center"); add(bd, 'Point <b>('+x+', '+y+')</b> → (right, up)', "lsn-line lsn-center"); }, { clear:1 }),
+        S("Start at the origin, zero zero. Move right " + x + ".", function(bd){ onCls(bd, ".mv.mx"); }),
+        S("Then move up " + y + ".", function(bd){ onCls(bd, ".mv.my"); }),
+        S("Put the point there. That's " + x + " comma " + y + ".", function(bd){ onCls(bd, ".pt"); onCls(bd, ".ptl"); add(bd, '✓ Over <b>'+x+'</b>, up <b>'+y+'</b>', "lsn-ans lsn-center"); }),
+        S("Remember: x comes first, like walking along the hall before you take the stairs up.", function(bd){ add(bd, "💡 (x, y): along the corridor, then up the stairs.", "lsn-tip lsn-center"); })];
+    }
     var TEMPLATES = [
       { test: function(g, p){ return g === "kBig" && p && (p.mode === "spell" || p.mode === "words"); }, make: tplWords },
       { test: function(g, p){ return g === "kAr" && p && (p.op === "+" || p.op === "-") && /^d\d$/.test(p.a || "") && /^d\d$/.test(p.b || "") && !p.form; }, make: tplColumns },
@@ -13942,7 +14161,18 @@ var Store = (function(){
       { test: function(g, p){ var m = (p && p.mode) || ""; return (g === "kDiv4" && /^(d2|q10|large)$/.test(m)) || (g === "kWhole5" && /^(div3by2|div4by2)$/.test(m)); }, make: tplDivide },
       { test: function(g, p){ var m = (p && p.mode) || ""; return (g === "kFr4" && /^(add|sub|addsub|addArea|addStrip|subArea|subStrip|addNl|subNl|unlike|unlikeSub|unlikeModel|unlikeSubModel|add10100)$/.test(m)) || (g === "kFr5" && /^(add|sub|addsub|addModel|subModel)$/.test(m)); }, make: tplFracAdd },
       { test: function(g, p){ var m = (p && p.mode) || ""; return g === "kFr4" && /^(unit|fw|unitModel|fwModel|unitNl|fwNl)$/.test(m); }, make: tplFracWhole },
-      { test: function(g, p){ var m = (p && p.mode) || ""; return g === "kFrM5" && /^(ff|ffModel|unitModel)$/.test(m); }, make: tplFracFrac }
+      { test: function(g, p){ var m = (p && p.mode) || ""; return g === "kFrM5" && /^(ff|ffModel|unitModel)$/.test(m); }, make: tplFracFrac },
+      { test: function(g, p){ var m = (p && p.mode) || ""; return g === "kAP4" && /^(perimPoly|perimFormula|missing)$/.test(m); }, make: tplPerimeter },
+      { test: function(g, p){ var m = (p && p.mode) || ""; return g === "kAP4" && /^(areaFormula|areaOrSide|create|complex)$/.test(m); }, make: tplArea },
+      { test: function(g, p){ var m = (p && p.mode) || ""; return g === "kGeo4" && /^(types|typesReflex)$/.test(m); }, make: tplAngleTypes },
+      { test: function(g){ return g === "protractor"; }, make: tplProtractor },
+      { test: function(g, p){ var m = (p && p.mode) || ""; return g === "angleFraction" || (g === "kGeo4" && /^(turns|circle)$/.test(m)); }, make: tplAngleFraction },
+      { test: function(g){ return g === "angleAdd" || g === "unknownAngle"; }, make: tplAdjacent },
+      { test: function(g, p){ var m = (p && p.mode) || ""; return g === "kGeo4" && /^(triAngles|triSides|triBoth)$/.test(m); }, make: tplTriangles },
+      { test: function(g, p){ var m = (p && p.mode) || ""; return g === "kVol5" && /^(cubes|formula|cube|expr)$/.test(m); }, make: tplVolume },
+      { test: function(g, p){ return g === "graph" && p === "bar"; }, make: tplBarGraph },
+      { test: function(g){ return g === "linePlot"; }, make: tplLinePlot },
+      { test: function(g, p){ var m = (p && p.mode) || ""; return g === "kCoord5" && /^(read|which|describe)$/.test(m); }, make: tplCoord }
     ];
     function has(key){ var sk = TM.SKILLS[key]; return !!(sk && (sk.grade === "4" || sk.grade === "5") && sk.g); }
     function build(key){
