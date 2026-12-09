@@ -488,6 +488,35 @@
   .lsn-col td.sg{color:#F07A55;}
   .lsn-col tr.tr td{color:#22A45D;}
   .lsn-col td.hot{background:#FFF1C2 !important;}
+  .lsn-col td.dot{width:.35em;padding:0;}
+  .lsn-carry{font-size:.85em;color:#F07A55;font-weight:700;}
+  table.lsn-mul tr.pp td{color:#7C3AED;} table.lsn-mul tr.tb2 td{border-bottom:3px solid #14275C !important;}
+  table.lsn-area{width:auto !important;min-width:0 !important;margin:6px auto;border-collapse:separate;border-spacing:4px;font-family:'Fredoka','Onest',sans-serif;font-weight:600;font-size:1.15em;}
+  .lsn-area th{color:#F07A55 !important;padding:4px 10px !important;font-weight:600 !important;font-size:1em !important;text-transform:none !important;letter-spacing:0 !important;background:none !important;border:0 !important;}
+  .lsn-area td{min-width:4.2em;height:2.6em;text-align:center;border-radius:10px;border:2px dashed #C9D3EA;color:#14275C;transition:background .4s;}
+  .lsn-area td.on.c0{background:#FFE1D6;border-style:solid;border-color:#F07A55;} .lsn-area td.on.c1{background:#D7F3F7;border-style:solid;border-color:#2EC5D6;} .lsn-area td.on.c2{background:#EEE4FF;border-style:solid;border-color:#7C3AED;}
+  .lsn-area td.corner{border:0;color:#9AA3BD;}
+  table.lsn-div{font-size:1.1em;}
+  .lsn-div td{height:1.1em !important;line-height:1.1;}
+  .lsn-div td{min-width:.9em;}
+  .lsn-div tr.dv td.top{border-top:3px solid #14275C;} .lsn-div td.br{color:#14275C;font-size:1.15em;padding:0;} .lsn-div td.dvs{color:#F07A55;padding-right:.2em;}
+  .lsn-div tr.qr td.q{color:#22A45D;}
+  .lsn-div tr.pr td{color:#7C3AED;} .lsn-div tr.pr td.ul{border-bottom:2px solid #14275C;}
+  .lsn-div td.bd{color:#F07A55;}
+  .lsn-div td.sg{color:#7C3AED;font-size:.8em;}
+  .rd{display:inline-block;padding:0 2px;border-radius:8px;transition:all .3s;}
+  .rd.rk.on{background:#FFE1D6;color:#C2410C;} .rd.rn.on{background:#D7F3F7;color:#0E7490;}
+  .lsn-nl{position:relative;height:74px;margin:8px 8% 4px;border-bottom:4px solid #14275C;}
+  .lsn-nl .tick{position:absolute;bottom:-12px;width:3px;height:20px;background:#14275C;transform:translateX(-50%);}
+  .lsn-nl .tick.mid{background:#9AA3BD;}
+  .lsn-nl b{position:absolute;bottom:-38px;transform:translateX(-50%);font-size:.8em;white-space:nowrap;} .lsn-nl b.m{color:#9AA3BD;}
+  .lsn-nl .dot{position:absolute;bottom:-9px;width:16px;height:16px;border-radius:50%;background:#F07A55;transform:translateX(-50%);transition:left 1s ease-in-out;}
+  .lsn-nl .dot em{position:absolute;bottom:20px;left:50%;transform:translateX(-50%);font-style:normal;font-weight:800;color:#F07A55;font-size:.85em;white-space:nowrap;}
+  .lsn-nl .dot.go-hi{left:100% !important;} .lsn-nl .dot.go-lo{left:0 !important;}
+  .lsn-bars.sm .lbar{height:20px;width:min(40vw,260px);}
+  table.lsn-fgrid{width:auto !important;min-width:0 !important;margin:6px auto;border-collapse:collapse;}
+  .lsn-fgrid td{width:34px;height:34px;border:2px solid #14275C;}
+  .lsn-fgrid td.ra{background:#FFE1D6;} .lsn-fgrid td.ca{background:#D7F3F7;} .lsn-fgrid td.ra.ca{background:#7C3AED;}
   .lsn-col td.crossed{text-decoration:line-through;text-decoration-color:#E5484D;text-decoration-thickness:3px;}
   .lf{display:inline-flex;flex-direction:column;align-items:center;vertical-align:middle;line-height:1.05;margin:0 .15em;}
   .lf i{font-style:normal;padding:0 .15em;} .lf i:first-child{border-bottom:.08em solid currentColor;}
@@ -13658,10 +13687,262 @@ var Store = (function(){
       return steps;
     }
 
+    /* ---------- shared: a grid of digits drawn as a table ---------- */
+    function gridTable(rows, cls){
+      return '<table class="lsn-col '+(cls || "")+'">'+rows.map(function(r){ return '<tr class="'+(r.cls || "")+'">'+r.cells.map(function(c){ c = c || {}; return '<td class="'+(c.cls || "")+'">'+(c.t == null ? "" : c.t)+'</td>'; }).join("")+'</tr>'; }).join("")+'</table>';
+    }
+    function redraw(bd, html){ var g = bd.querySelector(".lsn-gridbox"); if(g) g.innerHTML = html; else add(bd, html, "lsn-center lsn-gridbox"); }
+    function simp(n, d){ var g = gcd(Math.abs(n), d) || 1; return [n/g, d/g]; }
+    function mixedSay(n, d){ var w = Math.floor(n/d), r = n % d; return w ? (r ? w + " and " + fracSay(r, d) : String(w)) : fracSay(r, d); }
+    function mixedHTML(n, d){ var w = Math.floor(n/d), r = n % d; return w ? '<b>'+w+'</b>'+(r ? fracHTML(r, d) : "") : fracHTML(r, d); }
+    var PLACE = ["ones","tens","hundreds","thousands","ten thousands","hundred thousands","millions","ten millions"];
+    var DPLACE = ["tenths","hundredths","thousandths"];
+    function placeName(c, dp){ return c < dp ? DPLACE[dp - 1 - c] : PLACE[c - dp]; }
+
+    /* ---------- column add/subtract for whole numbers, decimals and money ---------- */
+    function colLesson(a, b2, op, dp, money){
+      var res = op === "+" ? a + b2 : a - b2, sc = Math.pow(10, dp);
+      var show = function(v){ var s = (v / sc).toFixed(dp); return (money ? "$" : "") + (dp ? Number(s.split(".")[0]).toLocaleString("en-US") + "." + s.split(".")[1] : fmtN(v)); };
+      var L = String(Math.max(a, res)).length; if(dp && L < dp + 1) L = dp + 1;
+      var Ad = String(a).padStart(L, dp ? "0" : " ").split(""), Bd = String(b2).padStart(L, dp ? "0" : " ").split("");
+      if(dp){ for(var z = 0; z < L - dp - 1; z++){ if(Ad[z] === "0") Ad[z] = " "; else break; } for(z = 0; z < L - dp - 1; z++){ if(Bd[z] === "0") Bd[z] = " "; else break; } }
+      function row(ds, sign, cls, key){ var cells = [{ t: sign || "", cls:"sg" }];
+        ds.forEach(function(d, i){ var c = L - 1 - i; cells.push({ t: d === " " ? "" : d, cls: key + c }); if(dp && c === dp){ cells.push({ t: ".", cls:"dot" }); } });
+        return '<tr class="'+cls+'">'+cells.map(function(x){ var cc = x.cls || ""; var m = /^(c|r|k)(\d+)$/.exec(cc); return '<td'+(m ? ' data-'+m[1]+'="'+m[2]+'"' : ' class="'+cc+'"')+'>'+x.t+'</td>'; }).join("")+'</tr>'; }
+      function grid(){
+        var blank = Ad.map(function(){ return " "; });
+        return '<table class="lsn-col">'+row(blank, "", "carry", "k").replace(/<td class="dot">\.<\/td>/, "<td></td>")+row(Ad, "", "ta", "c")+row(Bd, op === "+" ? "+" : "−", "tb", "c").replace(/data-c=/g, "data-b=")+
+          row(blank, "", "tr", "r").replace(/<td class="dot">\.<\/td>/, '<td class="dot rdot"></td>')+'</table>';
+      }
+      var steps = [S("Let's find " + show(a) + (op === "+" ? " plus " : " minus ") + show(b2) + "." + (dp ? " Line up the decimal points, so each place is under the same place." : " Line up the digits by place value, ones under ones."), function(bd){
+        bd.innerHTML = ""; add(bd, show(a) + (op === "+" ? " + " : " − ") + show(b2) + " = ?", "lsn-q lsn-center"); add(bd, grid(), "lsn-center");
+      }, { clear:1 })];
+      var A2 = String(a).split("").reverse().map(Number), B2 = String(b2).split("").reverse().map(Number), carry = 0;
+      for(var c = 0; c < L; c++){
+        (function(c){
+          var x = A2[c] || 0, y = B2[c] || 0, say, mark, out, cin = carry, pn = placeName(c, dp);
+          if(op === "+"){ var sm = x + y + cin; out = sm % 10; carry = sm >= 10 ? 1 : 0;
+            if(c >= A2.length && c >= B2.length && !cin && c >= dp + 1) return;
+            say = "Add the " + pn + ": " + x + " plus " + y + (cin ? " plus the 1 we carried" : "") + " is " + sm + "." + (carry ? " Write " + out + " and carry the 1." : "");
+            mark = function(bd){ var r = bd.querySelector('[data-r="'+c+'"]'); if(r) r.textContent = (c === L-1 && carry) ? sm : out; if(carry && c < L-1){ var k = bd.querySelector('[data-k="'+(c+1)+'"]'); if(k) k.textContent = "1"; } };
+          } else {
+            var topv = x - cin, borrow = topv < y; out = (borrow ? topv + 10 : topv) - y; carry = borrow ? 1 : 0;
+            if(c >= A2.length) return;
+            say = borrow ? "In the " + pn + ", " + topv + " is less than " + y + ", so borrow 1 from the " + placeName(c+1, dp) + ". Now " + (topv + 10) + " minus " + y + " is " + out + "." : "Subtract the " + pn + ": " + topv + " minus " + y + " is " + out + ".";
+            mark = function(bd){ var r = bd.querySelector('[data-r="'+c+'"]'); if(r) r.textContent = (c === L-1 && out === 0 && c > dp) ? "" : out;
+              if(borrow){ var k = bd.querySelector('[data-k="'+(c+1)+'"]'); if(k) k.textContent = String((A2[c+1] || 0) - 1); var t2 = bd.querySelector('.ta [data-c="'+(c+1)+'"]'); if(t2) t2.classList.add("crossed"); var k0 = bd.querySelector('[data-k="'+c+'"]'); if(k0) k0.textContent = "1" + topv; } };
+          }
+          steps.push(S(say, function(bd){ qa(bd, ".lsn-col td.hot").forEach(function(td){ td.classList.remove("hot"); }); qa(bd, '.lsn-col [data-c="'+c+'"], .lsn-col [data-b="'+c+'"], .lsn-col [data-r="'+c+'"]').forEach(function(td){ td.classList.add("hot"); }); mark(bd);
+            if(dp && c === dp){ var rd = bd.querySelector(".rdot"); if(rd) rd.textContent = "."; } }));
+          if(dp && c === dp - 1) steps.push(S("Bring the decimal point straight down into the answer.", function(bd){ var rd = bd.querySelector(".rdot"); if(rd){ rd.textContent = "."; rd.classList.add("hot"); } }));
+        })(c);
+      }
+      steps.push(S("So " + show(a) + (op === "+" ? " plus " : " minus ") + show(b2) + " equals " + show(res) + ".", function(bd){ qa(bd, ".lsn-col td.hot").forEach(function(td){ td.classList.remove("hot"); }); add(bd, '✓ '+show(a)+(op === "+" ? " + " : " − ")+show(b2)+' = <b>'+show(res)+'</b>', "lsn-ans lsn-center"); }));
+      return steps;
+    }
+    function noBadBorrow(a, b2){ var A = String(a).split("").reverse().map(Number), B = String(b2).split("").reverse().map(Number), need = 0;
+      for(var k = 0; k < A.length; k++){ var top = A[k] - need, bt = B[k] || 0; if(top < bt){ if(A[k+1] === 0) return false; need = 1; } else need = 0; } return a > b2; }
+    function tplDecimals(sk, prm, g){
+      var mode = (prm && prm.mode) || "add", op = /sub/.test(mode) ? "-" : /addsub/.test(mode) ? pickR(["+","-"]) : "+", money = /^kMoney/.test(g), dp = money ? 2 : pickR([1, 2]), a, b2;
+      if(mode === "addsub") op = pickR(["+", "-"]);
+      for(var t = 0; t < 200; t++){ a = ri(money ? 250 : (dp === 1 ? 25 : 150), money ? 9999 : (dp === 1 ? 999 : 9999)); b2 = ri(money ? 120 : (dp === 1 ? 11 : 60), money ? 6000 : (dp === 1 ? 600 : 5000)); if(op === "+" || noBadBorrow(a, b2)) break; }
+      var steps = colLesson(a, b2, op, dp, money);
+      if(!money) steps.push(S("Tip: you can add zeros at the end of a decimal, like 2.5 equals 2.50, to make the places match.", function(bd){ add(bd, "💡 2.5 = 2.50 — a zero at the end doesn't change the value.", "lsn-tip lsn-center"); }));
+      return steps;
+    }
+
+    /* ---------- rounding ---------- */
+    function tplRound(sk, prm){
+      var places = (prm && prm.places) || [10, 100, 1000, 10000], p = pickR(places), max = (prm && prm.max) || 999999, n;
+      for(var t = 0; t < 50; t++){ n = ri(p * 3, Math.min(max, p * 999)); if(n % p) break; }
+      var lo = Math.floor(n / p) * p, hi = lo + p, mid = lo + p/2, up = n >= mid, r = up ? hi : lo, pname = { 10:"ten", 100:"hundred", 1000:"thousand", 10000:"ten thousand", 100000:"hundred thousand", 1000000:"million" }[p];
+      var s = String(n), k = s.length - String(p).length, digit = s[k], next = s[k+1], fs = fmtN(n), di = -1;
+      var hl = '<div class="lsn-big">'+fs.split("").map(function(ch){ if(ch === ",") return '<span class="lsn-com">,</span>'; di++; return '<span class="rd'+(di === k ? " rk" : di === k+1 ? " rn" : "")+'">'+ch+'</span>'; }).join("")+'</div>';
+      var steps = [S("Let's round " + fmtN(n) + " to the nearest " + pname + ".", function(bd){ bd.innerHTML = ""; add(bd, hl, "lsn-center"); }, { clear:1 }),
+        S("Find the " + pname + "s place. It's the digit " + digit + ".", function(bd){ var e = bd.querySelector(".rk"); if(e) e.classList.add("on"); }),
+        S("Now look at the digit just to its right. It's " + next + ".", function(bd){ var e = bd.querySelector(".rn"); if(e) e.classList.add("on"); }),
+        S(fmtN(n) + " is between " + fmtN(lo) + " and " + fmtN(hi) + ". The middle is " + fmtN(mid) + ".", function(bd){
+          var pos = Math.max(3, Math.min(97, (n - lo) / p * 100));
+          add(bd, '<div class="lsn-nl"><i class="tick" style="left:0"></i><i class="tick mid" style="left:50%"></i><i class="tick" style="left:100%"></i><b style="left:0">'+fmtN(lo)+'</b><b style="left:50%" class="m">'+fmtN(mid)+'</b><b style="left:100%">'+fmtN(hi)+'</b><span class="dot" style="left:'+pos+'%"><em>'+fmtN(n)+'</em></span></div>', "lsn-center");
+        }),
+        S(next >= 5 ? next + " is 5 or more, so round up to " + fmtN(hi) + "." : next + " is less than 5, so round down to " + fmtN(lo) + ".", function(bd){ add(bd, next >= 5 ? '5 or more → round <b>up</b>' : 'less than 5 → round <b>down</b>', "lsn-line lsn-center"); var d = bd.querySelector(".lsn-nl .dot"); if(d) d.classList.add(up ? "go-hi" : "go-lo"); }),
+        S("So " + fmtN(n) + " rounded to the nearest " + pname + " is " + fmtN(r) + ".", function(bd){ add(bd, '✓ '+fmtN(n)+' ≈ <b>'+fmtN(r)+'</b>', "lsn-ans lsn-center"); }),
+        S("Remember: 0, 1, 2, 3, 4 round down. 5, 6, 7, 8, 9 round up.", function(bd){ add(bd, "💡 0–4 → down &nbsp;·&nbsp; 5–9 → up", "lsn-tip lsn-center"); })];
+      return steps;
+    }
+
+    /* ---------- multiplication: standard algorithm ---------- */
+    function tplMulStd(sk, prm, g){
+      var mode = (prm && prm.mode) || "", two = /std2|mult23|mult3|multBig/.test(mode), big = prm && prm.big;
+      var a = two ? (/mult3|multBig/.test(mode) ? ri(100, 999) : /mult23/.test(mode) ? ri(100, 999) : ri(12, 99)) : big ? ri(100, 9999) : ri(12, 99);
+      var b2 = two ? ri(12, 99) : ri(3, 9), res = a * b2, steps = [];
+      var W = String(res).length + 1, pad = function(s){ s = String(s); var r = []; for(var i = 0; i < W - s.length; i++) r.push(""); return r.concat(s.split("")); };
+      var rows = function(lines){ return gridTable(lines.map(function(l){ return { cls: l.cls, cells: [{ t: l.sign || "", cls:"sg" }].concat(pad(l.v).map(function(d){ return { t:d }; })) }; }), "lsn-mul"); };
+      var lines = [{ v: a, cls:"ta" }, { v: b2, sign:"×", cls:"tb" }];
+      steps.push(S("Let's multiply " + fmtN(a) + " times " + b2 + ". Write the numbers in columns, ones under ones.", function(bd){ bd.innerHTML = ""; add(bd, fmtN(a)+" × "+b2+" = ?", "lsn-q lsn-center"); redraw(bd, rows(lines)); }, { clear:1 }));
+      if(!two){
+        var ds = String(a).split("").reverse().map(Number), carry = 0, partial = "";
+        ds.forEach(function(d, i){
+          var pr = d * b2 + carry, cin = carry; carry = Math.floor(pr / 10);
+          var digit = i === ds.length - 1 ? pr : pr % 10; partial = String(digit) + partial;
+          var snap = partial, carryNow = carry, last = i === ds.length - 1;
+          steps.push(S(b2 + " times " + d + " is " + (d * b2) + (cin ? ", plus the " + cin + " we carried is " + pr : "") + "." + (!last && carryNow ? " Write " + (pr % 10) + " and carry the " + carryNow + "." : last ? " Write " + pr + "." : ""), function(bd){
+            redraw(bd, rows(lines.concat([{ v: snap, cls:"tr" }])) + (carryNow && !last ? '<div class="lsn-carry">carry '+carryNow+'</div>' : ""));
+          }));
+        });
+      } else {
+        var o = b2 % 10, t = Math.floor(b2 / 10), p1 = a * o, p2 = a * t * 10;
+        steps.push(S("First multiply by the ones digit: " + o + " times " + fmtN(a) + " is " + fmtN(p1) + ".", function(bd){ redraw(bd, rows(lines.concat([{ v: p1, cls:"pp" }]))); }));
+        steps.push(S("Next multiply by the tens digit. " + t + " ten" + (t > 1 ? "s" : "") + " is " + (t * 10) + ", so write a zero in the ones place first. " + (t * 10) + " times " + fmtN(a) + " is " + fmtN(p2) + ".", function(bd){ redraw(bd, rows(lines.concat([{ v: p1, cls:"pp" }, { v: p2, sign:"+", cls:"pp tb2" }]))); }));
+        steps.push(S("Now add the two lines: " + fmtN(p1) + " plus " + fmtN(p2) + " is " + fmtN(res) + ".", function(bd){ redraw(bd, rows(lines.concat([{ v: p1, cls:"pp" }, { v: p2, sign:"+", cls:"pp tb2" }, { v: res, cls:"tr" }]))); }));
+      }
+      steps.push(S("So " + fmtN(a) + " times " + b2 + " equals " + fmtN(res) + ".", function(bd){ add(bd, '✓ '+fmtN(a)+' × '+b2+' = <b>'+fmtN(res)+'</b>', "lsn-ans lsn-center"); }));
+      steps.push(S("Check with an estimate: about " + fmtN(Math.round(a / Math.pow(10, String(a).length - 1)) * Math.pow(10, String(a).length - 1)) + " times " + (two ? Math.round(b2 / 10) * 10 : b2) + " is close to your answer.", function(bd){ add(bd, "💡 Estimate to check.", "lsn-tip lsn-center"); }));
+      return steps;
+    }
+
+    /* ---------- multiplication: area model / partial products ---------- */
+    function parts(n){ var s = String(n), out = []; s.split("").forEach(function(d, i){ if(+d) out.push(+d * Math.pow(10, s.length - 1 - i)); }); return out; }
+    function tplMulArea(sk, prm){
+      var mode = (prm && prm.mode) || "area", two = /2$/.test(mode), big = prm && prm.big;
+      var a = big ? ri(102, 999) : prm && prm.teen ? ri(11, 19) : ri(21, 98), b2 = two ? ri(12, 49) : ri(3, 9);
+      if(!two && a % 10 === 0) a++;
+      var pa = parts(a), pb = two ? parts(b2) : [b2], prods = [];
+      pb.forEach(function(y){ pa.forEach(function(x){ prods.push(x * y); }); });
+      var res = a * b2, steps = [];
+      function table(filled){
+        var k = 0, h = '<table class="lsn-area"><tr><td class="corner">×</td>'+pa.map(function(x){ return '<th>'+fmtN(x)+'</th>'; }).join("")+'</tr>';
+        pb.forEach(function(y, r){ h += '<tr><th>'+fmtN(y)+'</th>'+pa.map(function(x, c){ var on = k < filled; var v = on ? fmtN(x * y) : ""; k++; return '<td class="c'+((r + c) % 3)+(on ? " on" : "")+'" style="flex-grow:'+String(x).length+'">'+v+'</td>'; }).join("")+'</tr>'; });
+        return h + '</table>';
+      }
+      steps.push(S("Let's multiply " + fmtN(a) + " times " + b2 + " with an area model. Break " + (two ? "both numbers" : fmtN(a)) + " into place values: " + pa.map(fmtN).join(" plus ") + (two ? ", and " + pb.join(" plus ") : "") + ".", function(bd){
+        bd.innerHTML = ""; add(bd, fmtN(a)+" × "+b2+" = ?", "lsn-q lsn-center"); redraw(bd, table(0)); }, { clear:1 }));
+      var k = 0;
+      pb.forEach(function(y){ pa.forEach(function(x){ k++; (function(k, x, y){ steps.push(S(fmtN(y) + " times " + fmtN(x) + " is " + fmtN(x * y) + ".", function(bd){ redraw(bd, table(k)); })); })(k, x, y); }); });
+      steps.push(S("Add the parts: " + prods.map(fmtN).join(" plus ") + " equals " + fmtN(res) + ".", function(bd){ add(bd, prods.map(fmtN).join(" + ")+' = <b>'+fmtN(res)+'</b>', "lsn-line lsn-center"); }));
+      steps.push(S("So " + fmtN(a) + " times " + b2 + " equals " + fmtN(res) + ".", function(bd){ add(bd, '✓ '+fmtN(a)+' × '+b2+' = <b>'+fmtN(res)+'</b>', "lsn-ans lsn-center"); }));
+      return steps;
+    }
+
+    /* ---------- long division ---------- */
+    function tplDivide(sk, prm, g){
+      var mode = (prm && prm.mode) || "d2", big = prm && prm.big, d, q, r, n;
+      var two = /by2|adjust/.test(mode);
+      d = two ? ri(12, 39) : ri(3, 9);
+      if(mode === "q10"){ q = ri(2, 10); r = 0; }
+      else if(mode === "d2"){ q = ri(11, Math.floor(99 / d)); r = ri(0, d - 1); }
+      else if(/div4by2/.test(mode)){ q = ri(Math.ceil(1000 / d), Math.floor(9999 / d)); r = ri(0, d - 1); }
+      else if(two){ q = ri(5, Math.floor(999 / d)); r = ri(0, d - 1); }
+      else { q = ri(Math.ceil(100 / d), Math.floor(9999 / d)); r = ri(0, Math.min(d - 1, 4)); }
+      n = d * q + r; if(n > (two ? 9999 : 9999)){ n = d * q; r = 0; }
+      var ds = String(n).split("").map(Number), L = ds.length, steps = [];
+      // walk the algorithm, building rows of the drawing
+      var rows = [], qd = [], cur = 0, started = false, stepsData = [];
+      for(var i = 0; i < L; i++){
+        cur = cur * 10 + ds[i];
+        if(!started && cur < d && i < L - 1){ qd.push(""); continue; }
+        started = true; var qq = Math.floor(cur / d), pr = qq * d, rem = cur - pr;
+        qd.push(String(qq)); stepsData.push({ i: i, cur: cur, qq: qq, pr: pr, rem: rem, next: i < L - 1 ? ds[i+1] : null }); cur = rem;
+      }
+      var Q = Math.floor(n / d), R = n % d;
+      function drawing(upto, phase){
+        // columns: [divisor][)][digits...]
+        var trs = [], qrow = [{ t:"" }, { t:"" }].concat(ds.map(function(_, i){ var shown = false; stepsData.forEach(function(sdt, k){ if(sdt.i === i && k < upto) shown = true; }); return { t: shown ? qd[i] : "", cls:"q" }; }));
+        trs.push({ cls:"qr", cells: qrow });
+        trs.push({ cls:"dv", cells: [{ t: d, cls:"dvs" }, { t:")", cls:"br" }].concat(ds.map(function(x){ return { t:x, cls:"top" }; })) });
+        stepsData.slice(0, upto).forEach(function(sdt, k){
+          var full = k < upto - 1 || phase >= 2;
+          var prS = String(sdt.pr), start = sdt.i - prS.length + 1;
+          var pcells = [{ t: phase >= 1 || k < upto - 1 ? "−" : "", cls:"sg" }, { t:"" }].concat(ds.map(function(_, c){ return { t: (c >= start && c <= sdt.i && (phase >= 1 || k < upto - 1)) ? prS[c - start] : "", cls: (c >= start && c <= sdt.i) ? "ul" : "" }; }));
+          trs.push({ cls:"pr", cells: pcells });
+          if(full){
+            var remS = String(sdt.rem) + (sdt.next != null && (k < upto - 1 || phase >= 3) ? String(sdt.next) : ""), rEnd = sdt.next != null && (k < upto - 1 || phase >= 3) ? sdt.i + 1 : sdt.i, rStart = rEnd - remS.length + 1;
+            trs.push({ cls:"rm", cells: [{ t:"" }, { t:"" }].concat(ds.map(function(_, c){ return { t: c >= rStart && c <= rEnd ? remS[c - rStart] : "", cls: c === rEnd && rEnd === sdt.i + 1 ? "bd" : "" }; })) });
+          }
+        });
+        return gridTable(trs, "lsn-div");
+      }
+      steps.push(S("Let's divide " + fmtN(n) + " by " + d + ". Write it as long division: " + d + " goes outside, " + fmtN(n) + " goes inside.", function(bd){ bd.innerHTML = ""; add(bd, fmtN(n)+" ÷ "+d+" = ?", "lsn-q lsn-center"); redraw(bd, drawing(0, 0)); }, { clear:1 }));
+      stepsData.forEach(function(sdt, k){
+        var first = k === 0;
+        steps.push(S((first && sdt.cur !== ds[0] ? d + " doesn't go into " + ds[0] + ", so use " + sdt.cur + ". " : "") + "Divide: how many " + d + "s are in " + sdt.cur + "? " + sdt.qq + ".", function(bd){ redraw(bd, drawing(k + 1, 0)); }));
+        steps.push(S("Multiply: " + sdt.qq + " times " + d + " is " + sdt.pr + ". Subtract: " + sdt.cur + " minus " + sdt.pr + " is " + sdt.rem + ".", function(bd){ redraw(bd, drawing(k + 1, 2)); }));
+        if(sdt.next != null) steps.push(S("Bring down the next digit, " + sdt.next + ".", function(bd){ redraw(bd, drawing(k + 1, 3)); }));
+      });
+      steps.push(S("So " + fmtN(n) + " divided by " + d + " is " + fmtN(Q) + (R ? " with a remainder of " + R : "") + ".", function(bd){ add(bd, '✓ '+fmtN(n)+' ÷ '+d+' = <b>'+fmtN(Q)+(R ? ' R'+R : "")+'</b>', "lsn-ans lsn-center"); }));
+      steps.push(S("Check: " + fmtN(Q) + " times " + d + (R ? " plus " + R : "") + " is " + fmtN(n) + ".", function(bd){ add(bd, '💡 Check: '+fmtN(Q)+' × '+d+(R ? ' + '+R : "")+' = '+fmtN(n), "lsn-tip lsn-center"); }));
+      return steps;
+    }
+
+    /* ---------- add and subtract fractions ---------- */
+    function tplFracAdd(sk, prm, g){
+      var mode = (prm && prm.mode) || "add", sub = /sub/i.test(mode) && !/addsub/i.test(mode), unlike = g === "kFr5" || /unlike/.test(mode), op, a, b, c, d;
+      if(/addsub/i.test(mode)) sub = Math.random() < 0.5;
+      if(mode === "add10100"){ b = 10; d = 100; a = ri(1, 9); c = ri(1, 60); unlike = true; }
+      else if(!unlike){ b = d = pickR([5, 6, 8, 10, 12]); a = ri(1, b - 2); c = ri(1, b - 1); if(sub && c > a){ var tt = a; a = c; c = tt; } if(sub && a === c) a = Math.min(b - 1, a + 1); if(!sub && a + c > b + 3) c = ri(1, 3); }
+      else { for(var t = 0; t < 100; t++){ b = pickR([2, 3, 4, 5, 6]); d = pickR([3, 4, 6, 8, 10, 12]); if(b === d || d % b && b % d && b*d > 24) continue; a = ri(1, b - 1); c = ri(1, d - 1); if(sub && a * d <= c * b) continue; break; } }
+      op = sub ? "−" : "+";
+      var steps = [S("Let's find " + fracSay(a, b) + (sub ? " minus " : " plus ") + fracSay(c, d) + ".", function(bd){ bd.innerHTML = ""; add(bd, '<div class="lsn-big">'+fracHTML(a, b)+' '+op+' '+fracHTML(c, d)+' = ?</div>', "lsn-center"); }, { clear:1 })];
+      var A = a, C = c, D = b;
+      if(b === d){
+        steps.push(S("The denominators are the same, " + b + ". The pieces are the same size, so " + (sub ? "subtract" : "add") + " the numerators and keep the denominator.", function(bd){
+          add(bd, '<div class="lsn-bars"><div>'+bar(a, b, "c1")+'</div><div>'+bar(c, d, "c2")+'</div></div>', "lsn-center"); add(bd, 'Same denominator → '+(sub ? "subtract" : "add")+' the tops, keep the bottom', "lsn-line lsn-center"); }));
+      } else {
+        D = b * d / gcd(b, d); A = a * D / b; C = c * D / d;
+        steps.push(S("The denominators are different, so we need a common denominator. " + D + " is a multiple of " + b + " and " + d + ".", function(bd){ add(bd, 'Common denominator: <b>'+D+'</b>', "lsn-line lsn-center"); }));
+        steps.push(S((D !== b ? fracSay(a, b) + " is the same as " + fracSay(A, D) + ". " : "") + (D !== d ? fracSay(c, d) + " is the same as " + fracSay(C, D) + "." : ""), function(bd){
+          add(bd, (D !== b ? fracHTML(a, b)+' = '+fracHTML(a+"×"+(D/b), b+"×"+(D/b))+' = '+fracHTML(A, D) : "")+(D !== b && D !== d ? '&nbsp;&nbsp;&nbsp;&nbsp;' : "")+(D !== d ? fracHTML(c, d)+' = '+fracHTML(c+"×"+(D/d), d+"×"+(D/d))+' = '+fracHTML(C, D) : ""), "lsn-line lsn-center"); }));
+      }
+      var N = sub ? A - C : A + C;
+      steps.push(S(A + (sub ? " minus " : " plus ") + C + " is " + N + ", so we get " + fracSay(N, D) + ".", function(bd){ add(bd, fracHTML(A, D)+' '+op+' '+fracHTML(C, D)+' = '+fracHTML(A+" "+op+" "+C, D)+' = '+fracHTML(N, D), "lsn-line lsn-center"); }));
+      var sp = simp(N, D), fin = sp, finSay = fracSay(sp[0], sp[1]), finHTML = fracHTML(sp[0], sp[1]);
+      if(sp[1] !== D) steps.push(S("Simplify: divide the top and bottom by " + (D / sp[1]) + ". " + fracSay(N, D) + " is " + fracSay(sp[0], sp[1]) + ".", function(bd){ add(bd, 'Simplify: '+fracHTML(N, D)+' = '+fracHTML(sp[0], sp[1]), "lsn-line lsn-center"); }));
+      if(sp[0] > sp[1]){ finSay = mixedSay(sp[0], sp[1]); finHTML = mixedHTML(sp[0], sp[1]);
+        steps.push(S("The top is bigger than the bottom, so write it as a mixed number: " + finSay + ".", function(bd){ add(bd, fracHTML(sp[0], sp[1])+' = '+finHTML, "lsn-line lsn-center"); })); }
+      if(sp[0] === sp[1]){ finSay = "1"; finHTML = "<b>1</b>"; }
+      steps.push(S("So the answer is " + finSay + ".", function(bd){ add(bd, '✓ '+fracHTML(a, b)+' '+op+' '+fracHTML(c, d)+' = '+finHTML, "lsn-ans lsn-center"); }));
+      return steps;
+    }
+
+    /* ---------- multiply a fraction by a whole number ---------- */
+    function tplFracWhole(sk, prm){
+      var mode = (prm && prm.mode) || "fw", unit = /unit/.test(mode), d = pickR([3, 4, 5, 6, 8]), n = unit ? 1 : ri(2, d - 1), w = ri(2, 5), N = n * w;
+      var steps = [S("Let's find " + w + " times " + fracSay(n, d) + ".", function(bd){ bd.innerHTML = ""; add(bd, '<div class="lsn-big">'+w+' × '+fracHTML(n, d)+' = ?</div>', "lsn-center"); }, { clear:1 }),
+        S("Multiplying by " + w + " means adding " + fracSay(n, d) + " " + w + " times.", function(bd){
+          var h = ""; for(var i = 0; i < w; i++) h += (i ? " + " : "") + fracHTML(n, d); add(bd, h, "lsn-line lsn-center");
+          var bars = ""; for(i = 0; i < w; i++) bars += '<div>'+bar(n, d, i % 2 ? "c2" : "c1")+'</div>'; add(bd, '<div class="lsn-bars sm">'+bars+'</div>', "lsn-center"); }),
+        S("So multiply the numerator by " + w + " and keep the denominator: " + w + " times " + n + " is " + N + ".", function(bd){ add(bd, fracHTML(w+"×"+n, d)+' = '+fracHTML(N, d), "lsn-line lsn-center"); })];
+      var sp = simp(N, d), fin = fracSay(sp[0], sp[1]), finHTML = fracHTML(sp[0], sp[1]);
+      if(sp[1] !== d) steps.push(S("Simplify: " + fracSay(N, d) + " is " + fracSay(sp[0], sp[1]) + ".", function(bd){ add(bd, 'Simplify: '+fracHTML(N, d)+' = '+fracHTML(sp[0], sp[1]), "lsn-line lsn-center"); }));
+      if(sp[0] > sp[1]){ fin = mixedSay(sp[0], sp[1]); finHTML = mixedHTML(sp[0], sp[1]); steps.push(S("As a mixed number, that's " + fin + ".", function(bd){ add(bd, fracHTML(sp[0], sp[1])+' = '+finHTML, "lsn-line lsn-center"); })); }
+      if(sp[0] === sp[1]){ fin = "1"; finHTML = "<b>1</b>"; }
+      steps.push(S("So " + w + " times " + fracSay(n, d) + " is " + fin + ".", function(bd){ add(bd, '✓ '+w+' × '+fracHTML(n, d)+' = '+finHTML, "lsn-ans lsn-center"); }));
+      return steps;
+    }
+
+    /* ---------- multiply two fractions ---------- */
+    function tplFracFrac(sk, prm){
+      var b = pickR([2, 3, 4, 5]), d = pickR([2, 3, 4, 5, 6]), a = ri(1, b - 1), c = ri(1, d - 1), N = a * c, D = b * d, sp = simp(N, D);
+      function grid(){ var h = '<table class="lsn-fgrid">'; for(var r = 0; r < b; r++){ h += '<tr>'; for(var k = 0; k < d; k++) h += '<td class="'+(r < a ? "ra " : "")+(k < c ? "ca" : "")+'"></td>'; h += '</tr>'; } return h + '</table>'; }
+      var steps = [S("Let's find " + fracSay(a, b) + " times " + fracSay(c, d) + ".", function(bd){ bd.innerHTML = ""; add(bd, '<div class="lsn-big">'+fracHTML(a, b)+' × '+fracHTML(c, d)+' = ?</div>', "lsn-center"); }, { clear:1 }),
+        S("Here's a picture. Shade " + fracSay(a, b) + " one way and " + fracSay(c, d) + " the other way. The overlap is the answer: " + N + " out of " + D + " squares.", function(bd){ add(bd, grid(), "lsn-center"); }),
+        S("The quick way: multiply the numerators, " + a + " times " + c + " is " + N + ". Multiply the denominators, " + b + " times " + d + " is " + D + ".", function(bd){ add(bd, fracHTML(a+"×"+c, b+"×"+d)+' = '+fracHTML(N, D), "lsn-line lsn-center"); })];
+      if(sp[1] !== D) steps.push(S("Simplify: " + fracSay(N, D) + " is " + fracSay(sp[0], sp[1]) + ".", function(bd){ add(bd, 'Simplify: '+fracHTML(N, D)+' = '+fracHTML(sp[0], sp[1]), "lsn-line lsn-center"); }));
+      steps.push(S("So the answer is " + fracSay(sp[0], sp[1]) + ".", function(bd){ add(bd, '✓ '+fracHTML(a, b)+' × '+fracHTML(c, d)+' = '+fracHTML(sp[0], sp[1]), "lsn-ans lsn-center"); }));
+      return steps;
+    }
     var TEMPLATES = [
       { test: function(g, p){ return g === "kBig" && p && (p.mode === "spell" || p.mode === "words"); }, make: tplWords },
       { test: function(g, p){ return g === "kAr" && p && (p.op === "+" || p.op === "-") && /^d\d$/.test(p.a || "") && /^d\d$/.test(p.b || "") && !p.form; }, make: tplColumns },
-      { test: function(g, p){ return (/^kFr(ac3|4)$/.test(g) && p && /^cmp(Den|Num|Nl|Model|DenModel|NumModel)?$/.test(p.mode || "") && p.mode !== "cmp") || g === "compareFrac"; }, make: tplFracCmp }
+      { test: function(g, p){ return (/^kFr(ac3|4)$/.test(g) && p && /^cmp(Den|Num|Nl|Model|DenModel|NumModel)?$/.test(p.mode || "") && p.mode !== "cmp") || g === "compareFrac"; }, make: tplFracCmp },
+      { test: function(g, p){ var m = (p && p.mode) || ""; return (g === "kDec4" && /^(add|sub|addsub)$/.test(m)) || (g === "kMoney3" && m === "addsub"); }, make: tplDecimals },
+      { test: function(g, p){ return g === "kRound4" && (!p || !p.mode || p.mode === "round"); }, make: tplRound },
+      { test: function(g, p){ var m = (p && p.mode) || ""; return (g === "kMul4" && /^std[12]$/.test(m)) || (g === "kWhole5" && /^(mult23|mult3|multBig)$/.test(m)); }, make: tplMulStd },
+      { test: function(g, p){ var m = (p && p.mode) || ""; return g === "kMul4" && /^(area|area2|partial|partial2|expanded|pick|pick2|dist)$/.test(m); }, make: tplMulArea },
+      { test: function(g, p){ var m = (p && p.mode) || ""; return (g === "kDiv4" && /^(d2|q10|large)$/.test(m)) || (g === "kWhole5" && /^(div3by2|div4by2)$/.test(m)); }, make: tplDivide },
+      { test: function(g, p){ var m = (p && p.mode) || ""; return (g === "kFr4" && /^(add|sub|addsub|addArea|addStrip|subArea|subStrip|addNl|subNl|unlike|unlikeSub|unlikeModel|unlikeSubModel|add10100)$/.test(m)) || (g === "kFr5" && /^(add|sub|addsub|addModel|subModel)$/.test(m)); }, make: tplFracAdd },
+      { test: function(g, p){ var m = (p && p.mode) || ""; return g === "kFr4" && /^(unit|fw|unitModel|fwModel|unitNl|fwNl)$/.test(m); }, make: tplFracWhole },
+      { test: function(g, p){ var m = (p && p.mode) || ""; return g === "kFrM5" && /^(ff|ffModel|unitModel)$/.test(m); }, make: tplFracFrac }
     ];
     function has(key){ var sk = TM.SKILLS[key]; return !!(sk && (sk.grade === "4" || sk.grade === "5") && sk.g); }
     function build(key){
@@ -13671,7 +13952,7 @@ var Store = (function(){
         b.innerHTML = ""; add(b, '<div class="lsn-title"><small>'+esc(sk.gradeName)+' · '+esc(sk.cat)+'</small><h3>'+esc(sk.t)+'</h3></div>', "lsn-center");
       }, { clear:1, intro:1 });
       var body = [];
-      if(tp){ try{ body = tp.make(sk, prm || {}); }catch(e){ body = []; try{ console.error("lesson template", key, e); }catch(_){} } }
+      if(tp){ try{ body = tp.make(sk, prm || {}, gname); }catch(e){ body = []; try{ console.error("lesson template", key, e); }catch(_){} } }
       if(!body.length) body = genericExample(key, 0).concat(genericExample(key, 1));
       else body = body.concat(genericExample(key, 1));
       var outro = S("Great job! Now it's your turn. Close the video and start practicing.", function(b){
