@@ -585,6 +585,9 @@
   .sqgrid{display:inline-grid;gap:2px;width:min(26cqh,160px);aspect-ratio:1;} .sqgrid i{background:#2EC5D6;border-radius:2px;}
   .mrow{display:flex;align-items:center;justify-content:center;gap:10px;font-size:1.2em;} table.lsn-tbl.mat{border-left:3px solid #14275C !important;border-right:3px solid #14275C !important;margin:0 !important;} .lsn-tbl.mat td{border:none !important;padding:4px 12px !important;font-weight:700;} .lsn-tbl.mat.res td{color:#1F9D57;}
   .tg{padding:1px 6px;border-radius:6px;} .tg.a{background:#DDEBFF;} .tg.b{background:#FFE4D6;} .tg.c{background:#DFF5E6;}
+  .side-lvl{display:flex;flex-direction:column;align-items:center;gap:4px;text-align:center;} .side-lvl b{font-size:14px;color:var(--ink,#14275C);} .side-lvl span{font-size:11.5px;color:#6B7794;line-height:1.3;}
+  .ql-pick{display:flex;gap:3px;margin:2px 0 4px;} .ql-pick button{border:1.5px solid #D5DCEE;background:#fff;border-radius:8px;padding:3px 7px;font:inherit;font-size:11.5px;font-weight:800;color:#5D6A8C;cursor:pointer;min-width:26px;} .ql-pick button:hover{border-color:#2B6FE8;color:#2B6FE8;} .ql-pick button.on{background:#14275C;border-color:#14275C;color:#fff;} .ql-pick button:focus-visible{outline:2px solid #2B6FE8;outline-offset:2px;}
+  .ql-dots{display:flex;gap:5px;} .ql-dots i{width:22px;height:8px;border-radius:4px;background:#E2E8F5;} .ql1 .ql-dots i.on{background:#2EC5D6;} .ql2 .ql-dots i.on{background:#F5A524;} .ql3 .ql-dots i.on{background:#E5484D;}
   .lsn-col td.crossed{text-decoration:line-through;text-decoration-color:#E5484D;text-decoration-thickness:3px;}
   .lf{display:inline-flex;flex-direction:column;align-items:center;vertical-align:middle;line-height:1.05;margin:0 .15em;}
   .lf i{font-style:normal;padding:0 .15em;} .lf i:first-child{border-bottom:.08em solid currentColor;}
@@ -3448,12 +3451,27 @@ var TM = (function(){
   }
 
   // Generate a question; avoids repeating the previous prompt
-  function generate(skillId, lastQ){
+  function generate(skillId, lastQ, level){
     var sk = SKILLS[skillId], q, tries = 0;
     if(!sk || !sk.g) throw new Error("This skill has no questions yet.");
+    if(level){ var pool = [], seen = {};
+      for(var t = 0; t < 20 && pool.length < 9; t++){ var c; try{ c = sk.g(); }catch(e){ continue; } if(!c || seen[c.q] || (lastQ && c.q === lastQ)) continue; seen[c.q] = 1; c.cx = complexity(c); pool.push(c); }
+      if(pool.length){ pool.sort(function(a, b){ return a.cx - b.cx; }); var n = pool.length, w = Math.max(1, Math.round(n / 4)), lo = level === 1 ? 0 : level === 2 ? Math.max(0, Math.floor((n - w) / 2)) : n - w, hi = Math.min(n - 1, lo + w - 1);
+        q = pool[lo + Math.floor(Math.random() * (hi - lo + 1))]; q.level = level; return q; } }
     do{ q = sk.g(); tries++; }while(lastQ && q.q === lastQ && tries < 6);
     return q;
   }
+  /* How hard a question looks: size and count of the numbers, decimals, negatives, fractions, powers,
+     and how many steps the worked answer needs. Used to pick easier or harder questions by level. */
+  function complexity(q){
+    var html = String(q.q || ""), txt = html.replace(/<svg[\s\S]*?<\/svg>/g, " ").replace(/<[^>]+>/g, " ") + " " + String(q.show || "").replace(/<[^>]+>/g, " "), c = 0;
+    (txt.match(/[-\u2212]?\d[\d,]*(\.\d+)?/g) || []).forEach(function(n){ var d = n.replace(/[^\d.]/g, ""), w = d.replace(".", "").replace(/^0+(?=\d)/, "").length; c += w; if(d.indexOf(".") >= 0) c += 1.5; if(/^[-\u2212]/.test(n)) c += 1; });
+    c += (html.match(/<sup|class="(lf|fr|frac)[ "]/g) || []).length * 1.5;
+    c += (String(q.ex || "").match(/<br|<li|→/g) || []).length * 1.2;
+    return c + txt.length * 0.01;
+  }
+  /* Question level from the SmartScore: 1 warm-up (0-39), 2 practice (40-79), 3 challenge (80+). */
+  function qLevel(score){ return score >= 80 ? 3 : score >= 40 ? 2 : 1; }
 
   /* =====================================================================
      ANSWER CHECKING
@@ -3540,7 +3558,7 @@ var TM = (function(){
     H: { ri:ri, pick:pick, shuffle:shuffle, gcd:gcd, lcm:lcm, reduce:reduce, nz:nz, abs:abs, factorsOf:factorsOf, fmt:fmt, paren:paren, money:money,
          F:F, Fh:Fh, fracText:fracText, mixedText:mixedText, pw:pw, sqrtH:sqrtH, cbrtH:cbrtH, poly:poly, xMinus:xMinus, X:X, Y:Y, MINUS:MINUS,
          placeParts:placeParts, stepwise:stepwise, rectSVG:rectSVG, triSVG:triSVG, circleSVG:circleSVG, coinsHTML:coinsHTML },
-    generate: generate, check: check, nextScore: nextScore, scoreLevel: scoreLevel,
+    generate: generate, check: check, nextScore: nextScore, scoreLevel: scoreLevel, qLevel: qLevel, complexity: complexity,
     parseNumber: parseNumber, parseFraction: parseFraction, fmt: fmt, MINUS: MINUS
   };
 })();
@@ -13499,7 +13517,8 @@ var Store = (function(){
     var rec = Object.assign({}, BLANK);
     if(!opts.preview){ var prog = await Store.getProgress(S.sid); if(prog[key]) rec = Object.assign(rec, prog[key]); }
     var target = opts.preview ? 0 : (opts.target || 0);
-    S.P = { key:key, topic:topic, preview:!!opts.preview, rec:rec, shown:rec.score, q:null, lastQ:null, n:0, target:target, hadCert: !target || (rec.best||0) >= target,
+    var lvlPick = 0; try{ lvlPick = +(localStorage.getItem("tm-qlv-" + key) || 0) || 0; }catch(e){}
+    S.P = { lvlPick:lvlPick, key:key, topic:topic, preview:!!opts.preview, rec:rec, shown:rec.score, q:null, lastQ:null, n:0, target:target, hadCert: !target || (rec.best||0) >= target,
             t0:Date.now(), tick:Date.now(), state:"ask", sel:null, given:"", givenText:"", msg:"", busy:false };
     if(rec.score >= 100) S.P.state = "again"; else newQuestion();
     if(topic && videoEmbed(topic.video) && S.P.state !== "again"){ S.P.state = "lesson"; S.P.firstLesson = true; }
@@ -13517,7 +13536,7 @@ var Store = (function(){
   }
   function newQuestion(){
     var P = S.P;
-    P.q = P.topic ? customQuestion(P.topic, P.lastQ) : TM.generate(P.key, P.lastQ);
+    P.q = P.topic ? customQuestion(P.topic, P.lastQ) : TM.generate(P.key, P.lastQ, pracLevel(P));
     P.lastQ = P.q.q; P.state = "ask"; P.sel = null; P.given = ""; P.givenText = ""; P.msg = "";
     if(!P.preview && youngSkill(P.key) && ["1","2"].indexOf(String((TM.SKILLS[P.key] || {}).grade)) >= 0){ var qq = P.q.q; setTimeout(function(){ if(S.P && S.P.q && S.P.q.q === qq) speak(qq); }, 450); }
   }
@@ -15482,6 +15501,13 @@ var Store = (function(){
     }
     return { has: has, open: open, build: build };
   })();
+  var QLV = [null, ["Level 1", "Warm-up", "Easier numbers to get started"], ["Level 2", "Practice", "Bigger numbers and more steps"], ["Level 3", "Challenge", "The hardest questions in this skill"]];
+  function pracLevel(P){ return P.lvlPick || TM.qLevel(P.rec.score); }
+  function levelBox(P){ var pick = P.lvlPick || 0, L = pracLevel(P), nx = L === 1 ? 40 : L === 2 ? 80 : 0;
+    return '<div class="side-box side-lvl ql'+L+'"><small>Question level</small>'+
+      '<div class="ql-pick" role="group" aria-label="Question level">'+[[0, "Auto"], [1, "1"], [2, "2"], [3, "3"]].map(function(o){ return '<button type="button" data-qlv="'+o[0]+'" class="'+(pick === o[0] ? "on" : "")+'" aria-pressed="'+(pick === o[0])+'"'+(o[0] ? ' title="'+QLV[o[0]][0]+': '+QLV[o[0]][1]+'"' : ' title="Gets harder as your SmartScore grows"')+'>'+o[1]+'</button>'; }).join("")+'</div>'+
+      '<div class="ql-dots">'+[1, 2, 3].map(function(i){ return '<i class="'+(i <= L ? "on" : "")+'"></i>'; }).join("")+'</div>'+
+      '<b>'+QLV[L][0]+': '+QLV[L][1]+'</b><span>'+(pick ? QLV[L][2] : nx ? "Auto: level "+(L + 1)+" at SmartScore "+nx : "Auto: "+QLV[L][2].toLowerCase())+'</span></div>'; }
   function viewPractice(){
     var P = S.P; if(!P) return go(S.teacher ? "teacher" : "student-home");
     var info = P.topic ? { title:P.topic.title, code:"★", tags:[gradeName(P.topic.grade) + " practice set"] }
@@ -15501,6 +15527,7 @@ var Store = (function(){
         (vid && P.state !== "lesson" ? '<button class="tag tag-video" id="p-video">🎬 Watch the lesson</button>' : "")+'</div></div></div></div>'+
       '<div class="prac-grid"><section class="card qcard" aria-live="polite">'+main+'</section>'+
         '<aside class="side">'+
+          (P.topic ? "" : levelBox(P))+
           '<div class="side-box"><small>Questions<br>answered</small><b>'+P.n+'</b></div>'+
           '<div class="side-box"><small>Time<br>elapsed</small><b id="p-time">'+clock(elapsed)+'</b></div>'+
           '<div class="side-box side-score"><small>SmartScore</small>'+ringSVG(P.shown)+'<span class="zone lvl-'+lvl+'">'+zone+'</span></div>'+
@@ -15529,6 +15556,8 @@ var Store = (function(){
     };
     if($("#p-start")) $("#p-start").onclick = function(){ P.firstLesson = false; P.state = P.back || "ask"; P.back = null; if(P.state === "ask" && !P.q) newQuestion(); render(); };
     if($("#p-lsn")) $("#p-lsn").onclick = function(){ LSN.open(P.key); };
+    on("[data-qlv]", "click", function(){ var v = +this.dataset.qlv; if((P.lvlPick || 0) === v) return; P.lvlPick = v; try{ localStorage.setItem("tm-qlv-" + P.key, String(v)); }catch(e){}
+      if(P.state === "ask"){ newQuestion(); } viewPractice(); });
     if($("#p-video")) $("#p-video").onclick = function(){ if(P.state === "right") return; P.back = P.state; P.state = "lesson"; render(); };
     if($("#p-keep")) $("#p-keep").onclick = function(){ newQuestion(); render(); };
     if($("#p-cert")) $("#p-cert").onclick = function(){
@@ -15568,6 +15597,7 @@ var Store = (function(){
     P.tick = now;
     var r = P.rec, before = r.score;
     r.score = TM.nextScore(before, ok); r.best = Math.max(r.best || 0, r.score);
+    if(!P.topic && !P.lvlPick && TM.qLevel(r.score) > TM.qLevel(before)) toast("⬆️ " + QLV[TM.qLevel(r.score)][0] + " unlocked: " + QLV[TM.qLevel(r.score)][2].toLowerCase() + "!");
     r.answered++; if(ok) r.correct++; r.seconds += dt; r.lastAt = now;
     if(r.score >= 100 && !r.masteredAt) r.masteredAt = now;
     var goalHit = !P.hadCert && r.score >= P.target;
