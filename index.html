@@ -444,6 +444,82 @@
   .cert-seal{width:78px;height:78px;border-radius:50%;background:#fff;border:7px solid #D2A866;display:flex;align-items:center;justify-content:center;
     font-family:'Nunito',system-ui,-apple-system,'Segoe UI',sans-serif;font-weight:800;font-size:26px;color:#4A3022;box-shadow:0 0 0 3px #FFFBF3,0 0 0 5px #D2A866;}
   .cert-modal .btn-row{margin-top:14px;}
+  /* video lessons */
+  .lsn-bg{position:fixed;inset:0;z-index:125;background:rgba(6,12,32,.72);display:flex;align-items:safe center;justify-content:center;padding:16px;overflow-y:auto;}
+  .lsn-box{width:min(960px,100%);background:#0B1A3E;border:3px solid #2EC5D6;border-radius:24px;box-shadow:0 30px 80px rgba(0,0,0,.5);overflow:hidden;color:#fff;}
+  .lsn-head{display:flex;justify-content:space-between;align-items:center;gap:12px;padding:12px 16px;}
+  .lsn-head b{display:block;font-family:'Fredoka','Onest',sans-serif;font-weight:600;font-size:18px;}
+  .lsn-head small{color:#9FB3E6;font-size:12.5px;}
+  .lsn-x{all:unset;cursor:pointer;width:36px;height:36px;border-radius:50%;display:grid;place-items:center;font-size:24px;background:rgba(255,255,255,.1);}
+  .lsn-x:hover,.lsn-x:focus-visible{background:rgba(255,255,255,.22);}
+  .lsn-stage{position:relative;aspect-ratio:16/9;background:radial-gradient(1.5px 1.5px at 8% 18%,#fff 50%,transparent 51%),radial-gradient(1px 1px at 92% 12%,#fff 50%,transparent 51%),radial-gradient(1.5px 1.5px at 85% 80%,#fff 50%,transparent 51%),radial-gradient(1px 1px at 4% 70%,#fff 50%,transparent 51%),linear-gradient(135deg,#0B1A3E,#1B2F73);}
+  .lsn-board{position:absolute;left:4%;right:4%;top:5%;bottom:17%;background:#FFFDF8;color:#14275C;border-radius:18px;padding:18px 22px 18px 22px;overflow:auto;box-shadow:inset 0 0 0 3px #2EC5D6;font-size:clamp(14px,2.1vw,20px);line-height:1.45;scroll-behavior:smooth;}
+  .lsn-stage.no-cc .lsn-board{bottom:6%;}
+  .lsn-in{margin:6px 0;animation:lsnIn .45s cubic-bezier(.2,1.2,.4,1) both;}
+  .lsn-board.instant .lsn-in{animation:none;}
+  @keyframes lsnIn{from{opacity:0;transform:translateY(10px) scale(.98);}to{opacity:1;transform:none;}}
+  .lsn-center{text-align:center;}
+  .lsn-q{font-weight:700;font-size:1.05em;}
+  .lsn-vis{max-width:100%;overflow:auto;}
+  .lsn-vis svg{max-width:100%;height:auto;}
+  .lsn-opts{display:flex;flex-wrap:wrap;gap:8px;}
+  .lsn-opt{padding:6px 12px;border:2px solid #D5DCEE;border-radius:12px;background:#fff;font-weight:600;font-size:.9em;transition:all .3s;}
+  .lsn-opt.ok{border-color:#22A45D;background:#E7F8EE;box-shadow:0 0 0 3px rgba(34,164,93,.25);}
+  .lsn-line{padding-left:12px;border-left:4px solid #2EC5D6;}
+  .lsn-center.lsn-line{border-left:0;padding-left:0;}
+  .lsn-ans{font-weight:700;color:#14275C;background:#E7F8EE;border-radius:12px;padding:8px 14px;display:block;}
+  .lsn-ans b{color:#22A45D;}
+  .lsn-tip{background:#FFF4D6;border-radius:12px;padding:8px 14px;font-size:.92em;}
+  .lsn-title{padding:6% 0 0;}
+  .lsn-title small{display:block;color:#F07A55;font-weight:700;font-size:.8em;}
+  .lsn-title h3{font-family:'Fredoka','Onest',sans-serif;font-weight:600;font-size:clamp(22px,3.6vw,38px);margin:6px 0;color:#14275C;line-height:1.15;}
+  .lsn-big{font-family:'Fredoka','Onest',sans-serif;font-weight:600;font-size:clamp(30px,5.4vw,58px);letter-spacing:.02em;}
+  .lsn-grp{display:inline-block;padding:0 6px;border-radius:12px;transition:all .3s;}
+  .lsn-grp.hot.g0{background:#FFE1D6;color:#C2410C;} .lsn-grp.hot.g1{background:#D7F3F7;color:#0E7490;} .lsn-grp.hot.g2{background:#EEE4FF;color:#6D28D9;}
+  .lsn-com{color:#9AA3BD;}
+  .lsn-chip{display:inline-block;padding:0 8px;border-radius:8px;font-weight:700;} .lsn-chip.g0{background:#FFE1D6;} .lsn-chip.g1{background:#D7F3F7;} .lsn-chip.g2{background:#EEE4FF;}
+  .lsn-tag{display:inline-block;padding:0 8px;border-radius:999px;background:#14275C;color:#fff;font-size:.85em;font-weight:700;}
+  .lsn-hl{font-size:1.15em;color:#14275C;}
+  .lsn-good{color:#22A45D;font-weight:800;} .lsn-bad{color:#E5484D;text-decoration:line-through;font-weight:600;}
+  table.lsn-col{width:auto !important;min-width:0 !important;margin:4px auto;border-collapse:collapse;font-family:'Fredoka','Onest',sans-serif;font-weight:600;font-size:1.6em;}
+  .lsn-col td{width:1.2em;height:1.25em;border:0 !important;background:transparent;text-align:center;padding:0 .05em;border-radius:6px;transition:background .3s;}
+  .lsn-col tr.carry td{font-size:.55em;height:1em;color:#F07A55;vertical-align:bottom;}
+  .lsn-col tr.tb td{border-bottom:3px solid #14275C;} .lsn-col tr.tb td.sg{border-bottom:3px solid #14275C;}
+  .lsn-col td.sg{color:#F07A55;}
+  .lsn-col tr.tr td{color:#22A45D;}
+  .lsn-col td.hot{background:#FFF1C2 !important;}
+  .lsn-col td.crossed{text-decoration:line-through;text-decoration-color:#E5484D;text-decoration-thickness:3px;}
+  .lf{display:inline-flex;flex-direction:column;align-items:center;vertical-align:middle;line-height:1.05;margin:0 .15em;}
+  .lf i{font-style:normal;padding:0 .15em;} .lf i:first-child{border-bottom:.08em solid currentColor;}
+  .lsn-q-sign{display:inline-block;min-width:1.2em;color:#F07A55;transition:transform .4s;} .lsn-q-sign.done{color:#22A45D;transform:scale(1.25);}
+  .lsn-bars{display:flex;flex-direction:column;gap:8px;align-items:center;transition:opacity .4s;} .lsn-bars > div{display:flex;align-items:center;gap:10px;}
+  .lsn-bars small{font-weight:700;min-width:3em;text-align:left;}
+  .lsn-hide{opacity:0;}
+  .lbar{display:inline-flex;width:min(60vw,420px);height:28px;border:2px solid #14275C;border-radius:6px;overflow:hidden;}
+  .lbar i{flex:1;border-right:2px solid #14275C;} .lbar i:last-child{border-right:0;}
+  .lbar.c1 i.on{background:#F07A55;} .lbar.c2 i.on{background:#2EC5D6;}
+  .lsn-pi{position:absolute;right:1.5%;bottom:1%;height:34%;filter:drop-shadow(0 6px 12px rgba(0,0,0,.4));pointer-events:none;transform-origin:50% 100%;}
+  .lsn-pi.talk{animation:lsnTalk .7s ease-in-out infinite alternate;}
+  @keyframes lsnTalk{from{transform:translateY(0) rotate(-2deg);}to{transform:translateY(-6px) rotate(2deg);}}
+  .lsn-cc{position:absolute;left:4%;right:16%;bottom:2.5%;min-height:11%;display:flex;align-items:center;font-size:clamp(12px,1.7vw,16px);font-weight:600;color:#fff;background:rgba(5,10,30,.72);border-radius:12px;padding:6px 12px;line-height:1.35;}
+  .lsn-stage.no-cc .lsn-cc{display:none;}
+  .lsn-big-play{position:absolute;left:50%;top:50%;transform:translate(-50%,-50%);width:86px;height:86px;border-radius:50%;border:0;cursor:pointer;background:#F07A55;color:#fff;font-size:34px;box-shadow:0 10px 30px rgba(0,0,0,.35),0 0 0 8px rgba(240,122,85,.25);}
+  .lsn-big-play:hover,.lsn-big-play:focus-visible{transform:translate(-50%,-50%) scale(1.06);}
+  .lsn-ctl{display:flex;align-items:center;gap:8px;padding:10px 14px;}
+  .lsn-b{all:unset;cursor:pointer;min-width:38px;height:38px;border-radius:10px;display:grid;place-items:center;font-size:17px;background:rgba(255,255,255,.1);color:#fff;font-weight:800;}
+  .lsn-b:hover,.lsn-b:focus-visible{background:rgba(255,255,255,.22);}
+  .lsn-b.lsn-sm{font-size:13px;padding:0 8px;} .lsn-b[aria-pressed="false"]{opacity:.5;}
+  .lsn-prog{flex:1;display:flex;gap:3px;align-items:center;min-width:80px;}
+  .lsn-seg{all:unset;cursor:pointer;flex:1;height:14px;display:flex;align-items:center;}
+  .lsn-seg i{display:block;width:100%;height:6px;border-radius:3px;background:rgba(255,255,255,.22);transition:background .3s;}
+  .lsn-seg.done i{background:#2EC5D6;} .lsn-seg.cur i{background:#F07A55;}
+  .lsn-seg:hover i{height:9px;}
+  .side-video{all:unset;cursor:pointer;display:flex;flex-direction:column;align-items:center;gap:4px;text-align:center;padding:12px 10px;border-radius:18px;background:linear-gradient(135deg,#0B1A3E,#1B2F73);color:#fff;border:2px solid #2EC5D6;box-shadow:0 8px 20px rgba(11,26,62,.25);transition:transform .2s;}
+  .side-video:hover,.side-video:focus-visible{transform:translateY(-2px);}
+  .side-video img{height:74px;}
+  .side-video b{font-size:14px;} .side-video small{font-size:11.5px;color:#9FB3E6;}
+  @media (max-width:620px){ .lsn-pi{height:26%;} .lsn-cc{right:4%;bottom:2%;} .lsn-board{bottom:20%;} .lsn-ctl{flex-wrap:wrap;} }
+  @media (prefers-reduced-motion: reduce){ .lsn-in,.lsn-pi.talk{animation:none;} }
 
   /* certificate: space frame like the logo, robots, celebration */
   .cert-bg{z-index:120;overflow-y:auto;align-items:safe center;}
@@ -10079,7 +10155,7 @@ var CUR_LEGACY = [{"id":"2","name":"Grade 2","band":"elementary","cats":[{"name"
     return { id: gr.id, name: gr.name, band: gr.band, cats: gr.cats.map(function(cat){
       return { name: cat.name, letter: cat.letter, skills: cat.skills.map(function(sk){
         var fns = sk.o ? sk.o.map(fnFor) : null;
-        return { id: sk.id, t: sk.t, topic: sk.topic,
+        return { id: sk.id, t: sk.t, topic: sk.topic, o: sk.o,
                  g: fns ? (fns.length === 1 ? fns[0] : function(){ return fns[Math.floor(Math.random()*fns.length)](); }) : null };
       }) };
     }) };
@@ -13424,6 +13500,270 @@ var Store = (function(){
       '<div class="btn-row center">'+certBtn+'<button class="btn gold" id="p-back2">'+back+'</button></div></div>';
   }
 
+  /* =====================================================================
+     VIDEO LESSONS (grades 4–5): Pi works an example step by step, with a voice and captions.
+     Every skill gets one: its own template when there is one, otherwise a worked example from its generator.
+     ===================================================================== */
+  var LSN = (function(){
+    var ONES = ["zero","one","two","three","four","five","six","seven","eight","nine","ten","eleven","twelve","thirteen","fourteen","fifteen","sixteen","seventeen","eighteen","nineteen"];
+    var TENS = ["","","twenty","thirty","forty","fifty","sixty","seventy","eighty","ninety"];
+    function w99(n){ return n < 20 ? ONES[n] : TENS[Math.floor(n/10)] + (n % 10 ? "-" + ONES[n % 10] : ""); }
+    function w999(n){ var h = Math.floor(n/100), r = n % 100; return (h ? ONES[h] + " hundred" + (r ? " " : "") : "") + (r || !h ? w99(r) : ""); }
+    function words(n){
+      if(n === 0) return "zero";
+      var m = Math.floor(n/1e6), t = Math.floor(n/1e3) % 1000, o = n % 1000, out = [];
+      if(m) out.push(w999(m) + " million"); if(t) out.push(w999(t) + " thousand"); if(o) out.push(w999(o));
+      return out.join(" ");
+    }
+    function ri(a, b){ return a + Math.floor(Math.random() * (b - a + 1)); }
+    function pickR(a){ return a[Math.floor(Math.random() * a.length)]; }
+    function gcd(a, b){ return b ? gcd(b, a % b) : a; }
+    function fmtN(n){ return Number(n).toLocaleString("en-US"); }
+    function plain(html){ var d = document.createElement("div"); d.innerHTML = String(html || ""); return (d.textContent || "").replace(/\s+/g, " ").trim(); }
+    var DEN = { 2:"half", 3:"third", 4:"fourth", 5:"fifth", 6:"sixth", 7:"seventh", 8:"eighth", 9:"ninth", 10:"tenth", 11:"eleventh", 12:"twelfth", 100:"hundredth" };
+    function fracSay(n, d){ if(d === 1) return String(n); var w = DEN[d] || (d + "th"); if(n !== 1) w = d === 2 ? "halves" : w + "s"; return n + " " + w; }
+    function fracHTML(n, d){ return '<span class="lf"><i>'+n+'</i><i>'+d+'</i></span>'; }
+    function bar(n, d, cls){ var h = '<span class="lbar '+(cls || "")+'">'; for(var i = 0; i < d; i++) h += '<i'+(i < n ? ' class="on"' : "")+'></i>'; return h + '</span>'; }
+    /* text for the voice: read symbols as words */
+    function sayable(t){
+      return String(t).replace(/(\d+)\s*\/\s*(\d+)/g, function(m, a, b){ return fracSay(+a, +b); })
+        .replace(/\s*×\s*/g, " times ").replace(/\s*÷\s*/g, " divided by ").replace(/\s[−-]\s/g, " minus ").replace(/\s\+\s/g, " plus ")
+        .replace(/\s*=\s*/g, " equals ").replace(/\s<\s/g, " is less than ").replace(/\s>\s/g, " is greater than ").replace(/\?/g, "?").replace(/_+/g, " blank ");
+    }
+    function qa(root, sel){ return Array.prototype.slice.call(root.querySelectorAll(sel)); }
+    function add(board, html, cls){ var el = document.createElement("div"); el.className = "lsn-in " + (cls || ""); el.innerHTML = html; board.appendChild(el); return el; }
+    function S(say, run, o){ return Object.assign({ say: say, run: run || null }, o || {}); }
+
+    /* ---------- a worked example from the skill's own generator (works for every skill) ---------- */
+    function genericExample(key, nth){
+      var q = null; for(var t = 0; t < 6 && !q; t++){ try{ q = TM.generate(key); }catch(e){} }
+      if(!q) return [];
+      var steps = [], qt = plain(q.q), opts = q.a && q.a.kind === "mcq" ? q.a.options : null;
+      steps.push(S((nth ? "Let's try one more. " : "Let's look at an example. ") + sayable(qt.length > 240 ? qt.slice(0, 240) : qt), function(b){
+        b.innerHTML = ""; add(b, q.q, "lsn-q");
+        if(q.vis) add(b, q.vis, "lsn-vis");
+        if(opts) add(b, opts.map(function(o, i){ return '<span class="lsn-opt" data-i="'+i+'">'+o+'</span>'; }).join(""), "lsn-opts");
+      }, { clear:1 }));
+      var ex = String(q.ex || "").replace(/<br\s*\/?>/g, ". ");
+      var parts = ex ? ex.replace(/([.!:])\s+(?=[A-Z0-9<])/g, "$1\u0001").split("\u0001").filter(function(x){ return plain(x).length > 1; }).slice(0, 5) : [];
+      parts.forEach(function(p, i){
+        steps.push(S((i ? "" : "Here's how to think about it. ") + sayable(plain(p)), function(b){ add(b, p, "lsn-line"); }));
+      });
+      var show = q.show != null ? String(q.show) : "";
+      steps.push(S("So the answer is " + sayable(plain(show)) + ".", function(b){
+        if(opts){ var k = q.a.correct; var el = b.querySelector('.lsn-opt[data-i="'+k+'"]'); if(el) el.classList.add("ok"); }
+        add(b, '✓ Answer: <b>'+show+'</b>', "lsn-ans");
+      }));
+      return steps;
+    }
+
+    /* ---------- template: write a number in words (kBig spell / words) ---------- */
+    function tplWords(sk, prm){
+      var max = (prm && prm.max) || 999999, n = ri(Math.max(100000, Math.floor(max/10)), max), s = fmtN(n), groups = s.split(","), names = ["", " thousand", " million"];
+      var tricky = { forty:"fourty", ninety:"ninty", hundred:"hundered", thousand:"thousend", eighteen:"eightteen", twelve:"twelfe" };
+      var steps = [];
+      steps.push(S("Let's write " + s + " in words. The commas split the number into groups of three digits.", function(b){
+        b.innerHTML = ""; add(b, '<div class="lsn-big">'+groups.map(function(g, i){ return '<span class="lsn-grp g'+i+'">'+g+'</span>'; }).join('<span class="lsn-com">,</span>')+'</div>', "lsn-center");
+      }, { clear:1 }));
+      groups.forEach(function(g, i){
+        var nm = names[groups.length - 1 - i], w = w999(+g);
+        steps.push(S("Read " + (+g) + " as " + w + (nm ? ". Then say" + nm + ", because this group is" + nm + "s." : "."), function(b){
+          var el = b.querySelector(".lsn-grp.g"+i); if(el) el.classList.add("hot");
+          add(b, '<span class="lsn-chip g'+i+'">'+g+'</span> → <b>'+w+'</b>'+(nm ? ' <span class="lsn-tag">'+nm.trim()+'</span>' : ""), "lsn-line");
+        }));
+      });
+      var full = words(n);
+      steps.push(S("Put it together: " + full + ".", function(b){ add(b, '<b class="lsn-hl">'+full+'</b>', "lsn-ans lsn-center"); }));
+      var tr = Object.keys(tricky).filter(function(k){ return full.indexOf(k) >= 0; }).slice(0, 2);
+      if(tr.length) steps.push(S("Watch the spelling: " + tr.map(function(k){ return k + " is spelled " + k.split("").join(" "); }).join(", and ") + ".", function(b){
+        add(b, tr.map(function(k){ return '<span class="lsn-good">✓ '+k+'</span> <span class="lsn-bad">✗ '+tricky[k]+'</span>'; }).join("&nbsp;&nbsp;&nbsp;"), "lsn-line lsn-center");
+      }));
+      steps.push(S("Remember: we don't say \"and\" in whole numbers, and we use a hyphen in numbers like ninety-five.", function(b){
+        add(b, '💡 No "and" in whole numbers · hyphen in <b>ninety-five</b>', "lsn-tip");
+      }));
+      return steps;
+    }
+
+    /* ---------- template: add or subtract in columns ---------- */
+    function digitsOf(spec){ var m = /^d(\d+)$/.exec(spec || ""); return m ? +m[1] : 4; }
+    function tplColumns(sk, prm){
+      var op = prm.op, da = digitsOf(prm.a), db = digitsOf(prm.b), a, b2;
+      for(var t = 0; t < 200; t++){
+        a = ri(Math.pow(10, da-1), Math.pow(10, da)-1); b2 = ri(Math.pow(10, db-1), Math.pow(10, db)-1);
+        if(op === "-"){ var A = String(a).split("").reverse().map(Number), B = String(b2).split("").reverse().map(Number), bad = false, need = 0;
+          for(var k = 0; k < A.length; k++){ var top = A[k] - need, bt = B[k] || 0; if(top < bt){ if(A[k+1] === 0) bad = true; need = 1; } else need = 0; }
+          if(!bad && a > b2) break; }
+        else break;
+      }
+      var res = op === "+" ? a + b2 : a - b2, L = String(Math.max(a, res)).length, PL = ["ones","tens","hundreds","thousands","ten thousands","hundred thousands","millions"];
+      var Ad = String(a).padStart(L, " ").split(""), Bd = String(b2).padStart(L, " ").split("");
+      function grid(){
+        var row = function(ds, sign, cls){ return '<tr class="'+(cls || "")+'"><td class="sg">'+(sign || "")+'</td>'+ds.map(function(d, i){ return '<td data-c="'+(L-1-i)+'">'+(d === " " ? "" : d)+'</td>'; }).join("")+'</tr>'; };
+        return '<table class="lsn-col"><tr class="carry"><td></td>'+Ad.map(function(_, i){ return '<td data-k="'+(L-1-i)+'"></td>'; }).join("")+'</tr>'+row(Ad, "", "ta")+row(Bd, op === "+" ? "+" : "−", "tb")+
+          '<tr class="tr"><td></td>'+Ad.map(function(_, i){ return '<td data-r="'+(L-1-i)+'"></td>'; }).join("")+'</tr></table>';
+      }
+      var steps = [S("Let's find " + fmtN(a) + (op === "+" ? " plus " : " minus ") + fmtN(b2) + ". Line up the digits by place value, ones under ones.", function(bd){
+        bd.innerHTML = ""; add(bd, fmtN(a) + (op === "+" ? " + " : " − ") + fmtN(b2) + " = ?", "lsn-q lsn-center"); add(bd, grid(), "lsn-center");
+      }, { clear:1 })];
+      var A2 = String(a).split("").reverse().map(Number), B2 = String(b2).split("").reverse().map(Number), carry = 0;
+      for(var c = 0; c < L; c++){
+        (function(c){
+          var x = A2[c] || 0, y = B2[c] || 0, say, mark, out, cin = carry;
+          if(op === "+"){ var sm = x + y + cin; out = sm % 10; carry = sm >= 10 ? 1 : 0;
+            if(c >= A2.length && c >= B2.length && !cin) return;
+            say = "Add the " + PL[c] + ": " + x + " plus " + y + (cin ? " plus the 1 we carried" : "") + " is " + sm + "." + (carry ? " Write " + out + " and carry the 1." : "");
+            mark = function(bd){ var r = bd.querySelector('[data-r="'+c+'"]'); if(r) r.textContent = (c === L-1 && carry) ? sm : out; if(carry && c < L-1){ var k = bd.querySelector('[data-k="'+(c+1)+'"]'); if(k) k.textContent = "1"; } };
+          } else {
+            var topv = x - cin, borrow = topv < y; out = (borrow ? topv + 10 : topv) - y; carry = borrow ? 1 : 0;
+            if(c >= A2.length) return;
+            say = (borrow ? "In the " + PL[c] + ", " + topv + " is less than " + y + ", so borrow 1 from the " + PL[c+1] + ". Now " + (topv + 10) + " minus " + y + " is " + out + "." : "Subtract the " + PL[c] + ": " + topv + " minus " + y + " is " + out + ".");
+            mark = function(bd){ var r = bd.querySelector('[data-r="'+c+'"]'); if(r) r.textContent = (c === L-1 && out === 0 && L > 1) ? "" : out;
+              if(borrow){ var k = bd.querySelector('[data-k="'+(c+1)+'"]'); if(k) k.textContent = String((A2[c+1] || 0) - 1); var t2 = bd.querySelector('.ta [data-c="'+(c+1)+'"]'); if(t2) t2.classList.add("crossed"); var k0 = bd.querySelector('[data-k="'+c+'"]'); if(k0) k0.textContent = "1" + (topv); } };
+          }
+          steps.push(S(say, function(bd){ qa(bd, ".lsn-col td.hot").forEach(function(td){ td.classList.remove("hot"); }); qa(bd, '.lsn-col [data-c="'+c+'"], .lsn-col [data-r="'+c+'"]').forEach(function(td){ td.classList.add("hot"); }); mark(bd); }));
+        })(c);
+      }
+      steps.push(S("So " + fmtN(a) + (op === "+" ? " plus " : " minus ") + fmtN(b2) + " equals " + fmtN(res) + ".", function(bd){ qa(bd, ".lsn-col td.hot").forEach(function(td){ td.classList.remove("hot"); }); add(bd, '✓ '+fmtN(a)+(op === "+" ? " + " : " − ")+fmtN(b2)+' = <b>'+fmtN(res)+'</b>', "lsn-ans lsn-center"); }));
+      steps.push(S(op === "+" ? "Check: the answer should be a little more than the bigger number." : "Check: add your answer to the number you subtracted. You should get the top number.", function(bd){
+        add(bd, op === "+" ? "💡 Estimate to check your answer." : "💡 Check: " + fmtN(res) + " + " + fmtN(b2) + " = " + fmtN(a), "lsn-tip lsn-center"); }));
+      return steps;
+    }
+
+    /* ---------- template: compare fractions ---------- */
+    function tplFracCmp(sk, prm){
+      var mode = (prm && prm.mode) || "", kind = /Den/.test(mode) ? "den" : /Num/.test(mode) ? "num" : pickR(["den", "num", "unlike"]), a, b, c, d;
+      if(/cmpBench|cmpModel|cmpMiss|cmpMixed|cmpSums|^$/.test(mode) || !/Den|Num/.test(mode)) kind = /Nl/.test(mode) ? pickR(["den","num"]) : "unlike";
+      if(kind === "den"){ d = b = pickR([5, 6, 8, 10, 12]); a = ri(1, d-1); do{ c = ri(1, d-1); }while(c === a); }
+      else if(kind === "num"){ a = c = ri(1, 4); b = pickR([3, 4, 5, 6, 8].filter(function(x){ return x > a; })); do{ d = pickR([3, 4, 5, 6, 8, 10, 12]); }while(d === b || d <= a); }
+      else { for(var t = 0; t < 100; t++){ b = pickR([2, 3, 4, 5, 6, 8]); d = pickR([3, 4, 6, 8, 10, 12]); if(b === d) continue; a = ri(1, b-1); c = ri(1, d-1); if(a*d !== c*b && gcd(a, b) === 1 && gcd(c, d) === 1) break; } }
+      var s1 = a*d, s2 = c*b, rel = s1 > s2 ? ">" : s1 < s2 ? "<" : "=", relW = rel === ">" ? "is greater than" : rel === "<" ? "is less than" : "is equal to";
+      var steps = [S("Let's compare " + fracSay(a, b) + " and " + fracSay(c, d) + ". Which one is bigger?", function(bd){
+        bd.innerHTML = ""; add(bd, '<div class="lsn-big">'+fracHTML(a, b)+' <span class="lsn-q-sign">?</span> '+fracHTML(c, d)+'</div>', "lsn-center");
+        add(bd, '<div class="lsn-bars"><div>'+bar(a, b, "c1")+'<small>'+a+'/'+b+'</small></div><div>'+bar(c, d, "c2")+'<small>'+c+'/'+d+'</small></div></div>', "lsn-center lsn-hide");
+      }, { clear:1 })];
+      if(kind === "den"){
+        steps.push(S("They have the same denominator, " + b + ". The pieces are the same size, so just compare the numerators: " + a + " and " + c + ".", function(bd){ add(bd, 'Same denominator → compare the tops: <b>'+a+'</b> and <b>'+c+'</b>', "lsn-line lsn-center"); }));
+        steps.push(S("Look at the bars. More pieces means more.", function(bd){ var h = bd.querySelector(".lsn-hide"); if(h) h.classList.remove("lsn-hide"); }));
+      } else if(kind === "num"){
+        steps.push(S("They have the same numerator, " + a + ". Now look at the denominators. The bigger the denominator, the smaller each piece.", function(bd){ add(bd, 'Same numerator → '+fracHTML(1, Math.min(b, d))+' pieces are bigger than '+fracHTML(1, Math.max(b, d))+' pieces', "lsn-line lsn-center"); }));
+        steps.push(S("See? " + (b < d ? fracSay(1, b) : fracSay(1, d)) + " pieces are bigger.", function(bd){ var h = bd.querySelector(".lsn-hide"); if(h) h.classList.remove("lsn-hide"); }));
+      } else {
+        var L = b*d/gcd(b, d), m1 = L/b, m2 = L/d;
+        steps.push(S("The denominators are different, so first make them the same. " + L + " is a multiple of both " + b + " and " + d + ".", function(bd){ add(bd, 'Common denominator: <b>'+L+'</b>', "lsn-line lsn-center"); }));
+        steps.push(S("Multiply the top and bottom of " + fracSay(a, b) + " by " + m1 + " to get " + fracSay(a*m1, L) + ". Multiply " + fracSay(c, d) + " by " + m2 + " to get " + fracSay(c*m2, L) + ".", function(bd){
+          add(bd, fracHTML(a, b)+' = '+fracHTML(a+"×"+m1, b+"×"+m1)+' = '+fracHTML(a*m1, L)+'&nbsp;&nbsp;&nbsp;&nbsp;'+fracHTML(c, d)+' = '+fracHTML(c+"×"+m2, d+"×"+m2)+' = '+fracHTML(c*m2, L), "lsn-line lsn-center"); }));
+        steps.push(S("Now compare the numerators: " + (a*m1) + " and " + (c*m2) + ".", function(bd){ var h = bd.querySelector(".lsn-hide"); if(h) h.classList.remove("lsn-hide"); }));
+      }
+      steps.push(S("So " + fracSay(a, b) + " " + relW + " " + fracSay(c, d) + ".", function(bd){ var q = bd.querySelector(".lsn-q-sign"); if(q){ q.textContent = rel; q.classList.add("done"); } add(bd, '✓ '+fracHTML(a, b)+' <b>'+rel+'</b> '+fracHTML(c, d), "lsn-ans lsn-center"); }));
+      return steps;
+    }
+
+    var TEMPLATES = [
+      { test: function(g, p){ return g === "kBig" && p && (p.mode === "spell" || p.mode === "words"); }, make: tplWords },
+      { test: function(g, p){ return g === "kAr" && p && (p.op === "+" || p.op === "-") && /^d\d$/.test(p.a || "") && /^d\d$/.test(p.b || "") && !p.form; }, make: tplColumns },
+      { test: function(g, p){ return (/^kFr(ac3|4)$/.test(g) && p && /^cmp(Den|Num|Nl|Model|DenModel|NumModel)?$/.test(p.mode || "") && p.mode !== "cmp") || g === "compareFrac"; }, make: tplFracCmp }
+    ];
+    function has(key){ var sk = TM.SKILLS[key]; return !!(sk && (sk.grade === "4" || sk.grade === "5") && sk.g); }
+    function build(key){
+      var sk = TM.SKILLS[key], o = (sk.o || [])[0] || [], gname = o[0], prm = o[1], tp = null;
+      TEMPLATES.forEach(function(t){ if(!tp && t.test(gname, prm)) tp = t; });
+      var intro = S("Hi! I'm Pi. In this video, you'll learn: " + sk.t + ".", function(b){
+        b.innerHTML = ""; add(b, '<div class="lsn-title"><small>'+esc(sk.gradeName)+' · '+esc(sk.cat)+'</small><h3>'+esc(sk.t)+'</h3></div>', "lsn-center");
+      }, { clear:1, intro:1 });
+      var body = [];
+      if(tp){ try{ body = tp.make(sk, prm || {}); }catch(e){ body = []; try{ console.error("lesson template", key, e); }catch(_){} } }
+      if(!body.length) body = genericExample(key, 0).concat(genericExample(key, 1));
+      else body = body.concat(genericExample(key, 1));
+      var outro = S("Great job! Now it's your turn. Close the video and start practicing.", function(b){
+        b.innerHTML = ""; add(b, '<div class="lsn-title"><h3>Your turn! 🚀</h3><small>Close the video and practice.</small></div>', "lsn-center");
+      }, { clear:1, outro:1 });
+      return { title: sk.t, sub: sk.gradeName + " · " + sk.cat, steps: [intro].concat(body, [outro]) };
+    }
+
+    /* ---------- the player ---------- */
+    var VOICE = null;
+    function pickVoice(){
+      if(!window.speechSynthesis) return null;
+      var vs = speechSynthesis.getVoices().filter(function(v){ return /^en(-|_)/i.test(v.lang); });
+      var pref = [/Samantha/i, /Google US English/i, /Aria.*Natural|Jenny.*Natural|Natural.*en-US/i, /Microsoft (Aria|Jenny|Zira)/i, /en-US/i];
+      for(var i = 0; i < pref.length; i++){ var f = vs.filter(function(v){ return pref[i].test(v.name) || (i === pref.length - 1 && /en-US/i.test(v.lang)); })[0]; if(f) return f; }
+      return vs[0] || null;
+    }
+    if(window.speechSynthesis){ VOICE = pickVoice(); try{ speechSynthesis.addEventListener("voiceschanged", function(){ VOICE = pickVoice(); }); }catch(e){} }
+
+    function open(key){
+      var L = build(key), st = { i: -1, playing: false, rate: 1, muted: false, cc: true, tok: 0 };
+      try{ st.muted = localStorage.getItem("tm-lsn-mute") === "1"; st.cc = localStorage.getItem("tm-lsn-cc") !== "0"; }catch(e){}
+      var bg = document.createElement("div"); bg.className = "lsn-bg";
+      bg.innerHTML = '<div class="lsn-box pop-in" role="dialog" aria-label="Video lesson: '+esc(L.title)+'">'+
+        '<div class="lsn-head"><div><b>▶ '+esc(L.title)+'</b><small>'+esc(L.sub)+'</small></div><button class="lsn-x" aria-label="Close video">×</button></div>'+
+        '<div class="lsn-stage"><div class="lsn-board" aria-live="polite"></div><img class="lsn-pi" src="/img/cert/pi-star.webp" alt=""><div class="lsn-cc"></div>'+
+          '<button class="lsn-big-play" aria-label="Play">▶</button></div>'+
+        '<div class="lsn-ctl"><button class="lsn-b" data-a="play" aria-label="Play">▶</button><button class="lsn-b" data-a="restart" aria-label="Start over">⟲</button>'+
+          '<div class="lsn-prog">'+L.steps.map(function(_, i){ return '<button class="lsn-seg" data-seg="'+i+'" aria-label="Step '+(i+1)+'"><i></i></button>'; }).join("")+'</div>'+
+          '<button class="lsn-b lsn-sm" data-a="rate" aria-label="Speed">1×</button><button class="lsn-b lsn-sm" data-a="cc" aria-pressed="'+st.cc+'">CC</button><button class="lsn-b" data-a="mute" aria-label="Sound">'+(st.muted ? "🔇" : "🔊")+'</button></div></div>';
+      document.body.appendChild(bg);
+      var board = bg.querySelector(".lsn-board"), cc = bg.querySelector(".lsn-cc"), pi = bg.querySelector(".lsn-pi"), bigPlay = bg.querySelector(".lsn-big-play");
+      bg.querySelector(".lsn-stage").classList.toggle("no-cc", !st.cc);
+      function stopVoice(){ try{ window.speechSynthesis && speechSynthesis.cancel(); }catch(e){} }
+      function setPlayBtn(){ var b = bg.querySelector('[data-a="play"]'); b.textContent = st.playing ? "❚❚" : "▶"; b.setAttribute("aria-label", st.playing ? "Pause" : "Play"); bigPlay.hidden = st.playing; }
+      function paintProg(){ qa(bg, ".lsn-seg").forEach(function(s, k){ s.classList.toggle("done", k < st.i); s.classList.toggle("cur", k === st.i); }); }
+      function speak(text, done){
+        var tok = st.tok, fin = false, finish = function(){ if(fin || tok !== st.tok) return; fin = true; pi.classList.remove("talk"); done(); };
+        var est = Math.max(1600, text.length * 62) / st.rate;
+        pi.classList.add("talk");
+        if(st.muted || !window.speechSynthesis){ setTimeout(finish, est); return; }
+        stopVoice();
+        var u = new SpeechSynthesisUtterance(text); if(VOICE) u.voice = VOICE; u.lang = "en-US"; u.rate = 0.95 * st.rate; u.pitch = 1.05;
+        u.onend = function(){ setTimeout(finish, 250); }; u.onerror = function(){ setTimeout(finish, est); };
+        setTimeout(finish, est * 2 + 4000);   // safety net if the browser never ends the utterance
+        try{ speechSynthesis.speak(u); }catch(e){ setTimeout(finish, est); }
+      }
+      function show(i, instant){
+        var s = L.steps[i]; if(!s) return;
+        if(s.clear) board.innerHTML = "";
+        board.classList.toggle("instant", !!instant);
+        try{ s.run && s.run(board); }catch(e){}
+        cc.textContent = s.say;
+        board.scrollTop = board.scrollHeight;
+      }
+      function goTo(i){   // rebuild the board up to step i, then play from it
+        st.tok++; stopVoice(); board.innerHTML = "";
+        var start = i; while(start > 0 && !L.steps[start].clear) start--;
+        for(var k = start; k < i; k++) show(k, true);
+        st.i = i - 1; step();
+      }
+      function step(){
+        st.i++; paintProg();
+        if(st.i >= L.steps.length){ st.playing = false; setPlayBtn(); bigPlay.textContent = "⟲"; bigPlay.hidden = false; bigPlay.setAttribute("aria-label", "Watch again"); st.i = L.steps.length; return; }
+        show(st.i, false);
+        if(!st.playing) return;
+        speak(L.steps[st.i].say, function(){ if(st.playing) step(); });
+      }
+      function play(){
+        if(st.i >= L.steps.length || st.i < 0){ st.playing = true; setPlayBtn(); bigPlay.textContent = "▶"; goTo(0); return; }
+        st.playing = true; setPlayBtn(); st.tok++;
+        speak(L.steps[st.i].say, function(){ if(st.playing) step(); });   // replay the current line, then go on
+      }
+      function pause(){ st.playing = false; st.tok++; stopVoice(); pi.classList.remove("talk"); setPlayBtn(); }
+      function close(){ pause(); bg.remove(); document.removeEventListener("keydown", onKey); }
+      function onKey(e){ if(e.key === "Escape") close(); else if(e.key === " " && e.target === document.body){ e.preventDefault(); st.playing ? pause() : play(); } }
+      document.addEventListener("keydown", onKey);
+      bg.addEventListener("click", function(e){ if(e.target === bg) close(); });
+      bg.querySelector(".lsn-x").onclick = close;
+      bigPlay.onclick = function(){ play(); };
+      bg.querySelector('[data-a="play"]').onclick = function(){ st.playing ? pause() : play(); };
+      bg.querySelector('[data-a="restart"]').onclick = function(){ st.playing = true; setPlayBtn(); goTo(0); };
+      bg.querySelector('[data-a="rate"]').onclick = function(){ st.rate = st.rate === 1 ? 1.25 : st.rate === 1.25 ? 0.85 : 1; this.textContent = (st.rate === 0.85 ? "0.85" : st.rate) + "×"; };
+      bg.querySelector('[data-a="cc"]').onclick = function(){ st.cc = !st.cc; this.setAttribute("aria-pressed", st.cc); bg.querySelector(".lsn-stage").classList.toggle("no-cc", !st.cc); try{ localStorage.setItem("tm-lsn-cc", st.cc ? "1" : "0"); }catch(e){} };
+      bg.querySelector('[data-a="mute"]').onclick = function(){ st.muted = !st.muted; this.textContent = st.muted ? "🔇" : "🔊"; try{ localStorage.setItem("tm-lsn-mute", st.muted ? "1" : "0"); }catch(e){} if(st.muted) stopVoice(); if(st.playing){ st.tok++; speak(L.steps[st.i].say, function(){ if(st.playing) step(); }); } };
+      qa(bg, ".lsn-seg").forEach(function(sg){ sg.addEventListener("click", function(){ var k = +this.dataset.seg; st.playing = true; setPlayBtn(); goTo(k); }); });
+      // first frame: show the title card, wait for a tap (browsers need a tap before they speak)
+      st.i = 0; show(0, true); paintProg(); setPlayBtn();
+      bigPlay.focus();
+    }
+    return { has: has, open: open, build: build };
+  })();
   function viewPractice(){
     var P = S.P; if(!P) return go(S.teacher ? "teacher" : "student-home");
     var info = P.topic ? { title:P.topic.title, code:"★", tags:[gradeName(P.topic.grade) + " practice set"] }
@@ -13446,6 +13786,7 @@ var Store = (function(){
           '<div class="side-box"><small>Questions<br>answered</small><b>'+P.n+'</b></div>'+
           '<div class="side-box"><small>Time<br>elapsed</small><b id="p-time">'+clock(elapsed)+'</b></div>'+
           '<div class="side-box side-score"><small>SmartScore</small>'+ringSVG(P.shown)+'<span class="zone lvl-'+lvl+'">'+zone+'</span></div>'+
+          (!P.topic && LSN.has(P.key) ? '<button class="side-video" id="p-lsn"><img src="/img/cert/pi-star.webp" alt=""><b>▶ Watch a video</b><small>Pi shows you how</small></button>' : "")+
         '</aside></div></div>';
 
     // animate the ring from the old score to the new one
@@ -13469,6 +13810,7 @@ var Store = (function(){
       S.sTab = "messages"; S.P = null; go("student-home");
     };
     if($("#p-start")) $("#p-start").onclick = function(){ P.firstLesson = false; P.state = P.back || "ask"; P.back = null; if(P.state === "ask" && !P.q) newQuestion(); render(); };
+    if($("#p-lsn")) $("#p-lsn").onclick = function(){ LSN.open(P.key); };
     if($("#p-video")) $("#p-video").onclick = function(){ if(P.state === "right") return; P.back = P.state; P.state = "lesson"; render(); };
     if($("#p-keep")) $("#p-keep").onclick = function(){ newQuestion(); render(); };
     if($("#p-cert")) $("#p-cert").onclick = function(){
