@@ -647,6 +647,31 @@
   .rg-eq{font-size:30px;font-weight:800;display:flex;align-items:center;gap:10px;flex-wrap:wrap;justify-content:center;color:var(--ink,#14275C);} .rg-eq > span{color:#F07A55;} .rg-eq .fz{font-size:22px;} .rg-w{margin-right:3px;}
   .rg-bars{display:flex;flex-wrap:wrap;gap:10px;justify-content:center;align-items:flex-start;max-width:900px;padding-bottom:16px;}
   .rg-bar{position:relative;height:64px;border-radius:12px;}
+  .rg.candy{position:relative;background:radial-gradient(circle at 15% 10%,#FFE3F1 0,transparent 40%),radial-gradient(circle at 90% 20%,#E3F4FF 0,transparent 45%),linear-gradient(#FFF9F0,#FFF1E3);border-radius:22px;padding:16px 14px 18px;overflow:hidden;border:2px solid #FFD9B8;}
+  .rg-guest{display:flex;align-items:center;gap:10px;width:100%;justify-content:center;flex-wrap:wrap;}
+  .rg-ani{font-size:46px;line-height:1;animation:rgbob 2.4s ease-in-out infinite;} @keyframes rgbob{50%{transform:translateY(-5px) rotate(-4deg)}}
+  .rg-say{position:relative;background:#fff;border:2px solid #FFB8D2;border-radius:16px;padding:8px 14px;font-weight:700;color:#7A2E52;font-size:15px;box-shadow:0 3px 0 #FFB8D2;}
+  .rg-jar{display:flex;gap:4px;margin-left:8px;} .rg-jar i{width:16px;height:16px;border-radius:50%;background:#F1E4D6;border:2px solid #E2CDB6;}
+  .rg-jar i.on{border-color:transparent;} .rg-jar i.c0{background:#FF5C8A;} .rg-jar i.c1{background:#FFB21E;} .rg-jar i.c2{background:#22B573;} .rg-jar i.c3{background:#A259FF;} .rg-jar i.now{border-color:#FF5C8A;animation:rgblink 1s infinite;} @keyframes rgblink{50%{transform:scale(1.25)}}
+  .rg.candy .rg-eq > span{color:#E2557A;} .rg.candy .rg-eq .fz{color:#8A4B1F;}
+  .rg.candy .rg-bar.whole{height:70px;border:0;border-radius:10px;box-shadow:0 5px 0 rgba(0,0,0,.18);overflow:hidden;background:#6B3A1F;}
+  .rg-wrap{position:absolute;inset:0;display:flex;flex-direction:column;align-items:center;justify-content:center;background:linear-gradient(90deg,transparent 0 14%,var(--wc) 14% 86%,transparent 86%),repeating-linear-gradient(90deg,#7B4425 0 18px,#5E321A 18px 20px);color:#fff;}
+  .rg-wrap b{font-size:26px;line-height:1;text-shadow:0 2px 0 rgba(0,0,0,.25);} .rg-wrap small{font-size:10px;font-weight:800;letter-spacing:.5px;opacity:.9;}
+  .rg-bar.whole.w0{--wc:#FF5C8A;} .rg-bar.whole.w1{--wc:#8E5BD8;} .rg-bar.whole.w2{--wc:#18B7D9;} .rg-bar.whole.w3{--wc:#22B573;}
+  .rg.candy .rg-bar.whole:hover{transform:translateY(-3px) rotate(-1deg);} .rg.candy .rg-bar.whole.gone{opacity:.35;filter:grayscale(1);transform:scale(.92);}
+  .rg.candy .rg-bar.split,.rg.candy .rg-bar.frac{height:70px;border:3px solid #5E321A;border-radius:10px;background:#fff;gap:0;}
+  .rg.candy .rg-cell{border-right:2px solid #5E321A;background:#FFFFFF;}
+  .rg.candy .rg-cell.on{background:radial-gradient(circle at 30% 30%,#A0613A 0,#7B4425 55%,#5E321A 100%) !important;box-shadow:inset 0 0 0 3px rgba(255,255,255,.12);}
+  .rg.candy .rg-bar.split .rg-cell.on{background:radial-gradient(circle at 30% 30%,#C98A5A 0,#A0613A 60%,#7B4425 100%) !important;}
+  .rg.candy .rg-cell.gone{background:radial-gradient(circle at 78% 22%,#F4E6D6 0 26%,transparent 27%),radial-gradient(circle at 30% 30%,#C9A486 0,#B08866 100%) !important;opacity:.55;animation:rgbite .35s ease-out;}
+  @keyframes rgbite{0%{transform:scale(1)}40%{transform:scale(1.25) rotate(8deg)}100%{transform:none}}
+  .rg.candy .rg-fgroup{background:#FFFDF7;border-color:#F3B27A;}
+  .rg.candy .rg-bar em{color:#8A4B1F;}
+  .rg-crack{position:absolute;left:50%;top:38%;transform:translate(-50%,-50%);font-size:44px;font-weight:900;color:#FF5C8A;text-shadow:3px 3px 0 #FFE066,-2px -2px 0 #fff;pointer-events:none;animation:rgcrack .9s ease-out forwards;z-index:3;}
+  @keyframes rgcrack{0%{transform:translate(-50%,-50%) scale(.3) rotate(-12deg);opacity:0}25%{transform:translate(-50%,-50%) scale(1.2) rotate(6deg);opacity:1}100%{transform:translate(-50%,-90%) scale(1);opacity:0}}
+  .rg-conf{position:absolute;inset:0;pointer-events:none;z-index:3;} .rg-conf i{position:absolute;top:-12px;left:var(--x);width:9px;height:14px;border-radius:2px;transform:rotate(var(--r));animation:rgfall 1.8s ease-in var(--dl) forwards;}
+  @keyframes rgfall{to{top:105%;transform:rotate(calc(var(--r) + 540deg));}}
+  @media (prefers-reduced-motion: reduce){ .rg-ani,.rg-jar i.now,.rg-crack,.rg-conf i,.rg.candy .rg-cell.gone{animation:none;} .rg-crack{opacity:0;} }
   .rg-fgroup{display:flex;gap:6px;flex-wrap:nowrap;align-items:flex-start;padding:6px;border-radius:14px;background:#FFF8EA;border:1.5px dashed #E9B06A;}
   .rg-bar.whole{width:110px;background:linear-gradient(#5B8DEF,#2B6FE8);border:3px solid #14275C;color:#fff;font:inherit;font-weight:800;font-size:26px;cursor:pointer;box-shadow:0 4px 0 #14275C;transition:transform .15s,opacity .3s;}
   .rg-bar.whole:hover{transform:translateY(-2px);} .rg-bar.whole.gone{opacity:.25;background:repeating-linear-gradient(45deg,#C9D3EA 0 8px,#fff 8px 14px);color:#14275C;text-decoration:line-through;}
@@ -12130,7 +12155,7 @@ var TMPlay = (function(){
     function make(){ var d = pick([3, 4, 5, 6, 8]), W, a, c = 0, b;
       if(lv === "whole"){ W = ri(2, 4); a = 0; b = ri(1, d - 1); }
       else { W = ri(2, 4); a = ri(1, d - 2); b = ri(a + 1, d - 1); if(lv === "mixmix") c = ri(1, W - 1); }
-      return { d: d, W: W, a: a, b: b, c: c, broke: false, wholeGone: [], cells: [], bcells: [], stage: "take", tries: 0 }; }
+      return { d: d, W: W, a: a, b: b, c: c, broke: false, wholeGone: [], cells: [], bcells: [], stage: "take", tries: 0, guest: pick(["🐻", "🐰", "🦊", "🐼", "🐯", "🐨", "🐷", "🐵"]) }; }
     function newRound(){ round++; if(round > ROUNDS){ cb.onFinish(right, right + " of " + ROUNDS + " right on the first try"); return; }
       T = make(); for(var i = 0; i < T.d; i++) T.cells.push({ on: i < T.a, gone: false }); for(i = 0; i < T.W; i++) T.wholeGone.push(false); draw(); }
     function mixed(w, n, d){ return (w ? '<b class="rg-w">'+w+'</b>' : "") + (n || !w ? '<span class="fz"><i>'+n+'</i><i>'+d+'</i></span>' : ""); }
@@ -12140,19 +12165,21 @@ var TMPlay = (function(){
     function draw(msg, cls){
       var d = T.d, bars = "";
       for(var i = 0; i < T.W; i++){ if(T.broke && i === T.W - 1) continue;
-        bars += '<button class="rg-bar whole'+(T.wholeGone[i] ? " gone" : "")+'" data-wh="'+i+'" aria-label="One whole">1</button>'; }
+        bars += '<button class="rg-bar whole w'+(i % 4)+(T.wholeGone[i] ? " gone" : "")+'" data-wh="'+i+'" aria-label="One whole chocolate bar"><span class="rg-wrap"><b>1</b><small>whole</small></span></button>'; }
       bars += '<div class="rg-fgroup">';
       if(T.broke) bars += '<div class="rg-bar split'+(T.justBroke ? " pop" : "")+'" style="--d:'+d+'">'+T.bcells.map(function(x, k){ return '<button class="rg-cell on'+(x.gone ? " gone" : "")+'" data-bc="'+k+'" aria-label="Piece">'+'</button>'; }).join("")+'<em>borrowed 1 = '+d+'/'+d+'</em></div>';
       bars += '<div class="rg-bar frac" style="--d:'+d+'">'+T.cells.map(function(x, k){ return '<button class="rg-cell'+(x.on ? " on" : "")+(x.gone ? " gone" : "")+'" data-fc="'+k+'" aria-label="Piece"'+(x.on ? "" : " disabled")+'></button>'; }).join("")+'<em>'+T.a+'/'+d+'</em></div></div>';
       var need = T.b, needW = T.c, tp = takenPieces(), tw = takenWholes(), ready = tp === need && tw === needW;
       el.innerHTML = topBar(["Problem <b>" + round + "</b> / " + ROUNDS, "⭐ <b>" + right + "</b>"]) +
-        '<div class="rg"><div class="rg-eq">'+mixed(T.W, T.a, d)+' <span>−</span> '+mixed(T.c, T.b, d)+(T.broke ? ' <span>=</span> '+mixed(T.W - 1, T.a + d, d)+' <span>−</span> '+mixed(T.c, T.b, d) : "")+'</div>'+
+        '<div class="rg candy"><div class="rg-guest"><span class="rg-ani">'+T.guest+'</span><span class="rg-say">'+(T.c ? "I want to eat " + T.c + " whole bar" + (T.c > 1 ? "s" : "") + " and " + T.b + "/" + d + " more!" : "Yum! Can I eat " + T.b + "/" + d + " of a bar?")+'</span><span class="rg-jar" title="Progress">'+Array.from({ length: ROUNDS }, function(_, k){ return '<i class="'+(k < round - 1 ? "on c" + (k % 4) : k === round - 1 ? "now" : "")+'"></i>'; }).join("")+'</span></div>'+
+        (T.justBroke ? '<div class="rg-crack" aria-hidden="true">CRACK!</div>' : "")+(T.party ? '<div class="rg-conf" aria-hidden="true">'+Array.from({ length: 26 }, function(_, k){ return '<i style="--x:'+(Math.random() * 100).toFixed(0)+'%;--r:'+(Math.random() * 360).toFixed(0)+'deg;--dl:'+(Math.random() * .4).toFixed(2)+'s;background:'+["#FF5C8A", "#FFB21E", "#2F6BFF", "#22B573", "#A259FF", "#18B7D9"][k % 6]+'"></i>'; }).join("")+'</div>' : "")+
+        '<div class="rg-eq">'+mixed(T.W, T.a, d)+' <span>−</span> '+mixed(T.c, T.b, d)+(T.broke ? ' <span>=</span> '+mixed(T.W - 1, T.a + d, d)+' <span>−</span> '+mixed(T.c, T.b, d) : "")+'</div>'+
         '<div class="rg-bars">'+bars+'</div>'+
         '<div class="rg-take">Take away: <b>'+tp+'/'+d+'</b> of <b>'+need+'/'+d+'</b>'+(needW ? ' · wholes <b>'+tw+'</b> of <b>'+needW+'</b>' : "")+'</div>'+
         (T.stage === "answer" ? '<div class="rg-ans"><span>What is left?</span><input id="rg-w" inputmode="numeric" aria-label="Whole number" placeholder="0"><span class="pzr-in"><input id="rg-n" inputmode="numeric" aria-label="Numerator"><span></span><input id="rg-d" inputmode="numeric" aria-label="Denominator"></span><button class="btn gold" id="rg-go">Check ✓</button></div>' :
           T.stage === "done" ? "" : '<div class="btn-row center">'+(ready ? '<button class="btn gold" id="rg-next">Done taking away ▶</button>' : "")+'</div>')+
         '<div class="g-flash '+(cls || "")+'" id="pl-fl">'+(msg || (T.broke ? "Now tap the pieces to take away " + T.b + "/" + d + (needW ? ", and tap " + needW + " whole bar" + (needW > 1 ? "s" : "") : "") + "." : "Tap the pieces you want to take away. Not enough pieces? Tap a whole bar to break it into " + d + " pieces!"))+'</div></div>';
-      T.justBroke = false; bind();
+      T.justBroke = false; T.party = false; bind();
     }
     function bind(){
       el.querySelectorAll("[data-wh]").forEach(function(btn){ btn.onclick = function(){ if(T.stage !== "take") return; var i = +btn.dataset.wh;
@@ -12168,7 +12195,10 @@ var TMPlay = (function(){
       var nx = el.querySelector("#rg-next"); if(nx) nx.onclick = function(){ T.stage = "answer"; draw("Count what is left: whole bars, then the pieces that are still colored."); var w = el.querySelector("#rg-w"); if(w) w.focus(); };
       var go = el.querySelector("#rg-go"); if(go){ go.onclick = check; ["#rg-w", "#rg-n", "#rg-d"].forEach(function(s, k, arr){ var inp = el.querySelector(s); inp.onkeydown = function(e){ if(e.key === "Enter"){ e.preventDefault(); if(k < 2) el.querySelector(arr[k + 1]).focus(); else check(); } }; }); }
     }
+    function crackSound(){ try{ var A = window.AudioContext || window.webkitAudioContext; if(!A) return; var ac = crackSound.ac || (crackSound.ac = new A()), n = ac.sampleRate * 0.18, buf = ac.createBuffer(1, n, ac.sampleRate), dt = buf.getChannelData(0);
+      for(var k = 0; k < n; k++) dt[k] = (Math.random() * 2 - 1) * Math.pow(1 - k / n, 3); var src = ac.createBufferSource(), gn = ac.createGain(); gn.gain.value = 0.35; src.buffer = buf; src.connect(gn); gn.connect(ac.destination); src.start(); }catch(e){} }
     function breakWhole(i){
+      crackSound();
       T.broke = true; T.justBroke = true; T.wholeGone[T.W - 1] = false; for(var k = 0; k < T.d; k++) T.bcells.push({ gone: false });
       draw("💥 1 whole = " + T.d + "/" + T.d + ". Now " + T.W + " " + T.a + "/" + T.d + " is the same as " + (T.W - 1) + " " + (T.a + T.d) + "/" + T.d + ". Tap pieces to take away " + T.b + "/" + T.d + ".", "good");
     }
@@ -12182,7 +12212,7 @@ var TMPlay = (function(){
       T.stage = "done"; draw("The answer is " + ansW + (ansN ? " " + ansN + "/" + T.d : "") + ". " + (T.W) + " " + T.a + "/" + T.d + " → " + (T.W - 1) + " " + (T.a + T.d) + "/" + T.d + ", then " + (T.a + T.d) + "/" + T.d + " − " + T.b + "/" + T.d + " = " + (T.a + T.d - T.b) + "/" + T.d + ".", "bad");
       timers.push(setTimeout(newRound, 5200));
     }
-    function win(improper){ if(!T.tries) right++; T.stage = "done"; draw("🎉 " + cheer() + (improper ? " Tip: write the fraction part smaller than 1 next time." : " You regrouped like a pro!"), "good"); timers.push(setTimeout(newRound, 2400)); }
+    function win(improper){ if(!T.tries) right++; T.stage = "done"; T.party = true; draw("🎉 " + cheer() + (improper ? " Tip: write the fraction part smaller than 1 next time." : " You regrouped like a pro!"), "good"); timers.push(setTimeout(newRound, 2400)); }
     newRound();
     return function(){ timers.forEach(clearTimeout); };
   }
