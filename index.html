@@ -613,6 +613,9 @@
   .cn-th svg{width:100%;height:34px;} .cn-th rect{fill:#9AB0D6;stroke:#fff;stroke-width:1;} .cn-th small{font-size:10px;color:#6B7794;font-weight:700;}
   .cn-th.on{border-color:#2B6FE8;background:#E8F0FF;} .cn-th.on rect{fill:#2B6FE8;} .cn-th:focus-visible{outline:2px solid #2B6FE8;outline-offset:2px;}
   .cn-box input[type=range]{width:100%;accent-color:#F07A55;}
+  .cn-stage canvas{position:absolute;inset:0;display:block;}
+  .cn-lab{display:flex;flex-direction:column;gap:2px;font-size:13px;color:#3B4868;} .cn-lab input{width:100%;accent-color:#2B6FE8;}
+  .cn-facts{width:100% !important;font-size:12.5px !important;border-collapse:collapse;} .cn-facts td{padding:4px 2px !important;border-bottom:1px solid #EEF2FA;vertical-align:top;} .cn-facts td:first-child{color:#6B7794;white-space:nowrap;padding-right:8px !important;} .cn-facts td:last-child{font-weight:700;color:#14275C;}
   .cn-pct{font-weight:800;color:#14275C;margin-left:auto;font-variant-numeric:tabular-nums;}
   .cn-chk{display:flex;gap:6px;align-items:center;font-size:13px;color:#3B4868;}
   .cn-note{color:#6B7794;font-size:12px;line-height:1.35;}
@@ -11019,8 +11022,8 @@ var TMPlay = (function(){
       levels:{ whole:"Round to tens, hundreds, thousands", dec:"Round decimals", est:"Estimate decimal sums" } },
     { id:"recipe", icon:"🎂", name:"Recipe Remix: Converting Volume", desc:"Change the recipe units to bake the cake: teaspoons, cups, quarts, liters.", better:"high", unit:"of 8",
       levels:{ "1":"Teaspoons, tablespoons, cups", "2":"Cups, pints, quarts, gallons", "3":"Milliliters and liters" } },
-    { id:"cubenet", icon:"🧊", name:"Cube Nets: Fold and Unfold (3D)", desc:"Fold all 11 nets of a cube in 3D, step by step, and play \"Is it a net?\". A free tool for lessons.", better:"high", unit:"", tool:true,
-      levels:{ explore:"Explore the 11 nets", quiz:"Is it a net? (10 shapes)" } },
+    { id:"cubenet", icon:"🧊", name:"3D Shapes and Nets: Cube, Cylinder, Cone, Sphere", desc:"Fold all 11 cube nets and the nets of a cylinder and cone in 3D. See radius, diameter and height, with volume and surface area. Play \"Is it a net?\". A free tool for lessons.", better:"high", unit:"", tool:true,
+      levels:{ explore:"Explore the 11 cube nets", solids:"Cylinder, cone and sphere", quiz:"Is it a net? (10 shapes)" } },
     { id:"fbars", icon:"🟦", name:"Fraction Bars (virtual manipulatives)", desc:"Build and compare fractions with colored bars. A free tool for lessons, no score.", better:"high", unit:"", tool:true,
       levels:{ frac:"Show fractions", dec:"Show decimals", pct:"Show percents" } },
     { id:"mlines", icon:"🦖", name:"Math Lines: Multiplication", desc:"Pop the rolling balls before they reach the volcano. Tap the ball with the answer.", better:"high", unit:"balls popped",
@@ -11801,17 +11804,18 @@ var TMPlay = (function(){
     function thumb(sh, i, on){ var c = cells(sh), W = sh[0].length, H = sh.length, u = 9;
       return '<button class="cn-th'+(on ? " on" : "")+'" data-net="'+i+'" aria-label="Net '+(i + 1)+'"><svg viewBox="0 0 '+(W * u + 2)+' '+(H * u + 2)+'">'+c.map(function(p){ return '<rect x="'+(1 + p[0] * u)+'" y="'+(1 + p[1] * u)+'" width="'+u+'" height="'+u+'"/>'; }).join("")+'</svg><small>'+(i + 1)+'</small></button>'; }
     function shell(){
-      el.innerHTML = '<div class="cn-wrap"><div class="cn-tabs">'+[["explore", "🧊 Explore the 11 nets"], ["quiz", "❓ Is it a net?"]].map(function(t){ return '<button class="chip'+(mode === t[0] ? " active" : "")+'" data-mode="'+t[0]+'">'+t[1]+'</button>'; }).join("")+'</div>'+
-        '<div class="cn-main"><div class="cn-stage" id="cn-stage"><div class="cn-world" id="cn-world"></div><span class="cn-drag">↻ drag to turn</span></div><div class="cn-side" id="cn-side"></div></div></div>';
-      el.querySelectorAll("[data-mode]").forEach(function(b){ b.onclick = function(){ if(mode === b.dataset.mode) return; mode = b.dataset.mode; stop(); if(mode === "quiz"){ Q = { round: 0, right: 0, used: [] }; nextQ(); } else { setNet(0); } shell(); render(); side(); }; });
+      el.innerHTML = '<div class="cn-wrap"><div class="cn-tabs">'+[["explore", "🧊 Cube nets"], ["solids", "🥫 Cylinder · Cone · Sphere"], ["quiz", "❓ Is it a net?"]].map(function(t){ return '<button class="chip'+(mode === t[0] ? " active" : "")+'" data-mode="'+t[0]+'">'+t[1]+'</button>'; }).join("")+'</div>'+
+        '<div class="cn-main"><div class="cn-stage" id="cn-stage">'+(mode === "solids" ? '<canvas id="cn-cv" aria-label="3D shape"></canvas>' : '<div class="cn-world" id="cn-world"></div>')+'<span class="cn-drag">↻ drag to turn</span></div><div class="cn-side" id="cn-side"></div></div></div>';
+      el.querySelectorAll("[data-mode]").forEach(function(b){ b.onclick = function(){ if(mode === b.dataset.mode) return; mode = b.dataset.mode; stop(); if(mode === "quiz"){ Q = { round: 0, right: 0, used: [] }; nextQ(); } else if(mode === "explore"){ setNet(0); } shell(); render(); side(); }; });
       var stg = el.querySelector("#cn-stage"), drag = null;
-      stg.onpointerdown = function(e){ drag = [e.clientX, e.clientY, ax, az]; try{ stg.setPointerCapture(e.pointerId); }catch(_){} };
-      stg.onpointermove = function(e){ if(!drag) return; az = drag[3] + (e.clientX - drag[0]) * 0.5; ax = Math.max(-10, Math.min(89, drag[2] - (e.clientY - drag[1]) * 0.4)); place(); };
+      stg.onpointerdown = function(e){ drag = mode === "solids" ? [e.clientX, e.clientY, SO.pitch, SO.yaw] : [e.clientX, e.clientY, ax, az]; try{ stg.setPointerCapture(e.pointerId); }catch(_){} };
+      stg.onpointermove = function(e){ if(!drag) return; if(mode === "solids"){ SO.yaw = drag[3] - (e.clientX - drag[0]) * 0.5; SO.pitch = Math.max(-85, Math.min(80, drag[2] - (e.clientY - drag[1]) * 0.4)); solidsDraw(); return; } az = drag[3] + (e.clientX - drag[0]) * 0.5; ax = Math.max(-10, Math.min(89, drag[2] - (e.clientY - drag[1]) * 0.4)); place(); };
       stg.onpointerup = stg.onpointercancel = function(){ drag = null; };
     }
     function size(){ var st = el.querySelector("#cn-stage"); var w = st ? st.clientWidth : 480, h = st ? st.clientHeight : 360, cols = shape[0].length, rows = shape.length; return Math.max(34, Math.min(78, Math.floor(Math.min(w / (cols + 1.6), h / (rows + 2.2))))); }
     var U = 60;
     function render(){
+      if(mode === "solids"){ solidsDraw(); return; }
       var wd = el.querySelector("#cn-world"); if(!wd) return; U = size();
       var hide = mode === "quiz" && !Q.answered;
       function face(i){ var s = P.side[i], col = hide ? "#9AB0D6" : faceColor(s), lab = colorMode === "dice" && !hide ? pips(dice(s)) : "", bad = mode === "quiz" && Q.answered && P.clash[i];
@@ -11856,6 +11860,7 @@ var TMPlay = (function(){
     }
     function side(){
       var sd = el.querySelector("#cn-side"); if(!sd) return;
+      if(mode === "solids"){ sd.innerHTML = solidsSide(); solidsBind(sd); return; }
       if(mode === "explore"){
         sd.innerHTML = '<div class="cn-box"><b>The 11 nets of a cube</b><div class="cn-grid">'+CN_NETS.map(function(sh, i){ return thumb(sh, i, i === netI); }).join("")+'</div>'+
           '<small class="cn-note">Net '+(netI + 1)+' of 11. Every one folds into the same cube.</small></div>' + controls();
@@ -11873,13 +11878,94 @@ var TMPlay = (function(){
       }
       bindControls(); place();
     }
+    /* ---------- Cylinder, cone and sphere: a tiny canvas 3D renderer (painter's algorithm) ---------- */
+    var SO = { kind: "cyl", r: 2, h: 4, fold: 0, rd: true, yaw: -30, pitch: -28 };
+    function solidsDraw(){
+      var cv = el.querySelector("#cn-cv"); if(!cv) return; var st = el.querySelector("#cn-stage"), W = st.clientWidth, H = st.clientHeight, dpr = window.devicePixelRatio || 1;
+      if(cv.width !== Math.round(W * dpr) || cv.height !== Math.round(H * dpr)){ cv.width = Math.round(W * dpr); cv.height = Math.round(H * dpr); cv.style.width = W + "px"; cv.style.height = H + "px"; }
+      var g = cv.getContext("2d"); g.setTransform(dpr, 0, 0, dpr, 0, 0); g.clearRect(0, 0, W, H);
+      var r = SO.r, h = SO.h, t = SO.kind === "sphere" ? 1 : SO.fold, polys = [], lines = [], N = 48, i, j;
+      var cy = Math.cos(SO.yaw * Math.PI / 180), sy = Math.sin(SO.yaw * Math.PI / 180), cp = Math.cos(SO.pitch * Math.PI / 180), sp = Math.sin(SO.pitch * Math.PI / 180);
+      var span = SO.kind === "sphere" ? 2.6 * r : SO.kind === "cyl" ? Math.max(h + 4 * r * (1 - t) + 2 * r * t, 2 * Math.PI * r * (1 - t) + 2.2 * r) : (function(){ var L0 = Math.sqrt(r * r + h * h); return (1.4 * L0 + 2 * r) * (1 - t) + Math.max(2.6 * r, 1.5 * h) * t; })(), sc = Math.min(W, H) / (span * 1.25);
+      var off = SO.kind === "cyl" ? [0, -h / 2, -r * t] : SO.kind === "cone" ? [0, -h * 0.5 * t, 0] : [0, 0, 0];
+      function P(v){ var x = v[0] + off[0], y = v[1] + off[1], z = v[2] + off[2], x1 = x * cy - z * sy, z1 = x * sy + z * cy, y1 = y * cp - z1 * sp, z2 = y * sp + z1 * cp, f = 1 / (1 + z2 / (span * 3.2));
+        return [W / 2 + x1 * sc * f, H / 2 - y1 * sc * f, z2]; }
+      function quad(a, b, c, d, col){ polys.push({ p: [a, b, c, d], col: col }); }
+      function sub(a, b){ return [a[0] - b[0], a[1] - b[1], a[2] - b[2]]; }
+      function cross(a, b){ return [a[1] * b[2] - a[2] * b[1], a[2] * b[0] - a[0] * b[2], a[0] * b[1] - a[1] * b[0]]; }
+      var SIDE = "#2EC5D6", CAP = "#F07A55", CAP2 = "#F5A524";
+      if(SO.kind === "cyl"){
+        var Wd = 2 * Math.PI * r, R = t < 0.002 ? 1e9 : r / t;
+        var wrap = function(s, y){ if(t < 0.002) return [s, y, 0]; var ph = s / R; return [R * Math.sin(ph), y, R * (1 - Math.cos(ph))]; };
+        for(var i = 0; i < N; i++){ var s0 = -Wd / 2 + Wd * i / N, s1 = -Wd / 2 + Wd * (i + 1) / N; quad(wrap(s0, 0), wrap(s1, 0), wrap(s1, h), wrap(s0, h), SIDE); }
+        var th = t * Math.PI / 2;
+        [[0, -1], [h, 1]].forEach(function(e, k){ var y0 = e[0], sg = e[1], C = [0, y0 + sg * r * Math.cos(th), r * Math.sin(th)], ux = [1, 0, 0], uv = [0, sg * Math.cos(th), Math.sin(th)];
+          var ring = []; for(var j = 0; j <= N; j++){ var u = j / N * 2 * Math.PI; ring.push([C[0] + r * Math.cos(u) * ux[0] + r * Math.sin(u) * uv[0], C[1] + r * Math.sin(u) * uv[1], C[2] + r * Math.sin(u) * uv[2]]); }
+          for(j = 0; j < N; j++) polys.push({ p: [C, ring[j], ring[j + 1]], col: k ? CAP2 : CAP });
+          if(k === 1 && SO.rd){ lines.push({ a: C, b: ring[0], col: "#14275C", lab: "r = " + r, w: 3 }); lines.push({ a: ring[N / 4 | 0], b: ring[3 * N / 4 | 0], col: "#8E5BD8", lab: "d = " + (2 * r), w: 3, lab2: 1 }); } });
+        if(SO.rd && t > 0.97) lines.push({ a: [r * 1.0, 0, r], b: [r * 1.0, h, r], col: "#22A45D", lab: "h = " + h, w: 2, dash: 1 });
+        if(SO.rd && t < 0.05) lines.push({ a: [-Wd / 2, h + 0.0, 0], b: [Wd / 2, h, 0], col: "#22A45D", lab: "2πr ≈ " + (2 * Math.PI * r).toFixed(1), w: 2, dash: 1, lift: 1 });
+      } else if(SO.kind === "cone"){
+        var L = Math.sqrt(r * r + h * h), al = 2 * Math.PI * r / L, rt = L * Math.pow(r / L, t), ht = Math.sqrt(Math.max(0, L * L - rt * rt));
+        var pt = function(psi, rho){ var thA = psi * L / rt, rr = rho * rt / L; return [rr * Math.sin(thA), ht * (1 - rho / L), rr * Math.cos(thA)]; };
+        var M = 8; for(i = 0; i < N; i++){ var p0 = -al / 2 + al * i / N, p1 = -al / 2 + al * (i + 1) / N; for(var m = 0; m < M; m++){ var q0 = L * m / M, q1 = L * (m + 1) / M; quad(pt(p0, q0), pt(p1, q0), pt(p1, q1), pt(p0, q1), SIDE); } }
+        var Pp = pt(0, L), gm = Math.PI * t, dv = [0, -Math.sin(gm), Math.cos(gm)], C2 = [Pp[0] + r * dv[0], Pp[1] + r * dv[1], Pp[2] + r * dv[2]], ring2 = [];
+        for(j = 0; j <= N; j++){ var u2 = j / N * 2 * Math.PI; ring2.push([C2[0] + r * Math.cos(u2), C2[1] + r * Math.sin(u2) * dv[1], C2[2] + r * Math.sin(u2) * dv[2]]); }
+        for(j = 0; j < N; j++) polys.push({ p: [C2, ring2[j], ring2[j + 1]], col: CAP });
+        if(SO.rd){ lines.push({ a: C2, b: ring2[0], col: "#14275C", lab: "r = " + r, w: 3 }); lines.push({ a: ring2[N / 4 | 0], b: ring2[3 * N / 4 | 0], col: "#8E5BD8", lab: "d = " + (2 * r), w: 3, lab2: 1 });
+          if(t > 0.97){ lines.push({ a: [0, ht, 0], b: [0, 0, 0], col: "#22A45D", lab: "h = " + h, w: 2, dash: 1, dx: -30 }); lines.push({ a: [0, ht, 0], b: pt(al / 4, L), col: "#E5484D", lab: "ℓ ≈ " + L.toFixed(1), w: 2, dash: 1, dx: 26 }); } }
+      } else {
+        var NL = 18, NU = 36, sph = function(a, b){ return [r * Math.cos(a) * Math.sin(b), r * Math.cos(b), r * Math.sin(a) * Math.sin(b)]; };
+        for(i = 0; i < NU; i++) for(j = 0; j < NL; j++){ var a0 = i / NU * 2 * Math.PI, a1 = (i + 1) / NU * 2 * Math.PI, b0 = j / NL * Math.PI, b1 = (j + 1) / NL * Math.PI;
+          quad(sph(a0, b0), sph(a1, b0), sph(a1, b1), sph(a0, b1), (i + j) % 2 ? "#2EC5D6" : "#27B4C4"); }
+        if(SO.rd){ lines.push({ a: [0, 0, 0], b: [r, 0, 0], col: "#14275C", lab: "r = " + r, w: 3, front: 1 }); lines.push({ a: [0, 0, -r], b: [0, 0, r], col: "#8E5BD8", lab: "d = " + (2 * r), w: 3, front: 1 }); }
+      }
+      var light = [0.35, 0.75, -0.55];
+      polys.forEach(function(o){ o.q = o.p.map(P); o.z = o.q.reduce(function(s2, q){ return s2 + q[2]; }, 0) / o.q.length;
+        var n = cross(sub(o.p[1], o.p[0]), sub(o.p[2], o.p[0])), ln = Math.hypot(n[0], n[1], n[2]) || 1; o.sh = 0.62 + 0.38 * Math.abs((n[0] * light[0] + n[1] * light[1] + n[2] * light[2]) / ln); });
+      polys.sort(function(a, b){ return b.z - a.z; });
+      function shade(hex, k){ var v = parseInt(hex.slice(1), 16), R2 = Math.min(255, (v >> 16) * k), G2 = Math.min(255, (v >> 8 & 255) * k), B2 = Math.min(255, (v & 255) * k); return "rgb(" + (R2 | 0) + "," + (G2 | 0) + "," + (B2 | 0) + ")"; }
+      polys.forEach(function(o){ g.beginPath(); o.q.forEach(function(q, k){ k ? g.lineTo(q[0], q[1]) : g.moveTo(q[0], q[1]); }); g.closePath(); var c = shade(o.col, o.sh); g.fillStyle = c; g.strokeStyle = c; g.lineWidth = 0.8; g.fill(); g.stroke(); });
+      if(SO.kind === "sphere"){ g.strokeStyle = "rgba(20,39,92,.35)"; g.lineWidth = 1.2; var eq = []; for(j = 0; j <= 64; j++){ var u3 = j / 64 * 2 * Math.PI; eq.push(P([r * Math.cos(u3), 0, r * Math.sin(u3)])); } g.beginPath(); eq.forEach(function(q, k){ k ? g.lineTo(q[0], q[1]) : g.moveTo(q[0], q[1]); }); g.stroke(); }
+      g.font = "700 14px system-ui, sans-serif";
+      lines.forEach(function(Ln){ var a = P(Ln.a), b = P(Ln.b); g.save(); g.strokeStyle = Ln.col; g.lineWidth = Ln.w; if(Ln.dash) g.setLineDash([7, 5]); g.beginPath(); g.moveTo(a[0], a[1]); g.lineTo(b[0], b[1]); g.stroke(); g.setLineDash([]);
+        g.fillStyle = Ln.col; [a, b].forEach(function(q){ g.beginPath(); g.arc(q[0], q[1], 3.5, 0, 7); g.fill(); });
+        var mx = (a[0] + b[0]) / 2 + (Ln.dx || 0), my = (a[1] + b[1]) / 2 - (Ln.lift ? 12 : 0) + (Ln.lab2 ? 16 : -8), tw = g.measureText(Ln.lab).width; g.fillStyle = "rgba(255,255,255,.92)"; g.fillRect(mx - tw / 2 - 5, my - 13, tw + 10, 19); g.fillStyle = Ln.col; g.textAlign = "center"; g.fillText(Ln.lab, mx, my + 1); g.restore(); });
+    }
+    function solidsSide(){
+      var r = SO.r, h = SO.h, L = Math.sqrt(r * r + h * h), f = function(v){ return (Math.round(v * 100) / 100).toString(); };
+      var facts = SO.kind === "cyl" ? [["Net", "1 rectangle + 2 circles"], ["Rectangle width", "2πr ≈ " + f(2 * Math.PI * r)], ["Volume", "V = πr²h ≈ " + f(Math.PI * r * r * h)], ["Surface area", "SA = 2πr² + 2πrh ≈ " + f(2 * Math.PI * r * r + 2 * Math.PI * r * h)]]
+        : SO.kind === "cone" ? [["Net", "1 sector + 1 circle"], ["Slant height", "ℓ = √(r² + h²) ≈ " + f(L)], ["Volume", "V = ⅓πr²h ≈ " + f(Math.PI * r * r * h / 3)], ["Surface area", "SA = πr² + πrℓ ≈ " + f(Math.PI * r * r + Math.PI * r * L)]]
+        : [["Net", "A sphere has no flat net"], ["Diameter", "d = 2r = " + (2 * r)], ["Volume", "V = 4/3 πr³ ≈ " + f(4 / 3 * Math.PI * r * r * r)], ["Surface area", "SA = 4πr² ≈ " + f(4 * Math.PI * r * r)]];
+      return '<div class="cn-box"><b>Shape</b><div class="cn-row">'+[["cyl", "Cylinder"], ["cone", "Cone"], ["sphere", "Sphere"]].map(function(k){ return '<button class="chip small'+(SO.kind === k[0] ? " active" : "")+'" data-sol="'+k[0]+'">'+k[1]+'</button>'; }).join("")+'</div></div>'+
+        (SO.kind !== "sphere" ? '<div class="cn-box"><b>Fold / Unfold</b><div class="cn-row"><button class="btn gold sm" id="so-f1">▶ Fold</button><button class="btn ghost sm" id="so-f0">◀ Unfold</button><span class="cn-pct" id="so-pct">'+Math.round(SO.fold * 100)+'%</span></div><input type="range" id="so-fold" min="0" max="100" value="'+Math.round(SO.fold * 100)+'" aria-label="How folded"></div>' : "")+
+        '<div class="cn-box"><b>Size</b><label class="cn-lab"><span>Radius r = <b id="so-rv">'+r+'</b></span><input type="range" id="so-r" min="1" max="5" step="0.5" value="'+r+'"></label>'+
+        (SO.kind !== "sphere" ? '<label class="cn-lab"><span>Height h = <b id="so-hv">'+h+'</b></span><input type="range" id="so-h" min="1" max="8" step="0.5" value="'+h+'"></label>' : "")+
+        '<label class="cn-chk"><input type="checkbox" id="so-rd"'+(SO.rd ? " checked" : "")+'> Show radius, diameter and height</label>'+
+        '<small class="cn-note">The <b style="color:#14275C">radius</b> goes from the center to the edge. The <b style="color:#8E5BD8">diameter</b> goes all the way across through the center, so d = 2r.</small></div>'+
+        '<div class="cn-box"><b>Formulas</b><table class="cn-facts">'+facts.map(function(x){ return '<tr><td>'+x[0]+'</td><td>'+x[1]+'</td></tr>'; }).join("")+'</table></div>';
+    }
+    var soAnim = null;
+    function soAnimate(target){ if(soAnim) cancelAnimationFrame(soAnim); var from = SO.fold, t0 = null, dur = 1800 * Math.abs(target - from) + 1;
+      function tick(ts){ if(t0 === null) t0 = ts; var k = Math.min(1, (ts - t0) / dur); SO.fold = from + (target - from) * (k < 0.5 ? 2 * k * k : 1 - Math.pow(-2 * k + 2, 2) / 2); solidsDraw(); var sl = el.querySelector("#so-fold"); if(sl) sl.value = Math.round(SO.fold * 100); var pc = el.querySelector("#so-pct"); if(pc) pc.textContent = Math.round(SO.fold * 100) + "%"; if(k < 1) soAnim = requestAnimationFrame(tick); else soAnim = null; }
+      soAnim = requestAnimationFrame(tick); }
+    function solidsBind(sd){
+      sd.querySelectorAll("[data-sol]").forEach(function(b){ b.onclick = function(){ SO.kind = b.dataset.sol; SO.fold = SO.kind === "sphere" ? 1 : 0; side(); solidsDraw(); }; });
+      var sl = sd.querySelector("#so-fold"); if(sl) sl.oninput = function(){ if(soAnim){ cancelAnimationFrame(soAnim); soAnim = null; } SO.fold = +sl.value / 100; sd.querySelector("#so-pct").textContent = sl.value + "%"; solidsDraw(); };
+      var f1 = sd.querySelector("#so-f1"); if(f1) f1.onclick = function(){ soAnimate(1); };
+      var f0 = sd.querySelector("#so-f0"); if(f0) f0.onclick = function(){ soAnimate(0); };
+      var rr = sd.querySelector("#so-r"); if(rr) rr.oninput = function(){ SO.r = +rr.value; side(); solidsDraw(); };
+      var hh = sd.querySelector("#so-h"); if(hh) hh.oninput = function(){ SO.h = +hh.value; side(); solidsDraw(); };
+      var rd = sd.querySelector("#so-rd"); if(rd) rd.onchange = function(){ SO.rd = rd.checked; solidsDraw(); };
+    }
     function nextQ(){ stop(); Q.round++; Q.answered = false; if(Q.round > ROUNDS) return;
       var isNet = Math.random() < 0.5, list = isNet ? CN_NETS : CN_NOT, i, g = 0; do { i = Math.floor(Math.random() * list.length); g++; } while(Q.used.indexOf((isNet ? "n" : "x") + i) >= 0 && g < 40);
       Q.used.push((isNet ? "n" : "x") + i); Q.isNet = isNet; shape = list[i]; P = plan(shape); fold = 0; }
+    if(level === "solids") mode = "solids";
     if(mode === "quiz") nextQ(); else setNet(0);
     shell(); render(); side();
     var onR = function(){ render(); }; window.addEventListener("resize", onR);
-    return function(){ stop(); timers.forEach(clearTimeout); window.removeEventListener("resize", onR); };
+    return function(){ stop(); if(soAnim) cancelAnimationFrame(soAnim); timers.forEach(clearTimeout); window.removeEventListener("resize", onR); };
   }
   var RUN = { cubenet:cubenet, ppuzzle:ppuzzle, perch:perch, mlines:mlines, magic:magic, soccer:soccer, recipe:recipe, fbars:fbars, glow:glow, numchart:numchart, chart:chart, coins:coins, bills:bills, clock:clock, garden:garden, bingo:bingo, bingo2:bingo2, windows:windows };
   return {
