@@ -12818,6 +12818,10 @@ var Store = (function(){
     startQuiz: function(qid, sid, data){ return db.doc("quizzes/" + qid + "/results/" + sid).set(clean(data)).then(function(){ return data; }).catch(function(e){ throw friendly(e); }); },
     saveQuizAnswers: function(qid, sid, answers, idx, used){ var o = { answers: clean(answers) }; if(typeof idx === "number") o.idx = idx; if(typeof used === "number") o.used = Math.round(used); return db.doc("quizzes/" + qid + "/results/" + sid).update(o).catch(function(){}); },
     resetQuizResult: function(qid, sid){ return db.doc("quizzes/" + qid + "/results/" + sid).delete(); },
+    // small live updates (heartbeat, anti-cheat events, teacher stop); errors reach the caller
+    patchQuizResult: function(qid, sid, o){ return db.doc("quizzes/" + qid + "/results/" + sid).update(clean(o)); },
+    // always fresh (not kept in the one-minute memory): the live quiz asks it every few seconds
+    peekQuizResult: function(qid, sid){ return db.doc("quizzes/" + qid + "/results/" + sid).get().then(function(s){ return s.exists ? s.data() : null; }); },
     submitQuiz: function(qid, sid, data){ return db.doc("quizzes/" + qid + "/results/" + sid).update(clean(data)).then(function(){ return data; }).catch(function(e){ throw friendly(e); }); },
 
     /* --- notifications ---
@@ -16781,6 +16785,11 @@ var Store = (function(){
   function answerText(q, a){ if(a === undefined || a === null || a === "") return "(no answer)"; if(q.type === "gen") return q.a.kind === "mcq" ? textOf(q.a.options[+a]) : String(a); return q.type === "mcq" ? (q.options[+a] || "") : String(a); }
   function correctText(q){ return q.type === "gen" ? textOf(q.show) : q.type === "mcq" ? q.options[q.answerIndex] : q.answer; }
 
+  // shuffled quizzes: position p on the student's screen shows question qAt(Q, p); answers stay in the teacher's order
+  function qAt(Q, p){ return Q && Q.order ? Q.order[p] : p; }
+  function optOrder(Q, qi, len){ var o = Q && Q.opt && Q.opt[qi]; return o && o.length === len ? o : Array.from({ length: len }, function(_, i){ return i; }); }
+  function shuffledIdx(n){ var a = Array.from({ length: n }, function(_, i){ return i; }); for(var i = n - 1; i > 0; i--){ var j = Math.floor(Math.random()*(i + 1)), t = a[i]; a[i] = a[j]; a[j] = t; } return a; }
+  var AC_KINDS = { tab:"Switched tab or app", win:"Clicked outside the quiz window", fs:"Left full screen", copy:"Tried to copy", paste:"Tried to paste", menu:"Right-clicked", exit:"Left the quiz page", key:"Used a blocked shortcut" };
   async function openQuiz(qid){
     var qz = (await Store.listQuizzes()).filter(function(x){ return x.id === qid; })[0];
     if(!qz){ toast("This quiz is no longer available."); return; }
@@ -16788,12 +16797,14 @@ var Store = (function(){
     S.Q = { qz: qz, res: res, idx: 0, answers: res && res.answers ? res.answers.slice() : qz.questions.map(function(){ return null; }) };
     while(S.Q.answers.length < qz.questions.length) S.Q.answers.push(null);
     S.Q.state = res && res.submittedAt ? "done" : res ? "q" : "intro";
+    if(res && Array.isArray(res.order) && res.order.length === qz.questions.length){ S.Q.order = res.order; S.Q.opt = res.opt || null; }
     if(S.Q.state === "q"){   // coming back: continue where they stopped
-      var firstEmpty = S.Q.answers.findIndex(function(v){ return v === null || v === ""; });
+      var firstEmpty = qz.questions.findIndex(function(_, p){ var v = S.Q.answers[qAt(S.Q, p)]; return v === null || v === ""; });
       S.Q.idx = typeof res.idx === "number" && res.idx < qz.questions.length ? res.idx : Math.max(0, firstEmpty);
       S.Q.resumed = true;
     }
     S.Q.used = res && typeof res.used === "number" ? res.used : 0;   // ms spent inside the quiz; the clock stops when they leave
+    if(S.Q.state === "q" && qz.antiCheat && res.startedAt) S.Q.used = Date.now() - res.startedAt;   // with anti-cheat the clock never stops
     if(S.Q.state === "q" && qz.timeLimit && S.Q.used >= qz.timeLimit*60000){ await submitQuiz(true); return; }
     go("quiz");
   }
@@ -16837,8 +16848,15 @@ var Store = (function(){
     var g = gradeQuiz(Q.qz, Q.answers), now = Date.now();
     var data = { answers: Q.answers, correct: g.correct, score: g.score, total: g.total, submittedAt: now };
     if(Q.t0) data.used = Math.round((Q.used || 0) + (Q.paused ? 0 : now - Q.t0));
+    if(Q.qz.antiCheat && Q.acCount){ data.ac = Q.acCount; data.acLog = Q.acLog || []; data.away = null; }
     try{ await Store.submitQuiz(Q.qz.id, S.sid, data); }
-    catch(e){ Q.busy = false; toast(e.message || "Couldn't submit. Check your internet connection."); return; }
+    catch(e){
+      Q.busy = false;
+      var was = await Store.peekQuizResult(Q.qz.id, S.sid).catch(function(){ return null; });
+      if(was && was.submittedAt){ acStop(Q); Q.res = was; Q.state = "done"; toast("⏹ Your teacher has already ended this quiz for you."); if(S.view === "quiz") render(); else go("quiz"); return; }
+      toast(e.message || "Couldn't submit. Check your internet connection."); return;
+    }
+    acStop(Q);
     Q.res = Object.assign({}, Q.res || {}, data); Q.state = "done"; Q.busy = false;
     if(auto) toast("⏰ Time is up! Your quiz was submitted.");
     if(S.view === "quiz") render(); else go("quiz");
@@ -16848,35 +16866,117 @@ var Store = (function(){
     if(st && hasParentChat(st)) Store.queueNotice({ sid: st.id, kind: "quiz", refId: Q.qz.id, createdAt: now,
       text: "“" + Q.qz.title + "”\n🎯 Score: " + g.score + " / " + g.total + " (" + pct + "%)" + (mins ? "\n⏱ Time: " + mins : "") + "\n\n" + (pct >= 90 ? "Excellent work! 🏆" : pct >= 70 ? "Well done! 🌟" : "Keep practicing! 💪") }).catch(function(){});
   }
+  /* ----- anti-cheating for quizzes: what the student does is sent to the teacher's live page ----- */
+  function acFull(){ var d = document.documentElement; try{ if(d.requestFullscreen && !document.fullscreenElement) d.requestFullscreen().catch(function(){}); }catch(e){} }
+  function acTotal(c){ return Object.keys(c || {}).reduce(function(t, k){ return t + (AC_KINDS[k] ? c[k] : 0); }, 0); }
+  function acEvent(Q, kind, ms, flush){
+    var c = Q.acCount || (Q.acCount = {}), log = Q.acLog || (Q.acLog = []);
+    c[kind] = (c[kind] || 0) + 1; if(ms) c.awayMs = (c.awayMs || 0) + Math.round(ms);
+    log.push([Date.now(), kind, qAt(Q, Q.idx) + 1, Math.round(ms || 0)]); if(log.length > 40) log.splice(0, log.length - 40);
+    clearTimeout(Q.acT);
+    var send = function(){ Store.patchQuizResult(Q.qz.id, S.sid, { ac: c, acLog: log, away: null, seen: Date.now() }).catch(function(){}); };
+    if(flush) send(); else Q.acT = setTimeout(send, 400);
+  }
+  function acWarn(Q, kind){
+    var old = document.getElementById("ac-warn"); if(old) old.remove();
+    var n = acTotal(Q.acCount), d = document.createElement("div");
+    d.id = "ac-warn"; d.className = "ac-warn";
+    d.innerHTML = '<div class="ac-card" role="alertdialog" aria-modal="true" aria-labelledby="ac-h"><div class="ac-ico">🛡️</div>'+
+      '<h3 id="ac-h">'+(kind === "fs" ? "You left full screen" : "You left the quiz")+'</h3>'+
+      '<p>Your teacher can see this. Warnings so far: <b>'+n+'</b>.</p><p class="muted">Please stay on the quiz page until you submit.</p>'+
+      '<button class="btn gold big" id="ac-ok">Back to the quiz</button></div>';
+    document.body.appendChild(d);
+    var ok = d.querySelector("#ac-ok"); ok.focus();
+    ok.onclick = function(){ d.remove(); acFull(); var i = document.getElementById("qz-ans"); if(i) i.focus(); };
+  }
+  function acStop(Q){
+    if(!Q || !Q.ac) return;
+    Q.ac.off.forEach(function(f){ f(); }); clearInterval(Q.ac.hb); Q.ac = null; Q.acAway = false;
+    var w = document.getElementById("ac-warn"); if(w) w.remove();
+    try{ if(document.fullscreenElement && document.exitFullscreen) document.exitFullscreen().catch(function(){}); }catch(e){}
+  }
+  function acWatch(Q){
+    if(Q.ac) return;   // once per quiz, not on every redraw
+    var qz = Q.qz, st = Q.ac = { away: 0, kind: "", fsWas: !!document.fullscreenElement, off: [], hb: null };
+    if(!Q.acCount) Q.acCount = Q.res && Q.res.ac ? Object.assign({}, Q.res.ac) : {};
+    if(!Q.acLog) Q.acLog = Q.res && Q.res.acLog ? Q.res.acLog.slice() : [];
+    function live(){ return S.Q === Q && (Q.state === "q" || Q.state === "review"); }
+    function add(t, ev, f, opt){ t.addEventListener(ev, f, opt); st.off.push(function(){ t.removeEventListener(ev, f, opt); }); }
+    function box(on){ var b = document.querySelector(".quiz-box"); if(b) b.classList.toggle("ac-away", on); }
+    function goAway(kind){
+      if(!live()) return acStop(Q);
+      if(st.away){ if(kind === "tab") st.kind = "tab"; return; }
+      st.away = Date.now(); st.kind = kind; Q.acAway = true; box(true);
+      Store.patchQuizResult(qz.id, S.sid, { away: st.away, seen: st.away }).catch(function(){});
+    }
+    function comeBack(){
+      if(!st.away || !live() || document.visibilityState === "hidden") return;
+      var ms = Date.now() - st.away, kind = st.kind; st.away = 0; Q.acAway = false; box(false);
+      if(ms < 500 && kind === "win"){ Store.patchQuizResult(qz.id, S.sid, { away: null }).catch(function(){}); return; }   // a flicker, not leaving
+      acEvent(Q, kind, ms, true); acWarn(Q, kind);
+    }
+    if(qz.antiCheat){
+    add(document, "visibilitychange", function(){ if(document.visibilityState === "hidden") goAway("tab"); else setTimeout(comeBack, 60); });
+    add(window, "blur", function(){ setTimeout(function(){ if(live() && !document.hasFocus()) goAway(document.visibilityState === "hidden" ? "tab" : "win"); }, 150); });
+    add(window, "focus", function(){ setTimeout(comeBack, 60); });
+    add(document, "fullscreenchange", function(){
+      if(!live()) return;
+      if(document.fullscreenElement){ st.fsWas = true; return; }
+      if(st.fsWas){ st.fsWas = false; acEvent(Q, "fs", 0); if(!st.away) acWarn(Q, "fs"); }
+    });
+    function block(kind, msg){ return function(e){ if(!live()) return; e.preventDefault(); acEvent(Q, kind, 0); toast("🛡️ " + msg); }; }
+    add(document, "copy", block("copy", "Copying is turned off during this quiz."));
+    add(document, "cut", block("copy", "Copying is turned off during this quiz."));
+    add(document, "paste", block("paste", "Pasting is turned off during this quiz."));
+    add(document, "contextmenu", block("menu", "Right-click is turned off during this quiz."));
+    add(document, "dragstart", function(e){ if(live()) e.preventDefault(); });
+    add(document, "keydown", function(e){
+      if(!live()) return;
+      var k = (e.key || "").toLowerCase();
+      if(((e.ctrlKey || e.metaKey) && /^[psu]$/.test(k)) || k === "f12" || k === "printscreen"){ e.preventDefault(); acEvent(Q, "key", 0); toast("🛡️ That shortcut is turned off during this quiz."); }
+    }, true);
+    }
+    // heartbeat: the teacher sees who is here, and may end the quiz for this student
+    st.hb = setInterval(async function(){
+      if(!live()) return acStop(Q);
+      try{ await Store.patchQuizResult(qz.id, S.sid, { seen: Date.now() }); }
+      catch(e){
+        var r = await Store.peekQuizResult(qz.id, S.sid).catch(function(){ return null; });
+        if(r && r.submittedAt && S.Q === Q){ acStop(Q); Q.res = r; Q.state = "done"; toast("⏹ Your teacher has ended the quiz for you."); render(); }
+      }
+    }, 12000);
+    Store.patchQuizResult(qz.id, S.sid, { seen: Date.now(), away: null }).catch(function(){});
+  }
   function viewQuiz(){
     var Q = S.Q; if(!Q || !S.sid) return go(S.guest ? "live-join" : "student-home");
     var qz = Q.qz, n = qz.questions.length, body = "";
     var deadline = Q.res && Q.res.startedAt && qz.timeLimit ? qz.timeLimit*60000 : 0;   // a time budget, not a clock time
     if(!Q.t0) Q.t0 = Date.now();
-    function usedNow(){ return (Q.used || 0) + (Q.paused ? 0 : Date.now() - Q.t0); }
+    function usedNow(){ if(qz.antiCheat && Q.res && Q.res.startedAt) return Date.now() - Q.res.startedAt; return (Q.used || 0) + (Q.paused ? 0 : Date.now() - Q.t0); }
     function bank(){ Q.used = usedNow(); Q.t0 = Date.now(); }
     if(Q.state === "intro"){
       body = '<div class="quiz-intro"><div class="medal">'+medalArt("📝")+'</div><h3>'+esc(qz.title)+'</h3>'+
         '<div class="facts" style="justify-content:center;margin:12px 0 6px;"><span class="fact"><i>❓</i>'+n+' question'+(n===1?"":"s")+'</span>'+
         '<span class="fact"><i>⏱</i>'+(qz.timeLimit ? qz.timeLimit + " minutes" : "No time limit")+'</span>'+(qz.due ? '<span class="fact"><i>📅</i>'+dueInfo(qz.due).text+'</span>' : "")+'</div>'+
-        '<p class="muted">You can take this quiz only once. '+(qz.timeLimit ? "The timer starts when you press Start. If you leave, it stops and goes on when you come back. The quiz is sent automatically when time is up." : "Take your time and check your answers.")+'</p>'+
+        '<p class="muted">You can take this quiz only once. '+(qz.timeLimit ? (qz.antiCheat ? "The timer starts when you press Start and does not stop. The quiz is sent automatically when time is up." : "The timer starts when you press Start. If you leave, it stops and goes on when you come back. The quiz is sent automatically when time is up.") : "Take your time and check your answers.")+'</p>'+
+        (qz.antiCheat ? '<div class="ac-rules"><b>🛡️ Anti-cheating is on</b><ul><li>The quiz opens in full screen. Stay on this page until you submit.</li><li>Your teacher sees it at once if you switch tabs or apps, leave full screen, copy or paste.</li><li>Every question is in a different order for each student.</li></ul></div>' : "")+
         '<div class="btn-row center"><button class="btn gold big" id="qz-start">Start the quiz 🚀</button></div></div>';
     } else if(Q.state === "q"){
-      var q = qz.questions[Q.idx], a = Q.answers[Q.idx];
-      body = '<div class="quiz-dots">' + qz.questions.map(function(_, i){ var v = Q.answers[i]; return '<button class="qd'+(i===Q.idx?" on":"")+(v !== null && v !== "" ? " done" : "")+'" data-qi="'+i+'" aria-label="Question '+(i+1)+'">'+(i+1)+'</button>'; }).join("") + '</div>'+
+      var qi = qAt(Q, Q.idx), q = qz.questions[qi], a = Q.answers[qi];
+      body = '<div class="quiz-dots">' + qz.questions.map(function(_, i){ var v = Q.answers[qAt(Q, i)]; return '<button class="qd'+(i===Q.idx?" on":"")+(v !== null && v !== "" ? " done" : "")+'" data-qi="'+i+'" aria-label="Question '+(i+1)+'">'+(i+1)+'</button>'; }).join("") + '</div>'+
         '<div class="quiz-q"><span class="quiz-n">Question '+(Q.idx+1)+' of '+n+'</span><div class="q-prompt">'+qPromptHTML(q, true)+'</div>'+
         (q.type === "gen"
-          ? (q.a.kind === "mcq" ? '<div class="options">' + q.a.options.map(function(o, i){ return '<button class="option'+(+a === i && a !== null ? " selected" : "")+'" data-qo="'+i+'">'+safeHTML(o)+'</button>'; }).join("") + '</div>'
+          ? (q.a.kind === "mcq" ? '<div class="options">' + optOrder(Q, qi, q.a.options.length).map(function(i){ var o = q.a.options[i]; return '<button class="option'+(+a === i && a !== null ? " selected" : "")+'" data-qo="'+i+'">'+safeHTML(o)+'</button>'; }).join("") + '</div>'
             : '<div class="ans-row">'+(q.pre ? '<span class="affix">'+esc(q.pre)+'</span>' : "")+'<input id="qz-ans" type="text" autocomplete="off" autocapitalize="off" spellcheck="false" value="'+esc(a || "")+'" placeholder="Your answer" aria-label="Your answer">'+(q.unit ? '<span class="affix">'+esc(q.unit)+'</span>' : "")+'</div>')
         : q.type === "mcq"
-          ? '<div class="options">' + q.options.map(function(o, i){ return '<button class="option'+(+a === i && a !== null ? " selected" : "")+'" data-qo="'+i+'">'+esc(o)+'</button>'; }).join("") + '</div>'
+          ? '<div class="options">' + optOrder(Q, qi, q.options.length).map(function(i){ var o = q.options[i]; return '<button class="option'+(+a === i && a !== null ? " selected" : "")+'" data-qo="'+i+'">'+esc(o)+'</button>'; }).join("") + '</div>'
           : '<div class="ans-row"><input id="qz-ans" type="text" autocomplete="off" value="'+esc(a || "")+'" placeholder="Your answer" aria-label="Your answer"></div>')+
         '</div><div class="btn-row quiz-nav">'+(Q.idx > 0 ? '<button class="btn ghost" id="qz-prev">‹ Back</button>' : "")+
         (Q.idx < n-1 ? '<button class="btn gold" id="qz-next">Next ›</button>' : '<button class="btn plum" id="qz-review">Check and submit</button>')+'</div>';
     } else if(Q.state === "review"){
-      var empty = Q.answers.filter(function(v){ return v === null || v === ""; }).length;
+      var empty = qz.questions.filter(function(_, i){ var v = Q.answers[i]; return v === null || v === undefined || v === ""; }).length;
       body = '<h3 style="font-size:21px;">Ready to submit?</h3><p class="muted">'+(empty ? "⚠️ You didn't answer " + empty + " question" + (empty===1?"":"s") + ". Tap a number to go back." : "You answered every question. 👍")+'</p>'+
-        '<div class="quiz-dots" style="margin:14px 0;">' + qz.questions.map(function(_, i){ var v = Q.answers[i]; return '<button class="qd'+(v !== null && v !== "" ? " done" : " miss")+'" data-qi="'+i+'">'+(i+1)+'</button>'; }).join("") + '</div>'+
+        '<div class="quiz-dots" style="margin:14px 0;">' + qz.questions.map(function(_, i){ var v = Q.answers[qAt(Q, i)]; return '<button class="qd'+(v !== null && v !== "" ? " done" : " miss")+'" data-qi="'+i+'">'+(i+1)+'</button>'; }).join("") + '</div>'+
         '<div class="btn-row"><button class="btn ghost" id="qz-back">‹ Back to questions</button><button class="btn plum" id="qz-submit">Submit my answers</button></div>';
     } else {
       var r = Q.res || {}, pct = r.total ? Math.round(100*r.score/r.total) : 0;
@@ -16894,9 +16994,10 @@ var Store = (function(){
     app.innerHTML = topbar("Signed in as " + (S.student ? S.student.name : ""), "") +
       '<div class="prac-head"><button class="link" id="qz-leave">← Back to my page</button>'+
       '<div class="prac-title"><span class="code-lg">📝</span><div><h2>'+esc(qz.title)+'</h2><div class="tags"><span class="tag">Quiz</span><span class="tag">'+esc(quizMeta(qz))+'</span>'+
+      (qz.antiCheat && Q.state !== "done" ? '<span class="tag tag-ac">🛡️ Anti-cheat on</span>' : "")+
       (deadline && Q.state !== "done" && Q.state !== "intro" ? '<span class="tag tag-timer" id="qz-timer"></span>' : "")+'</div></div></div></div>'+
-      '<section class="card quiz-box">'+body+'</section>';
-    function keep(){ var inp = $("#qz-ans"); if(inp) Q.answers[Q.idx] = inp.value.trim() || null; }
+      '<section class="card quiz-box'+(qz.antiCheat && Q.state !== "done" ? " ac-on" : "")+(Q.acAway ? " ac-away" : "")+'">'+body+'</section>';
+    function keep(){ var inp = $("#qz-ans"); if(inp) Q.answers[qAt(Q, Q.idx)] = inp.value.trim() || null; }
     function save(){ if(Q.state === "q" || Q.state === "review"){ bank(); Store.saveQuizAnswers(qz.id, S.sid, Q.answers, Q.idx, Q.used); } }
     var saveT = null; function saveSoon(){ clearTimeout(saveT); saveT = setTimeout(function(){ keep(); save(); }, 700); }
     function goTo(i){ keep(); Q.idx = i; Q.state = "q"; save(); render(); }
@@ -16904,23 +17005,30 @@ var Store = (function(){
     if(Q.state === "q" || Q.state === "review"){
       var onHide = function(){
         if(S.Q !== Q){ document.removeEventListener("visibilitychange", onHide); window.removeEventListener("pagehide", onHide); return; }
-        if(document.visibilityState === "hidden" || this === window){ keep(); save(); Q.paused = true; }   // the clock stops while the page is hidden
+        if(document.visibilityState === "hidden" || this === window){ keep(); save(); if(!qz.antiCheat) Q.paused = true; }   // the clock stops while the page is hidden (not with anti-cheat)
         else if(Q.paused){ Q.paused = false; Q.t0 = Date.now(); }
       };
       if(!Q.hideBound){ Q.hideBound = true; document.addEventListener("visibilitychange", onHide); window.addEventListener("pagehide", onHide); }
     }
     if(Q.resumed && Q.state === "q"){ Q.resumed = false; toast("👋 Welcome back! Your answers were saved. Carry on from question " + (Q.idx + 1) + "."); }
-    $("#qz-leave").onclick = function(){ keep(); save(); Q.paused = true; if(Q.state === "q" || Q.state === "review") toast("Your answers are saved. Come back any time to finish."); if(S.guest) return leaveLive(false); S.Q = null; go("student-home"); };
+    if(Q.state === "q" || Q.state === "review") acWatch(Q);
+    $("#qz-leave").onclick = function(){ keep(); if(qz.antiCheat && (Q.state === "q" || Q.state === "review")) acEvent(Q, "exit", 0, true); save(); Q.paused = true; acStop(Q); if(Q.state === "q" || Q.state === "review") toast("Your answers are saved. Come back any time to finish."); if(S.guest) return leaveLive(false); S.Q = null; go("student-home"); };
     if($("#qz-home")) $("#qz-home").onclick = function(){ if(S.guest) return leaveLive(true); S.Q = null; go("student-home"); };
     if($("#qz-start")) $("#qz-start").onclick = async function(){
       this.disabled = true;
-      var data = { sid:S.sid, name:S.student ? S.student.name : "", startedAt: Date.now(), submittedAt: null, answers: Q.answers, used: 0 };
+      var data = { sid:S.sid, name:S.student ? S.student.name : "", startedAt: Date.now(), submittedAt: null, answers: Q.answers, used: 0, seen: Date.now() };
+      if(qz.shuffle){   // a different order for each student; answers are still kept in the teacher's order
+        data.order = shuffledIdx(n); data.opt = {};
+        qz.questions.forEach(function(q, i){ var len = q.type === "mcq" ? q.options.length : q.type === "gen" && q.a.kind === "mcq" ? q.a.options.length : 0; if(len) data.opt[i] = shuffledIdx(len); });
+        Q.order = data.order; Q.opt = data.opt;
+      }
+      if(qz.antiCheat) acFull();
       Q.used = 0; Q.t0 = Date.now(); Q.paused = false;
       try{ await Store.startQuiz(qz.id, S.sid, data); Q.res = data; Q.state = "q"; render(); }
       catch(e){ toast(e.message || "Couldn't start the quiz."); this.disabled = false; }
     };
     on("[data-qi]", "click", function(){ goTo(+this.dataset.qi); });
-    on("[data-qo]", "click", function(){ Q.answers[Q.idx] = +this.dataset.qo; $$("[data-qo]").forEach(function(b){ b.classList.toggle("selected", +b.dataset.qo === Q.answers[Q.idx]); }); var d = $(".qd.on"); if(d) d.classList.add("done"); saveSoon(); });
+    on("[data-qo]", "click", function(){ var qi = qAt(Q, Q.idx); Q.answers[qi] = +this.dataset.qo; $$("[data-qo]").forEach(function(b){ b.classList.toggle("selected", +b.dataset.qo === Q.answers[qi]); }); var d = $(".qd.on"); if(d) d.classList.add("done"); saveSoon(); });
     if($("#qz-prev")) $("#qz-prev").onclick = function(){ goTo(Q.idx - 1); };
     if($("#qz-next")) $("#qz-next").onclick = function(){ goTo(Q.idx + 1); };
     if($("#qz-review")) $("#qz-review").onclick = function(){ keep(); Q.state = "review"; save(); render(); };
@@ -19313,7 +19421,7 @@ var Store = (function(){
         '<div class="btn-row" style="margin-top:10px;"><button class="btn plum sm" data-qres="'+q.id+'">See results</button><button class="btn ghost sm" data-qlink="'+q.id+'">🔗 Copy link</button><button class="btn ghost sm" data-qedit="'+q.id+'">Edit</button><button class="btn ghost sm" data-qdel="'+q.id+'">Delete</button></div></div>';
     });
     el.innerHTML = h;
-    $("#qz-new").onclick = function(){ S.qDraft = { id:null, title:"", studentId:"all", timeLimit:0, due:"", showAnswers:true, questions:[newQ("mcq")] }; render(); };
+    $("#qz-new").onclick = function(){ S.qDraft = { id:null, title:"", studentId:"all", timeLimit:0, due:"", showAnswers:true, antiCheat:true, shuffle:true, questions:[newQ("mcq")] }; render(); };
     on("[data-qres]", "click", function(){ S.qView = this.dataset.qres; render(); });
     on("[data-qlink]", "click", function(){ copyText(location.origin + "/#quiz=" + this.dataset.qlink, "Link copied. Students open it, sign in, and the quiz starts."); });
     on("[data-qedit]", "click", function(){ var id = this.dataset.qedit; S.qDraft = JSON.parse(JSON.stringify(qs.filter(function(q){ return q.id === id; })[0])); render(); });
@@ -19326,7 +19434,9 @@ var Store = (function(){
       '<div><label for="qe-for">Who takes it</label><select id="qe-for"><option value="all">'+allLabel()+'</option>'+studs.map(function(s){ return '<option value="'+s.id+'"'+(d.studentId===s.id?" selected":"")+'>'+esc(s.name)+'</option>'; }).join("")+'</select></div>'+
       '<div><label for="qe-time">Time limit</label><select id="qe-time">'+[0,5,10,15,20,30,45,60].map(function(m){ return '<option value="'+m+'"'+(+d.timeLimit===m?" selected":"")+'>'+(m ? m + " minutes" : "No limit")+'</option>'; }).join("")+'</select></div>'+
       '<div><label for="qe-due">Due date (optional)</label><input id="qe-due" type="date" value="'+esc(d.due)+'"></div></div>'+
-      '<label class="check" style="margin-top:12px;"><input type="checkbox" id="qe-show"'+(d.showAnswers !== false ? " checked" : "")+'> Show students the correct answers after they submit</label></div>';
+      '<label class="check" style="margin-top:12px;"><input type="checkbox" id="qe-show"'+(d.showAnswers !== false ? " checked" : "")+'> Show students the correct answers after they submit</label>'+
+      '<label class="check"><input type="checkbox" id="qe-ac"'+(d.antiCheat ? " checked" : "")+'> 🛡️ Anti-cheating: full screen, no copy or paste, and you see it live when a student switches tabs or apps</label>'+
+      '<label class="check"><input type="checkbox" id="qe-shuf"'+(d.shuffle ? " checked" : "")+'> 🔀 Mix the order of questions and answer choices for each student</label></div>';
     d.questions.forEach(function(q, qi){
       if(q.type === "gen"){
         var sk = TM.SKILLS[q.key] || {};
@@ -19357,6 +19467,8 @@ var Store = (function(){
     $("#qe-time").onchange = function(){ d.timeLimit = +this.value; };
     $("#qe-due").onchange = function(){ d.due = this.value; };
     $("#qe-show").onchange = function(){ d.showAnswers = this.checked; };
+    $("#qe-ac").onchange = function(){ d.antiCheat = this.checked; };
+    $("#qe-shuf").onchange = function(){ d.shuffle = this.checked; };
     on("[data-f]", "input", function(){ d.questions[+this.dataset.q][this.dataset.f] = this.value; });
     on("[data-o]", "input", function(){ d.questions[+this.dataset.q].options[+this.dataset.o] = this.value; });
     on("[data-correct]", "change", function(){ d.questions[+this.dataset.q].answerIndex = +this.dataset.correct; });
@@ -19395,42 +19507,87 @@ var Store = (function(){
     var qz = (await Store.listQuizzes()).filter(function(q){ return q.id === S.qView; })[0];
     if(!qz){ S.qView = null; return render(); }
     var r = await Promise.all([Store.getQuizResults(qz.id), Store.listStudents()]), res = r[0], studs = r[1];
-    var who = audience(qz, studs);
+    var who = audience(qz, studs), n = qz.questions.length, now = Date.now();
+    // scores come from the answers themselves, not from the number the student's device sent
+    var G = {};
+    who.forEach(function(s){ var x = res[s.id]; if(x) G[s.id] = gradeQuiz(qz, x.answers || []); });
+    function said(x, i){ var v = (x.answers || [])[i]; return v !== null && v !== undefined && v !== ""; }
+    function nAns(x){ var c = 0; for(var i = 0; i < n; i++) if(said(x, i)) c++; return c; }
     var sub = who.filter(function(s){ return res[s.id] && res[s.id].submittedAt; });
     var going = who.filter(function(s){ return res[s.id] && !res[s.id].submittedAt; });
+    var flagged = who.filter(function(s){ return res[s.id] && acTotal(res[s.id].ac) > 0; });
     var link = location.origin + "/#quiz=" + qz.id;
-    var avg = sub.length ? Math.round(sub.reduce(function(n, s){ return n + 100*res[s.id].score/Math.max(1, res[s.id].total); }, 0) / sub.length) : null;
-    var h = '<button class="link" id="qr-back">← Quizzes</button><div class="detail-head"><div><h2>'+(qz.live ? "▶ " : "📝 ")+esc(qz.title)+'</h2><p class="muted" style="margin:4px 0 0;">'+esc(quizMeta(qz))+', '+dueInfo(qz.due).text+'</p></div></div>';
-    var liveOpen = qz.live && !qz.closed && Date.now() - (qz.createdAt || 0) < 12*3600000;
+    var avg = sub.length ? Math.round(sub.reduce(function(t, s){ return t + 100*G[s.id].score/Math.max(1, n); }, 0) / sub.length) : null;
+    // a toast when someone new switches away, while the teacher watches
+    var seenAc = (S.qAcSeen = S.qAcSeen || {})[qz.id] || (S.qAcSeen[qz.id] = {});
+    who.forEach(function(s){
+      var x = res[s.id], t = x ? acTotal(x.ac) : 0, last = x && x.acLog && x.acLog[x.acLog.length - 1];
+      if(seenAc[s.id] !== undefined && t > seenAc[s.id] && last) toast("⚠️ " + s.name + ": " + (AC_KINDS[last[1]] || "Suspicious action").toLowerCase().replace(/^./, function(c){ return c.toUpperCase(); }));
+      seenAc[s.id] = t;
+    });
+    var h = '<button class="link" id="qr-back">← Quizzes</button><div class="detail-head"><div><h2>'+(qz.live ? "▶ " : "📝 ")+esc(qz.title)+'</h2><p class="muted" style="margin:4px 0 0;">'+esc(quizMeta(qz))+', '+dueInfo(qz.due).text+
+      (qz.antiCheat ? ', <b class="ac-badge">🛡️ Anti-cheat on</b>' : "")+(qz.shuffle ? ', 🔀 mixed order' : "")+'</p></div></div>';
+    var liveOpen = qz.live && !qz.closed && now - (qz.createdAt || 0) < 12*3600000;
     h += '<div class="card live-box"><div class="lb-link"><span class="lb-ico">🔗</span><div><b>Link for students</b>'+
-      (qz.live ? (liveOpen ? '<small>Send it in the chat. Students open it, tap their name and start, with no password. Each student can take it once. Press “End quiz” when the lesson is over and the link stops working.</small>'
+      (qz.live ? (liveOpen ? '<small>Send it in the chat. Students open it, tap their name and start, with no password. Each student can take it once. Press “End quiz” when the lesson is over: the link stops working and everyone still answering is submitted.</small>'
                            : '<small><b>This live quiz has ended.</b> The link no longer works.</small>')
                : '<small>Send it in the chat or Telegram. Students open it, sign in, and the quiz starts.</small>')+
       '<code id="qr-link">'+esc(link)+'</code></div>'+
       '<span class="btn-row" style="margin:0;"><button class="btn gold sm" id="qr-copy">Copy link</button>'+(liveOpen ? '<button class="btn danger sm" id="qr-end">⏹ End quiz</button>' : "")+'</span></div>'+
-      '<div class="lb-stats"><div><b>'+sub.length+'</b><small>finished</small></div><div><b>'+going.length+'</b><small>answering now</small></div><div><b>'+(who.length - sub.length - going.length)+'</b><small>not started</small></div><div><b>'+(avg == null ? "–" : avg + "%")+'</b><small>average score</small></div></div>'+
-      '<p class="muted lb-live"><span class="lb-dot"></span> This page updates by itself every few seconds.</p></div>';
-    h += '<div class="card table-wrap"><table class="t-table"><thead><tr><th>Student</th><th>Score</th><th>Time</th><th>Submitted</th><th></th></tr></thead><tbody>'+
-      who.map(function(s){ var x = res[s.id];
-        if(!x) return '<tr><td><b>'+esc(s.name)+'</b></td><td colspan="3"><span class="muted">Not started</span></td><td></td></tr>';
-        if(!x.submittedAt){ var nA = (x.answers || []).filter(function(v){ return v !== null && v !== ""; }).length;
-          return '<tr><td><b>'+esc(s.name)+'</b></td><td colspan="3"><span class="lb-going">✏️ Answering: '+nA+' of '+qz.questions.length+'</span></td><td></td></tr>'; }
-        var pct = Math.round(100*x.score/x.total);
-        return '<tr><td><b>'+esc(s.name)+'</b></td><td class="num">'+x.score+' / '+x.total+' <span class="muted" style="font-size:12px;">('+pct+'%)</span></td><td>'+fmtDur((typeof x.used === "number" && x.used > 0 ? x.used : x.submittedAt - x.startedAt)/1000)+'</td><td>'+ago(x.submittedAt)+'</td>'+
-          '<td style="text-align:right;"><button class="btn ghost sm" data-qans="'+s.id+'">Answers</button> <button class="btn ghost sm" data-qreset="'+s.id+'">Let retake</button></td></tr>';
-      }).join("")+'</tbody></table></div>';
-    if(sub.length){
+      '<div class="lb-stats lb5"><div><b>'+sub.length+'</b><small>finished</small></div><div><b>'+going.length+'</b><small>answering now</small></div><div><b>'+(who.length - sub.length - going.length)+'</b><small>not started</small></div><div><b>'+(avg == null ? "–" : avg + "%")+'</b><small>average score</small></div>'+
+      '<div class="'+(flagged.length ? "lb-warn" : "")+'"><b>'+flagged.length+'</b><small>with warnings</small></div></div>'+
+      '<p class="muted lb-live"><span class="lb-dot"></span> Live: this page updates by itself every few seconds.</p></div>';
+    // the live board: one row per student, one square per question
+    var head = qz.questions.map(function(q, i){
+      var tried = who.filter(function(s){ return res[s.id] && said(res[s.id], i); }), ok = tried.filter(function(s){ return G[s.id].correct[i]; }).length;
+      var pct = tried.length ? Math.round(100*ok/tried.length) : null;
+      return '<th class="lg-q" title="Question '+(i+1)+(pct == null ? "" : ": " + pct + "% right")+'">'+(i+1)+'<small class="'+(pct == null ? "" : pct >= 70 ? "g" : pct >= 40 ? "y" : "r")+'">'+(pct == null ? "·" : pct + "%")+'</small></th>';
+    }).join("");
+    h += '<div class="card table-wrap lg-wrap"><table class="t-table lg-table"><thead><tr><th>Student</th><th>Now</th><th>Progress</th>'+head+'<th>🛡️</th><th></th></tr></thead><tbody>'+
+      who.map(function(s){
+        var x = res[s.id];
+        if(!x) return '<tr class="lg-none"><td><b>'+esc(s.name)+'</b></td><td><span class="lg-st st-none">Not joined</span></td><td></td>'+qz.questions.map(function(){ return '<td class="lg-c"><i></i></td>'; }).join("")+'<td></td><td></td></tr>';
+        var g = G[s.id], na = nAns(x), right = g.correct.filter(Boolean).length, cur = !x.submittedAt && typeof x.idx === "number" ? (x.order ? x.order[x.idx] : x.idx) : -1;
+        var st;
+        if(x.submittedAt) st = '<span class="lg-st st-done">✅ Finished'+(x.stoppedBy === "teacher" ? " (ended by you)" : "")+'</span><small>'+ago(x.submittedAt)+'</small>';
+        else if(x.away) st = '<span class="lg-st st-away">🚨 Left the quiz</span><small>'+fmtDur(Math.max(1, (now - x.away)/1000))+' ago</small>';
+        else if(x.seen && now - x.seen < 40000) st = '<span class="lg-st st-on">🟢 On question '+((x.idx || 0) + 1)+'</span><small>joined '+ago(x.startedAt)+'</small>';
+        else st = '<span class="lg-st st-off">⚪ Not active</span><small>last seen '+ago(x.seen || x.startedAt)+'</small>';
+        var t = acTotal(x.ac), used = typeof x.used === "number" && x.used > 0 && x.submittedAt ? x.used : (x.submittedAt || now) - x.startedAt;
+        var cells = qz.questions.map(function(q, i){
+          var c = !said(x, i) ? "" : g.correct[i] ? " ok" : " no";
+          return '<td class="lg-c'+c+(i === cur ? " cur" : "")+'" title="Question '+(i+1)+(c === " ok" ? ": right" : c === " no" ? ": wrong" : ": no answer yet")+'"><i>'+(c === " ok" ? "✓" : c === " no" ? "✗" : "")+'</i></td>';
+        }).join("");
+        return '<tr class="'+(x.away && !x.submittedAt ? "lg-alert" : "")+'"><td><b>'+esc(s.name)+'</b></td><td class="lg-now">'+st+'</td>'+
+          '<td class="lg-prog"><span class="lg-bar"><i style="width:'+Math.round(100*na/Math.max(1, n))+'%"></i></span><small>'+na+' of '+n+' answered, '+right+' right'+(x.submittedAt ? ' · ' + Math.round(100*right/Math.max(1, n)) + '%' : "")+' · '+fmtDur(Math.max(0, used)/1000)+'</small></td>'+cells+
+          '<td>'+(t ? '<button class="lg-flag" data-qflag="'+s.id+'" title="See what happened">⚠️ '+t+'</button>' : '<span class="muted">–</span>')+'</td>'+
+          '<td class="lg-act"><button class="btn ghost sm" data-qans="'+s.id+'">Answers</button>'+
+          (x.submittedAt ? ' <button class="btn ghost sm" data-qreset="'+s.id+'">Let retake</button>' : ' <button class="btn ghost sm" data-qstop="'+s.id+'">End for this student</button>')+'</td></tr>';
+      }).join("")+'</tbody></table></div>'+
+      '<p class="muted lg-key"><span class="lg-c ok"><i>✓</i></span> right <span class="lg-c no"><i>✗</i></span> wrong <span class="lg-c"><i></i></span> not answered <span class="lg-c cur"><i></i></span> on it now. The % under each number is how many got it right so far.</p>';
+    var anyAns = who.some(function(s){ return res[s.id] && nAns(res[s.id]); });
+    if(anyAns){
       h += '<h2 class="sec">Question by question</h2><div class="card" style="padding:10px 20px;">'+qz.questions.map(function(q, i){
-        var ok = sub.filter(function(s){ return res[s.id].correct && res[s.id].correct[i]; }).length, pct = Math.round(100*ok/sub.length);
-        return '<div class="mistake"><div class="mq">'+(i+1)+'. '+qPromptHTML(q)+'</div><span class="pill"><i style="--w:'+pct+'%"></i><em>'+pct+'%</em></span> <span class="muted" style="font-size:12.5px;">answered correctly ('+ok+' of '+sub.length+')</span></div>';
+        var tried = who.filter(function(s){ return res[s.id] && said(res[s.id], i); }), ok = tried.filter(function(s){ return G[s.id].correct[i]; }).length, pct = tried.length ? Math.round(100*ok/tried.length) : 0;
+        return '<div class="mistake"><div class="mq">'+(i+1)+'. '+qPromptHTML(q)+'</div><span class="pill"><i style="--w:'+pct+'%"></i><em>'+pct+'%</em></span> <span class="muted" style="font-size:12.5px;">'+(tried.length ? 'answered correctly ('+ok+' of '+tried.length+')' : 'no answers yet')+'</span></div>';
       }).join("")+'</div>';
     }
     h += '<div id="qr-detail"></div>';
     el.innerHTML = h;
     $("#qr-back").onclick = function(){ S.qView = null; render(); };
     $("#qr-copy").onclick = function(){ copyText(link, "Link copied. Paste it in the chat for your students."); };
-    if($("#qr-end")) armConfirm($("#qr-end"), async function(){ await Store.saveQuiz(Object.assign({}, qz, { closed:true })); toast("Quiz ended. The link no longer works."); render(); });
-    // keep the numbers fresh while the teacher watches (stops when they leave or open someone's answers)
+    async function stopFor(sid){
+      var x = res[sid]; if(!x || x.submittedAt) return;
+      var g = gradeQuiz(qz, x.answers || []), t = Date.now();
+      await Store.patchQuizResult(qz.id, sid, { submittedAt: t, correct: g.correct, score: g.score, total: g.total, used: Math.max(0, t - (x.startedAt || t)), away: null, stoppedBy: "teacher" });
+    }
+    if($("#qr-end")) armConfirm($("#qr-end"), async function(){
+      await Store.saveQuiz(Object.assign({}, qz, { closed:true }));
+      await Promise.all(going.map(function(s){ return stopFor(s.id).catch(function(){}); }));
+      toast("Quiz ended. The link no longer works" + (going.length ? ", and " + going.length + " student" + (going.length === 1 ? " was" : "s were") + " submitted." : "."));
+      render();
+    });
+    // keep the board fresh while the teacher watches (it waits while a student's details are open)
     var qid = qz.id;
     setTimeout(function(){
       if(S.view !== "teacher" || S.tTab !== "quizzes" || S.qView !== qid || !document.body.contains(el)) return;
@@ -19438,15 +19595,30 @@ var Store = (function(){
       if(Store.clearCache) Store.clearCache();   // fresh answers, not the one-minute memory
       tabQuizResults(el);
     }, 4000);
-    on("[data-qans]", "click", function(){
-      var s = studs.filter(function(x){ return x.id === this.dataset.qans; }.bind(this))[0], x = res[s.id];
-      $("#qr-detail").innerHTML = '<h2 class="sec">'+esc(s.name)+'\u2019s answers</h2><div class="card" style="padding:14px 20px;">'+qz.questions.map(function(q, i){
-        var ok = x.correct && x.correct[i];
-        return '<div class="quiz-rev '+(ok?"qr-ok":"qr-no")+'"><span class="qr-ico">'+(ok?"✓":"✗")+'</span><div><div class="qr-q">'+(i+1)+'. '+qPromptHTML(q)+'</div>'+
-          '<div class="qr-a">Answer: <b>'+esc(answerText(q, (x.answers || [])[i]))+'</b>'+(ok ? "" : ' <span class="qr-c">Correct: <b>'+esc(correctText(q))+'</b></span>')+'</div></div></div>';
-      }).join("")+'</div>';
+    function detail(html){
+      $("#qr-detail").innerHTML = html + '<div class="btn-row"><button class="btn ghost" id="qr-close">Close and go back to live view</button></div>';
+      $("#qr-close").onclick = function(){ $("#qr-detail").innerHTML = ""; if(Store.clearCache) Store.clearCache(); tabQuizResults(el); };
       $("#qr-detail").scrollIntoView({ behavior:"smooth", block:"start" });
+    }
+    on("[data-qans]", "click", function(){
+      var sid = this.dataset.qans, s = studs.filter(function(x){ return x.id === sid; })[0], x = res[sid], g = G[sid];
+      detail('<h2 class="sec">'+esc(s.name)+'’s answers'+(x.submittedAt ? "" : " so far")+'</h2><div class="card" style="padding:14px 20px;">'+qz.questions.map(function(q, i){
+        var ok = g.correct[i], none = !said(x, i);
+        return '<div class="quiz-rev '+(ok ? "qr-ok" : "qr-no")+'"><span class="qr-ico">'+(ok ? "✓" : none ? "–" : "✗")+'</span><div><div class="qr-q">'+(i+1)+'. '+qPromptHTML(q)+'</div>'+
+          '<div class="qr-a">Answer: <b>'+esc(answerText(q, (x.answers || [])[i]))+'</b>'+(ok ? "" : ' <span class="qr-c">Correct: <b>'+esc(correctText(q))+'</b></span>')+'</div></div></div>';
+      }).join("")+'</div>');
     });
+    on("[data-qflag]", "click", function(){
+      var sid = this.dataset.qflag, s = studs.filter(function(x){ return x.id === sid; })[0], x = res[sid], c = x.ac || {};
+      var sum = Object.keys(AC_KINDS).filter(function(k){ return c[k]; }).map(function(k){ return '<span class="fact">'+esc(AC_KINDS[k])+': <b>'+c[k]+'</b></span>'; }).join("");
+      detail('<h2 class="sec">🛡️ '+esc(s.name)+': warnings</h2><div class="card" style="padding:14px 20px;"><div class="facts" style="margin:0 0 10px;">'+sum+
+        (c.awayMs ? '<span class="fact">Time away: <b>'+fmtDur(c.awayMs/1000)+'</b></span>' : "")+'</div>'+
+        '<table class="t-table"><thead><tr><th>Time</th><th>What happened</th><th>Question</th><th>Away for</th></tr></thead><tbody>'+
+        (x.acLog || []).slice().reverse().map(function(e){
+          return '<tr><td>'+new Date(e[0]).toLocaleTimeString([], { hour:"2-digit", minute:"2-digit", second:"2-digit" })+'</td><td>'+esc(AC_KINDS[e[1]] || e[1])+'</td><td>'+e[2]+'</td><td>'+(e[3] ? fmtDur(Math.max(1, e[3]/1000)) : "–")+'</td></tr>';
+        }).join("")+'</tbody></table><p class="muted" style="margin:10px 0 0;font-size:13px;">A warning is a sign to talk to the student, not proof of cheating: a phone call or a pop-up can also move them away from the page.</p></div>');
+    });
+    $$("[data-qstop]").forEach(function(b){ armConfirm(b, async function(){ await stopFor(b.dataset.qstop); toast("Submitted with the answers so far."); if(Store.clearCache) Store.clearCache(); render(); }); });
     $$("[data-qreset]").forEach(function(b){ armConfirm(b, async function(){ await Store.resetQuizResult(qz.id, b.dataset.qreset); toast("The student can take the quiz again."); render(); }); });
   }
 
@@ -19581,14 +19753,14 @@ var Store = (function(){
       var ks = picked(); if(!ks.length) return toast("Tick skills from the list first. Your own practice sets can't go in a quiz.");
       var btn = this; btn.disabled = true;
       try{
-        var qz = await Store.saveQuiz({ title: shortTitle().replace(/^Review:/, "Live:"), studentId: ad.studentId || "all", timeLimit:0, due:"", showAnswers:false, live:true, questions: genQuizQuestions(ks, S.wsCount) });
+        var qz = await Store.saveQuiz({ title: shortTitle().replace(/^Review:/, "Live:"), studentId: ad.studentId || "all", timeLimit:0, due:"", showAnswers:false, live:true, antiCheat:true, shuffle:true, questions: genQuizQuestions(ks, S.wsCount) });
         copyText(location.origin + "/#quiz=" + qz.id, "Quiz is live! The link is copied — paste it in the chat for your students.");
         S.tTab = "quizzes"; S.qView = qz.id; S.qDraft = null; render();
       }catch(e){ btn.disabled = false; toast("Could not start the quiz. Please try again."); }
     };
     $("#a-quiz").onclick = function(){
       var ks = picked(); if(!ks.length) return toast("Tick skills from the list first. Your own practice sets can't go in a quiz.");
-      S.qDraft = { id:null, title:shortTitle(), studentId:ad.studentId || "all", timeLimit:0, due:ad.due || "", showAnswers:true, questions: genQuizQuestions(ks, S.wsCount) };
+      S.qDraft = { id:null, title:shortTitle(), studentId:ad.studentId || "all", timeLimit:0, due:ad.due || "", showAnswers:true, antiCheat:true, shuffle:true, questions: genQuizQuestions(ks, S.wsCount) };
       S.tTab = "quizzes"; S.qView = null; render();
     };
     $("#a-st").onchange = function(){ ad.studentId = this.value; };
@@ -21606,6 +21778,29 @@ html[data-theme="dark"] .party-msg{background:#1b2350;} html[data-theme="dark"] 
 @media (max-width:560px){ .lb-stats{grid-template-columns:repeat(2,1fr);} }
 .lb-live{margin:10px 0 0;font-size:13px;display:flex;align-items:center;gap:7px;} .lb-dot{width:9px;height:9px;border-radius:50%;background:#22b573;animation:lbp 1.4s infinite;} @keyframes lbp{50%{opacity:.25;}}
 .lb-going{font-weight:800;color:#e07b00;}
+.lb-stats.lb5{grid-template-columns:repeat(5,1fr);} .lb-stats .lb-warn{background:rgba(230,57,70,.1);} .lb-stats .lb-warn b{color:#d62839;}
+@media (max-width:700px){ .lb-stats.lb5{grid-template-columns:repeat(3,1fr);} }
+.ac-badge{color:#2f6bff;}
+.lg-wrap{padding:0;} .lg-table{font-size:13.5px;} .lg-table th,.lg-table td{white-space:nowrap;vertical-align:middle;}
+.lg-table th.lg-q{text-align:center;padding:6px 2px;font-size:12px;min-width:30px;} .lg-q small{display:block;font-size:10.5px;font-weight:800;color:#9aa3bd;} .lg-q small.g{color:#1a9e5c;} .lg-q small.y{color:#d98a00;} .lg-q small.r{color:#d62839;}
+.lg-c{padding:3px 2px !important;text-align:center;} .lg-c i{display:inline-grid;place-items:center;width:24px;height:24px;border-radius:7px;background:#eef1f8;font-style:normal;font-weight:900;font-size:13px;color:#fff;}
+.lg-c.ok i{background:#22b573;} .lg-c.no i{background:#e5484d;} .lg-c.cur i{box-shadow:0 0 0 2px #fff,0 0 0 4px #2f6bff;animation:lgPulse 1.4s ease-in-out infinite;}
+@keyframes lgPulse{50%{box-shadow:0 0 0 2px #fff,0 0 0 4px rgba(47,107,255,.35);}}
+@media (prefers-reduced-motion:reduce){ .lg-c.cur i{animation:none;} }
+.lg-now small,.lg-prog small{display:block;font-size:11.5px;color:#8a93ad;margin-top:2px;}
+.lg-st{font-weight:800;} .st-on{color:#1a9e5c;} .st-away{color:#d62839;} .st-off{color:#8a93ad;} .st-done{color:#2f6bff;} .st-none{color:#b3b9cc;font-weight:700;}
+.lg-bar{display:block;width:120px;height:8px;border-radius:5px;background:#eef1f8;overflow:hidden;} .lg-bar i{display:block;height:100%;background:linear-gradient(90deg,#2f6bff,#22b573);border-radius:5px;transition:width .4s;}
+.lg-table tr.lg-alert td{background:rgba(230,57,70,.07);} .lg-table tr.lg-none td{opacity:.6;}
+.lg-flag{border:0;background:#fff1e6;color:#c2410c;font-weight:900;border-radius:999px;padding:4px 10px;cursor:pointer;font-size:13px;} .lg-flag:hover{background:#ffe0c7;} .lg-flag:focus-visible{outline:3px solid #2f6bff;outline-offset:2px;}
+.lg-act{text-align:right;}
+.lg-key{font-size:12.5px;display:flex;align-items:center;gap:6px;flex-wrap:wrap;margin:-6px 0 16px;} .lg-key .lg-c{display:inline-block;} .lg-key .lg-c i{border:1px solid #d5dbea;width:18px;height:18px;font-size:11px;border-radius:5px;}
+.ac-rules{background:#eef4ff;border:1.5px solid #c9dafe;border-radius:14px;padding:12px 16px;margin:12px auto 4px;max-width:520px;text-align:left;font-size:14.5px;} .ac-rules ul{margin:6px 0 0;padding-left:20px;} .ac-rules li{margin:3px 0;}
+.tag-ac{background:#e7efff !important;color:#2f6bff !important;}
+.quiz-box.ac-on{-webkit-user-select:none;user-select:none;-webkit-touch-callout:none;} .quiz-box.ac-on input{-webkit-user-select:text;user-select:text;}
+.quiz-box.ac-away{filter:blur(9px);transition:filter .15s;}
+.ac-warn{position:fixed;inset:0;z-index:9999;display:grid;place-items:center;background:rgba(20,24,40,.62);padding:20px;}
+.ac-card{background:#fff;border-radius:22px;padding:26px 26px 22px;max-width:400px;width:100%;text-align:center;box-shadow:0 24px 60px rgba(0,0,0,.3);border-top:6px solid #e5484d;}
+.ac-card .ac-ico{font-size:44px;line-height:1;} .ac-card h3{font-size:22px;margin:10px 0 6px;} .ac-card p{margin:4px 0;} .ac-card .btn{margin-top:14px;}
 .live-join{max-width:620px;margin:28px auto;text-align:center;padding:28px 22px;} .lj-ico{font-size:54px;} .live-join h2{margin:6px 0 4px;}
 .lj-names{display:grid;grid-template-columns:repeat(auto-fill,minmax(160px,1fr));gap:10px;margin:18px 0 8px;}
 .lj-name{border:2px solid #d6defa;background:#fff;border-radius:14px;padding:14px 10px;font-weight:800;font-size:17px;font-family:inherit;color:#1a2140;cursor:pointer;transition:transform .12s,border-color .12s;}

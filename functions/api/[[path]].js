@@ -141,7 +141,7 @@ async function canWrite(c, path, before, after){
     case "quizzes":
       if(c.guest) return id === c.u.q && s.length === 4 && s[3] === c.u.ref && !!after && !(before && before.submittedAt);
       if(s.length === 2) return ownTeacherItem(c, before, after);
-      if(c.self(s[3])) return !!after;
+      if(c.self(s[3])) return !!after && !(before && before.submittedAt);   // a finished quiz is not changed by the student
       return await c.mgr(s[3]);
     case "consents": if(!before && after) return true; return await c.mgr(id);
     case "reviews": if(!before && after) return after.approved !== true || c.owner; return c.owner;
