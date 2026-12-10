@@ -13540,7 +13540,7 @@ var Store = (function(){
     var P = S.P;
     P.q = P.topic ? customQuestion(P.topic, P.lastQ) : TM.generate(P.key, P.lastQ, pracLevel(P));
     P.lastQ = P.q.q; P.state = "ask"; P.sel = null; P.given = ""; P.givenText = ""; P.msg = "";
-    if(!P.preview && youngSkill(P.key) && ["1","2"].indexOf(String((TM.SKILLS[P.key] || {}).grade)) >= 0){ var qq = P.q.q; setTimeout(function(){ if(S.P && S.P.q && S.P.q.q === qq) speak(qq); }, 450); }
+    try{ window.speechSynthesis && speechSynthesis.cancel(); }catch(e){}
   }
   function backLabel(){ return S.sTab === "practice" ? "Back to Practice" : S.sTab === "results" ? "Back to My results" : "Back to To do"; }
   function leavePractice(){
@@ -13575,7 +13575,7 @@ var Store = (function(){
   }
 
   function questionCard(){
-    var P = S.P, q = P.q, a = q.a, locked = P.state !== "ask", h = '<div class="q-line"><div class="q-prompt">'+q.q+'</div>'+(youngSkill(P.key) ? speakBtn() : "")+'</div>';
+    var P = S.P, q = P.q, a = q.a, locked = P.state !== "ask", h = '<div class="q-line"><div class="q-prompt">'+q.q+'</div>'+speakBtn()+'</div>';
     if(q.vis) h += '<div class="q-vis">'+q.vis+'</div>';
     if(a.kind === "mcq"){
       h += '<div class="options" role="radiogroup">' + a.options.map(function(o, i){
@@ -17103,7 +17103,7 @@ var Store = (function(){
       .replace(/<svg[\s\S]*?<\/svg>/g, " ").replace(/<sup>2<\/sup>/g, " squared").replace(/<sup>3<\/sup>/g, " cubed").replace(/<sup>([^<]*)<\/sup>/g, " to the power of $1")
       .replace(/<[^>]+>/g, " ").replace(/&nbsp;/g, " ").replace(/&amp;/g, " and ").replace(/&lt;/g, " less than ").replace(/&gt;/g, " greater than ");
     t = t.replace(/×/g, " times ").replace(/÷/g, " divided by ").replace(/(\d)\s*[−-]\s*(\d)/g, "$1 minus $2").replace(/−(\d)/g, "negative $1")
-      .replace(/=/g, " equals ").replace(/\?/g, " what? ").replace(/¢/g, " cents").replace(/\$(\d)/g, "$1 dollars ").replace(/√/g, " square root of ")
+      .replace(/=\s*\?/g, " equals what? ").replace(/(^|\s)\?(\s|$)/g, "$1what$2").replace(/=/g, " equals ").replace(/\s\+\s/g, " plus ").replace(/¢/g, " cents").replace(/\$(\d)/g, "$1 dollars ").replace(/√/g, " square root of ")
       .replace(/½/g, " one half ").replace(/¼/g, " one quarter ").replace(/¾/g, " three quarters ").replace(/π/g, " pi ").replace(/≤/g, " less than or equal to ").replace(/≥/g, " greater than or equal to ")
       .replace(/\s+/g, " ").trim();
     return t;
@@ -17167,7 +17167,7 @@ var Store = (function(){
     if(T.idx < n){
       var it = T.items[T.idx], q = it.q;
       body = '<div class="diag-top"><span class="quiz-n">Question '+(T.idx+1)+' of '+n+'</span><span class="diag-bar"><i style="width:'+Math.round(100*T.idx/n)+'%"></i></span></div>'+
-        '<div class="q-wrap"><div class="q-line"><div class="q-prompt">'+q.q+'</div>'+(youngSkill(it.key) ? speakBtn() : "")+'</div>'+(q.vis ? '<div class="q-vis">'+q.vis+'</div>' : "")+
+        '<div class="q-wrap"><div class="q-line"><div class="q-prompt">'+q.q+'</div>'+speakBtn()+'</div>'+(q.vis ? '<div class="q-vis">'+q.vis+'</div>' : "")+
         (q.a.kind === "mcq" ? '<div class="options">'+q.a.options.map(function(o, i){ return '<button class="option" data-tg="'+i+'">'+o+'</button>'; }).join("")+'</div>'
           : '<div class="ans-row">'+(q.pre ? '<span class="pre">'+esc(q.pre)+'</span>' : "")+'<input id="tg-ans" type="text" autocomplete="off" placeholder="'+esc(q.hint || "Your answer")+'">'+(q.unit ? '<span class="unit">'+esc(q.unit)+'</span>' : "")+'</div>')+'</div>'+
         '<div class="btn-row" style="margin-top:16px;">'+(q.a.kind === "mcq" ? "" : '<button class="btn gold" id="tg-next">Next ›</button>')+'<button class="btn ghost" id="tg-skip">I don\'t know yet</button></div>';
