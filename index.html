@@ -618,6 +618,9 @@
   .cn-note{color:#6B7794;font-size:12px;line-height:1.35;}
   .cn-msg{margin:0;padding:8px 10px;border-radius:10px;font-size:13.5px;} .cn-msg.good{background:#DFF5E6;} .cn-msg.bad{background:#FDE7E7;}
   @media (prefers-reduced-motion: reduce){ .cn-s{transition:none;} }
+  .g-search{display:flex;align-items:center;gap:8px;background:var(--card);border:1.5px solid var(--line);border-radius:14px;padding:8px 12px;margin:4px 0 14px;position:sticky;top:8px;z-index:5;box-shadow:0 4px 14px rgba(20,39,92,.06);}
+  .g-search:focus-within{border-color:#2B6FE8;} .g-search input{flex:1;border:0;outline:0;font:inherit;font-size:15px;background:transparent;min-width:0;color:inherit;} .g-search-n{font-size:12.5px;color:var(--muted,#6B7794);font-weight:700;white-space:nowrap;}
+  .game-card[hidden], .gl-sec[hidden], .hw-list[hidden]{display:none !important;}
   .lsn-col td.crossed{text-decoration:line-through;text-decoration-color:#E5484D;text-decoration-thickness:3px;}
   .lf{display:inline-flex;flex-direction:column;align-items:center;vertical-align:middle;line-height:1.05;margin:0 .15em;}
   .lf i{font-style:normal;padding:0 .15em;} .lf i:first-child{border-bottom:.08em solid currentColor;}
@@ -17625,6 +17628,22 @@ var Store = (function(){
   function tBest(){ try{ return JSON.parse(localStorage.getItem("tm-tgames") || "{}"); }catch(e){ return {}; } }
   function gameHwText(games){ return games.map(function(x){ var g = TMPlay.game(x.id); return "🎮 " + (g ? g.name : x.id) + " (" + TMPlay.levelName(x.id, x.level) + ")"; }).join("\n"); }
   function gameHwDone(a, gs){ return (a.games || []).every(function(x){ var t = gs && gs.last && gs.last["p:" + x.id + ":" + x.level]; return t && t >= (a.createdAt || 0); }); }
+  /* Words a teacher might type for each kind of game, so "time" finds the clock and "shapes" finds the cube nets. */
+  var G_TAGS = { clock:"time hours minutes", coins:"money cents pennies nickels dimes quarters", bills:"money dollars", bingo:"money coins", bingo2:"money dollars",
+    cubenet:"3d solids cube nets geometry shapes fold faces", fbars:"fractions decimals percents manipulatives", perch:"fractions order compare decimals mixed numbers",
+    soccer:"rounding estimate decimals", recipe:"measurement volume cups liters units convert", glow:"statistics data mean median mode range",
+    mlines:"multiplication times tables facts", magic:"multiplication division facts", ppuzzle:"addition subtraction multiplication division puzzle worksheet",
+    garden:"addition subtraction within 20", numchart:"numbers counting chart 100", chart:"skip counting patterns", windows:"addition 100 memory" };
+  function gSearchText(g, levels){ return [g.name, g.desc, G_TAGS[g.id] || "", Object.keys(levels || {}).map(function(k){ return levels[k]; }).join(" ")].join(" ").toLowerCase(); }
+  function gFilter(body){
+    var q = String(S.gSearch || "").toLowerCase().trim(), words = q.split(/\s+/).filter(Boolean), shown = 0;
+    body.querySelectorAll(".game-card[data-gs]").forEach(function(c){ var t = c.dataset.gs, ok = words.every(function(w){ return t.indexOf(w) >= 0 || (w.length > 3 && t.indexOf(w.replace(/s$/, "")) >= 0); });
+      c.hidden = !ok; if(ok) shown++; });
+    body.querySelectorAll(".gl-sec").forEach(function(sec){ var any = sec.querySelector(".game-card[data-gs]:not([hidden])"); sec.hidden = !!q && !any; });
+    var n = body.querySelector("#g-qn"); if(n) n.textContent = q ? shown + " found" : "";
+    var none = body.querySelector("#g-none"); if(none) none.hidden = !q || shown > 0;
+    var hw = body.querySelector("#ghw-list"); if(hw) hw.hidden = !!q;
+  }
   async function tabGames(body){
     var best = tBest(); S.gameLv = S.gameLv || {}; S.pLv = S.pLv || {};
     body.innerHTML = '<p class="muted">Loading…</p>';
@@ -17632,7 +17651,7 @@ var Store = (function(){
     var studs = r[0].sort(function(a,b){ return a.name.localeCompare(b.name); }), gasg = r[1].filter(function(a){ return a.games && a.games.length; });
     function pCards(list){ return list.map(function(g){
         var levels = TMPlay.levels(g.id), lv = S.pLv[g.id] || Object.keys(levels)[0], b = best["p:" + g.id + ":" + lv], open = S.pHw === g.id;
-        return '<div class="card game-card" data-pg="'+g.id+'">'+gArt(g.id)+'<div class="gc-top"><span class="gc-ico">'+g.icon+'</span><div><b>'+esc(g.name)+'</b><small>'+esc(g.desc)+'</small></div></div>'+
+        return '<div class="card game-card" data-pg="'+g.id+'" data-gs="'+esc(gSearchText(g, levels))+'">'+gArt(g.id)+'<div class="gc-top"><span class="gc-ico">'+g.icon+'</span><div><b>'+esc(g.name)+'</b><small>'+esc(g.desc)+'</small></div></div>'+
           '<div class="gc-levels">'+Object.keys(levels).map(function(k){ return '<button class="chip small'+(k===lv?" active":"")+'" data-plv="'+g.id+':'+k+'">'+esc(levels[k])+'</button>'; }).join("")+'</div>'+
           '<div class="gc-foot"><span class="gc-best">'+(b != null ? "🏆 Your best: <b>"+b+"</b> "+esc(g.unit) : "")+'</span><div class="gc-acts">'+
           (g.tool ? '<button class="btn gold sm" data-ptry="'+g.id+'">Open ▶</button></div></div>' : '<button class="btn ghost sm" data-ptry="'+g.id+'">Try ▶</button><button class="btn plum sm" data-phw="'+g.id+'">📌 Homework</button></div></div>')+
@@ -17640,7 +17659,8 @@ var Store = (function(){
             '<label>Due date<input id="ghw-due" type="date"></label><button class="btn gold sm" id="ghw-go">Give “'+esc(levels[lv])+'”</button><button class="link-btn" id="ghw-x">Cancel</button></div>' : '')+
           '</div>';
       }).join(""); }
-    var h = '<section class="gl-sec"><div class="section-title"><div><h2>Learning games</h2><p class="muted" style="margin:2px 0 0;">Math games for young students. Try one yourself, or give it as homework. The student plays it from the homework list.</p></div></div><div class="game-grid">' +
+    var h = '<div class="g-search"><span aria-hidden="true">🔍</span><input id="g-q" type="search" placeholder="Search games: fractions, clock, money, cube, sudoku…" aria-label="Search games" value="'+esc(S.gSearch || "")+'" autocomplete="off"><span class="g-search-n" id="g-qn"></span></div><p class="muted g-none" id="g-none" hidden>No games match. Try another word, like “add”, “time” or “shapes”.</p>' +
+      '<section class="gl-sec"><div class="section-title"><div><h2>Learning games</h2><p class="muted" style="margin:2px 0 0;">Math games for young students. Try one yourself, or give it as homework. The student plays it from the homework list.</p></div></div><div class="game-grid">' +
       pCards(TMPlay.GAMES.filter(function(g){ return !g.brain; })) + '</div></section>';
     h += '<section class="gl-sec"><div class="section-title"><div><h2>Memory and attention games</h2><p class="muted" style="margin:2px 0 0;">Train memory, focus and coordination. Try one yourself (you can change every setting), or give it as homework.</p></div></div><div class="game-grid">' +
       pCards(TMPlay.GAMES.filter(function(g){ return g.brain && (!g.sec || g.sec === "brain"); })) + '</div></section>';
@@ -17655,12 +17675,14 @@ var Store = (function(){
       TMGames.GAMES.map(function(g){
         var lv = S.gameLv[g.id] || "medium", levels = TMGames.levels(g.id); if(!levels[lv]) lv = Object.keys(levels)[0];
         var b = best[g.id + ":" + lv];
-        return '<div class="card game-card">'+gArt(g.id, 1)+'<div class="gc-top"><span class="gc-ico">'+g.icon+'</span><div><b>'+esc(g.name)+'</b><small>'+esc(g.desc)+'</small></div></div>'+
+        return '<div class="card game-card" data-gs="'+esc(gSearchText(g, levels))+'">'+gArt(g.id, 1)+'<div class="gc-top"><span class="gc-ico">'+g.icon+'</span><div><b>'+esc(g.name)+'</b><small>'+esc(g.desc)+'</small></div></div>'+
           '<div class="gc-levels">'+Object.keys(levels).map(function(k){ return '<button class="chip small'+(k===lv?" active":"")+'" data-glv="'+g.id+':'+k+'">'+levels[k]+'</button>'; }).join("")+'</div>'+
           '<div class="gc-foot"><span class="gc-best">'+(b != null ? "🏆 Best: <b>"+b+"</b> "+esc(g.unit) : "No score yet")+'</span>'+
           '<button class="btn gold sm" data-play="'+g.id+'">Play ▶</button></div></div>';
       }).join("") + '</div></section>';
     body.innerHTML = h;
+    var gq = body.querySelector("#g-q"); gq.oninput = function(){ S.gSearch = gq.value; gFilter(body); }; gFilter(body);
+    if(S.gSearch){ gq.focus(); try{ gq.setSelectionRange(gq.value.length, gq.value.length); }catch(e){} }
     on("[data-glv]", "click", function(){ var p = this.dataset.glv.split(":"); S.gameLv[p[0]] = p[1]; tabGames(body); });
     on("[data-play]", "click", function(){ var act = this.closest(".game-card").querySelector(".gc-levels .active");
       S.game = { id:this.dataset.play, level: act.dataset.glv.split(":")[1] }; go("game"); });
