@@ -662,6 +662,17 @@
   .rg-take{font-size:15px;color:#3B4868;margin-top:10px;}
   .rg-ans{display:flex;align-items:center;gap:10px;flex-wrap:wrap;justify-content:center;font-weight:700;} .rg-ans > input{width:60px;height:56px;text-align:center;font-family:inherit;font-weight:800;font-size:28px;border:2px solid #2B6FE8;border-radius:10px;}
   @media (prefers-reduced-motion: reduce){ .rg-bar.pop,.rg-bar.pop .rg-cell{animation:none;} }
+.sm{display:flex;flex-direction:column;gap:14px;align-items:center;width:100%;}
+  .sm-rows{display:flex;flex-direction:column;gap:12px;width:min(760px,100%);}
+  .sm-row{display:grid;grid-template-columns:110px 1fr 150px;gap:12px;align-items:center;} .sm-row.res{grid-template-columns:110px 1fr 150px;}
+  @media (max-width:640px){ .sm-row,.sm-row.res{grid-template-columns:70px 1fr;} .sm-cut{grid-column:1 / -1;justify-content:center;} }
+  .sm-lab{display:flex;flex-direction:column;align-items:center;font-size:24px;font-weight:800;color:var(--ink,#14275C);} .sm-lab small{font-size:11px;font-weight:700;color:#6B7794;}
+  .sm-bar{display:grid;grid-template-columns:repeat(var(--d),1fr);height:56px;border:3px solid #14275C;border-radius:10px;overflow:hidden;background:#fff;}
+  .sm-bar i{border-right:2px solid #14275C;transition:background .35s;} .sm-bar i:last-child{border-right:0;}
+  .sm-bar.join{animation:smjoin .6s ease-out;} .sm-bar i.cut{background:repeating-linear-gradient(45deg,#FDE7E7 0 6px,#fff 6px 11px) !important;}
+  @keyframes smjoin{0%{transform:scaleX(.7);opacity:.3}100%{transform:none;opacity:1}}
+  .sm-cut{display:flex;align-items:center;gap:6px;font-weight:800;color:#3B4868;} .sm-cut .btn{min-width:36px;padding:4px 10px;font-size:18px;}
+  @media (prefers-reduced-motion: reduce){ .sm-bar.join{animation:none;} .sm-bar i{transition:none;} }
   .lsn-col td.crossed{text-decoration:line-through;text-decoration-color:#E5484D;text-decoration-thickness:3px;}
   .lf{display:inline-flex;flex-direction:column;align-items:center;vertical-align:middle;line-height:1.05;margin:0 .15em;}
   .lf i{font-style:normal;padding:0 .15em;} .lf i:first-child{border-bottom:.08em solid currentColor;}
@@ -11062,6 +11073,8 @@ var TMPlay = (function(){
       levels:{ "1":"Teaspoons, tablespoons, cups", "2":"Cups, pints, quarts, gallons", "3":"Milliliters and liters" } },
     { id:"pizzeria", icon:"🍕", name:"Fraction Pizzeria", desc:"Serve the animal guests: add, subtract, multiply and divide fractions with pizzas.", better:"high", unit:"of 8",
       levels:{ like:"Add & subtract: same bottoms", unlike:"Add & subtract: different bottoms", mul:"Multiply fractions", div:"Divide fractions" } },
+    { id:"slicematch", icon:"✂️", name:"Slice to Match: Unlike Denominators", desc:"Cut the pieces until both fractions have the same size pieces, then add or subtract them.", better:"high", unit:"of 8",
+      levels:{ one:"Add: one bottom changes (1/2 + 1/4)", both:"Add: both bottoms change (1/3 + 1/4)", sub:"Subtract unlike denominators", mix:"Add and subtract mixed" } },
     { id:"regroup", icon:"🧁", name:"Borrow a Whole: Subtract with Regrouping", desc:"Not enough pieces? Break a whole into pieces, then take away. Subtract fractions from whole and mixed numbers.", better:"high", unit:"of 8",
       levels:{ whole:"Whole − fraction (3 − 2/5)", mixed:"Mixed − fraction (2 1/4 − 3/4)", mixmix:"Mixed − mixed (4 1/3 − 1 2/3)" } },
     { id:"rocket", icon:"🚀", name:"Decimal Rocket", desc:"Fuel the rocket with right answers: add, subtract, multiply and divide decimals. Watch the decimal point!", better:"high", unit:"of 10",
@@ -12173,7 +12186,51 @@ var TMPlay = (function(){
     newRound();
     return function(){ timers.forEach(clearTimeout); };
   }
-  var RUN = { regroup:regroup, pizzeria:pizzeria, rocket:rocket, cubenet:cubenet, ppuzzle:ppuzzle, perch:perch, mlines:mlines, magic:magic, soccer:soccer, recipe:recipe, fbars:fbars, glow:glow, numchart:numchart, chart:chart, coins:coins, bills:bills, clock:clock, garden:garden, bingo:bingo, bingo2:bingo2, windows:windows };
+  /* ---------- Slice to Match: add and subtract fractions with unlike denominators ---------- */
+  function slicematch(el, level, cb){
+    var ROUNDS = 8, round = 0, right = 0, T = null, timers = [], lv = level || "one";
+    function lcm(a, b){ return a * b / gcd(a, b); }
+    function make(){ var P, op = lv === "sub" ? "−" : lv === "mix" ? pick(["+", "−"]) : "+";
+      if(lv === "one") P = pick([[2, 4], [2, 6], [3, 6], [4, 8], [2, 8], [3, 9], [4, 12], [5, 10], [6, 12], [2, 10]]);
+      else P = pick([[2, 3], [3, 4], [2, 5], [3, 5], [4, 6], [4, 5], [6, 8], [4, 10], [3, 8], [2, 3], [5, 6]]);
+      if(Math.random() < 0.5) P = [P[1], P[0]];
+      var b = P[0], d = P[1], a = ri(1, b - 1), c = ri(1, d - 1), guard = 0;
+      while((gcd(a, b) !== 1 || gcd(c, d) !== 1) && guard++ < 50){ a = ri(1, b - 1); c = ri(1, d - 1); }
+      if(op === "−" && a * d <= c * b){ if(a * d === c * b){ a = Math.min(b - 1, a + 1); if(a * d <= c * b){ op = "+"; } } else { var t = [a, b]; a = c; b = d; c = t[0]; d = t[1]; } }
+      return { a: a, b: b, c: c, d: d, op: op, k1: 1, k2: 1, stage: "slice", tries: 0, L: lcm(b, d) }; }
+    function bar(n, den, col, cls){ var h = ""; for(var i = 0; i < den; i++) h += '<i class="'+(i < n ? "on" : "")+'" style="'+(i < n ? "background:" + col : "")+'"></i>'; return '<div class="sm-bar '+(cls || "")+'" style="--d:'+den+'">'+h+'</div>'; }
+    function newRound(){ round++; if(round > ROUNDS){ cb.onFinish(right, right + " of " + ROUNDS + " right on the first try"); return; } T = make(); draw(); }
+    function draw(msg, cls){
+      var D1 = T.b * T.k1, D2 = T.d * T.k2, N1 = T.a * T.k1, N2 = T.c * T.k2, same = D1 === D2, col1 = "#2B6FE8", col2 = "#F07A55";
+      function row(n, den, N, D, k, col, side){ return '<div class="sm-row"><div class="sm-lab"><span class="fz"><i>'+N+'</i><i>'+D+'</i></span>'+(k > 1 ? '<small>= '+n+'/'+den+' cut ×'+k+'</small>' : "")+'</div>'+bar(N, D, col)+
+        (T.stage === "slice" ? '<div class="sm-cut"><button class="btn ghost sm" data-k="'+side+':-1" aria-label="Fewer cuts"'+(k <= 1 ? " disabled" : "")+'>−</button><span>✂️ ×'+k+'</span><button class="btn ghost sm" data-k="'+side+':1" aria-label="More cuts"'+(k >= 10 ? " disabled" : "")+'>+</button></div>' : "")+'</div>'; }
+      var res = T.op === "+" ? N1 + N2 : N1 - N2;
+      el.innerHTML = topBar(["Problem <b>" + round + "</b> / " + ROUNDS, "⭐ <b>" + right + "</b>"]) +
+        '<div class="sm"><div class="rg-eq"><span class="fz"><i>'+T.a+'</i><i>'+T.b+'</i></span> <span>'+T.op+'</span> <span class="fz"><i>'+T.c+'</i><i>'+T.d+'</i></span>'+(same || T.k1 > 1 || T.k2 > 1 ? ' <span>=</span> <span class="fz"><i>'+N1+'</i><i>'+D1+'</i></span> <span>'+T.op+'</span> <span class="fz"><i>'+N2+'</i><i>'+D2+'</i></span>' : "")+'</div>'+
+        '<div class="sm-rows">'+row(T.a, T.b, N1, D1, T.k1, col1, 1)+row(T.c, T.d, N2, D2, T.k2, col2, 2)+
+        (T.stage !== "slice" ? '<div class="sm-row res"><div class="sm-lab">=</div>'+(T.op === "+" ? '<div class="sm-bar join" style="--d:'+D1+'">'+Array.from({ length: D1 }, function(_, i){ return '<i class="'+(i < res ? "on" : "")+'" style="'+(i < N1 ? "background:" + col1 : i < res ? "background:" + col2 : "")+'"></i>'; }).join("")+'</div>' :
+            '<div class="sm-bar join" style="--d:'+D1+'">'+Array.from({ length: D1 }, function(_, i){ return '<i class="'+(i < N1 ? (i >= res ? "on cut" : "on") : "")+'" style="'+(i < N1 ? "background:" + col1 : "")+'"></i>'; }).join("")+'</div>')+'</div>' : "")+'</div>'+
+        (T.stage === "slice" ? '<div class="btn-row center"><button class="btn gold" id="sm-ok"'+(same ? "" : " disabled")+'>'+(same ? "Same size pieces! Put them together ▶" : "Make the pieces the same size")+'</button></div>' :
+          T.stage === "answer" ? '<div class="rg-ans"><span>'+(T.op === "+" ? "How much in all?" : "How much is left?")+'</span><span class="pzr-in"><input id="sm-n" inputmode="numeric" aria-label="Numerator"><span></span><input id="sm-d" inputmode="numeric" aria-label="Denominator"></span><button class="btn gold" id="sm-go">Check ✓</button></div>' : "")+
+        '<div class="g-flash '+(cls || "")+'" id="pl-fl">'+(msg || (T.stage === "slice" ? (same ? "✅ Now both bars have " + D1 + " equal pieces." : "The pieces are different sizes, so you can't " + (T.op === "+" ? "add" : "subtract") + " yet. Use ✂️ to cut the pieces until both bars match.") : ""))+'</div></div>';
+      el.querySelectorAll("[data-k]").forEach(function(b){ b.onclick = function(){ var p = b.dataset.k.split(":"), side = +p[0], dv = +p[1]; if(side === 1) T.k1 = Math.max(1, Math.min(10, T.k1 + dv)); else T.k2 = Math.max(1, Math.min(10, T.k2 + dv)); draw(); }; });
+      var ok = el.querySelector("#sm-ok"); if(ok) ok.onclick = function(){ T.stage = "answer"; var D = T.b * T.k1; draw(D > T.L ? "That works! 💡 The smallest common denominator is " + T.L + ", which keeps the numbers small." : "Perfect: " + D + " is the least common denominator. Now count the colored pieces.", "good"); var n = el.querySelector("#sm-n"); if(n) n.focus(); };
+      var go = el.querySelector("#sm-go"); if(go){ go.onclick = check; var ni = el.querySelector("#sm-n"), di = el.querySelector("#sm-d"); ni.onkeydown = function(e){ if(e.key === "Enter" || e.key === "/"){ e.preventDefault(); di.focus(); } }; di.onkeydown = function(e){ if(e.key === "Enter"){ e.preventDefault(); check(); } }; }
+    }
+    function check(){
+      var n = parseInt(el.querySelector("#sm-n").value, 10), dd = parseInt(el.querySelector("#sm-d").value, 10), D = T.b * T.d, N = T.op === "+" ? T.a * T.d + T.c * T.b : T.a * T.d - T.c * T.b;
+      if(isNaN(n) || isNaN(dd) || dd === 0){ var f = el.querySelector("#pl-fl"); f.textContent = "Type a number on top and on the bottom."; f.className = "g-flash bad"; return; }
+      var g = gcd(N, D), sN = N / g, sD = D / g;
+      if(n * D === dd * N){ if(!T.tries) right++; T.stage = "done"; draw("🎉 " + cheer() + (gcd(n, dd) === 1 ? (sD === 1 ? " That's " + sN + " whole!" : " And it's in simplest form.") : " It simplifies to " + sN + "/" + sD + "."), "good"); timers.push(setTimeout(newRound, 2400)); return; }
+      T.tries++;
+      var Dc = T.b * T.k1, Nc = T.op === "+" ? T.a * T.k1 + T.c * T.k2 : T.a * T.k1 - T.c * T.k2;
+      if(T.tries < 2){ var fl = el.querySelector("#pl-fl"); fl.innerHTML = "Not quite. 💡 Keep the bottom number " + Dc + " (the piece size). Only the tops " + (T.op === "+" ? "add" : "subtract") + ": " + (T.a * T.k1) + " " + T.op + " " + (T.c * T.k2) + "."; fl.className = "g-flash bad"; return; }
+      T.stage = "done"; draw("The answer is " + Nc + "/" + Dc + (gcd(Nc, Dc) > 1 ? " = " + sN + "/" + sD : "") + ". Same-size pieces first, then " + (T.op === "+" ? "add" : "subtract") + " the tops.", "bad"); timers.push(setTimeout(newRound, 4800));
+    }
+    newRound();
+    return function(){ timers.forEach(clearTimeout); };
+  }
+  var RUN = { slicematch:slicematch, regroup:regroup, pizzeria:pizzeria, rocket:rocket, cubenet:cubenet, ppuzzle:ppuzzle, perch:perch, mlines:mlines, magic:magic, soccer:soccer, recipe:recipe, fbars:fbars, glow:glow, numchart:numchart, chart:chart, coins:coins, bills:bills, clock:clock, garden:garden, bingo:bingo, bingo2:bingo2, windows:windows };
   return {
     GAMES: GAMES,
     game: game,
@@ -17923,7 +17980,7 @@ var Store = (function(){
   /* Words a teacher might type for each kind of game, so "time" finds the clock and "shapes" finds the cube nets. */
   var G_TAGS = { clock:"time hours minutes", coins:"money cents pennies nickels dimes quarters", bills:"money dollars", bingo:"money coins", bingo2:"money dollars",
     cubenet:"3d solids cube nets geometry shapes fold faces cylinder cone sphere radius diameter volume surface area",
-    regroup:"fractions subtract subtracting regrouping borrow mixed numbers whole numbers", pizzeria:"fractions add subtract multiply divide adding subtracting multiplying dividing pizza", rocket:"decimals add subtract multiply divide adding subtracting multiplying dividing decimal point", fbars:"fractions decimals percents manipulatives", perch:"fractions order compare decimals mixed numbers",
+    slicematch:"fractions unlike denominators add subtract adding subtracting common denominator lcd equivalent", regroup:"fractions subtract subtracting regrouping borrow mixed numbers whole numbers", pizzeria:"fractions add subtract multiply divide adding subtracting multiplying dividing pizza", rocket:"decimals add subtract multiply divide adding subtracting multiplying dividing decimal point", fbars:"fractions decimals percents manipulatives", perch:"fractions order compare decimals mixed numbers",
     soccer:"rounding estimate decimals", recipe:"measurement volume cups liters units convert", glow:"statistics data mean median mode range",
     mlines:"multiplication times tables facts", magic:"multiplication division facts", ppuzzle:"addition subtraction multiplication division puzzle worksheet",
     garden:"addition subtraction within 20", numchart:"numbers counting chart 100", chart:"skip counting patterns", windows:"addition 100 memory" };
