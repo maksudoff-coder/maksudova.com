@@ -698,6 +698,15 @@
   @keyframes smjoin{0%{transform:scaleX(.7);opacity:.3}100%{transform:none;opacity:1}}
   .sm-cut{display:flex;align-items:center;gap:6px;font-weight:800;color:#3B4868;} .sm-cut .btn{min-width:36px;padding:4px 10px;font-size:18px;}
   @media (prefers-reduced-motion: reduce){ .sm-bar.join{animation:none;} .sm-bar i{transition:none;} }
+.cv{display:grid;grid-template-columns:minmax(0,1fr) 340px;gap:16px;align-items:center;} @media (max-width:760px){ .cv{grid-template-columns:1fr;} }
+  .cv-stage{background:radial-gradient(120% 90% at 50% 20%,#FFFFFF,#EEF2FA);border:1.5px solid #D5DCEE;border-radius:18px;padding:10px;display:flex;justify-content:center;min-height:300px;align-items:center;}
+  .cv-iso{width:100%;max-width:480px;max-height:400px;} .cv-lab{font:800 13px system-ui,sans-serif;} .cv-lab.front{fill:#2B6FE8;} .cv-lab.side{fill:#D9871A;}
+  .cv-side{display:flex;flex-direction:column;gap:10px;} .cv-q{font-size:19px;font-weight:700;margin:0;color:var(--ink,#14275C);}
+  .cv-opts{display:grid;grid-template-columns:1fr 1fr;gap:10px;}
+  .cv-opt{background:var(--card,#fff);border:2px solid #D5DCEE;border-radius:14px;padding:10px;cursor:pointer;display:flex;align-items:center;justify-content:center;min-height:110px;} .cv-opt:hover:not(:disabled){border-color:#2B6FE8;}
+  .cv-opt.ok{background:#DFF5E6;border-color:#22A45D;} .cv-opt.no{background:#FDE7E7;border-color:#E5484D;} .cv-view{max-width:120px;max-height:96px;}
+  .cv-grid{display:grid;grid-template-columns:repeat(4,1fr);gap:4px;width:200px;} .cv-cell{aspect-ratio:1;border:2px solid #14275C;border-radius:6px;background:#FFF8DC;font:inherit;font-weight:800;font-size:18px;cursor:pointer;color:#14275C;} .cv-cell:hover{background:#FFE48A;}
+  .cv-views{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;} .cv-views > div{display:flex;flex-direction:column;align-items:center;gap:4px;background:#fff;border:1.5px solid #E2E8F5;border-radius:10px;padding:6px;} .cv-views b{font-size:11px;color:#6B7794;} .cv-views .cv-view{max-width:80px;max-height:64px;}
   .lsn-col td.crossed{text-decoration:line-through;text-decoration-color:#E5484D;text-decoration-thickness:3px;}
   .lf{display:inline-flex;flex-direction:column;align-items:center;vertical-align:middle;line-height:1.05;margin:0 .15em;}
   .lf i{font-style:normal;padding:0 .15em;} .lf i:first-child{border-bottom:.08em solid currentColor;}
@@ -11098,6 +11107,8 @@ var TMPlay = (function(){
       levels:{ "1":"Teaspoons, tablespoons, cups", "2":"Cups, pints, quarts, gallons", "3":"Milliliters and liters" } },
     { id:"pizzeria", icon:"🍕", name:"Fraction Pizzeria", desc:"Serve the animal guests: add, subtract, multiply and divide fractions with pizzas.", better:"high", unit:"of 8",
       levels:{ like:"Add & subtract: same bottoms", unlike:"Add & subtract: different bottoms", mul:"Multiply fractions", div:"Divide fractions" } },
+    { id:"cubeviews", icon:"🧱", name:"Cube Views: Top, Front and Side", desc:"Look at a cube building. Count the cubes, or pick how it looks from the top, front and side. Build your own in Build mode.", better:"high", unit:"of 10",
+      levels:{ count:"How many cubes?", top:"Top view", front:"Front view", side:"Side view", mix:"All mixed", build:"Build mode (free tool)" } },
     { id:"slicematch", icon:"✂️", name:"Slice to Match: Unlike Denominators", desc:"Cut the pieces until both fractions have the same size pieces, then add or subtract them.", better:"high", unit:"of 8",
       levels:{ one:"Add: one bottom changes (1/2 + 1/4)", both:"Add: both bottoms change (1/3 + 1/4)", sub:"Subtract unlike denominators", mix:"Add and subtract mixed" } },
     { id:"regroup", icon:"🧁", name:"Borrow a Whole: Subtract with Regrouping", desc:"Not enough pieces? Break a whole into pieces, then take away. Subtract fractions from whole and mixed numbers.", better:"high", unit:"of 8",
@@ -12260,7 +12271,84 @@ var TMPlay = (function(){
     newRound();
     return function(){ timers.forEach(clearTimeout); };
   }
-  var RUN = { slicematch:slicematch, regroup:regroup, pizzeria:pizzeria, rocket:rocket, cubenet:cubenet, ppuzzle:ppuzzle, perch:perch, mlines:mlines, magic:magic, soccer:soccer, recipe:recipe, fbars:fbars, glow:glow, numchart:numchart, chart:chart, coins:coins, bills:bills, clock:clock, garden:garden, bingo:bingo, bingo2:bingo2, windows:windows };
+  /* ---------- Cube Views: count cubes and match top, front and side views ---------- */
+  function isoSVG(H, n, m, W){ W = W || 30; var cubes = [], mx = 0;
+    for(var i = 0; i < n; i++) for(var j = 0; j < m; j++){ for(var k = 0; k < (H[j][i] || 0); k++) cubes.push([i, j, k]); mx = Math.max(mx, H[j][i] || 0); }
+    var ox = m * W + 20, oy = Math.max(3, mx) * W + 14, P = function(x, y, z){ return [(ox + (x - y) * W).toFixed(1), (oy + (x + y) * W / 2 - z * W).toFixed(1)]; };
+    cubes.sort(function(a, b){ return (a[0] + a[1]) - (b[0] + b[1]) || a[2] - b[2]; });
+    var g = "", poly = function(pts, f){ return '<polygon points="'+pts.map(function(p){ return P(p[0], p[1], p[2]).join(","); }).join(" ")+'" fill="'+f+'" stroke="#14275C" stroke-width="1.6" stroke-linejoin="round"/>'; };
+    for(i = 0; i < n; i++) for(j = 0; j < m; j++) g += poly([[i, j, 0], [i + 1, j, 0], [i + 1, j + 1, 0], [i, j + 1, 0]], (i + j) % 2 ? "#EEF2FA" : "#E3E9F6").replace('stroke-width="1.6"', 'stroke-width=".8" stroke-opacity=".35"');
+    cubes.forEach(function(c){ var x = c[0], y = c[1], z = c[2];
+      g += poly([[x, y, z + 1], [x + 1, y, z + 1], [x + 1, y + 1, z + 1], [x, y + 1, z + 1]], "#FFE48A");
+      g += poly([[x, y + 1, z], [x + 1, y + 1, z], [x + 1, y + 1, z + 1], [x, y + 1, z + 1]], "#5B9BF0");
+      g += poly([[x + 1, y, z], [x + 1, y + 1, z], [x + 1, y + 1, z + 1], [x + 1, y, z + 1]], "#F5A524"); });
+    var fA = P(n / 2, m + 0.9, 0), sA = P(n + 0.9, m / 2, 0), w2 = (n + m) * W + 40, h2 = oy + (n + m) * W / 2 + 34;
+    g += '<text x="'+(+fA[0] - 28)+'" y="'+(+fA[1] + 20)+'" class="cv-lab front">FRONT ↗</text><text x="'+(+sA[0] + 4)+'" y="'+(+sA[1] + 20)+'" class="cv-lab side">↖ SIDE</text>';
+    return '<svg class="cv-iso" viewBox="0 0 '+w2+' '+h2+'" role="img" aria-label="Cube building">'+g+'</svg>'; }
+  function viewOf(H, n, m, kind){ var r = [], i, j, k, mxH = 0;
+    if(kind === "top"){ for(j = 0; j < m; j++){ var row = []; for(i = 0; i < n; i++) row.push((H[j][i] || 0) > 0 ? 1 : 0); r.push(row); } return r; }
+    var cols = [], len = kind === "front" ? n : m;
+    for(var c = 0; c < len; c++){ var h = 0; if(kind === "front"){ for(j = 0; j < m; j++) h = Math.max(h, H[j][c] || 0); } else { for(i = 0; i < n; i++) h = Math.max(h, H[m - 1 - c][i] || 0); } cols.push(h); mxH = Math.max(mxH, h); }
+    for(k = mxH; k >= 1; k--) r.push(cols.map(function(h){ return h >= k ? 1 : 0; })); return r; }
+  function trimView(v){ var rows = v.filter(function(r){ return r.some(Boolean); }); if(!rows.length) return [[0]];
+    var c0 = 99, c1 = -1; rows.forEach(function(r){ r.forEach(function(x, c){ if(x){ c0 = Math.min(c0, c); c1 = Math.max(c1, c); } }); });
+    var t = rows.map(function(r){ return r.slice(c0, c1 + 1); }), t0 = 0; while(t0 < v.length && !v[t0].some(Boolean)) t0++; return t; }
+  function viewKey(v){ return trimView(v).map(function(r){ return r.join(""); }).join("/"); }
+  function viewSVG(v, col){ v = trimView(v); var R = v.length, C = v[0].length, u = Math.min(26, Math.floor(120 / Math.max(R, C)));
+    var g = ""; v.forEach(function(r, y){ r.forEach(function(x, c){ g += '<rect x="'+(2 + c * u)+'" y="'+(2 + y * u)+'" width="'+u+'" height="'+u+'" fill="'+(x ? col : "transparent")+'" stroke="'+(x ? "#14275C" : "#D5DCEE")+'" stroke-width="'+(x ? 1.6 : 1)+'"'+(x ? "" : ' stroke-dasharray="3 3"')+'/>'; }); });
+    return '<svg viewBox="0 0 '+(C * u + 4)+' '+(R * u + 4)+'" class="cv-view" aria-hidden="true">'+g+'</svg>'; }
+  function cubeviews(el, level, cb){
+    var ROUNDS = 10, round = 0, right = 0, T = null, lock = false, timers = [], lv = level || "mix";
+    var VCOL = { top: "#FFE48A", front: "#5B9BF0", side: "#F5A524" }, VNAME = { top: "TOP view (from above)", front: "FRONT view", side: "SIDE view" };
+    function building(){ var n = pick([3, 3, 4]), m = pick([2, 3, 3]), H, tot, g = 0;
+      do { H = []; tot = 0; for(var j = 0; j < m; j++){ var row = []; for(var i = 0; i < n; i++){ var h = Math.random() < 0.28 ? 0 : ri(1, 3); row.push(h); tot += h; } H.push(row); } g++; } while((tot < 5 || tot > 16) && g < 50);
+      return { H: H, n: n, m: m, tot: tot }; }
+    if(lv === "build") return builder();
+    function make(){ var B = building(), kind = lv === "mix" ? pick(["count", "top", "front", "side"]) : lv;
+      if(kind === "count"){
+        /* staircase building: each stack is no taller than the one behind it or to its left, so every top is visible */
+        for(var gg = 0; gg < 60; gg++){ var HH = [], tt = 0; for(var jj = 0; jj < B.m; jj++){ var rw = []; for(var ii = 0; ii < B.n; ii++){ var lim = Math.min(jj ? HH[jj - 1][ii] : 3, ii ? rw[ii - 1] : 3), hv = jj === 0 && ii === 0 ? ri(2, 3) : ri(0, lim); rw.push(hv); tt += hv; } HH.push(rw); }
+          if(tt >= 5 && tt <= 14){ B.H = HH; break; } }
+        B.tot = B.H.reduce(function(s2, r){ return s2 + r.reduce(function(a2, b2){ return a2 + b2; }, 0); }, 0);
+        var opts = [B.tot]; [B.tot - 1, B.tot + 1, B.tot - 2, B.tot + 2, B.tot + 3].forEach(function(x){ if(x > 0 && opts.indexOf(x) < 0 && opts.length < 4) opts.push(x); });
+        return { B: B, kind: kind, opts: shuffle(opts.map(String)), ans: String(B.tot) }; }
+      var cor = viewOf(B.H, B.n, B.m, kind), keys = [viewKey(cor)], vs = [cor];
+      function tryAdd(v){ var k2 = viewKey(v); if(keys.indexOf(k2) < 0 && vs.length < 4 && v.some(function(r){ return r.some(Boolean); })){ keys.push(k2); vs.push(v); } }
+      ["top", "front", "side"].forEach(function(k){ if(k !== kind) tryAdd(viewOf(B.H, B.n, B.m, k)); });
+      tryAdd(cor.map(function(r){ return r.slice().reverse(); }));
+      for(var t = 0; t < 30 && vs.length < 4; t++){ var c = cor.map(function(r){ return r.slice(); }), y = ri(0, c.length - 1), x = ri(0, c[0].length - 1); c[y][x] = 1 - c[y][x];
+        if(kind !== "top"){ for(var col = 0; col < c[0].length; col++){ var seen = false; for(var yy = c.length - 1; yy >= 0; yy--){ if(!c[yy][col]) seen = true; else if(seen) c[yy][col] = 0; } } }
+        tryAdd(c); }
+      var order = shuffle(vs.map(function(_, i){ return i; }));
+      return { B: B, kind: kind, views: order.map(function(i){ return vs[i]; }), ansI: order.indexOf(0) }; }
+    function draw(msg, cls, picked){
+      var t = T, q = t.kind === "count" ? "How many cubes are in this building?" : "Which picture shows the <b>" + VNAME[t.kind] + "</b>?";
+      el.innerHTML = topBar(["Building <b>" + round + "</b> / " + ROUNDS, "⭐ <b>" + right + "</b>"]) +
+        '<div class="cv"><div class="cv-stage">'+isoSVG(t.B.H, t.B.n, t.B.m)+'</div><div class="cv-side"><p class="cv-q">'+q+'</p>'+
+        (t.kind === "count" ? '<small class="cn-note">Some cubes hide behind or under others. Every cube sits on the floor or on another cube.</small>' : '<small class="cn-note">'+(t.kind === "top" ? "Imagine you are a bird looking straight down. The FRONT is at the bottom." : t.kind === "front" ? "Stand in front of the blue faces and look straight at them." : "Stand at the orange faces and look straight at them.")+'</small>')+
+        '<div class="cv-opts">'+(t.kind === "count" ? t.opts.map(function(o, i){ var c = picked != null ? (o === t.ans ? " ok" : i === picked ? " no" : "") : ""; return '<button class="rk-opt'+c+'" data-o="'+i+'"'+(lock ? " disabled" : "")+'>'+o+'</button>'; }).join("") :
+          t.views.map(function(v, i){ var c = picked != null ? (i === t.ansI ? " ok" : i === picked ? " no" : "") : ""; return '<button class="cv-opt'+c+'" data-o="'+i+'"'+(lock ? " disabled" : "")+' aria-label="Option '+(i + 1)+'">'+viewSVG(v, VCOL[t.kind])+'</button>'; }).join(""))+'</div>'+
+        '<div class="g-flash '+(cls || "")+'" id="pl-fl">'+(msg || "")+'</div></div></div>';
+      el.querySelectorAll("[data-o]").forEach(function(b){ b.onclick = function(){ if(!lock) answer(+b.dataset.o); }; });
+    }
+    function answer(i){ lock = true; var ok = T.kind === "count" ? T.opts[i] === T.ans : i === T.ansI;
+      if(ok){ right++; draw("🎉 " + cheer(), "good", i); timers.push(setTimeout(next, 1500)); }
+      else { draw(T.kind === "count" ? "There are " + T.ans + " cubes. Count each stack from top to bottom, then add the stacks." : "Look again: the right picture is marked in green. " + (T.kind === "top" ? "From above you only see the tops, not how tall the stacks are." : "You only see the tallest stack in each column."), "bad", i); timers.push(setTimeout(next, 3800)); } }
+    function next(){ round++; lock = false; if(round > ROUNDS){ cb.onFinish(right, right + " of " + ROUNDS + " right"); return; } T = make(); draw(); }
+    function builder(){ var n = 4, m = 4, H = [[0,0,0,0],[0,1,0,0],[0,2,1,0],[0,0,0,0]], rem = false;
+      function bdraw(){ var tot = H.reduce(function(s, r){ return s + r.reduce(function(a, b){ return a + b; }, 0); }, 0);
+        el.innerHTML = '<div class="cv build"><div class="cv-stage">'+isoSVG(H, n, m, 34)+'</div><div class="cv-side"><p class="cv-q">Build with cubes</p><small class="cn-note">Tap a square to stack a cube on it. Switch to remove mode to take cubes off. Cubes: <b>'+tot+'</b></small>'+
+          '<div class="cv-grid">'+H.map(function(r, j){ return r.map(function(h, i){ return '<button class="cv-cell" data-c="'+j+':'+i+'" aria-label="Row '+(j + 1)+', column '+(i + 1)+', '+h+' cubes">'+(h || "")+'</button>'; }).join(""); }).join("")+'</div>'+
+          '<div class="cn-row"><button class="chip small'+(rem ? "" : " active")+'" data-m="0">➕ Add</button><button class="chip small'+(rem ? " active" : "")+'" data-m="1">➖ Remove</button><button class="btn ghost sm" id="cv-clear">↺ Clear</button></div>'+
+          '<div class="cv-views">'+["top", "front", "side"].map(function(k){ return '<div><b>'+k.toUpperCase()+'</b>'+viewSVG(viewOf(H, n, m, k), VCOL[k])+'</div>'; }).join("")+'</div></div></div>';
+        el.querySelectorAll("[data-c]").forEach(function(b){ b.onclick = function(){ var p = b.dataset.c.split(":"), j = +p[0], i = +p[1]; H[j][i] = Math.max(0, Math.min(4, H[j][i] + (rem ? -1 : 1))); bdraw(); }; });
+        el.querySelectorAll("[data-m]").forEach(function(b){ b.onclick = function(){ rem = b.dataset.m === "1"; bdraw(); }; });
+        el.querySelector("#cv-clear").onclick = function(){ H = H.map(function(r){ return r.map(function(){ return 0; }); }); bdraw(); }; }
+      bdraw(); return function(){}; }
+    next();
+    return function(){ timers.forEach(clearTimeout); };
+  }
+  var RUN = { cubeviews:cubeviews, slicematch:slicematch, regroup:regroup, pizzeria:pizzeria, rocket:rocket, cubenet:cubenet, ppuzzle:ppuzzle, perch:perch, mlines:mlines, magic:magic, soccer:soccer, recipe:recipe, fbars:fbars, glow:glow, numchart:numchart, chart:chart, coins:coins, bills:bills, clock:clock, garden:garden, bingo:bingo, bingo2:bingo2, windows:windows };
   return {
     GAMES: GAMES,
     game: game,
@@ -18010,7 +18098,7 @@ var Store = (function(){
   /* Words a teacher might type for each kind of game, so "time" finds the clock and "shapes" finds the cube nets. */
   var G_TAGS = { clock:"time hours minutes", coins:"money cents pennies nickels dimes quarters", bills:"money dollars", bingo:"money coins", bingo2:"money dollars",
     cubenet:"3d solids cube nets geometry shapes fold faces cylinder cone sphere radius diameter volume surface area",
-    slicematch:"fractions unlike denominators add subtract adding subtracting common denominator lcd equivalent", regroup:"fractions subtract subtracting regrouping borrow mixed numbers whole numbers", pizzeria:"fractions add subtract multiply divide adding subtracting multiplying dividing pizza", rocket:"decimals add subtract multiply divide adding subtracting multiplying dividing decimal point", fbars:"fractions decimals percents manipulatives", perch:"fractions order compare decimals mixed numbers",
+    cubeviews:"3d cubes views top front side counting cubes spatial geometry shapes building blocks", slicematch:"fractions unlike denominators add subtract adding subtracting common denominator lcd equivalent", regroup:"fractions subtract subtracting regrouping borrow mixed numbers whole numbers", pizzeria:"fractions add subtract multiply divide adding subtracting multiplying dividing pizza", rocket:"decimals add subtract multiply divide adding subtracting multiplying dividing decimal point", fbars:"fractions decimals percents manipulatives", perch:"fractions order compare decimals mixed numbers",
     soccer:"rounding estimate decimals", recipe:"measurement volume cups liters units convert", glow:"statistics data mean median mode range",
     mlines:"multiplication times tables facts", magic:"multiplication division facts", ppuzzle:"addition subtraction multiplication division puzzle worksheet",
     garden:"addition subtraction within 20", numchart:"numbers counting chart 100", chart:"skip counting patterns", windows:"addition 100 memory" };
