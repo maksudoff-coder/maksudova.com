@@ -624,6 +624,25 @@
   .g-search{display:flex;align-items:center;gap:8px;background:var(--card);border:1.5px solid var(--line);border-radius:14px;padding:8px 12px;margin:4px 0 14px;position:sticky;top:8px;z-index:5;box-shadow:0 4px 14px rgba(20,39,92,.06);}
   .g-search:focus-within{border-color:#2B6FE8;} .g-search input{flex:1;border:0;outline:0;font:inherit;font-size:15px;background:transparent;min-width:0;color:inherit;} .g-search-n{font-size:12.5px;color:var(--muted,#6B7794);font-weight:700;white-space:nowrap;}
   .game-card[hidden], .gl-sec[hidden], .hw-list[hidden]{display:none !important;}
+.pzr{display:flex;flex-direction:column;gap:14px;align-items:center;}
+  .pzr-ticket{display:flex;gap:12px;align-items:center;background:#FFF8EA;border:2px dashed #E9B06A;border-radius:16px;padding:10px 16px;max-width:640px;}
+  .pzr-ticket p{margin:0;font-size:17px;font-weight:600;color:#5A3A12;} .pzr-guest{font-size:42px;line-height:1;}
+  .pzr-table{display:flex;align-items:center;justify-content:center;gap:10px;flex-wrap:wrap;background:linear-gradient(#fff,#FDF2E2);border-radius:20px;padding:14px 18px;border:1.5px solid #F1DDBE;}
+  .pzr-dish{display:flex;flex-direction:column;align-items:center;gap:4px;} .pzr-dish > b{font-size:20px;} .pzr-dish svg.pz{margin:0 -6px;}
+  .pzr-op{font-size:30px;font-weight:800;color:#C8893F;} .pzr-of{font-size:18px;font-weight:700;color:#5A3A12;background:#FFE7C7;padding:8px 12px;border-radius:12px;}
+  .fz{display:inline-flex;flex-direction:column;align-items:center;line-height:1.05;vertical-align:middle;font-weight:800;} .fz i{font-style:normal;padding:0 4px;} .fz i:first-child{border-bottom:2.5px solid currentColor;}
+.fz1{font-weight:800;font-size:22px;}
+  .pzr-in{display:flex;flex-direction:column;align-items:center;gap:4px;} .pzr-in input{width:64px;height:46px;text-align:center;font-family:inherit;font-weight:800;font-size:24px;border:2px solid #E9B06A;border-radius:10px;background:#fff;color:#5A3A12;} .pzr-in input:focus{outline:3px solid #F7C548;} .pzr-in span{width:70px;height:3px;background:#5A3A12;border-radius:2px;}
+  .rk{display:grid;grid-template-columns:200px 1fr;gap:16px;align-items:stretch;} @media (max-width:640px){ .rk{grid-template-columns:1fr;} .rk-sky{height:180px;} }
+  .rk-sky{position:relative;min-height:320px;border-radius:18px;background:linear-gradient(#0B1640,#24307A 55%,#5B6BC9);overflow:hidden;}
+  .rk-stars{position:absolute;inset:0;background-image:radial-gradient(1.5px 1.5px at 20% 30%,#fff,transparent),radial-gradient(1.5px 1.5px at 70% 20%,#fff,transparent),radial-gradient(1px 1px at 40% 70%,#fff,transparent),radial-gradient(1.5px 1.5px at 85% 60%,#fff,transparent),radial-gradient(1px 1px at 10% 85%,#fff,transparent);}
+  .rk-planet{position:absolute;top:8px;right:10px;font-size:40px;} .rk-ship{position:absolute;left:50%;font-size:46px;transform:translateX(-50%) rotate(-45deg);transition:bottom .9s cubic-bezier(.3,1.4,.5,1);filter:drop-shadow(0 6px 8px rgba(255,140,60,.6));}
+  .rk-ship.shake{animation:rkshake .5s;} @keyframes rkshake{25%{margin-left:-6px}75%{margin-left:6px}}
+  .rk-alt{position:absolute;left:8px;bottom:8px;color:#fff;font-weight:800;font-size:13px;background:rgba(0,0,0,.3);padding:3px 8px;border-radius:8px;}
+  .rk-panel{display:flex;flex-direction:column;gap:14px;justify-content:center;} .rk-q{font-size:34px;font-weight:800;text-align:center;margin:0;color:var(--ink,#14275C);} .rk-q b{color:#F07A55;}
+  .rk-opts{display:grid;grid-template-columns:1fr 1fr;gap:10px;} .rk-opt{font-family:inherit;font-weight:800;font-size:24px;padding:16px;border-radius:14px;border:2px solid #D5DCEE;background:var(--card,#fff);color:inherit;cursor:pointer;} .rk-opt:hover:not(:disabled){border-color:#2B6FE8;}
+  .rk-opt.ok{background:#DFF5E6;border-color:#22A45D;} .rk-opt.no{background:#FDE7E7;border-color:#E5484D;}
+  @media (prefers-reduced-motion: reduce){ .rk-ship{transition:none;} .rk-ship.shake{animation:none;} }
   .lsn-col td.crossed{text-decoration:line-through;text-decoration-color:#E5484D;text-decoration-thickness:3px;}
   .lf{display:inline-flex;flex-direction:column;align-items:center;vertical-align:middle;line-height:1.05;margin:0 .15em;}
   .lf i{font-style:normal;padding:0 .15em;} .lf i:first-child{border-bottom:.08em solid currentColor;}
@@ -11022,6 +11041,10 @@ var TMPlay = (function(){
       levels:{ whole:"Round to tens, hundreds, thousands", dec:"Round decimals", est:"Estimate decimal sums" } },
     { id:"recipe", icon:"🎂", name:"Recipe Remix: Converting Volume", desc:"Change the recipe units to bake the cake: teaspoons, cups, quarts, liters.", better:"high", unit:"of 8",
       levels:{ "1":"Teaspoons, tablespoons, cups", "2":"Cups, pints, quarts, gallons", "3":"Milliliters and liters" } },
+    { id:"pizzeria", icon:"🍕", name:"Fraction Pizzeria", desc:"Serve the animal guests: add, subtract, multiply and divide fractions with pizzas.", better:"high", unit:"of 8",
+      levels:{ like:"Add & subtract: same bottoms", unlike:"Add & subtract: different bottoms", mul:"Multiply fractions", div:"Divide fractions" } },
+    { id:"rocket", icon:"🚀", name:"Decimal Rocket", desc:"Fuel the rocket with right answers: add, subtract, multiply and divide decimals. Watch the decimal point!", better:"high", unit:"of 10",
+      levels:{ as:"Add & subtract decimals", mul:"Multiply decimals", div:"Divide decimals", mix:"All four operations" } },
     { id:"cubenet", icon:"🧊", name:"3D Shapes and Nets: Cube, Cylinder, Cone, Sphere", desc:"Fold all 11 cube nets and the nets of a cylinder and cone in 3D. See radius, diameter and height, with volume and surface area. Play \"Is it a net?\". A free tool for lessons.", better:"high", unit:"", tool:true,
       levels:{ explore:"Explore the 11 cube nets", solids:"Cylinder, cone and sphere", quiz:"Is it a net? (10 shapes)" } },
     { id:"fbars", icon:"🟦", name:"Fraction Bars (virtual manipulatives)", desc:"Build and compare fractions with colored bars. A free tool for lessons, no score.", better:"high", unit:"", tool:true,
@@ -11967,7 +11990,107 @@ var TMPlay = (function(){
     var onR = function(){ render(); }; window.addEventListener("resize", onR);
     return function(){ stop(); if(soAnim) cancelAnimationFrame(soAnim); timers.forEach(clearTimeout); window.removeEventListener("resize", onR); };
   }
-  var RUN = { cubenet:cubenet, ppuzzle:ppuzzle, perch:perch, mlines:mlines, magic:magic, soccer:soccer, recipe:recipe, fbars:fbars, glow:glow, numchart:numchart, chart:chart, coins:coins, bills:bills, clock:clock, garden:garden, bingo:bingo, bingo2:bingo2, windows:windows };
+  /* ---------- Fraction Pizzeria: add, subtract, multiply and divide fractions ---------- */
+  function pizzaSVG(n, d, size, col){ size = size || 92; var r = size / 2 - 4, c = size / 2, out = "", whole = Math.floor(n / d), rest = n - whole * d, pies = [];
+    for(var w = 0; w < whole; w++) pies.push(d); if(rest || !pies.length) pies.push(rest);
+    return pies.map(function(k){ var s = '<svg class="pz" viewBox="0 0 '+size+' '+size+'" width="'+size+'" height="'+size+'" aria-hidden="true"><circle cx="'+c+'" cy="'+c+'" r="'+(r + 3)+'" fill="#E9B06A"/><circle cx="'+c+'" cy="'+c+'" r="'+r+'" fill="#FFF3DC"/>';
+      for(var i = 0; i < d; i++){ var a0 = i / d * 2 * Math.PI - Math.PI / 2, a1 = (i + 1) / d * 2 * Math.PI - Math.PI / 2, x0 = c + r * Math.cos(a0), y0 = c + r * Math.sin(a0), x1 = c + r * Math.cos(a1), y1 = c + r * Math.sin(a1);
+        var path = d === 1 ? '<circle cx="'+c+'" cy="'+c+'" r="'+r+'"' : '<path d="M'+c+' '+c+' L'+x0.toFixed(1)+' '+y0.toFixed(1)+' A'+r+' '+r+' 0 '+(1 / d > 0.5 ? 1 : 0)+' 1 '+x1.toFixed(1)+' '+y1.toFixed(1)+' Z"';
+        s += path + ' fill="'+(i < k ? (col || "#F7C548") : "#FFF3DC")+'" stroke="#C8893F" stroke-width="1.5"/>';
+        if(i < k){ var am = (a0 + a1) / 2; s += '<circle cx="'+(c + r * 0.55 * Math.cos(am)).toFixed(1)+'" cy="'+(c + r * 0.55 * Math.sin(am)).toFixed(1)+'" r="'+Math.max(2.5, r / 9)+'" fill="#D9472B"/>'; } }
+      return s + '</svg>'; }).join(""); }
+  function frH(n, d){ return d === 1 ? '<span class="fz1">'+n+'</span>' : '<span class="fz"><i>'+n+'</i><i>'+d+'</i></span>'; }
+  function pizzeria(el, level, cb){
+    var ROUNDS = 8, round = 0, right = 0, task = null, tries = 0, timers = [], lv = level || "like";
+    var GUESTS = ["🐻", "🐰", "🦊", "🐼", "🐯", "🐸", "🐨", "🦁"];
+    function make(){
+      var d1, d2, n1, n2, op;
+      if(lv === "like"){ d1 = d2 = pick([3, 4, 5, 6, 8, 10, 12]); n1 = ri(1, d1 - 1); n2 = ri(1, d1 - 1); op = Math.random() < 0.5 ? "+" : "−"; if(op === "−" && n2 > n1){ var t = n1; n1 = n2; n2 = t; } if(op === "−" && n1 === n2) n1 = Math.min(d1 - 1, n1 + 1) , n2 = Math.max(1, n2 - 1); }
+      else if(lv === "unlike"){ var P = pick([[2, 4], [2, 6], [3, 6], [4, 8], [2, 3], [3, 4], [2, 5], [4, 12], [3, 9], [6, 12], [2, 8], [5, 10]]); if(Math.random() < 0.5) P = [P[1], P[0]]; d1 = P[0]; d2 = P[1]; n1 = ri(1, d1 - 1); n2 = ri(1, d2 - 1); op = Math.random() < 0.5 ? "+" : "−"; if(op === "−" && n1 * d2 < n2 * d1){ var a = [n1, d1]; n1 = n2; d1 = d2; n2 = a[0]; d2 = a[1]; } if(op === "−" && n1 * d2 === n2 * d1){ op = "+"; } }
+      else if(lv === "mul"){ d1 = pick([2, 3, 4, 5, 6]); d2 = pick([2, 3, 4, 5, 6]); n1 = ri(1, d1 - 1); n2 = ri(1, d2 - 1); op = "×"; }
+      else { d1 = pick([2, 3, 4, 5, 6, 8]); n1 = ri(1, d1 - 1); if(Math.random() < 0.5){ d2 = d1 * pick([2, 3]); n2 = 1; } else { d2 = pick([2, 3, 4, 5]); n2 = ri(1, d2 - 1); } op = "÷"; }
+      var N = op === "+" ? n1 * d2 + n2 * d1 : op === "−" ? n1 * d2 - n2 * d1 : op === "×" ? n1 * n2 : n1 * d2, D = op === "÷" ? d1 * n2 : d1 * d2, g = gcd(N, D);
+      var story = op === "+" ? "I ate " + n1 + "/" + d1 + " of a pizza, then " + n2 + "/" + d2 + " more. How much did I eat?" : op === "−" ? "I had " + n1 + "/" + d1 + " of a pizza and gave away " + n2 + "/" + d2 + ". How much is left?" :
+        op === "×" ? "I want " + n2 + "/" + d2 + " of the " + n1 + "/" + d1 + " pizza that's left. How much is that?" : "I have " + n1 + "/" + d1 + " of a pizza. Each box holds " + n2 + "/" + d2 + ". How many boxes can I fill?";
+      return { n1: n1, d1: d1, n2: n2, d2: d2, op: op, N: N / g, D: D / g, story: story, guest: GUESTS[(round - 1) % GUESTS.length] };
+    }
+    function hint(){ var t = task;
+      if(t.op === "+" || t.op === "−"){ if(t.d1 === t.d2) return "Same denominators: " + (t.op === "+" ? "add" : "subtract") + " the tops, keep the bottom " + t.d1 + ".";
+        var L = t.d1 * t.d2 / gcd(t.d1, t.d2); return "Make the bottoms the same: " + t.n1 + "/" + t.d1 + " = " + (t.n1 * L / t.d1) + "/" + L + " and " + t.n2 + "/" + t.d2 + " = " + (t.n2 * L / t.d2) + "/" + L + "."; }
+      if(t.op === "×") return "Multiply tops, multiply bottoms: " + t.n1 + "×" + t.n2 + " over " + t.d1 + "×" + t.d2 + "."; 
+      return "Keep, change, flip: " + t.n1 + "/" + t.d1 + " × " + t.d2 + "/" + t.n2 + "."; }
+    function draw(msg, cls, done){
+      var t = task;
+      el.innerHTML = topBar(["Order <b>" + round + "</b> / " + ROUNDS, "⭐ <b>" + right + "</b>"]) +
+        '<div class="pzr"><div class="pzr-ticket"><span class="pzr-guest">'+t.guest+'</span><p>“'+t.story+'”</p></div>'+
+        '<div class="pzr-table"><div class="pzr-dish">'+pizzaSVG(t.n1, t.d1)+'<b>'+frH(t.n1, t.d1)+'</b></div><span class="pzr-op">'+t.op+'</span>'+
+        '<div class="pzr-dish">'+(t.op === "×" ? '<span class="pzr-of">'+frH(t.n2, t.d2)+' of it</span>' : pizzaSVG(t.n2, t.d2, 92, "#F59E5B"))+(t.op === "×" ? "" : '<b>'+frH(t.n2, t.d2)+'</b>')+'</div><span class="pzr-op">=</span>'+
+        '<div class="pzr-ans">'+(done ? '<div class="pzr-dish">'+(t.N / t.D <= 3 ? pizzaSVG(t.N, t.D, 92, "#7BC67E") : "")+'<b>'+frH(t.N, t.D)+'</b></div>' :
+          '<div class="pzr-in"><input id="pz-n" inputmode="numeric" aria-label="Numerator" autocomplete="off"><span></span><input id="pz-d" inputmode="numeric" aria-label="Denominator" autocomplete="off"></div>')+'</div></div>'+
+        (done ? "" : '<div class="btn-row center"><button class="btn gold" id="pz-go">Serve the pizza 🍕</button></div>')+
+        '<div class="g-flash '+(cls || "")+'" id="pl-fl">'+(msg || "Type the answer as a fraction. Any equal fraction is fine; the simplest earns a bonus cheer!")+'</div></div>';
+      if(done) return;
+      var ni = el.querySelector("#pz-n"), di = el.querySelector("#pz-d"); ni.focus();
+      ni.onkeydown = function(e){ if(e.key === "Enter" || e.key === "/"){ e.preventDefault(); di.focus(); } };
+      di.onkeydown = function(e){ if(e.key === "Enter"){ e.preventDefault(); check(); } };
+      el.querySelector("#pz-go").onclick = check;
+    }
+    function check(){
+      var n = parseInt(el.querySelector("#pz-n").value, 10), d = parseInt(el.querySelector("#pz-d").value, 10);
+      if(isNaN(n) || isNaN(d) || d === 0){ var f = el.querySelector("#pl-fl"); f.textContent = "Type a number on top and on the bottom."; f.className = "g-flash bad"; return; }
+      if(n * task.D === d * task.N){ if(!tries) right++; var simple = gcd(n, d) === 1;
+        draw("😋 " + cheer() + (task.D === 1 ? " That's " + task.N + " whole pizza" + (task.N > 1 ? "s" : "") + "!" : simple ? " And it's in simplest form!" : " It simplifies to " + task.N + "/" + task.D + "."), "good", true); timers.push(setTimeout(next, 2300)); return; }
+      tries++;
+      if(tries < 2){ var fl = el.querySelector("#pl-fl"); fl.innerHTML = "Not quite. 💡 " + hint(); fl.className = "g-flash bad"; el.querySelector("#pz-n").select(); return; }
+      draw("The answer is " + task.N + "/" + task.D + ". " + hint(), "bad", true); timers.push(setTimeout(next, 4200));
+    }
+    function next(){ round++; if(round > ROUNDS){ cb.onFinish(right, right + " of " + ROUNDS + " orders right on the first try"); return; } task = make(); tries = 0; draw(); }
+    next();
+    return function(){ timers.forEach(clearTimeout); };
+  }
+  /* ---------- Decimal Rocket: add, subtract, multiply and divide decimals ---------- */
+  function rocket(el, level, cb){
+    var ROUNDS = 10, round = 0, right = 0, streak = 0, task = null, lock = false, timers = [], lv = level || "as";
+    function fx(v){ return String(+v.toFixed(4)); }
+    function make(){
+      var a, b, op, ans, wrong = [];
+      if(lv === "as" || (lv === "mix" && Math.random() < 0.5)){
+        a = +(ri(10, 999) / pick([10, 100])).toFixed(2); b = +(ri(10, 999) / pick([10, 100])).toFixed(2); op = Math.random() < 0.5 ? "+" : "−"; if(op === "−" && b > a){ var t = a; a = b; b = t; }
+        ans = op === "+" ? a + b : a - b;
+        var sa = String(a).replace(".", ""), sb = String(b).replace(".", ""), mis = op === "+" ? (+sa + +sb) : Math.abs(+sa - +sb);
+        wrong = [ans + (op === "+" ? 1 : -1) * 0.1, ans + 1, mis / 100, mis / 10, ans - 0.01, ans + 0.1];
+      } else if(lv === "mul" || (lv === "mix" && Math.random() < 0.5)){
+        a = +(ri(2, 99) / pick([10, 100])).toFixed(2); b = pick([ri(2, 9), +(ri(2, 9) / 10).toFixed(1), +(ri(11, 49) / 10).toFixed(1)]); op = "×"; ans = a * b;
+        wrong = [ans * 10, ans / 10, ans * 100, ans + 0.1, ans / 100];
+      } else {
+        b = pick([2, 4, 5, 0.2, 0.5, 0.4, 0.25, 3, 8]); var q = +(ri(2, 99) / pick([1, 10])).toFixed(1); a = +(b * q).toFixed(3); op = "÷"; ans = q;
+        wrong = [ans * 10, ans / 10, ans * 100, ans + 1, ans / 100];
+      }
+      var opts = [fx(ans)]; wrong.forEach(function(w){ var s = fx(w); if(w > 0 && opts.indexOf(s) < 0 && opts.length < 4) opts.push(s); });
+      while(opts.length < 4){ var s2 = fx(ans + pick([0.2, 0.3, -0.2, 2]) * opts.length); if(+s2 > 0 && opts.indexOf(s2) < 0) opts.push(s2); }
+      return { a: a, b: b, op: op, ans: fx(ans), opts: shuffle(opts) };
+    }
+    function explain(){ var t = task;
+      if(t.op === "+" || t.op === "−") return "Line up the decimal points: " + fx(t.a) + " " + t.op + " " + fx(t.b) + " = " + t.ans + ".";
+      if(t.op === "×"){ var pl = (String(t.a).split(".")[1] || "").length + (String(t.b).split(".")[1] || "").length; return "Multiply like whole numbers, then count the decimal places: " + pl + " in all, so the answer is " + t.ans + "."; }
+      return String(t.b).indexOf(".") >= 0 ? "Move both decimal points until the divisor is whole: " + fx(t.a) + " ÷ " + fx(t.b) + " = " + t.ans + "." : "Divide as usual and put the point straight up: " + t.ans + "."; }
+    function draw(msg, cls, pickI){
+      var t = task, h = Math.round(right / ROUNDS * 100);
+      el.innerHTML = topBar(["Question <b>" + round + "</b> / " + ROUNDS, "⭐ <b>" + right + "</b>", streak >= 2 ? "🔥 <b>" + streak + "</b> in a row" : ""].filter(Boolean)) +
+        '<div class="rk"><div class="rk-sky"><div class="rk-stars"></div><div class="rk-planet">🪐</div><div class="rk-ship'+(cls === "bad" ? " shake" : "")+'" style="bottom:'+(6 + h * 0.74)+'%">🚀</div><div class="rk-alt">'+(h * 10)+' km</div></div>'+
+        '<div class="rk-panel"><p class="rk-q">'+fx(t.a)+' <b>'+t.op+'</b> '+fx(t.b)+' = ?</p><div class="rk-opts">'+t.opts.map(function(o, i){ var c = pickI != null ? (o === t.ans ? " ok" : i === pickI ? " no" : "") : "";
+          return '<button class="rk-opt'+c+'" data-o="'+i+'"'+(lock ? " disabled" : "")+'>'+o+'</button>'; }).join("")+'</div>'+
+        '<div class="g-flash '+(cls || "")+'" id="pl-fl">'+(msg || "Pick the right answer to fuel the rocket. Watch the decimal point!")+'</div></div></div>';
+      el.querySelectorAll("[data-o]").forEach(function(b){ b.onclick = function(){ if(lock) return; answer(+b.dataset.o); }; });
+    }
+    function answer(i){ lock = true; var ok = task.opts[i] === task.ans;
+      if(ok){ right++; streak++; draw("🚀 " + cheer() + (streak >= 3 ? " Turbo boost!" : ""), "good", i); timers.push(setTimeout(next, 1400)); }
+      else { streak = 0; draw("Oops! " + explain(), "bad", i); timers.push(setTimeout(next, 3800)); } }
+    function next(){ round++; lock = false; if(round > ROUNDS){ cb.onFinish(right, right + " of " + ROUNDS + " right"); return; } task = make(); draw(); }
+    next();
+    return function(){ timers.forEach(clearTimeout); };
+  }
+  var RUN = { pizzeria:pizzeria, rocket:rocket, cubenet:cubenet, ppuzzle:ppuzzle, perch:perch, mlines:mlines, magic:magic, soccer:soccer, recipe:recipe, fbars:fbars, glow:glow, numchart:numchart, chart:chart, coins:coins, bills:bills, clock:clock, garden:garden, bingo:bingo, bingo2:bingo2, windows:windows };
   return {
     GAMES: GAMES,
     game: game,
@@ -17716,7 +17839,8 @@ var Store = (function(){
   function gameHwDone(a, gs){ return (a.games || []).every(function(x){ var t = gs && gs.last && gs.last["p:" + x.id + ":" + x.level]; return t && t >= (a.createdAt || 0); }); }
   /* Words a teacher might type for each kind of game, so "time" finds the clock and "shapes" finds the cube nets. */
   var G_TAGS = { clock:"time hours minutes", coins:"money cents pennies nickels dimes quarters", bills:"money dollars", bingo:"money coins", bingo2:"money dollars",
-    cubenet:"3d solids cube nets geometry shapes fold faces", fbars:"fractions decimals percents manipulatives", perch:"fractions order compare decimals mixed numbers",
+    cubenet:"3d solids cube nets geometry shapes fold faces cylinder cone sphere radius diameter volume surface area",
+    pizzeria:"fractions add subtract multiply divide adding subtracting multiplying dividing pizza", rocket:"decimals add subtract multiply divide adding subtracting multiplying dividing decimal point", fbars:"fractions decimals percents manipulatives", perch:"fractions order compare decimals mixed numbers",
     soccer:"rounding estimate decimals", recipe:"measurement volume cups liters units convert", glow:"statistics data mean median mode range",
     mlines:"multiplication times tables facts", magic:"multiplication division facts", ppuzzle:"addition subtraction multiplication division puzzle worksheet",
     garden:"addition subtraction within 20", numchart:"numbers counting chart 100", chart:"skip counting patterns", windows:"addition 100 memory" };
