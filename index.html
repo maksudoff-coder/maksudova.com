@@ -643,6 +643,25 @@
   .rk-opts{display:grid;grid-template-columns:1fr 1fr;gap:10px;} .rk-opt{font-family:inherit;font-weight:800;font-size:24px;padding:16px;border-radius:14px;border:2px solid #D5DCEE;background:var(--card,#fff);color:inherit;cursor:pointer;} .rk-opt:hover:not(:disabled){border-color:#2B6FE8;}
   .rk-opt.ok{background:#DFF5E6;border-color:#22A45D;} .rk-opt.no{background:#FDE7E7;border-color:#E5484D;}
   @media (prefers-reduced-motion: reduce){ .rk-ship{transition:none;} .rk-ship.shake{animation:none;} }
+.rg{display:flex;flex-direction:column;gap:14px;align-items:center;}
+  .rg-eq{font-size:30px;font-weight:800;display:flex;align-items:center;gap:10px;flex-wrap:wrap;justify-content:center;color:var(--ink,#14275C);} .rg-eq > span{color:#F07A55;} .rg-eq .fz{font-size:22px;} .rg-w{margin-right:3px;}
+  .rg-bars{display:flex;flex-wrap:wrap;gap:10px;justify-content:center;align-items:flex-start;max-width:900px;padding-bottom:16px;}
+  .rg-bar{position:relative;height:64px;border-radius:12px;}
+  .rg-fgroup{display:flex;gap:6px;flex-wrap:nowrap;align-items:flex-start;padding:6px;border-radius:14px;background:#FFF8EA;border:1.5px dashed #E9B06A;}
+  .rg-bar.whole{width:110px;background:linear-gradient(#5B8DEF,#2B6FE8);border:3px solid #14275C;color:#fff;font:inherit;font-weight:800;font-size:26px;cursor:pointer;box-shadow:0 4px 0 #14275C;transition:transform .15s,opacity .3s;}
+  .rg-bar.whole:hover{transform:translateY(-2px);} .rg-bar.whole.gone{opacity:.25;background:repeating-linear-gradient(45deg,#C9D3EA 0 8px,#fff 8px 14px);color:#14275C;text-decoration:line-through;}
+  .rg-bar.split,.rg-bar.frac{width:150px;display:grid;grid-template-columns:repeat(var(--d),1fr);border:3px solid #14275C;overflow:visible;}
+  .rg-bar.split{border-color:#F07A55;} .rg-bar em{position:absolute;left:0;right:0;bottom:-20px;text-align:center;font-style:normal;font-size:12px;font-weight:700;color:#6B7794;}
+  .rg-cell{border:0;border-right:2px solid #14275C;background:#fff;cursor:pointer;padding:0;transition:background .2s,transform .2s;} .rg-cell:last-of-type{border-right:0;}
+  .rg-cell.on{background:#F7C548;} .rg-bar.split .rg-cell.on{background:#F59E5B;} .rg-cell:disabled{cursor:default;}
+  .rg-cell.gone{background:repeating-linear-gradient(45deg,#FDE7E7 0 6px,#fff 6px 11px) !important;}
+  .rg-cell.on:not(.gone):hover{filter:brightness(1.08);}
+  .rg-bar.pop{animation:rgpop .6s ease-out;} .rg-bar.pop .rg-cell{animation:rgcell .6s ease-out both;}
+  @keyframes rgpop{0%{transform:scale(.6);opacity:.2}60%{transform:scale(1.06)}100%{transform:none;opacity:1}}
+  @keyframes rgcell{0%{transform:translateY(-14px)}100%{transform:none}}
+  .rg-take{font-size:15px;color:#3B4868;margin-top:10px;}
+  .rg-ans{display:flex;align-items:center;gap:10px;flex-wrap:wrap;justify-content:center;font-weight:700;} .rg-ans > input{width:60px;height:56px;text-align:center;font-family:inherit;font-weight:800;font-size:28px;border:2px solid #2B6FE8;border-radius:10px;}
+  @media (prefers-reduced-motion: reduce){ .rg-bar.pop,.rg-bar.pop .rg-cell{animation:none;} }
   .lsn-col td.crossed{text-decoration:line-through;text-decoration-color:#E5484D;text-decoration-thickness:3px;}
   .lf{display:inline-flex;flex-direction:column;align-items:center;vertical-align:middle;line-height:1.05;margin:0 .15em;}
   .lf i{font-style:normal;padding:0 .15em;} .lf i:first-child{border-bottom:.08em solid currentColor;}
@@ -11043,6 +11062,8 @@ var TMPlay = (function(){
       levels:{ "1":"Teaspoons, tablespoons, cups", "2":"Cups, pints, quarts, gallons", "3":"Milliliters and liters" } },
     { id:"pizzeria", icon:"🍕", name:"Fraction Pizzeria", desc:"Serve the animal guests: add, subtract, multiply and divide fractions with pizzas.", better:"high", unit:"of 8",
       levels:{ like:"Add & subtract: same bottoms", unlike:"Add & subtract: different bottoms", mul:"Multiply fractions", div:"Divide fractions" } },
+    { id:"regroup", icon:"🧁", name:"Borrow a Whole: Subtract with Regrouping", desc:"Not enough pieces? Break a whole into pieces, then take away. Subtract fractions from whole and mixed numbers.", better:"high", unit:"of 8",
+      levels:{ whole:"Whole − fraction (3 − 2/5)", mixed:"Mixed − fraction (2 1/4 − 3/4)", mixmix:"Mixed − mixed (4 1/3 − 1 2/3)" } },
     { id:"rocket", icon:"🚀", name:"Decimal Rocket", desc:"Fuel the rocket with right answers: add, subtract, multiply and divide decimals. Watch the decimal point!", better:"high", unit:"of 10",
       levels:{ as:"Add & subtract decimals", mul:"Multiply decimals", div:"Divide decimals", mix:"All four operations" } },
     { id:"cubenet", icon:"🧊", name:"3D Shapes and Nets: Cube, Cylinder, Cone, Sphere", desc:"Fold all 11 cube nets and the nets of a cylinder and cone in 3D. See radius, diameter and height, with volume and surface area. Play \"Is it a net?\". A free tool for lessons.", better:"high", unit:"", tool:true,
@@ -12090,7 +12111,69 @@ var TMPlay = (function(){
     next();
     return function(){ timers.forEach(clearTimeout); };
   }
-  var RUN = { pizzeria:pizzeria, rocket:rocket, cubenet:cubenet, ppuzzle:ppuzzle, perch:perch, mlines:mlines, magic:magic, soccer:soccer, recipe:recipe, fbars:fbars, glow:glow, numchart:numchart, chart:chart, coins:coins, bills:bills, clock:clock, garden:garden, bingo:bingo, bingo2:bingo2, windows:windows };
+  /* ---------- Borrow a Whole: subtract fractions from whole and mixed numbers with regrouping ---------- */
+  function regroup(el, level, cb){
+    var ROUNDS = 8, round = 0, right = 0, T = null, timers = [], lv = level || "mixed";
+    function make(){ var d = pick([3, 4, 5, 6, 8]), W, a, c = 0, b;
+      if(lv === "whole"){ W = ri(2, 4); a = 0; b = ri(1, d - 1); }
+      else { W = ri(2, 4); a = ri(1, d - 2); b = ri(a + 1, d - 1); if(lv === "mixmix") c = ri(1, W - 1); }
+      return { d: d, W: W, a: a, b: b, c: c, broke: false, wholeGone: [], cells: [], bcells: [], stage: "take", tries: 0 }; }
+    function newRound(){ round++; if(round > ROUNDS){ cb.onFinish(right, right + " of " + ROUNDS + " right on the first try"); return; }
+      T = make(); for(var i = 0; i < T.d; i++) T.cells.push({ on: i < T.a, gone: false }); for(i = 0; i < T.W; i++) T.wholeGone.push(false); draw(); }
+    function mixed(w, n, d){ return (w ? '<b class="rg-w">'+w+'</b>' : "") + (n || !w ? '<span class="fz"><i>'+n+'</i><i>'+d+'</i></span>' : ""); }
+    function topNum(){ return T.broke ? mixed(T.W - 1, T.a + T.d, T.d) : mixed(T.W, T.a, T.d); }
+    function takenPieces(){ return T.cells.filter(function(x){ return x.gone; }).length + T.bcells.filter(function(x){ return x.gone; }).length; }
+    function takenWholes(){ return T.wholeGone.filter(Boolean).length; }
+    function draw(msg, cls){
+      var d = T.d, bars = "";
+      for(var i = 0; i < T.W; i++){ if(T.broke && i === T.W - 1) continue;
+        bars += '<button class="rg-bar whole'+(T.wholeGone[i] ? " gone" : "")+'" data-wh="'+i+'" aria-label="One whole">1</button>'; }
+      bars += '<div class="rg-fgroup">';
+      if(T.broke) bars += '<div class="rg-bar split'+(T.justBroke ? " pop" : "")+'" style="--d:'+d+'">'+T.bcells.map(function(x, k){ return '<button class="rg-cell on'+(x.gone ? " gone" : "")+'" data-bc="'+k+'" aria-label="Piece">'+'</button>'; }).join("")+'<em>borrowed 1 = '+d+'/'+d+'</em></div>';
+      bars += '<div class="rg-bar frac" style="--d:'+d+'">'+T.cells.map(function(x, k){ return '<button class="rg-cell'+(x.on ? " on" : "")+(x.gone ? " gone" : "")+'" data-fc="'+k+'" aria-label="Piece"'+(x.on ? "" : " disabled")+'></button>'; }).join("")+'<em>'+T.a+'/'+d+'</em></div></div>';
+      var need = T.b, needW = T.c, tp = takenPieces(), tw = takenWholes(), ready = tp === need && tw === needW;
+      el.innerHTML = topBar(["Problem <b>" + round + "</b> / " + ROUNDS, "⭐ <b>" + right + "</b>"]) +
+        '<div class="rg"><div class="rg-eq">'+mixed(T.W, T.a, d)+' <span>−</span> '+mixed(T.c, T.b, d)+(T.broke ? ' <span>=</span> '+mixed(T.W - 1, T.a + d, d)+' <span>−</span> '+mixed(T.c, T.b, d) : "")+'</div>'+
+        '<div class="rg-bars">'+bars+'</div>'+
+        '<div class="rg-take">Take away: <b>'+tp+'/'+d+'</b> of <b>'+need+'/'+d+'</b>'+(needW ? ' · wholes <b>'+tw+'</b> of <b>'+needW+'</b>' : "")+'</div>'+
+        (T.stage === "answer" ? '<div class="rg-ans"><span>What is left?</span><input id="rg-w" inputmode="numeric" aria-label="Whole number" placeholder="0"><span class="pzr-in"><input id="rg-n" inputmode="numeric" aria-label="Numerator"><span></span><input id="rg-d" inputmode="numeric" aria-label="Denominator"></span><button class="btn gold" id="rg-go">Check ✓</button></div>' :
+          T.stage === "done" ? "" : '<div class="btn-row center">'+(ready ? '<button class="btn gold" id="rg-next">Done taking away ▶</button>' : "")+'</div>')+
+        '<div class="g-flash '+(cls || "")+'" id="pl-fl">'+(msg || (T.broke ? "Now tap the pieces to take away " + T.b + "/" + d + (needW ? ", and tap " + needW + " whole bar" + (needW > 1 ? "s" : "") : "") + "." : "Tap the pieces you want to take away. Not enough pieces? Tap a whole bar to break it into " + d + " pieces!"))+'</div></div>';
+      T.justBroke = false; bind();
+    }
+    function bind(){
+      el.querySelectorAll("[data-wh]").forEach(function(btn){ btn.onclick = function(){ if(T.stage !== "take") return; var i = +btn.dataset.wh;
+        if(!T.broke){ breakWhole(i); return; }
+        if(!T.wholeGone[i] && takenWholes() >= T.c){ draw(T.c ? "You only take away " + T.c + " whole" + (T.c > 1 ? "s" : "") + "." : "No wholes to take away here, only " + T.b + "/" + T.d + ".", "bad"); return; }
+        T.wholeGone[i] = !T.wholeGone[i]; draw(); }; });
+      el.querySelectorAll("[data-fc]").forEach(function(btn){ btn.onclick = function(){ if(T.stage !== "take") return; var x = T.cells[+btn.dataset.fc]; if(!x.on) return;
+        if(!x.gone && takenPieces() >= T.b){ draw("That's enough pieces: you only take away " + T.b + "/" + T.d + ".", "bad"); return; } x.gone = !x.gone;
+        var left = T.cells.filter(function(y){ return y.on && !y.gone; }).length;
+        if(!T.broke && left === 0 && takenPieces() < T.b){ draw("Uh-oh! Only " + T.a + "/" + T.d + " here, but you need to take away " + T.b + "/" + T.d + ". 💡 Tap a whole bar to break it into " + T.d + " pieces.", "bad"); return; } draw(); }; });
+      el.querySelectorAll("[data-bc]").forEach(function(btn){ btn.onclick = function(){ if(T.stage !== "take") return; var x = T.bcells[+btn.dataset.bc];
+        if(!x.gone && takenPieces() >= T.b){ draw("That's enough pieces: you only take away " + T.b + "/" + T.d + ".", "bad"); return; } x.gone = !x.gone; draw(); }; });
+      var nx = el.querySelector("#rg-next"); if(nx) nx.onclick = function(){ T.stage = "answer"; draw("Count what is left: whole bars, then the pieces that are still colored."); var w = el.querySelector("#rg-w"); if(w) w.focus(); };
+      var go = el.querySelector("#rg-go"); if(go){ go.onclick = check; ["#rg-w", "#rg-n", "#rg-d"].forEach(function(s, k, arr){ var inp = el.querySelector(s); inp.onkeydown = function(e){ if(e.key === "Enter"){ e.preventDefault(); if(k < 2) el.querySelector(arr[k + 1]).focus(); else check(); } }; }); }
+    }
+    function breakWhole(i){
+      T.broke = true; T.justBroke = true; T.wholeGone[T.W - 1] = false; for(var k = 0; k < T.d; k++) T.bcells.push({ gone: false });
+      draw("💥 1 whole = " + T.d + "/" + T.d + ". Now " + T.W + " " + T.a + "/" + T.d + " is the same as " + (T.W - 1) + " " + (T.a + T.d) + "/" + T.d + ". Tap pieces to take away " + T.b + "/" + T.d + ".", "good");
+    }
+    function check(){
+      var w = parseInt(el.querySelector("#rg-w").value || "0", 10), n = parseInt(el.querySelector("#rg-n").value || "0", 10), d = parseInt(el.querySelector("#rg-d").value, 10);
+      var leftN = (T.W - T.c) * T.d + T.a - T.b, ansW = Math.floor(leftN / T.d), ansN = leftN % T.d;
+      if(isNaN(d) || d === 0){ if(n === 0 && !isNaN(w) && w * T.d === leftN){ win(); return; } var f = el.querySelector("#pl-fl"); f.textContent = "Type the bottom number of the fraction too."; f.className = "g-flash bad"; return; }
+      if((w * d + n) * T.d === leftN * d){ win(n >= d); return; }
+      T.tries++;
+      if(T.tries < 2){ var fl = el.querySelector("#pl-fl"); fl.innerHTML = "Not quite. 💡 Count the whole bars that are left, then the colored pieces that are left."; fl.className = "g-flash bad"; return; }
+      T.stage = "done"; draw("The answer is " + ansW + (ansN ? " " + ansN + "/" + T.d : "") + ". " + (T.W) + " " + T.a + "/" + T.d + " → " + (T.W - 1) + " " + (T.a + T.d) + "/" + T.d + ", then " + (T.a + T.d) + "/" + T.d + " − " + T.b + "/" + T.d + " = " + (T.a + T.d - T.b) + "/" + T.d + ".", "bad");
+      timers.push(setTimeout(newRound, 5200));
+    }
+    function win(improper){ if(!T.tries) right++; T.stage = "done"; draw("🎉 " + cheer() + (improper ? " Tip: write the fraction part smaller than 1 next time." : " You regrouped like a pro!"), "good"); timers.push(setTimeout(newRound, 2400)); }
+    newRound();
+    return function(){ timers.forEach(clearTimeout); };
+  }
+  var RUN = { regroup:regroup, pizzeria:pizzeria, rocket:rocket, cubenet:cubenet, ppuzzle:ppuzzle, perch:perch, mlines:mlines, magic:magic, soccer:soccer, recipe:recipe, fbars:fbars, glow:glow, numchart:numchart, chart:chart, coins:coins, bills:bills, clock:clock, garden:garden, bingo:bingo, bingo2:bingo2, windows:windows };
   return {
     GAMES: GAMES,
     game: game,
@@ -17840,7 +17923,7 @@ var Store = (function(){
   /* Words a teacher might type for each kind of game, so "time" finds the clock and "shapes" finds the cube nets. */
   var G_TAGS = { clock:"time hours minutes", coins:"money cents pennies nickels dimes quarters", bills:"money dollars", bingo:"money coins", bingo2:"money dollars",
     cubenet:"3d solids cube nets geometry shapes fold faces cylinder cone sphere radius diameter volume surface area",
-    pizzeria:"fractions add subtract multiply divide adding subtracting multiplying dividing pizza", rocket:"decimals add subtract multiply divide adding subtracting multiplying dividing decimal point", fbars:"fractions decimals percents manipulatives", perch:"fractions order compare decimals mixed numbers",
+    regroup:"fractions subtract subtracting regrouping borrow mixed numbers whole numbers", pizzeria:"fractions add subtract multiply divide adding subtracting multiplying dividing pizza", rocket:"decimals add subtract multiply divide adding subtracting multiplying dividing decimal point", fbars:"fractions decimals percents manipulatives", perch:"fractions order compare decimals mixed numbers",
     soccer:"rounding estimate decimals", recipe:"measurement volume cups liters units convert", glow:"statistics data mean median mode range",
     mlines:"multiplication times tables facts", magic:"multiplication division facts", ppuzzle:"addition subtraction multiplication division puzzle worksheet",
     garden:"addition subtraction within 20", numchart:"numbers counting chart 100", chart:"skip counting patterns", windows:"addition 100 memory" };
