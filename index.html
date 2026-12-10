@@ -590,6 +590,34 @@
   .ql-dots{display:flex;gap:5px;} .ql-dots i{width:22px;height:8px;border-radius:4px;background:#E2E8F5;} .ql1 .ql-dots i.on{background:#2EC5D6;} .ql2 .ql-dots i.on{background:#F5A524;} .ql3 .ql-dots i.on{background:#E5484D;}
   .coin-row{display:inline-block;margin:0 8px;white-space:nowrap;} .tape{display:flex;justify-content:center;flex-wrap:wrap;gap:0;} .tape span{border:2px solid #2B6FE8;background:#E8F0FF;padding:6px 10px;margin-left:-2px;font-weight:800;}
   .lsn-svg .shade{fill:rgba(46,197,214,.28);} .lsn-svg .ln.dash{stroke-dasharray:8 6;} .lsn-svg .pt2.open{fill:#fff;stroke:#2B6FE8;stroke-width:3;} .lsn-stack .tot{border-top:2px solid #14275C;font-weight:800;}
+.cn-wrap{display:flex;flex-direction:column;gap:12px;}
+  .cn-tabs{display:flex;gap:8px;flex-wrap:wrap;}
+  .cn-main{display:grid;grid-template-columns:minmax(0,1fr) 300px;gap:14px;align-items:start;}
+  @media (max-width:820px){ .cn-main{grid-template-columns:1fr;} }
+  .cn-stage{position:relative;height:min(62vh,520px);min-height:320px;border-radius:18px;background:radial-gradient(120% 90% at 50% 20%,#FFFFFF 0%,#EEF2FA 70%,#E3E9F6 100%);border:1.5px solid #D5DCEE;perspective:1100px;overflow:hidden;touch-action:none;cursor:grab;user-select:none;}
+  .cn-stage:active{cursor:grabbing;}
+  .cn-world{position:absolute;left:50%;top:52%;width:0;height:0;transform-style:preserve-3d;}
+  .cn-f{position:absolute;left:0;top:0;width:var(--u);height:var(--u);transform-style:preserve-3d;}
+  .cn-world > .cn-f{left:0;top:0;}
+  .cn-s{position:absolute;inset:0;border:2px solid #14275C;border-radius:3px;backface-visibility:hidden;-webkit-backface-visibility:hidden;display:flex;align-items:center;justify-content:center;font:800 calc(var(--u) * .42) system-ui,sans-serif;color:#fff;text-shadow:0 1px 2px rgba(0,0,0,.35);box-shadow:inset 0 0 0 3px rgba(255,255,255,.25);}
+  .cn-pips{display:grid;grid-template-columns:repeat(3,1fr);grid-template-rows:repeat(3,1fr);width:72%;height:72%;} .cn-pips i{place-self:center;width:62%;height:62%;border-radius:50%;} .cn-pips i.on{background:#fff;box-shadow:0 1px 2px rgba(0,0,0,.35);}
+  .cn-s.bk{transform:rotateY(180deg);filter:brightness(.9);}
+  .cn-s.clash{background-image:repeating-linear-gradient(45deg,rgba(255,255,255,.0) 0 7px,rgba(255,255,255,.75) 7px 11px) !important;outline:3px solid #E5484D;}
+  .cn-drag{position:absolute;right:12px;bottom:10px;font-size:12px;color:#6B7794;background:rgba(255,255,255,.8);padding:3px 8px;border-radius:10px;pointer-events:none;}
+  .cn-side{display:flex;flex-direction:column;gap:10px;}
+  .cn-box{background:#fff;border:1.5px solid #E2E8F5;border-radius:14px;padding:12px;display:flex;flex-direction:column;gap:8px;}
+  .cn-box > b{font-size:14.5px;color:#14275C;}
+  .cn-row{display:flex;gap:6px;flex-wrap:wrap;align-items:center;}
+  .cn-grid{display:grid;grid-template-columns:repeat(4,1fr);gap:6px;}
+  .cn-th{border:1.5px solid #E2E8F5;background:#F7F9FD;border-radius:10px;padding:5px 3px 2px;cursor:pointer;display:flex;flex-direction:column;align-items:center;gap:1px;}
+  .cn-th svg{width:100%;height:34px;} .cn-th rect{fill:#9AB0D6;stroke:#fff;stroke-width:1;} .cn-th small{font-size:10px;color:#6B7794;font-weight:700;}
+  .cn-th.on{border-color:#2B6FE8;background:#E8F0FF;} .cn-th.on rect{fill:#2B6FE8;} .cn-th:focus-visible{outline:2px solid #2B6FE8;outline-offset:2px;}
+  .cn-box input[type=range]{width:100%;accent-color:#F07A55;}
+  .cn-pct{font-weight:800;color:#14275C;margin-left:auto;font-variant-numeric:tabular-nums;}
+  .cn-chk{display:flex;gap:6px;align-items:center;font-size:13px;color:#3B4868;}
+  .cn-note{color:#6B7794;font-size:12px;line-height:1.35;}
+  .cn-msg{margin:0;padding:8px 10px;border-radius:10px;font-size:13.5px;} .cn-msg.good{background:#DFF5E6;} .cn-msg.bad{background:#FDE7E7;}
+  @media (prefers-reduced-motion: reduce){ .cn-s{transition:none;} }
   .lsn-col td.crossed{text-decoration:line-through;text-decoration-color:#E5484D;text-decoration-thickness:3px;}
   .lf{display:inline-flex;flex-direction:column;align-items:center;vertical-align:middle;line-height:1.05;margin:0 .15em;}
   .lf i{font-style:normal;padding:0 .15em;} .lf i:first-child{border-bottom:.08em solid currentColor;}
@@ -10988,6 +11016,8 @@ var TMPlay = (function(){
       levels:{ whole:"Round to tens, hundreds, thousands", dec:"Round decimals", est:"Estimate decimal sums" } },
     { id:"recipe", icon:"🎂", name:"Recipe Remix: Converting Volume", desc:"Change the recipe units to bake the cake: teaspoons, cups, quarts, liters.", better:"high", unit:"of 8",
       levels:{ "1":"Teaspoons, tablespoons, cups", "2":"Cups, pints, quarts, gallons", "3":"Milliliters and liters" } },
+    { id:"cubenet", icon:"🧊", name:"Cube Nets: Fold and Unfold (3D)", desc:"Fold all 11 nets of a cube in 3D, step by step, and play \"Is it a net?\". A free tool for lessons.", better:"high", unit:"", tool:true,
+      levels:{ explore:"Explore the 11 nets", quiz:"Is it a net? (10 shapes)" } },
     { id:"fbars", icon:"🟦", name:"Fraction Bars (virtual manipulatives)", desc:"Build and compare fractions with colored bars. A free tool for lessons, no score.", better:"high", unit:"", tool:true,
       levels:{ frac:"Show fractions", dec:"Show decimals", pct:"Show percents" } },
     { id:"mlines", icon:"🦖", name:"Math Lines: Multiplication", desc:"Pop the rolling balls before they reach the volcano. Tap the ball with the answer.", better:"high", unit:"balls popped",
@@ -11737,7 +11767,118 @@ var TMPlay = (function(){
     newRound();
     return function(){ timers.forEach(clearTimeout); };
   }
-  var RUN = { ppuzzle:ppuzzle, perch:perch, mlines:mlines, magic:magic, soccer:soccer, recipe:recipe, fbars:fbars, glow:glow, numchart:numchart, chart:chart, coins:coins, bills:bills, clock:clock, garden:garden, bingo:bingo, bingo2:bingo2, windows:windows };
+  /* ---------- Cube Nets: fold and unfold (3D with CSS) ---------- */
+  var CN_NETS = [["...#","####","...#"],["...#","####","..#."],["...#","####",".#.."],["...#","####","#..."],["..#.","####","..#."],["..#.","####",".#.."],["..#.","###.","..##"],["..##","###.",".#.."],["...#",".###","##.."],["..###","###.."],["##..",".##.","..##"]];
+  var CN_NOT = [["######"],["....#","#####"],["...#.","#####"],["..#..","#####"],["..##","####"],[".#.#","####"],["#..#","####"],["...##","####."],["...#","...#","####"],[".##.","####"],["..#.","..#.","####"],[".#.","##.","###"],[".##",".#.","###"],[".#.","###",".##"],["###","###"],["##.",".##",".##"],[".###","###."],["#..","##.","###"],[".##","##.",".##"],[".#..","##..",".###"],["#.##","###."],["##.","#..","###"],["###.","..#.","..##"],["...#","..##","###."]];
+  function cubenet(el, level, cb){
+    var mode = level === "quiz" ? "quiz" : "explore", netI = 0, shape = CN_NETS[0], fold = 0, stepMode = false, colorMode = "opp", ax = 58, az = -24, anim = null, timers = [];
+    var Q = { round: 0, right: 0, isNet: true, answered: false, used: [] }, ROUNDS = 10;
+    var PAIR = ["#E5484D", "#2B6FE8", "#9ED8E8"], SIX = ["#E5484D", "#F5A524", "#22A45D", "#2B6FE8", "#8E5BD8", "#2EC5D6"];
+    function cells(sh){ var c = []; sh.forEach(function(r, y){ r.split("").forEach(function(ch, x){ if(ch === "#") c.push([x, y]); }); }); return c; }
+    /* Spanning tree from the busiest square; rolling an imaginary cube along the net tells which cube side each square becomes. */
+    function plan(sh){
+      var c = cells(sh), at = function(x, y){ for(var i = 0; i < c.length; i++) if(c[i][0] === x && c[i][1] === y) return i; return -1; };
+      var deg = c.map(function(p){ return [[1,0],[-1,0],[0,1],[0,-1]].filter(function(d){ return at(p[0] + d[0], p[1] + d[1]) >= 0; }).length; });
+      var root = deg.indexOf(Math.max.apply(null, deg)), par = c.map(function(){ return -1; }), dir = c.map(function(){ return ""; }), side = c.map(function(){ return -1; }), order = [root], vis = {}; vis[root] = 1;
+      var st = {}; st[root] = [0, 1, 2, 3, 4, 5]; side[root] = 0;
+      for(var k = 0; k < order.length; k++){ var i = order[k], p = c[i], s = st[i];
+        [[1,0,"E"],[-1,0,"W"],[0,-1,"N"],[0,1,"S"]].forEach(function(d){ var j = at(p[0] + d[0], p[1] + d[1]); if(j < 0 || vis[j]) return; vis[j] = 1; par[j] = i; dir[j] = d[2];
+          var b = s[0], t = s[1], N = s[2], So = s[3], E = s[4], W = s[5], n = d[2] === "E" ? [E, W, N, So, t, b] : d[2] === "W" ? [W, E, N, So, b, t] : d[2] === "N" ? [N, So, t, b, E, W] : [So, N, b, t, E, W];
+          st[j] = n; side[j] = n[0]; order.push(j); }); }
+      var cnt = {}; side.forEach(function(s){ cnt[s] = (cnt[s] || 0) + 1; });
+      var xs = c.map(function(p){ return p[0]; }), ys = c.map(function(p){ return p[1]; });
+      return { c: c, root: root, par: par, dir: dir, side: side, order: order, clash: side.map(function(s){ return cnt[s] > 1; }), ok: Object.keys(cnt).length === 6,
+        mid: [(Math.min.apply(null, xs) + Math.max.apply(null, xs) + 1) / 2, (Math.min.apply(null, ys) + Math.max.apply(null, ys) + 1) / 2] };
+    }
+    var P = plan(shape);
+    function faceColor(s){ return colorMode === "six" || colorMode === "dice" ? SIX[s] : PAIR[Math.floor(s / 2)]; }
+    function dice(s){ return [1, 6, 2, 5, 3, 4][s]; }      /* opposite sides add to 7 */
+    var PIP = { 1:[4], 2:[0,8], 3:[0,4,8], 4:[0,2,6,8], 5:[0,2,4,6,8], 6:[0,2,3,5,6,8] };
+    function pips(n){ var h = ""; for(var k = 0; k < 9; k++) h += '<i'+(PIP[n].indexOf(k) >= 0 ? ' class="on"' : "")+'></i>'; return '<span class="cn-pips">'+h+'</span>'; }
+    function thumb(sh, i, on){ var c = cells(sh), W = sh[0].length, H = sh.length, u = 9;
+      return '<button class="cn-th'+(on ? " on" : "")+'" data-net="'+i+'" aria-label="Net '+(i + 1)+'"><svg viewBox="0 0 '+(W * u + 2)+' '+(H * u + 2)+'">'+c.map(function(p){ return '<rect x="'+(1 + p[0] * u)+'" y="'+(1 + p[1] * u)+'" width="'+u+'" height="'+u+'"/>'; }).join("")+'</svg><small>'+(i + 1)+'</small></button>'; }
+    function shell(){
+      el.innerHTML = '<div class="cn-wrap"><div class="cn-tabs">'+[["explore", "🧊 Explore the 11 nets"], ["quiz", "❓ Is it a net?"]].map(function(t){ return '<button class="chip'+(mode === t[0] ? " active" : "")+'" data-mode="'+t[0]+'">'+t[1]+'</button>'; }).join("")+'</div>'+
+        '<div class="cn-main"><div class="cn-stage" id="cn-stage"><div class="cn-world" id="cn-world"></div><span class="cn-drag">↻ drag to turn</span></div><div class="cn-side" id="cn-side"></div></div></div>';
+      el.querySelectorAll("[data-mode]").forEach(function(b){ b.onclick = function(){ if(mode === b.dataset.mode) return; mode = b.dataset.mode; stop(); if(mode === "quiz"){ Q = { round: 0, right: 0, used: [] }; nextQ(); } else { setNet(0); } shell(); render(); side(); }; });
+      var stg = el.querySelector("#cn-stage"), drag = null;
+      stg.onpointerdown = function(e){ drag = [e.clientX, e.clientY, ax, az]; try{ stg.setPointerCapture(e.pointerId); }catch(_){} };
+      stg.onpointermove = function(e){ if(!drag) return; az = drag[3] + (e.clientX - drag[0]) * 0.5; ax = Math.max(-10, Math.min(89, drag[2] - (e.clientY - drag[1]) * 0.4)); place(); };
+      stg.onpointerup = stg.onpointercancel = function(){ drag = null; };
+    }
+    function size(){ var st = el.querySelector("#cn-stage"); var w = st ? st.clientWidth : 480, h = st ? st.clientHeight : 360, cols = shape[0].length, rows = shape.length; return Math.max(34, Math.min(78, Math.floor(Math.min(w / (cols + 1.6), h / (rows + 2.2))))); }
+    var U = 60;
+    function render(){
+      var wd = el.querySelector("#cn-world"); if(!wd) return; U = size();
+      var hide = mode === "quiz" && !Q.answered;
+      function face(i){ var s = P.side[i], col = hide ? "#9AB0D6" : faceColor(s), lab = colorMode === "dice" && !hide ? pips(dice(s)) : "", bad = mode === "quiz" && Q.answered && P.clash[i];
+        var kids = P.c.map(function(_, j){ return j; }).filter(function(j){ return P.par[j] === i; }).map(face).join("");
+        return '<div class="cn-f" data-f="'+i+'" data-d="'+(P.dir[i] || "R")+'"><div class="cn-s fr'+(bad ? " clash" : "")+'" style="background:'+col+'">'+lab+'</div><div class="cn-s bk'+(bad ? " clash" : "")+'" style="background:'+col+'">'+lab+'</div>'+kids+'</div>'; }
+      wd.innerHTML = face(P.root); wd.style.setProperty("--u", U + "px"); place();
+    }
+    function angleOf(i){ if(i === P.root) return 0; var k = P.order.indexOf(i) - 1, n = P.order.length - 1;
+      var f = stepMode ? Math.max(0, Math.min(1, fold * n - k)) : fold; return f * 90; }
+    function place(){
+      var wd = el.querySelector("#cn-world"); if(!wd) return;
+      wd.querySelectorAll(".cn-f").forEach(function(f){ var i = +f.dataset.f, d = f.dataset.d, a = angleOf(i), p = P.c[i], q = P.par[i] >= 0 ? P.c[P.par[i]] : null;
+        if(!q){ f.style.transform = ""; return; }
+        var x = (p[0] - q[0]) * U, y = (p[1] - q[1]) * U;
+        f.style.left = x + "px"; f.style.top = y + "px";
+        f.style.transformOrigin = d === "E" ? "0 50%" : d === "W" ? "100% 50%" : d === "N" ? "50% 100%" : "50% 0";
+        f.style.transform = d === "E" ? "rotateY(" + (-a) + "deg)" : d === "W" ? "rotateY(" + a + "deg)" : d === "N" ? "rotateX(" + (-a) + "deg)" : "rotateX(" + a + "deg)"; });
+      var r = P.c[P.root], ease = fold, cx = ((P.mid[0] - r[0]) * (1 - ease) + 0.5 * ease) * U, cy = ((P.mid[1] - r[1]) * (1 - ease) + 0.5 * ease) * U, cz = 0.5 * U * ease;
+      var sc = 1 + 0.7 * ease;
+      wd.style.transform = "scale3d(" + sc + "," + sc + "," + sc + ") rotateX(" + ax + "deg) rotateZ(" + az + "deg) translate3d(" + (-cx) + "px," + (-cy) + "px," + (-cz) + "px)";
+      var sl = el.querySelector("#cn-fold"); if(sl && +sl.value !== Math.round(fold * 100)) sl.value = Math.round(fold * 100);
+      var pc = el.querySelector("#cn-pct"); if(pc) pc.textContent = Math.round(fold * 100) + "%";
+    }
+    function stop(){ if(anim){ cancelAnimationFrame(anim); anim = null; } }
+    function animateTo(target, done){ stop(); var from = fold, t0 = null, dur = (stepMode ? 4200 : 1600) * Math.abs(target - from) + 1;
+      function tick(ts){ if(t0 === null) t0 = ts; var k = Math.min(1, (ts - t0) / dur); fold = from + (target - from) * (k < 0.5 ? 2 * k * k : 1 - Math.pow(-2 * k + 2, 2) / 2); place(); if(k < 1) anim = requestAnimationFrame(tick); else { anim = null; if(done) done(); } }
+      anim = requestAnimationFrame(tick); }
+    function setNet(i){ netI = i; shape = CN_NETS[i]; P = plan(shape); fold = 0; }
+    function controls(){
+      return '<div class="cn-box"><b>Fold / Unfold</b><div class="cn-row"><button class="btn gold sm" id="cn-f1">▶ Fold</button><button class="btn ghost sm" id="cn-f0">◀ Unfold</button><span class="cn-pct" id="cn-pct">0%</span></div>'+
+        '<input type="range" id="cn-fold" min="0" max="100" value="'+Math.round(fold * 100)+'" aria-label="How folded">'+
+        '<label class="cn-chk"><input type="checkbox" id="cn-step"'+(stepMode ? " checked" : "")+'> One face at a time</label></div>'+
+        '<div class="cn-box"><b>Face colors</b><div class="cn-row">'+[["opp", "Opposite faces match"], ["six", "All different"], ["dice", "Dice numbers"]].map(function(m){ return '<button class="chip small'+(colorMode === m[0] ? " active" : "")+'" data-col="'+m[0]+'">'+m[1]+'</button>'; }).join("")+'</div>'+
+        '<small class="cn-note">'+(colorMode === "opp" ? "Faces with the same color end up opposite each other on the cube." : colorMode === "dice" ? "On a real die, opposite faces always add up to 7." : "Six colors, one for each face of the cube.")+'</small></div>';
+    }
+    function bindControls(){
+      var sl = el.querySelector("#cn-fold"); if(sl) sl.oninput = function(){ stop(); fold = +sl.value / 100; place(); };
+      var f1 = el.querySelector("#cn-f1"); if(f1) f1.onclick = function(){ animateTo(1); };
+      var f0 = el.querySelector("#cn-f0"); if(f0) f0.onclick = function(){ animateTo(0); };
+      var ck = el.querySelector("#cn-step"); if(ck) ck.onchange = function(){ stepMode = ck.checked; place(); };
+      el.querySelectorAll("[data-col]").forEach(function(b){ b.onclick = function(){ colorMode = b.dataset.col; render(); side(); }; });
+    }
+    function side(){
+      var sd = el.querySelector("#cn-side"); if(!sd) return;
+      if(mode === "explore"){
+        sd.innerHTML = '<div class="cn-box"><b>The 11 nets of a cube</b><div class="cn-grid">'+CN_NETS.map(function(sh, i){ return thumb(sh, i, i === netI); }).join("")+'</div>'+
+          '<small class="cn-note">Net '+(netI + 1)+' of 11. Every one folds into the same cube.</small></div>' + controls();
+        sd.querySelectorAll("[data-net]").forEach(function(b){ b.onclick = function(){ stop(); setNet(+b.dataset.net); render(); side(); }; });
+      } else {
+        var done = Q.round > ROUNDS;
+        sd.innerHTML = '<div class="cn-box"><b>Is it a net?</b><div class="cn-row"><span class="g-pill">Shape <b>'+Math.min(Q.round, ROUNDS)+'</b> / '+ROUNDS+'</span><span class="g-pill">⭐ <b>'+Q.right+'</b></span></div>'+
+          (done ? '<p class="cn-msg good">You got <b>'+Q.right+' of '+ROUNDS+'</b> right! '+(Q.right >= 8 ? "Excellent spatial thinking!" : "Try again to beat your score.")+'</p><button class="btn gold sm" id="cn-again">Play again</button>' :
+          '<p>Can these 6 squares fold into a cube?</p><div class="cn-row"><button class="btn gold sm" data-ans="1"'+(Q.answered ? " disabled" : "")+'>✅ Yes, it folds</button><button class="btn plum sm" data-ans="0"'+(Q.answered ? " disabled" : "")+'>❌ No</button></div>'+
+          (Q.answered ? '<p class="cn-msg '+(Q.ok ? "good" : "bad")+'">'+(Q.ok ? "Correct! " : "Not quite. ")+(Q.isNet ? "It is a net: watch it fold into a cube." : "It is not a net: two faces land on the same side (red stripes) and one side stays open.")+'</p><button class="btn gold sm" id="cn-next">Next shape ▶</button>' : '<small class="cn-note">Tip: imagine one square as the bottom and fold the others up around it.</small>'))+'</div>' + (Q.answered ? controls() : "");
+        sd.querySelectorAll("[data-ans]").forEach(function(b){ b.onclick = function(){ if(Q.answered) return; Q.answered = true; Q.ok = (b.dataset.ans === "1") === Q.isNet; if(Q.ok) Q.right++; render(); side(); animateTo(1); }; });
+        var nx = sd.querySelector("#cn-next"); if(nx) nx.onclick = function(){ nextQ(); render(); side(); };
+        var ag = sd.querySelector("#cn-again"); if(ag) ag.onclick = function(){ Q = { round: 0, right: 0, used: [] }; nextQ(); render(); side(); };
+        if(done && cb && cb.onFinish) cb.onFinish(Q.right, Q.right + " of " + ROUNDS + " shapes right");
+      }
+      bindControls(); place();
+    }
+    function nextQ(){ stop(); Q.round++; Q.answered = false; if(Q.round > ROUNDS) return;
+      var isNet = Math.random() < 0.5, list = isNet ? CN_NETS : CN_NOT, i, g = 0; do { i = Math.floor(Math.random() * list.length); g++; } while(Q.used.indexOf((isNet ? "n" : "x") + i) >= 0 && g < 40);
+      Q.used.push((isNet ? "n" : "x") + i); Q.isNet = isNet; shape = list[i]; P = plan(shape); fold = 0; }
+    if(mode === "quiz") nextQ(); else setNet(0);
+    shell(); render(); side();
+    var onR = function(){ render(); }; window.addEventListener("resize", onR);
+    return function(){ stop(); timers.forEach(clearTimeout); window.removeEventListener("resize", onR); };
+  }
+  var RUN = { cubenet:cubenet, ppuzzle:ppuzzle, perch:perch, mlines:mlines, magic:magic, soccer:soccer, recipe:recipe, fbars:fbars, glow:glow, numchart:numchart, chart:chart, coins:coins, bills:bills, clock:clock, garden:garden, bingo:bingo, bingo2:bingo2, windows:windows };
   return {
     GAMES: GAMES,
     game: game,
