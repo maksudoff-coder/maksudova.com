@@ -2944,8 +2944,23 @@ var TM = (function(){
   "use strict";
 
   /* ---------- random & math helpers ---------- */
-  function ri(a,b){ return a + Math.floor(Math.random()*(b-a+1)); }
-  function pick(arr){ return arr[Math.floor(Math.random()*arr.length)]; }
+  /* Question level while a question is being made: 0 none, 1 easy, 2 medium, 3 hard.
+     Number ranges (6+ values) and ordered number lists lean to their small end for easy and their big end for hard,
+     so every generator makes its numbers at the level. LVn stops the lean if a generator keeps retrying. */
+  var LV = 0, LVn = 0;
+  function lean(){ var u = Math.random(); return LV === 1 ? u*0.45 : LV === 2 ? 0.2 + u*0.6 : 0.55 + u*0.45; }
+  function ri(a,b){
+    if(LV && b - a >= 5 && ++LVn < 400){
+      if(a < 0 && b > 0){ var m = Math.max(-a, b), k, t = 0; do{ k = Math.floor(lean()*(m + 1)) * (Math.random() < 0.5 ? -1 : 1); }while((k < a || k > b) && ++t < 9); if(k >= a && k <= b) return k; }
+      else return a + Math.min(b - a, Math.floor(lean()*(b-a+1)));
+    }
+    return a + Math.floor(Math.random()*(b-a+1));
+  }
+  function pick(arr){
+    if(LV && arr.length >= 4 && ++LVn < 400 && typeof arr[0] === "number" && arr.every(function(x, i){ return typeof x === "number" && (!i || x > arr[i-1]); }))
+      return arr[Math.min(arr.length - 1, Math.floor(lean()*arr.length))];
+    return arr[Math.floor(Math.random()*arr.length)];
+  }
   function shuffle(a){ a=a.slice(); for(var i=a.length-1;i>0;i--){ var j=Math.floor(Math.random()*(i+1)); var t=a[i]; a[i]=a[j]; a[j]=t; } return a; }
   function gcd(a,b){ a=Math.abs(a); b=Math.abs(b); while(b){ var t=a%b; a=b; b=t; } return a; }
   function lcm(a,b){ return Math.abs(a*b)/gcd(a,b); }
@@ -3569,16 +3584,148 @@ var TM = (function(){
     });
   }
 
-  // Generate a question; avoids repeating the previous prompt
+  // Generate a question; avoids repeating the previous prompt.
+  // With a level (1 easy, 2 medium, 3 hard) the numbers are made at that level and the question may be reshaped (see levelize).
   function generate(skillId, lastQ, level){
     var sk = SKILLS[skillId], q, tries = 0;
     if(!sk || !sk.g) throw new Error("This skill has no questions yet.");
-    if(level){ var pool = [], seen = {};
-      for(var t = 0; t < 20 && pool.length < 9; t++){ var c; try{ c = sk.g(); }catch(e){ continue; } if(!c || seen[c.q] || (lastQ && c.q === lastQ)) continue; seen[c.q] = 1; c.cx = complexity(c); pool.push(c); }
-      if(pool.length){ pool.sort(function(a, b){ return a.cx - b.cx; }); var n = pool.length, w = Math.max(1, Math.round(n / 4)), lo = level === 1 ? 0 : level === 2 ? Math.max(0, Math.floor((n - w) / 2)) : n - w, hi = Math.min(n - 1, lo + w - 1);
-        q = pool[lo + Math.floor(Math.random() * (hi - lo + 1))]; q.level = level; return q; } }
+    if(level){ var pool = [], seen = {}, gen = sk.g, form = null;
+      // hard: often a harder question type from the same topic; easy: sometimes the picture/model version
+      if(level === 3 && sk.hard && Math.random() < 0.65){ gen = sk.hard[Math.floor(Math.random()*sk.hard.length)]; form = "harder"; }
+      else if(level === 1 && sk.easy && Math.random() < 0.5){ gen = sk.easy[Math.floor(Math.random()*sk.easy.length)]; form = "easier"; }
+      for(var t = 0; t < 14 && pool.length < 6; t++){ var c; LV = level; LVn = 0; try{ c = gen(); if(c && form) c.lvForm = form; }catch(e){ c = null; } finally{ LV = 0; }
+        if(!c && gen !== sk.g){ gen = sk.g; form = null; continue; } if(!c || seen[c.q] || (lastQ && c.q === lastQ)) continue; seen[c.q] = 1; c.cx = complexity(c); pool.push(c); }
+      if(pool.length){ pool.sort(function(a, b){ return a.cx - b.cx; }); var n = pool.length, w = Math.max(1, Math.round(n / 3)), lo = level === 1 ? 0 : level === 2 ? Math.max(0, Math.floor((n - w) / 2)) : n - w, hi = Math.min(n - 1, lo + w - 1);
+        q = pool[lo + Math.floor(Math.random() * (hi - lo + 1))]; q.level = level;
+        try{ q = levelize(q, level) || q; }catch(e){}
+        if(level === 3 && !q.lvForm && Math.random() < 0.5){ try{ var sw = spotWrong(pool); if(sw) q = sw; }catch(e){} }
+        if(lastQ && q.q === lastQ) q = pool[(pool.indexOf(q) + 1) % n] || q;
+        return q; } }
     do{ q = sk.g(); tries++; }while(lastQ && q.q === lastQ && tries < 6);
     return q;
+  }
+
+  /* ---------- levels: new question shapes on top of the skill's own questions ----------
+     Easy: some typed questions become a choice of three answers (recognise before recall).
+     Hard: plain sums become missing-number, word and two-step problems; fraction sums get a missing fraction or a story;
+     "solve for x" gets a second step. Every reshaped question is re-checked with real arithmetic before it is used. */
+  var LV_NAMES = ["Ali","Sara","Leo","Mia","Noah","Ava","Omar","Zoe","Sam","Lily","Max","Emma","Adam","Nora","Kai","Ella"];
+  var LV_THINGS = [["stickers","sticker"],["marbles","marble"],["books","book"],["pencils","pencil"],["cards","card"],["shells","shell"],["stamps","stamp"],["beads","bead"]];
+  var OPS = { "+":function(a,b){ return a + b; }, "-":function(a,b){ return a - b; }, "×":function(a,b){ return a*b; }, "÷":function(a,b){ return a/b; } };
+  function numTok(t){ var s = String(t).replace(/[()\s,]/g, "").replace(/[−–]/g, "-"); return /^-?(\d+\.?\d*|\.\d+)$/.test(s) ? parseFloat(s) : NaN; }
+  function near3(v){   // three answers: the right one and two typical slips
+    var dec = Math.round(v) !== v, st = dec ? Math.pow(10, -Math.min(3, (String(v).split(".")[1] || "").length)) : 1, out = [v], cand;
+    cand = dec ? [v + st, v - st, v*10, v/10, v + 1, v - 1] : Math.abs(v) >= 20 ? [v + 10, v - 10, v + 1, v - 1, v + 100, v - 100] : [v + 1, v - 1, v + 2, v - 2];
+    cand = shuffle(cand);
+    for(var i = 0; i < cand.length && out.length < 3; i++){ var c = Math.round(cand[i]*1e6)/1e6; if(out.indexOf(c) < 0 && (v < 0 || c >= 0)) out.push(c); }
+    return out;
+  }
+  function sameAns(x, y){ return Math.abs(x - y) < 1e-6; }
+  function wrapMc(q, opts, good, ex){
+    var o = shuffle(opts.slice()), unit = q.unit ? " " + q.unit : "", pre = q.pre || "";
+    var r = Object.assign({}, q, { a:{ kind:"mcq", options: o.map(function(x){ return pre + x + unit; }), correct: o.indexOf(good) }, show: pre + good + unit, lvForm: "choose" });
+    delete r.pre; delete r.unit; if(ex) r.ex = ex; return r;
+  }
+  function levelize(q, level){
+    if(!q || !q.a || q.noLevel) return q;
+    var html = String(q.q || ""), hasPic = /<svg|<img|<canvas/.test(html) || q.vis || q.input || q.extra;
+    if(level === 1){
+      if(Math.random() < 0.5){
+        if(q.a.kind === "num" && isFinite(q.a.v) && !q.a.tol){ var o = near3(q.a.v); if(o.length === 3) return wrapMc(q, o.map(fmt), fmt(q.a.v)); }
+        if(q.a.kind === "frac" && q.a.d > 1){ var n = q.a.n, d = q.a.d, good = n + "/" + d, wr = [(n + 1) + "/" + d, n + "/" + (d + 1), d + "/" + n, (n > 1 ? n - 1 : n + 2) + "/" + d].filter(function(x){ var p = x.split("/"); return +p[1] > 0 && +p[0]*d !== n*+p[1]; });
+          wr = shuffle(wr).slice(0, 2); if(wr.length === 2) return wrapMc(q, [good].concat(wr), good); }
+      }
+      return q;
+    }
+    if(level !== 3 || hasPic) return q;
+    var txt = html.replace(/&nbsp;/g, " ").trim(), m, r;
+    // whole numbers and decimals: "A op B = ?"
+    if(q.a.kind === "num" && (m = txt.match(/^(\(?[−-]?[\d,]*\.?\d+\)?)\s*([+−\-×÷])\s*(\(?[−-]?[\d,]*\.?\d+\)?)\s*=\s*\?$/))){
+      var A = numTok(m[1]), op = m[2] === "−" ? "-" : m[2], B = numTok(m[3]), V = q.a.v;
+      if(!isNaN(A) && !isNaN(B) && OPS[op] && sameAns(OPS[op](A, B), V) && (r = hardArith(q, m[1].trim(), op, m[3].trim(), A, B, V))) return r;
+    }
+    // fractions: "a/b op c/d = ?"
+    var FR = '<span class="frac"><span class="fn">(\\d+)</span><span class="sr">/</span><span class="fd">(\\d+)</span></span>';
+    if(q.a.kind === "frac" && (m = txt.match(new RegExp("^" + FR + "\\s*([+\\u2212\\-×÷])\\s*" + FR + "\\s*=\\s*\\?$")))){
+      var fa = [+m[1], +m[2]], fop = m[3] === "−" ? "-" : m[3], fb = [+m[4], +m[5]];
+      if((r = hardFrac(q, fa, fop, fb))) return r;
+    }
+    // equations: "Solve for x: ..." then a second step
+    if(q.a.kind === "num" && isFinite(q.a.v) && (m = txt.match(/^Solve for ([a-z]):/i)) && Math.random() < 0.6){
+      var v = q.a.v, k = ri(2, 5), c = pick([-7, -5, -3, -2, 2, 3, 4, 6, 9]), val = Math.round((k*v + c)*1e6)/1e6, x = m[1];
+      return Object.assign({}, q, { q: html + '<br><span class="lv-step">Then find the value of <b>' + k + x + (c < 0 ? " " + MINUS + " " + (-c) : " + " + c) + '</b>.</span>',
+        a:{ kind:"num", v: val, tol: q.a.tol }, show: fmt(val), lvForm: "twostep",
+        ex: (q.ex || "") + "<br>Then " + k + " × " + paren(v) + (c < 0 ? " " + MINUS + " " + (-c) : " + " + c) + " = <b>" + fmt(val) + "</b>" });
+    }
+    return q;
+  }
+  /* Hard, for any topic: four solved questions from the skill, one with a mistake. The student has to work all of them. */
+  function plainQ(q){ var h = String(q.q || ""); return !(q.vis || /<svg|<img|<canvas|<table|<br/i.test(h)) && h.replace(/<[^>]+>/g, "").length <= 80 && String(q.show || "").replace(/<[^>]+>/g, "").length <= 32; }
+  function wrongShow(q){
+    var a = q.a, pre = q.pre || "", unit = q.unit ? " " + q.unit : "";
+    if(a.kind === "mcq"){ var w = a.options.filter(function(_, i){ return i !== a.correct; }); return w.length ? pick(w) : null; }
+    if(a.kind === "num" && isFinite(a.v)){ var o = near3(a.v); return o.length > 1 ? pre + fmt(o[1 + Math.floor(Math.random()*(o.length - 1))]) + unit : null; }
+    if(a.kind === "frac" && a.d > 1){ var n = a.n, d = a.d; return pick([(n + 1) + "/" + d, n + "/" + (d + 1), (n + d) + "/" + d]); }
+    return null;
+  }
+  function stmt(q, ans){
+    var h = String(q.q).trim(), show = q.a.kind === "mcq" ? ans : ans;
+    return /=\s*\?$/.test(h) ? h.replace(/\?$/, "<b>" + show + "</b>") : h + " <b>" + show + "</b>";
+  }
+  function spotWrong(pool){
+    var ok = pool.filter(function(q){ return q && q.a && /^(num|frac|mcq)$/.test(q.a.kind) && plainQ(q) && !q.lvForm; });
+    if(ok.length < 4) return null;
+    ok = shuffle(ok).slice(0, 4);
+    var bad = Math.floor(Math.random()*4), wr = wrongShow(ok[bad]); if(!wr || wr === ok[bad].show) return null;
+    var opts = ok.map(function(q, i){ return stmt(q, i === bad ? wr : (q.a.kind === "num" ? (q.pre || "") + q.show + (q.unit ? " " + q.unit : "") : q.show)); });
+    if(opts.some(function(o, i){ return opts.indexOf(o) !== i; })) return null;
+    return { q: "Three of these are solved correctly and one has a mistake. Which one is wrong?", a:{ kind:"mcq", options: opts, correct: bad },
+      show: opts[bad], lvForm: "spot", level: 3, ex: "Work each one out. The wrong one is: " + opts[bad] + ". The right answer is <b>" + ok[bad].show + "</b>." + (ok[bad].ex ? "<br>" + ok[bad].ex : "") };
+  }
+  function hardArith(q, sA, op, sB, A, B, V){
+    var sV = fmt(V), whole = [A, B, V].every(function(x){ return Math.round(x) === x && x >= 0; }), nonneg = [A, B, V].every(function(x){ return x >= 0; });
+    var forms = ["miss"]; if(nonneg) forms.push("story"); if(whole && (op === "+" || op === "-")) forms.push("two");
+    var f = pick(forms), opS = op === "-" ? MINUS : op;
+    if(f === "miss"){
+      var left = Math.random() < 0.5, ans = left ? A : B, inv;
+      inv = op === "+" ? sV + " " + MINUS + " " + (left ? sB : sA) : op === "×" ? sV + " ÷ " + (left ? sB : sA) :
+            op === "-" ? (left ? sV + " + " + sB : sA + " " + MINUS + " " + sV) : (left ? sV + " × " + sB : sA + " ÷ " + sV);
+      return Object.assign({}, q, { q: (left ? "? " : sA + " ") + opS + (left ? " " + sB : " ?") + " = " + sV, a:{ kind:"num", v: ans }, show: fmt(ans), lvForm: "missing",
+        ex: "Work backwards: " + inv + " = <b>" + fmt(ans) + "</b>. Check: " + (left ? fmt(ans) : sA) + " " + opS + " " + (left ? sB : fmt(ans)) + " = " + sV + "." });
+    }
+    var p = pick(LV_NAMES), th = pick(LV_THINGS), dec = !whole, u = dec ? pick([["kilometers", "km"], ["liters", "L"], ["kilograms", "kg"]]) : null, story;
+    if(f === "two"){
+      var C = op === "+" ? ri(1, Math.max(1, Math.round(V*0.6))) : ri(1, Math.max(1, Math.round(A*0.5)));
+      var W = op === "+" ? V - C : V + C;
+      story = op === "+" ? p + " had " + sA + " " + th[0] + ". " + p + " got " + sB + " more, then gave " + fmt(C) + " to a friend. How many " + th[0] + " does " + p + " have now?"
+                         : p + " had " + sA + " " + th[0] + ". " + p + " gave away " + sB + " and then found " + fmt(C) + " more. How many " + th[0] + " does " + p + " have now?";
+      return Object.assign({}, q, { q: story, a:{ kind:"num", v: W }, show: fmt(W), lvForm: "twostep",
+        ex: "Step 1: " + sA + " " + opS + " " + sB + " = " + sV + ". Step 2: " + sV + (op === "+" ? " " + MINUS + " " : " + ") + fmt(C) + " = <b>" + fmt(W) + "</b>" });
+    }
+    if(op === "+") story = dec ? p + " walked " + sA + " " + u[1] + " in the morning and " + sB + " " + u[1] + " in the afternoon. How far did " + p + " walk in all?" : p + " has " + sA + " " + th[0] + " and gets " + sB + " more. How many " + th[0] + " does " + p + " have now?";
+    else if(op === "-") story = dec ? "A tank held " + sA + " L of water. " + sB + " L was used. How much water is left?" : p + " had " + sA + " " + th[0] + " and gave away " + sB + ". How many " + th[0] + " are left?";
+    else if(op === "×") story = Math.round(B) === B ? (dec ? "One notebook costs $" + sA + ". How much do " + sB + " notebooks cost?" : "There are " + sA + " boxes with " + sB + " " + th[0] + " in each box. How many " + th[0] + " are there in all?") : null;
+    else story = Math.round(B) === B && B > 1 ? (dec ? sA + " kg of rice is shared equally into " + sB + " bags. How much rice is in each bag?" : sA + " " + th[0] + " are shared equally among " + sB + " friends. How many " + th[0] + " does each friend get?") : null;
+    if(!story) return null;
+    if(op === "×" && dec && Math.round(V*100) !== V*100) return null;
+    return Object.assign({}, q, { q: story, lvForm: "story", unit: op === "×" && dec ? null : q.unit, pre: op === "×" && dec ? "$" : q.pre,
+      ex: "Write the number sentence: " + sA + " " + opS + " " + sB + " = <b>" + sV + "</b>" });
+  }
+  function hardFrac(q, fa, op, fb){
+    var val = function(f){ return f[0]/f[1]; }, R = reduce(q.a.n, q.a.d);
+    var calc = op === "+" ? val(fa) + val(fb) : op === "-" ? val(fa) - val(fb) : op === "×" ? val(fa)*val(fb) : val(fa)/val(fb);
+    if(!sameAns(calc, R[0]/R[1]) || R[0] <= 0) return null;
+    var Fa = Fh(fa[0], fa[1]), Fb = Fh(fb[0], fb[1]), FR = R[1] === 1 ? fmt(R[0]) : Fh(R[0], R[1]), opS = op === "-" ? MINUS : op, p = pick(LV_NAMES);
+    if(Math.random() < 0.5){
+      var left = Math.random() < 0.5 && op !== "÷", ans = left ? fa : fb;
+      return Object.assign({}, q, { q: (left ? "? " : Fa + " ") + opS + (left ? " " + Fb : " ?") + " = " + FR, a:{ kind:"frac", n: ans[0], d: ans[1], simplest:false }, show: ans[0] + "/" + ans[1], lvForm: "missing",
+        ex: "Work backwards from " + R[0] + (R[1] === 1 ? "" : "/" + R[1]) + ": the missing fraction is <b>" + ans[0] + "/" + ans[1] + "</b>. Check: " + fa[0] + "/" + fa[1] + " " + opS + " " + fb[0] + "/" + fb[1] + " = " + R[0] + (R[1] === 1 ? "" : "/" + R[1]) + "." });
+    }
+    var story = op === "+" ? p + " used " + Fa + " cup of flour and " + Fb + " cup of sugar. How many cups is that in all?"
+      : op === "-" ? p + " had " + Fa + " meter of ribbon and used " + Fb + " meter. How much ribbon is left?"
+      : op === "×" ? p + " had " + Fa + " of a pizza and ate " + Fb + " of it. What fraction of the whole pizza did " + p + " eat?"
+      : "How many " + Fb + "-cup servings are in " + Fa + " cups of juice?";
+    return Object.assign({}, q, { q: story, lvForm: "story", ex: "Write it as " + fa[0] + "/" + fa[1] + " " + opS + " " + fb[0] + "/" + fb[1] + ". " + (q.ex || "") });
   }
   /* How hard a question looks: size and count of the numbers, decimals, negatives, fractions, powers,
      and how many steps the worked answer needs. Used to pick easier or harder questions by level. */
@@ -10385,11 +10532,61 @@ var CUR_LEGACY = [{"id":"2","name":"Grade 2","band":"elementary","cats":[{"name"
     var args = opt.slice(1);
     return function(){ return f.apply(null, args); };
   }
+  /* Levels from the same topic: each skill's easy level may use the picture/model version of its question,
+     and its hard level the word-problem, multi-step and reasoning versions ("mode" siblings in the same generator).
+     Written as  base modes > hard modes | easy modes ; ...  Modes not used anywhere in the curriculum are ignored. */
+  var LVMAP = {
+    kFr4: "add,sub,addsub,addArea,addStrip,addNl,subArea,subStrip,subNl,addsubNl>wp,recipeAdd,add3,ms,cmpSums|addArea,addStrip,subArea,subStrip;wp,recipeAdd>ms,add3,cmpSums;"+
+      "mixedNoReg,mixedAdd,mixedSub,mixedAddSub>mixedWp,mixedMs,mixedRecipe;mixedWp,mixedRecipe>mixedMs;eqMD,eqId,eqArea,d10>eqPattern,lowest,eqId|eqArea;lowest>eqPattern,cmpMiss;"+
+      "toImp,toMixed,idMixed>cmpMixed,mixedAdd|idMixed;cmpModel,cmpBench,bench,recipe,smallerLarger>cmpMiss,benchMiss,order,smallerLarger|cmpModel;order,orderNl>cmpMiss,smallerLarger|orderNl;"+
+      "unit,unitModel,unitNl,unitSort>unitWp,unitMiss|unitModel,unitNl;fw,fwModel,fwNl,fwComplete,fwSort>fwWp,fwMiss,fwMs|fwModel,fwNl;fwWp>fwMs,fwMiss;of,ofModel>ofWp|ofModel;"+
+      "decUnit,decUnitModel,decompose>decMulti|decUnitModel;unlike,unlikeModel,unlikeSub,unlikeSubModel>unlikeWp|unlikeModel,unlikeSubModel;mixed10,add10100>expr10100;mixedWhole>mixedWholeWp,recipeWhole",
+    kDec5: "mul1,mul1Th,mul1Blocks,mulDist,mul2Area,mul3,mulGrid,mulGridLt1,mulArea,point>mulWp,mulMulti,cmpProdH|mul1Blocks,mulArea;mulH,mulT>cmpProdH,cmpProdT,mulWp;"+
+      "divW,divWBlocks,divWArea,divWNoZero,decQuot>decQuotWp,decQuotRound|divWBlocks,divWArea;byDec,byDecNoZero,byDecPv>decQuotWp,allWp;all>allWp,allMs;allWp>allMs;"+
+      "pv,expanded,compose>expandedFrac,compose;cmp,order>cmpWp,orderMix,cmpDF;f2d,d2f>cmpDF,orderMix;round>estRound",
+    kDec4: "add,sub,addsub,addBlocks,subBlocks>wp,add3,add3Wp,complete|addBlocks,subBlocks;wp>add3Wp,complete;cmp,cmpModel,cmpNl,order1>cmpDF,ineq,order2|cmpModel,cmpNl;"+
+      "f2d,d2f,f2d10,nl,nlDec,nlFrac>cmpDF,order2|modelFD,illus;pv,pvModel>expanded,words|pvModel",
+    kMul4: "std1,pick,area,dist,partial,expanded,tens,pattern>wp1,ms1,ineq|area;std2,area2,partial2,steps,pick2>wp2,ms2|area2;wp1>ms1;wp2>ms2;three,x10>mt,mtWp",
+    kDiv4: "pattern,zeros,array,area,dist,q10,d2,table,partial,partialR,large>wp,interp,interpBig,cmpWp,ineq|area,array;wp>interp,cmpWp",
+    kFr5: "add,sub,addsub,addModel,subModel,lcd>wp,add3,add3Wp,complete,cmpSums|addModel,subModel;mNoReg,mAdd,mSub,mAddSub>mWp,mRecipe,mComplete,mCmp;wp>add3Wp,complete;mWp>mComplete,mCmp",
+    kFrM5: "ff,ffModel,fff,gt1Model>ffWp,allOps|ffModel;mxw,mxf,mxm,mix3,mxwModel,mxArea>mWp,mRecipe,msWp|mxwModel;uDivW,wDivU,udwAny,uDivWModel,wDivUModel,uDivWArea,wDivUArea,wDivUNl>udwWp,divFracWp|uDivWModel,wDivUModel;"+
+      "area,areaU>ffWp;scaleW,scaleF,scaleM,scaleJust>scaleAny;allOps>allWp,msWp",
+    kInt6: "add,addCounters,addNl>wp,add3,expr|addCounters,addNl;sub,subCounters,subNl>wp,expr,any|subCounters,subNl;mult,multNl,multSign>expr,any|multNl;div,divSign>expr,any;"+
+      "cmp,order>absIneq,order;abs,absU>absWp,absIneq",
+    kWhole5: "mult23,multBig,mult3,zeros>multWp,cmpProd;divZeros,estQ2,div3by2,div4by2,partialQ2,models>div2Wp,div4Wp,divZerosWp",
+    kEqn7: "one>two,wp,likeTerms|tiles;two>paren,likeTerms,wp|tiles,one;tiles>two",
+    kEqn8: "both,dist,multi,mixed>bothWp,bothFrac,multiFrac,multiComplete,numSol",
+    kEqn6: "solve>wp,writeWp|diagram,tiles",
+    kExpr7: "evalLin>evalMulti,abs,nonlin;like,addSubLin>equiv,equivYN,equivWp|tiles",
+    kAlg6: "evalW>evalMulti,evalDec,evalWp;write1>write2,writeWp;dist>factorVar,writeEquiv|distArea",
+    kRatio6: "unitRate>rateWp,sdt,cmpRate;equivId,equivWrite>equivWp,table;partPart,colon,fraction,write>wp,cmpRatio|model",
+    kPct6: "of,what>ofWp,whatWp,whole,solve,ofDec|grid;conv,f2p,p2f>convWp,cmp|illus,grid",
+    kFn8: "eval>wpEval,nonlinEval;table>wpWrite",
+    kLin8: "writeMB,slopeTable>twoPts,fromPoint",
+    kSys8: "subst>substWp,any|isSol,graph;elim>elimWp,any|isSol;graph,num>graphWp,anyWp|isSol;any>anyWp",
+    kQuadA: "vertexGraph>writeVertex,vpVertex;zeros>fromZeros,ipFact",
+    kPolyA: "add>perim,multi|addTiles;binom>special,areaWp,multi|binomTiles"
+  };
+  var MODES = {}, LVT = {};
+  CUR_DATA.forEach(function(gr){ gr.cats.forEach(function(c){ c.skills.forEach(function(sk){ (sk.o || []).forEach(function(o){ var m = o[1] && o[1].mode; if(m) (MODES[o[0]] = MODES[o[0]] || {})[m] = 1; }); }); }); });
+  Object.keys(LVMAP).forEach(function(f){ LVT[f] = {}; LVMAP[f].split(";").forEach(function(rule){
+    var p = rule.split(">"), bases = p[0].split(","), q = (p[1] || "").split("|"), hard = q[0] ? q[0].split(",") : [], easy = q[1] ? q[1].split(",") : [];
+    bases.forEach(function(b){ var t = LVT[f][b] || (LVT[f][b] = { hard: [], easy: [] }); t.hard = t.hard.concat(hard); t.easy = t.easy.concat(easy); });
+  }); });
+  var EASY_SUF = ["Model", "Area", "Nl", "Blocks", "Counters", "Tiles", "Strip"], HARD_SUF = ["Wp", "Ms"];
+  function siblings(opt, kind){
+    var f = opt[0], a = opt[1]; if(!a || typeof a !== "object" || !a.mode || !MODES[f]) return [];
+    var m = a.mode, stem = m.replace(/(Model|Area|Nl|Blocks|Counters|Tiles|Strip)$/, ""), t = LVT[f] && LVT[f][m], out = t ? t[kind].slice() : [];
+    (kind === "hard" ? HARD_SUF : EASY_SUF).forEach(function(x){ out.push(stem + x); });
+    return out.filter(function(x, i){ return x !== m && MODES[f][x] && out.indexOf(x) === i; }).map(function(x){ return [f, Object.assign({}, a, { mode: x })].concat(opt.slice(2)); });
+  }
   var list = CUR_DATA.map(function(gr){
     return { id: gr.id, name: gr.name, band: gr.band, cats: gr.cats.map(function(cat){
       return { name: cat.name, letter: cat.letter, skills: cat.skills.map(function(sk){
-        var fns = sk.o ? sk.o.map(fnFor) : null;
+        var fns = sk.o ? sk.o.map(fnFor) : null, hard = [], easy = [];
+        (sk.o || []).forEach(function(o){ hard = hard.concat(siblings(o, "hard")); easy = easy.concat(siblings(o, "easy")); });
         return { id: sk.id, t: sk.t, topic: sk.topic, o: sk.o,
+                 hard: hard.length ? hard.map(fnFor) : null, easy: easy.length ? easy.map(fnFor) : null,
                  g: fns ? (fns.length === 1 ? fns[0] : function(){ return fns[Math.floor(Math.random()*fns.length)](); }) : null };
       }) };
     }) };
