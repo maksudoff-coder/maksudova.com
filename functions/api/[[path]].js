@@ -70,7 +70,7 @@ async function liveRoster(env, q, qid){
   const res = (await env.DB.prepare("SELECT path, data FROM docs WHERE parent = ?").bind("quizzes/" + qid + "/results").all()).results || [];
   const done = {}; res.forEach(r => { const d = JSON.parse(r.data); if(d.submittedAt) done[r.path.split("/").pop()] = true; });
   return rows.map(r => ({ id: r.path.split("/").pop(), d: JSON.parse(r.data) }))
-    .filter(x => q.studentId === "all" ? (x.d.teacherId || "") === (q.teacherId || "") : x.id === q.studentId)
+    .filter(x => q.studentId === "all" ? (x.d.teacherId || "") === (q.teacherId || "") : x.id === q.studentId || (q.studentIds || []).includes(x.id))
     .map(x => ({ id: x.id, name: String(x.d.name || ""), done: !!done[x.id] }))
     .sort((a, b) => a.name.localeCompare(b.name));
 }

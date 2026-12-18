@@ -2127,6 +2127,9 @@
   /* ---------- read aloud ---------- */
   .q-line{display:flex;align-items:flex-start;gap:12px;}
   .q-line .q-prompt{flex:1;}
+  .q-btns{display:flex;gap:8px;flex:none;}
+  .vid-btn{flex:none;width:46px;height:46px;border-radius:50%;border:none;background:#2f6bff;color:#fff;font-size:18px;cursor:pointer;box-shadow:0 4px 12px rgba(47,107,255,.35);padding-left:4px;}
+  .vid-btn:hover{background:#1f57e6;} .vid-btn:focus-visible{outline:3px solid #1f57e6;outline-offset:3px;}
   .speak-btn{flex:none;width:46px;height:46px;border-radius:50%;border:none;background:#FFC107;font-size:22px;cursor:pointer;box-shadow:0 4px 12px rgba(255,193,7,.4);}
   .speak-btn:hover{transform:scale(1.08);}
   /* ---------- review tests + worksheets ---------- */
@@ -13886,7 +13889,42 @@ var Store = (function(){
      ===================================================================== */
   // is this homework / quiz for this student? "all" means all students of the teacher who gave it
   function itemFor(a, st){ if(typeof st !== "object" || !st) return a.studentId === "all" || a.studentId === st; return a.studentId === st.id || (a.studentId === "all" && (a.teacherId || "") === (st.teacherId || "")); }
-  function audience(a, studs){ return a.studentId === "all" ? studs.filter(function(x){ return (x.teacherId || "") === (a.teacherId || ""); }) : studs.filter(function(x){ return x.id === a.studentId; }); }
+  function audience(a, studs){ return a.studentId === "all" ? studs.filter(function(x){ return (x.teacherId || "") === (a.teacherId || ""); }) : studs.filter(function(x){ return x.id === a.studentId || (a.studentIds || []).indexOf(x.id) >= 0; }); }
+  function audienceName(a, studs){ if(a.studentId === "all") return allLabel(); var w = audience(a, studs); return !w.length ? "Removed student" : w.length === 1 ? w[0].name : w.length <= 3 ? w.map(function(x){ return x.name.split(" ")[0]; }).join(", ") : w.length + " students"; }
+  /* "Who takes it": tick one, several or all students. sel is ["all"] or a list of student ids. */
+  function whoPick(id, sel, studs){
+    var all = !sel.length || sel[0] === "all";
+    return '<details class="who-pick" id="'+id+'"><summary>'+esc(whoLabel(sel, studs))+'</summary><div class="wp-list" role="group" aria-label="Who takes it">'+
+      '<label class="wp-all"><input type="checkbox" value="all"'+(all ? " checked" : "")+'> '+esc(allLabel())+'</label>'+
+      studs.map(function(x){ return '<label><input type="checkbox" value="'+x.id+'"'+(!all && sel.indexOf(x.id) >= 0 ? " checked" : "")+'> '+esc(x.name)+'</label>'; }).join("")+
+      '<div class="wp-foot"><span class="muted wp-n"></span><button type="button" class="btn gold sm wp-done">Done</button></div></div></details>';
+  }
+  function whoLabel(sel, studs){
+    if(!sel.length || sel[0] === "all") return allLabel();
+    var w = studs.filter(function(x){ return sel.indexOf(x.id) >= 0; });
+    return w.length === 1 ? w[0].name : w.length <= 3 ? w.map(function(x){ return x.name.split(" ")[0]; }).join(", ") : w.length + " students";
+  }
+  function whoBind(id, studs, cb){
+    var box = document.getElementById(id); if(!box) return;
+    var boxes = [].slice.call(box.querySelectorAll("input[type=checkbox]")), allB = boxes[0];
+    function sync(){
+      var ids = boxes.slice(1).filter(function(b){ return b.checked; }).map(function(b){ return b.value; });
+      var sel = allB.checked || !ids.length ? ["all"] : ids;
+      box.querySelector("summary").textContent = whoLabel(sel, studs);
+      box.querySelector(".wp-n").textContent = sel[0] === "all" ? "" : ids.length + " chosen";
+      cb(sel);
+    }
+    boxes.forEach(function(b, i){ b.onchange = function(){
+      if(i === 0 && b.checked) boxes.slice(1).forEach(function(x){ x.checked = false; });
+      if(i > 0 && b.checked) allB.checked = false;
+      if(!boxes.some(function(x){ return x.checked; })) allB.checked = true;
+      sync();
+    }; });
+    box.querySelector(".wp-done").onclick = function(){ box.open = false; };
+    sync();
+  }
+  function quizWho(q){ return q.studentId === "all" ? ["all"] : q.studentIds && q.studentIds.length ? q.studentIds.slice() : [q.studentId]; }
+  function setQuizWho(q, sel){ if(sel[0] === "all"){ q.studentId = "all"; delete q.studentIds; } else if(sel.length === 1){ q.studentId = sel[0]; delete q.studentIds; } else { q.studentId = "some"; q.studentIds = sel.slice(); } }
   function allLabel(){ return Store.isOwner && Store.isOwner() && S.hasTeachers ? "All my students" : "All students"; }
   // lowest target per skill among this student's assignments
   function targetsFor(sid, asg){
@@ -14387,7 +14425,7 @@ var Store = (function(){
   }
 
   function questionCard(){
-    var P = S.P, q = P.q, a = q.a, locked = P.state !== "ask", h = '<div class="q-line"><div class="q-prompt">'+q.q+'</div>'+speakBtn()+'</div>';
+    var P = S.P, q = P.q, a = q.a, locked = P.state !== "ask", h = '<div class="q-line"><div class="q-prompt">'+q.q+'</div><div class="q-btns">'+speakBtn()+(!P.topic && LSN.has(P.key) ? '<button class="vid-btn" id="p-lsn2" title="Watch a video: Pi shows you how" aria-label="Watch a video lesson">▶</button>' : "")+'</div></div>';
     if(q.vis) h += '<div class="q-vis">'+q.vis+'</div>';
     if(a.kind === "mcq"){
       h += '<div class="options" role="radiogroup">' + a.options.map(function(o, i){
@@ -16827,11 +16865,11 @@ var Store = (function(){
         (vid && P.state !== "lesson" ? '<button class="tag tag-video" id="p-video">🎬 Watch the lesson</button>' : "")+'</div></div></div></div>'+
       '<div class="prac-grid"><section class="card qcard" aria-live="polite">'+main+'</section>'+
         '<aside class="side">'+
+          (!P.topic && LSN.has(P.key) ? '<button class="side-video" id="p-lsn"><img src="/img/cert/pi-star.webp" alt=""><b>▶ Watch a video</b><small>Pi shows you how</small></button>' : "")+
           (P.topic ? "" : levelBox(P))+
           '<div class="side-box"><small>Questions<br>answered</small><b>'+P.n+'</b></div>'+
           '<div class="side-box"><small>Time<br>elapsed</small><b id="p-time">'+clock(elapsed)+'</b></div>'+
           '<div class="side-box side-score"><small>SmartScore</small>'+ringSVG(P.shown)+'<span class="zone lvl-'+lvl+'">'+zone+'</span></div>'+
-          (!P.topic && LSN.has(P.key) ? '<button class="side-video" id="p-lsn"><img src="/img/cert/pi-star.webp" alt=""><b>▶ Watch a video</b><small>Pi shows you how</small></button>' : "")+
         '</aside></div></div>';
 
     // animate the ring from the old score to the new one
@@ -16856,6 +16894,7 @@ var Store = (function(){
     };
     if($("#p-start")) $("#p-start").onclick = function(){ P.firstLesson = false; P.state = P.back || "ask"; P.back = null; if(P.state === "ask" && !P.q) newQuestion(); render(); };
     if($("#p-lsn")) $("#p-lsn").onclick = function(){ LSN.open(P.key); };
+    if($("#p-lsn2")) $("#p-lsn2").onclick = function(){ LSN.open(P.key); };
     on("[data-qlv]", "click", function(){ var v = +this.dataset.qlv; if((P.lvlPick || 0) === v) return; P.lvlPick = v; try{ localStorage.setItem("tm-qlv-" + P.key, String(v)); }catch(e){}
       if(P.state === "ask"){ newQuestion(); } viewPractice(); });
     if($("#p-video")) $("#p-video").onclick = function(){ if(P.state === "right") return; P.back = P.state; P.state = "lesson"; render(); };
@@ -16975,7 +17014,7 @@ var Store = (function(){
     });
     return { correct: correct, score: correct.filter(Boolean).length, total: qz.questions.length };
   }
-  function quizFor(qz, sid){ return qz.studentId === "all" || qz.studentId === sid; }
+  function quizFor(qz, sid){ return qz.studentId === "all" || qz.studentId === sid || (qz.studentIds || []).indexOf(sid) >= 0; }
   function quizMeta(qz){
     return qz.questions.length + " question" + (qz.questions.length === 1 ? "" : "s") + (qz.timeLimit ? ", " + qz.timeLimit + " min" : ", no time limit");
   }
@@ -19033,7 +19072,7 @@ var Store = (function(){
     h += schedDetailHTML(st);
     h += await lessonLogHTML(st);
     var qzAll = await Store.listQuizzes().catch(function(){ return []; });
-    var myQz = qzAll.filter(function(q){ return !q.live && (q.studentId === st.id || (q.studentId === "all" && (q.teacherId || "") === (st.teacherId || ""))); }).sort(function(a, b){ return (b.createdAt || 0) - (a.createdAt || 0); });
+    var myQz = qzAll.filter(function(q){ return  !q.live && (q.studentId === st.id || (q.studentIds || []).indexOf(st.id) >= 0 || (q.studentId === "all" && (q.teacherId || "") === (st.teacherId || ""))); }).sort(function(a, b){ return (b.createdAt || 0) - (a.createdAt || 0); });
     if(myQz.length){
       var qres = await Promise.all(myQz.map(function(q){ return Store.getQuizResults(q.id).then(function(r){ return r[st.id] || null; }).catch(function(){ return null; }); }));
       h += '<h2 class="sec">Quizzes given</h2><div class="card table-wrap"><table class="t-table"><thead><tr><th>Quiz</th><th>Result</th><th>Due</th><th></th></tr></thead><tbody>'+
@@ -19609,7 +19648,7 @@ var Store = (function(){
     if(!qs.length) h += '<div class="card empty"><img class="pi-empty" src="/img/pi-read.webp" alt="" loading="lazy"><h3 style="font-size:18px;">No quizzes yet</h3><p class="muted">Create a quiz and choose who takes it.</p></div>';
     qs.forEach(function(q, i){
       var who = audience(q, studs);
-      var forName = q.studentId === "all" ? allLabel() : (who[0] ? who[0].name : "Removed student");
+      var forName = audienceName(q, studs);
       var res = results[i], sub = Object.keys(res).filter(function(k){ return res[k].submittedAt; });
       var avg = sub.length ? Math.round(sub.reduce(function(s, k){ return s + 100*res[k].score/res[k].total; }, 0) / sub.length) : null;
       h += '<div class="card a-item"><div class="assign-head"><b>📝 '+esc(q.title)+'</b><span class="due '+dueInfo(q.due).cls+'">'+dueInfo(q.due).text+'</span></div>'+
@@ -19628,7 +19667,7 @@ var Store = (function(){
     var d = S.qDraft, studs = (await Store.listStudents()).sort(function(a,b){ return a.name.localeCompare(b.name); });
     var h = '<button class="link" id="qe-back">← Quizzes</button><div class="card" style="margin-top:10px;"><h2 style="font-size:20px;">'+(d.id ? "Edit quiz" : "New quiz")+'</h2>'+
       '<div class="form-grid"><div><label for="qe-title">Title</label><input id="qe-title" type="text" maxlength="80" value="'+esc(d.title)+'" placeholder="For example: Fractions check-up"></div>'+
-      '<div><label for="qe-for">Who takes it</label><select id="qe-for"><option value="all">'+allLabel()+'</option>'+studs.map(function(s){ return '<option value="'+s.id+'"'+(d.studentId===s.id?" selected":"")+'>'+esc(s.name)+'</option>'; }).join("")+'</select></div>'+
+      '<div><label>Who takes it</label>'+whoPick("qe-for", quizWho(d), studs)+'</div>'+
       '<div><label for="qe-time">Time limit</label><select id="qe-time">'+[0,5,10,15,20,30,45,60].map(function(m){ return '<option value="'+m+'"'+(+d.timeLimit===m?" selected":"")+'>'+(m ? m + " minutes" : "No limit")+'</option>'; }).join("")+'</select></div>'+
       '<div><label for="qe-due">Due date (optional)</label><input id="qe-due" type="date" value="'+esc(d.due)+'"></div></div>'+
       '<label class="check" style="margin-top:12px;"><input type="checkbox" id="qe-show"'+(d.showAnswers !== false ? " checked" : "")+'> Show students the correct answers after they submit</label>'+
@@ -19660,7 +19699,7 @@ var Store = (function(){
     el.innerHTML = h;
     $("#qe-back").onclick = $("#qe-cancel").onclick = function(){ S.qDraft = null; render(); };
     $("#qe-title").oninput = function(){ d.title = this.value; };
-    $("#qe-for").onchange = function(){ d.studentId = this.value; };
+    whoBind("qe-for", studs, function(sel){ setQuizWho(d, sel); });
     $("#qe-time").onchange = function(){ d.timeLimit = +this.value; };
     $("#qe-due").onchange = function(){ d.due = this.value; };
     $("#qe-show").onchange = function(){ d.showAnswers = this.checked; };
@@ -19694,8 +19733,10 @@ var Store = (function(){
       var isNew = !d.id; d.title = d.title.trim(); this.disabled = true;
       var saved = await Store.saveQuiz(d); S.qDraft = null;
       if(isNew){
-        Store.queueNotice({ sid: saved.studentId, kind: "new_quiz", refId: saved.id, createdAt: Date.now(),
-          text: "“" + saved.title + "”\n" + quizMeta(saved) + (saved.due ? "\n📅 " + dueInfo(saved.due).text : "") }).catch(function(){});
+        quizWho(saved).forEach(function(sid){
+          Store.queueNotice({ sid: sid, kind: "new_quiz", refId: saved.id, createdAt: Date.now(),
+            text: "“" + saved.title + "”\n" + quizMeta(saved) + (saved.due ? "\n📅 " + dueInfo(saved.due).text : "") }).catch(function(){});
+        });
       }
       toast(isNew ? "Quiz created." : "Quiz saved."); render();
     };
@@ -19883,7 +19924,7 @@ var Store = (function(){
     h += '</div>';
     h += '<button class="btn gold sm hw-show" id="hw-show"'+(S.hwHide ? "" : " hidden")+'>📌 Homework bar</button>';
     h += '<div class="hw-bar card" id="hw-bar"'+(S.hwHide ? " hidden" : "")+'><div class="hw-corner"><button class="btn ghost sm" id="a-cancel"'+(ad.skills.length ? "" : " hidden")+'>✕ Cancel</button><button class="hw-x" id="hw-hide" title="Hide this bar" aria-label="Hide this bar">×</button></div><div class="hw-count"><b id="a-count">'+countText()+'</b><span class="hw-acts" id="a-acts"'+(ad.skills.length ? "" : " hidden")+'><button class="link-btn" id="a-ws">🖨 Worksheet</button><button class="link-btn" id="a-quiz">📝 Make a quiz</button><button class="link-btn" id="a-live">▶ Play now</button><button class="link-btn" id="a-clear">Clear</button></span></div>'+
-      '<label>Student<select id="a-st"><option value="all">'+allLabel()+'</option>'+studs.map(function(s){ return '<option value="'+s.id+'"'+(ad.studentId === s.id ? " selected" : "")+'>'+esc(s.name)+'</option>'; }).join("")+'</select></label>'+
+      '<div class="hw-who"><span class="hw-lbl">Students</span>'+whoPick("a-st", ad.ids || [ad.studentId || "all"], studs)+'</div>'+
       '<label>Target SmartScore<select id="a-target">'+[70,80,90,100].map(function(t){ return '<option'+(ad.target === t ? " selected" : "")+'>'+t+'</option>'; }).join("")+'</select></label>'+
       '<label>Due date<input id="a-due" type="date" value="'+esc(ad.due)+'"></label>'+
       '<button class="btn plum" id="a-create"'+(ad.skills.length ? "" : " disabled")+'>📌 Give<span class="hw-long"> homework</span></button></div>';
@@ -19950,29 +19991,33 @@ var Store = (function(){
       var ks = picked(); if(!ks.length) return toast("Tick skills from the list first. Your own practice sets can't go in a quiz.");
       var btn = this; btn.disabled = true;
       try{
-        var qz = await Store.saveQuiz({ title: shortTitle().replace(/^Review:/, "Live:"), studentId: ad.studentId || "all", timeLimit:0, due:"", showAnswers:false, live:true, antiCheat:true, shuffle:true, questions: genQuizQuestions(ks, S.wsCount) });
+        var liveQ = { title: shortTitle().replace(/^Review:/, "Live:"), studentId: "all", timeLimit:0, due:"", showAnswers:false, live:true, antiCheat:true, shuffle:true, questions: genQuizQuestions(ks, S.wsCount) }; setQuizWho(liveQ, ad.ids || [ad.studentId || "all"]);
+        var qz = await Store.saveQuiz(liveQ);
         copyText(location.origin + "/#quiz=" + qz.id, "Quiz is live! The link is copied — paste it in the chat for your students.");
         S.tTab = "quizzes"; S.qView = qz.id; S.qDraft = null; render();
       }catch(e){ btn.disabled = false; toast("Could not start the quiz. Please try again."); }
     };
     $("#a-quiz").onclick = function(){
       var ks = picked(); if(!ks.length) return toast("Tick skills from the list first. Your own practice sets can't go in a quiz.");
-      S.qDraft = { id:null, title:shortTitle(), studentId:ad.studentId || "all", timeLimit:0, due:ad.due || "", showAnswers:true, antiCheat:true, shuffle:true, questions: genQuizQuestions(ks, S.wsCount) };
+      S.qDraft = { id:null, title:shortTitle(), studentId:"all", timeLimit:0, due:ad.due || "", showAnswers:true, antiCheat:true, shuffle:true, questions: genQuizQuestions(ks, S.wsCount) }; setQuizWho(S.qDraft, ad.ids || [ad.studentId || "all"]);
       S.tTab = "quizzes"; S.qView = null; render();
     };
-    $("#a-st").onchange = function(){ ad.studentId = this.value; };
+    whoBind("a-st", studs, function(sel){ ad.ids = sel; ad.studentId = sel.length === 1 ? sel[0] : "some"; });
     $("#a-target").onchange = function(){ ad.target = +this.value; };
     $("#a-due").onchange = function(){ ad.due = this.value; };
     $("#a-create").onclick = async function(){
       if(!ad.skills.length) return;
       var btn = this; btn.disabled = true;
       try {
-        var created = await Store.saveAssignment({ studentId:ad.studentId, skills:ad.skills.slice(), target:ad.target, due:ad.due });
-        var names = created.skills.map(function(k){ var inf = skillInfo(k, topics); return inf ? "• " + inf.title : ""; }).filter(Boolean).join("\n");
-        Store.queueNotice({ sid: created.studentId, kind: "new_homework", refId: created.id, createdAt: Date.now(),
-          text: names + "\n\n🎯 Goal: SmartScore " + created.target + (created.due ? "\n📅 " + dueInfo(created.due).text : "") }).catch(function(){});
-        var who = ad.studentId === "all" ? "all students" : ((studs.filter(function(s){ return s.id === ad.studentId; })[0] || {}).name || "the student");
-        S.ad = { studentId:ad.studentId, skills:[], target:ad.target, due:"" }; S.hwOpen = true;
+        var sel = ad.ids || [ad.studentId || "all"];   // several students: one homework for each of them
+        for(var si = 0; si < sel.length; si++){
+          var created = await Store.saveAssignment({ studentId:sel[si], skills:ad.skills.slice(), target:ad.target, due:ad.due });
+          var names = created.skills.map(function(k){ var inf = skillInfo(k, topics); return inf ? "• " + inf.title : ""; }).filter(Boolean).join("\n");
+          Store.queueNotice({ sid: created.studentId, kind: "new_homework", refId: created.id, createdAt: Date.now(),
+            text: names + "\n\n🎯 Goal: SmartScore " + created.target + (created.due ? "\n📅 " + dueInfo(created.due).text : "") }).catch(function(){});
+        }
+        var who = sel[0] === "all" ? "all students" : whoLabel(sel, studs);
+        S.ad = { studentId:ad.studentId, ids:sel, skills:[], target:ad.target, due:"" }; S.hwOpen = true;
         toast("Homework given to " + who + "."); render();
       } catch(e){ btn.disabled = false; toast("Could not save. Please try again."); }
     };
@@ -21859,6 +21904,9 @@ html:root:not(#x) .hw-bar{position:sticky;bottom:14px;z-index:30;display:flex;fl
 html:root:not(#x) .hw-bar.has{border-color:#2f6bff;}
 html:root:not(#x) .hw-bar label{display:flex;flex-direction:column;gap:4px;font-size:12.5px;font-weight:700;color:var(--muted,#5b6480);margin:0;}
 html:root:not(#x) .hw-bar select,html:root:not(#x) .hw-bar input{min-width:150px;margin:0;}
+html:root:not(#x) .hw-bar .who-pick .wp-list label{flex-direction:row;align-items:center;gap:9px;font-size:14.5px;font-weight:500;color:#1d2440;padding:7px 9px;}
+html:root:not(#x) .hw-bar .who-pick .wp-list label.wp-all{font-weight:800;}
+html:root:not(#x) .hw-bar .who-pick input{min-width:0;width:18px;height:18px;padding:0;}
 html:root:not(#x) .hw-count{display:flex;flex-direction:column;gap:2px;min-width:150px;margin-right:auto;align-self:center;}
 html:root:not(#x) .hw-count b{font-size:16px;}
 html:root:not(#x) .hw-bar.has .hw-count b{color:#1f4fd6;}
@@ -21977,6 +22025,16 @@ html[data-theme="dark"] .party-msg{background:#1b2350;} html[data-theme="dark"] 
 .lb-going{font-weight:800;color:#e07b00;}
 .lb-stats.lb5{grid-template-columns:repeat(5,1fr);} .lb-stats .lb-warn{background:rgba(230,57,70,.1);} .lb-stats .lb-warn b{color:#d62839;}
 @media (max-width:700px){ .lb-stats.lb5{grid-template-columns:repeat(3,1fr);} }
+.who-pick{position:relative;} .who-pick>summary{list-style:none;cursor:pointer;border:1.5px solid #d9deeb;border-radius:12px;padding:9px 34px 9px 12px;background:#fff;font-weight:600;min-width:180px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;max-width:260px;position:relative;}
+.who-pick>summary::-webkit-details-marker{display:none;} .who-pick>summary::after{content:"▾";position:absolute;right:12px;top:50%;transform:translateY(-50%);color:#8a93ad;}
+.who-pick>summary:focus-visible{outline:3px solid #2f6bff;outline-offset:2px;}
+.who-pick .wp-list{position:absolute;z-index:60;top:calc(100% + 6px);left:0;min-width:260px;max-height:320px;overflow:auto;background:#fff;border:1.5px solid #d9deeb;border-radius:14px;box-shadow:0 14px 34px rgba(20,30,60,.18);padding:6px;}
+.who-pick .wp-list label{display:flex;align-items:center;gap:9px;padding:7px 9px;border-radius:9px;cursor:pointer;font-weight:500;font-size:14.5px;margin:0;}
+.who-pick .wp-list label:hover{background:#f2f5fc;} .who-pick .wp-all{font-weight:800 !important;border-bottom:1px solid #eef1f7;border-radius:9px 9px 0 0 !important;}
+.who-pick .wp-list input{width:18px;height:18px;accent-color:#2f6bff;flex:none;margin:0;}
+.who-pick .wp-n{white-space:nowrap;background:none;font-size:13px;padding:0;} .who-pick .wp-foot{position:sticky;bottom:-6px;background:#fff;display:flex;justify-content:space-between;align-items:center;padding:8px 6px 4px;border-top:1px solid #eef1f7;margin-top:4px;}
+.card:has(.who-pick[open]),.hw-bar:has(.who-pick[open]){overflow:visible !important;z-index:50;position:relative;} .card:has(.who-pick[open]){animation:none;transform:none;}
+.hw-bar .who-pick .wp-list{top:auto;bottom:calc(100% + 6px);} .hw-bar .who-pick .wp-list label{flex-direction:row;align-items:center;text-align:left;font-size:14.5px;font-weight:500;color:#1d2440;gap:9px;} .hw-who{display:flex;flex-direction:column;gap:4px;} .hw-lbl{font-size:12.5px;font-weight:700;color:#6b7490;}
 .ac-badge{color:#2f6bff;}
 .lg-wrap{padding:0;} .lg-table{font-size:13.5px;} .lg-table th,.lg-table td{white-space:nowrap;vertical-align:middle;}
 .lg-table th.lg-q{text-align:center;padding:6px 2px;font-size:12px;min-width:30px;} .lg-q small{display:block;font-size:10.5px;font-weight:800;color:#9aa3bd;} .lg-q small.g{color:#1a9e5c;} .lg-q small.y{color:#d98a00;} .lg-q small.r{color:#d62839;}
