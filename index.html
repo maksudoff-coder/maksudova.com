@@ -952,6 +952,22 @@
   .qg-angle{background:radial-gradient(circle at 30% 20%,#155e75,#082f49 75%);} .an-room{display:flex;justify-content:center;} .an-svg{width:min(320px,90vw);height:auto;}
   .qg-dance{background:radial-gradient(circle at 50% 0%,#f0abfc,#86198f 80%);color:#2e0533;} .qg-dance .qg-panel{background:rgba(255,240,255,.6);} .qg-dance .g-flash{color:#2e0533;} .qg-dance .th-g{background-color:rgba(255,255,255,.25);}
   .qg-prob{background:linear-gradient(160deg,#ef4444,#7c2d12);} .pb-booth{display:flex;align-items:center;gap:14px;font-size:48px;} .pb-spin{width:150px;height:150px;} .pb-jar{font-size:26px;background:rgba(255,255,255,.15);border-radius:18px;padding:10px 14px;max-width:300px;line-height:1.5;}
+  /* Batch 5 games */
+  .gp-svg{width:min(280px,82vw);height:auto;background:rgba(0,0,0,.18);border-radius:12px;}
+  .sy-map{display:flex;flex-direction:column;align-items:center;gap:8px;} .sy-eq{font:800 24px 'Onest',sans-serif;line-height:1.6;background:rgba(255,255,255,.1);border-radius:14px;padding:10px 18px;}
+  .qg-roots{background:linear-gradient(160deg,#16a34a,#14532d);} .rt-pot{font-size:58px;display:flex;flex-direction:column;align-items:center;} .rt-pot b{font:900 34px 'Onest',sans-serif;}
+  .qg-galaxy{background:radial-gradient(circle at 30% 20%,#312e81,#020617 75%);} .gx-sky{display:flex;align-items:center;gap:14px;font-size:44px;} .gx-sky b{font:900 26px 'Onest',sans-serif;}
+  .qg-sets{background:linear-gradient(160deg,#0891b2,#164e63);} .st-svg{width:min(320px,90vw);height:auto;font-family:'Onest',sans-serif;} .st-def{font:800 18px 'Onest',sans-serif;line-height:1.7;background:rgba(255,255,255,.12);border-radius:14px;padding:10px 18px;text-align:left;}
+  .qg-matrix{background:linear-gradient(160deg,#9333ea,#3b0764);} .mx-eq{display:flex;align-items:center;gap:10px;font:900 26px 'Onest',sans-serif;flex-wrap:wrap;justify-content:center;}
+  .mx-m{display:inline-flex;flex-direction:column;gap:4px;padding:6px 10px;border-left:3px solid #fff;border-right:3px solid #fff;border-radius:8px;} .mx-m span{display:flex;gap:6px;} .mx-m i{font-style:normal;width:44px;height:36px;border-radius:6px;background:rgba(255,255,255,.15);display:flex;align-items:center;justify-content:center;font-size:20px;}
+  .qg-mirror{background:linear-gradient(160deg,#64748b,#1e293b);} .mr-hall{display:flex;align-items:center;gap:16px;font-size:46px;} .mr-hall b{font:900 30px 'Onest',sans-serif;}
+  .qg-systems{background:linear-gradient(160deg,#b45309,#451a03);} .qg-zone{background:linear-gradient(160deg,#047857,#022c22);} .qg-ski{background:linear-gradient(180deg,#0ea5e9,#e0f2fe 160%);} .qg-line{background:linear-gradient(160deg,#2563eb,#172554);}
+  .qg-poly{background:linear-gradient(160deg,#ea580c,#431407);} .qg-factor{background:linear-gradient(160deg,#db2777,#500724);} .qg-simp{background:linear-gradient(160deg,#4b5563,#111827);}
+  .pl-bench{display:flex;flex-direction:column;align-items:center;font-size:48px;} .pl-bench b{font:900 26px 'Onest',sans-serif;margin-top:6px;} .pl-bench .fz{font-size:22px;} .qg-opt .fz{font-size:15px;}
+  .qg-func{background:linear-gradient(160deg,#475569,#0f172a);} .qg-story{background:linear-gradient(160deg,#7c2d12,#1c1917);} .gs-svg{width:min(320px,88vw);height:auto;} .gs-svg.sm{width:120px;background:#1c1917;border-radius:8px;display:block;} .qg-story .qg-opt{padding:6px;} .gs-tale{font:700 19px 'Onest',sans-serif;background:#fef3c7;color:#451a03;border-radius:14px;padding:12px 16px;max-width:460px;}
+  .qg-curve{background:linear-gradient(160deg,#0d9488,#042f2e);} .qg-parab{background:linear-gradient(160deg,#c026d3,#3b0764);} .qg-gdance{background:linear-gradient(160deg,#db2777,#1e1b4b);}
+  .qg-ladder{background:linear-gradient(180deg,#38bdf8,#0c4a6e);} .ld-svg{width:min(300px,86vw);height:auto;font-family:'Onest',sans-serif;}
+  .qg-scatter{background:linear-gradient(160deg,#1d4ed8,#0f172a);}
   @media (max-width:640px){ .pt-glass{width:64px;height:150px;} }
   .gc-cov{display:block;margin-top:4px;font-size:12px;font-weight:700;color:#2f6bff;}
 .lsn-col td.crossed{text-decoration:line-through;text-decoration-color:#E5484D;text-decoration-thickness:3px;}
@@ -11645,7 +11661,45 @@ var TMPlay = (function(){
     { id:"tdance", icon:"💃", name:"Transformation Dance Floor", desc:"Move the dancer on the grid with slides, flips and turns, chain two moves, then dilate and use similar figures.", better:"high", unit:"moves", covers:"Grade 7: EE, FF · Grade 8: R, S",
       levels:{ one:"One move", seq:"Two moves in a row", dilate:"Dilations and similar figures" } },
     { id:"prob", icon:"🎪", name:"Probability Carnival", desc:"Spin spinners and pull marbles: simple and compound probability, expected results, and fair games.", better:"high", unit:"tickets", covers:"Grade 6: KK · Grade 7: II · Grade 8: KK · Algebra 1: KK",
-      levels:{ simple:"Simple events", compound:"Compound events", predict:"Predictions and fair games" } }
+      levels:{ simple:"Simple events", compound:"Compound events", predict:"Predictions and fair games" } },
+    { id:"rootgarden", icon:"🌱", name:"Root Garden: Square Roots & Irrationals", desc:"Grow the garden with roots: perfect squares and cubes, estimate square roots, simplify radicals and spot irrational numbers.", better:"high", unit:"plants", covers:"Grade 7: K · Grade 8: E, F · Algebra 1: EE",
+      levels:{ perfect:"Perfect squares and cubes", est:"Estimate roots", rad:"Radicals and irrational numbers" } },
+    { id:"galaxysc", icon:"🪐", name:"Galaxy Scale: Scientific Notation", desc:"Measure planets and atoms: write numbers in scientific notation, compare them, and multiply and divide.", better:"high", unit:"stars", covers:"Grade 8: D · Algebra 1: T",
+      levels:{ write:"Write and read", cmp:"Compare", ops:"Multiply and divide" } },
+    { id:"setslab", icon:"🧫", name:"Sets Lab", desc:"Sort data with Venn diagrams: count regions, find the “only” groups, and use union, intersection and complement.", better:"high", unit:"tests", covers:"Algebra 1: G",
+      levels:{ two:"Two-set Venn diagrams", three:"Find the missing part", sym:"Set notation ∪ ∩ ′" } },
+    { id:"matrixpx", icon:"🟪", name:"Matrix Pixel Art", desc:"Fill pixel art with matrices: add and subtract, multiply by a number, then multiply two matrices.", better:"high", unit:"pixels", covers:"Algebra 1: LL",
+      levels:{ add:"Add and subtract", scalar:"Scalar multiplication", mult:"Matrix multiplication" } },
+    { id:"mirror", icon:"🪞", name:"Mirror Maze: Absolute Value", desc:"Find your way through the mirrors: evaluate absolute value, solve absolute value equations and inequalities.", better:"high", unit:"mirrors", covers:"Algebra 1: H",
+      levels:{ abs:"Evaluate", eq:"Equations", ineq:"Inequalities" } },
+    { id:"systems", icon:"🗺️", name:"Treasure Crossing: Systems of Equations", desc:"Find where two paths cross: by graphing, by substitution and by elimination.", better:"high", unit:"crossings", covers:"Grade 8: GG · Algebra 1: O",
+      levels:{ graph:"By graphing", subst:"Substitution", elim:"Elimination" } },
+    { id:"seczone", icon:"🛡️", name:"Security Zone: Linear Inequalities", desc:"Guard the zones on the coordinate plane: test points, solve systems of inequalities and write inequalities from stories.", better:"high", unit:"zones", covers:"Algebra 1: P",
+      levels:{ one:"One inequality", sys:"Systems", word:"Word problems" } },
+    { id:"polyw", icon:"🔧", name:"Polynomial Workshop", desc:"Build polynomials: add and subtract, multiply binomials with FOIL, and use special products.", better:"high", unit:"parts", covers:"Algebra 1: W",
+      levels:{ add:"Add and subtract", binom:"Binomial × binomial", special:"Special products" } },
+    { id:"factorp", icon:"🧩", name:"Factor Puzzle", desc:"Take polynomials apart: greatest common factor, trinomials and difference of squares.", better:"high", unit:"puzzles", covers:"Algebra 1: X",
+      levels:{ gcf:"Common factor", tri:"Trinomials", diff:"Difference of squares" } },
+    { id:"simpfac", icon:"🏭", name:"Simplify Factory: Rational Expressions", desc:"Run the factory line: simplify, multiply and divide rational expressions.", better:"high", unit:"batches", covers:"Algebra 1: GG",
+      levels:{ simp:"Simplify", mult:"Multiply", div:"Divide" } },
+    { id:"skislope", icon:"⛷️", name:"Ski Slope: Slope", desc:"Measure ski runs: slope from a graph, from two points, and from tables and equations.", better:"high", unit:"runs", covers:"Grade 7: W · Grade 8: Z · Algebra 1: K",
+      levels:{ graph:"From a graph", points:"From two points", table:"From tables and equations" } },
+    { id:"linebd", icon:"📈", name:"Line Builder: Linear Equations", desc:"Build lines in slope-intercept, point-slope and standard form, and find intercepts.", better:"high", unit:"lines", covers:"Grade 8: AA · Algebra 1: L",
+      levels:{ si:"Slope-intercept form", ps:"Point-slope form", std:"Standard form and intercepts" } },
+    { id:"funcm", icon:"ƒ", name:"Function Machine", desc:"Is it a function? Evaluate f(x), then add and compose functions.", better:"high", unit:"runs", covers:"Grade 8: BB · Algebra 1: M, CC",
+      levels:{ isf:"Is it a function?", eval:"Evaluate f(x)", ops:"Function operations" } },
+    { id:"gstory", icon:"📖", name:"Graph Story", desc:"Read distance-time graphs, match stories to graphs, and evaluate piecewise functions.", better:"high", unit:"pages", covers:"Grade 8: CC, EE · Algebra 1: N, Q",
+      levels:{ read:"Read the graph", story:"Story to graph", piece:"Piecewise functions" } },
+    { id:"curvec", icon:"🌀", name:"Curve Catcher: Nonlinear & Exponential", desc:"Catch the curve: tell linear, quadratic and exponential apart, extend exponential tables and solve growth and decay problems.", better:"high", unit:"catches", covers:"Grade 8: DD · Algebra 1: V, AA",
+      levels:{ type:"Which type?", table:"Exponential tables", growth:"Growth and decay" } },
+    { id:"parab", icon:"🏀", name:"Parabola Launcher: Quadratics", desc:"Launch the ball: find the vertex and axis, find where it lands (roots), and use the discriminant.", better:"high", unit:"launches", covers:"Algebra 1: Y, Z",
+      levels:{ vertex:"Vertex and axis", roots:"Roots", solve:"Discriminant" } },
+    { id:"gdance", icon:"🕺", name:"Graph Dance: Transformations of Functions", desc:"Make graphs dance: shifts, reflections and stretches of x², |x| and √x.", better:"high", unit:"steps", covers:"Algebra 1: BB, DD, FF",
+      levels:{ shift:"Shifts", reflect:"Reflections and stretches", absroot:"Absolute value and square root graphs" } },
+    { id:"ladder", icon:"🪜", name:"Ladder Rescue: Pythagorean Theorem", desc:"Rescue cats from windows: find the ladder length, a missing leg, and distances on the coordinate plane.", better:"high", unit:"rescues", covers:"Grade 8: T",
+      levels:{ hyp:"Find the hypotenuse", leg:"Find a leg", dist:"Distance on a grid" } },
+    { id:"scatter", icon:"🔎", name:"Scatter Plot Detective", desc:"Investigate scatter plots: positive, negative or no association, pick the trend line, and make predictions.", better:"high", unit:"cases", covers:"Grade 8: II, JJ · Algebra 1: JJ",
+      levels:{ assoc:"Association", trend:"Trend lines", predict:"Predictions" } }
   ];
   function game(id){ return GAMES.filter(function(g){ return g.id === id; })[0]; }
 
@@ -14126,7 +14180,355 @@ var TMPlay = (function(){
       } });
   }
 
-  var RUN = { power:power, subdive:subdive, nrace:nrace, smoothie:smoothie, propx:propx, sale:sale, mapm:mapm, tiles:tiles, balscale:balscale, laser:laser, iomach:iomach, angle:angle, tdance:tdance, prob:prob, shrink:shrink, partyfr:partyfr, chef:chef, darts:darts, zoom:zoom, money:money, vend:vend, treasure:treasure, ptrain:ptrain, shape2d:shapes2, area:area, aqua:aqua, units:units, graphb:graphb, cargo:cargo, primes:primes, detective:detective, potion:potion, vault:vault, factory:factory, defuse:defuse, plots:plots, cubeviews:cubeviews, slicematch:slicematch, regroup:regroup, pizzeria:pizzeria, rocket:rocket, cubenet:cubenet, ppuzzle:ppuzzle, perch:perch, mlines:mlines, magic:magic, soccer:soccer, recipe:recipe, fbars:fbars, glow:glow, numchart:numchart, chart:chart, coins:coins, bills:bills, clock:clock, garden:garden, bingo:bingo, bingo2:bingo2, windows:windows };
+  /* ================= Batch 5 games (Grade 8 – Algebra 1 chapters) ================= */
+  function gPlot(o){ var lo = o.lo != null ? o.lo : -6, hi = o.hi != null ? o.hi : 6, ylo = o.ylo != null ? o.ylo : lo, yhi = o.yhi != null ? o.yhi : hi, W = 240, H = 240, X = function(x){ return 10 + (x - lo) / (hi - lo) * (W - 20); }, Y = function(y){ return H - 10 - (y - ylo) / (yhi - ylo) * (H - 20); }, h = '<svg viewBox="0 0 ' + W + ' ' + H + '" class="gp-svg" role="img" aria-label="graph">';
+    for(var g = Math.ceil(lo); g <= hi; g++) h += '<line x1="' + X(g) + '" y1="10" x2="' + X(g) + '" y2="' + (H - 10) + '" stroke="rgba(255,255,255,' + (g === 0 ? .85 : .12) + ')" stroke-width="' + (g === 0 ? 2 : 1) + '"/>';
+    for(var k = Math.ceil(ylo); k <= yhi; k++) h += '<line x1="10" y1="' + Y(k) + '" x2="' + (W - 10) + '" y2="' + Y(k) + '" stroke="rgba(255,255,255,' + (k === 0 ? .85 : .12) + ')" stroke-width="' + (k === 0 ? 2 : 1) + '"/>';
+    if(o.labels !== false){ [lo, hi].forEach(function(v){ h += '<text x="' + X(v) + '" y="' + (Y(0) + 13) + '" fill="#fff" font-size="10" text-anchor="middle">' + v + '</text>'; }); [ylo, yhi].forEach(function(v){ h += '<text x="' + (X(0) + 4) + '" y="' + (Y(v) + 4) + '" fill="#fff" font-size="10">' + v + '</text>'; }); }
+    (o.fns || []).forEach(function(F){ var d = "", pen = false; for(var x = lo; x <= hi + 1e-9; x += (hi - lo) / 240){ var y = F.f(x); if(!isFinite(y) || y < ylo - 1 || y > yhi + 1){ pen = false; continue; } d += (pen ? "L" : "M") + X(x).toFixed(1) + " " + Y(y).toFixed(1) + " "; pen = true; }
+      h += '<path d="' + d + '" fill="none" stroke="' + (F.c || "#ffd65a") + '" stroke-width="3"/>'; });
+    (o.shade || []).forEach(function(S){ h = h.replace('class="gp-svg" role="img" aria-label="graph">', 'class="gp-svg" role="img" aria-label="graph">' + S(X, Y)); });
+    (o.pts || []).forEach(function(p){ h += '<circle cx="' + X(p.x) + '" cy="' + Y(p.y) + '" r="' + (p.r || 5) + '" fill="' + (p.c || "#fff") + '"/>' + (p.l ? '<text x="' + (X(p.x) + 7) + '" y="' + (Y(p.y) - 7) + '" fill="#fff" font-size="12" font-weight="800">' + p.l + '</text>' : ""); });
+    return h + '</svg>'; }
+  function qLin(m, b){ var t = (m === 0 ? "" : (m === 1 ? "" : m === -1 ? "−" : (typeof m === "string" ? m : qSgn(m))) + "x"); if(b) t += (t ? (b < 0 ? " − " + (-b) : " + " + b) : qSgn(b)); return "y = " + (t || "0"); }
+  function qPoly(a, b, c, v){ v = v || "x"; var t = ""; if(a) t += (a === 1 ? "" : a === -1 ? "−" : qSgn(a)) + v + "²"; if(b) t += (t ? (b < 0 ? " − " : " + ") : (b < 0 ? "−" : "")) + (Math.abs(b) === 1 ? "" : Math.abs(b)) + v; if(c) t += (t ? (c < 0 ? " − " : " + ") : (c < 0 ? "−" : "")) + Math.abs(c); return t || "0"; }
+  function qBin(p){ return "(x " + (p < 0 ? "− " + (-p) : "+ " + p) + ")"; }
+
+  /* ---------- Root Garden: square roots and irrational numbers ---------- */
+  function rootgarden(el, level, cb){
+    var lv = level || "perfect";
+    return qGame(el, cb, { cls: "qg-roots", label: "Plant", rounds: 8,
+      scene: function(T){ return '<div class="rt-pot">🌱<b>' + T.big + '</b></div>'; },
+      make: function(){
+        if(lv === "perfect"){ if(Math.random() < 0.3){ var c = ri(2, 6); return { kind: "num", big: "∛" + (c * c * c), q: "What is the cube root of " + (c * c * c) + "?", ans: c, hint: "Which number times itself three times is " + (c * c * c) + "?", ex: c + " × " + c + " × " + c + " = " + (c * c * c) + ".", win: "" }; }
+          var n = ri(2, 15); return { kind: "num", big: "√" + (n * n), q: "What is √" + (n * n) + "?", ans: n, hint: "Which number times itself is " + (n * n) + "?", ex: n + " × " + n + " = " + (n * n) + ".", win: "" }; }
+        if(lv === "est"){ var m = ri(2, 12), v = m * m + ri(1, 2 * m); if(Math.random() < 0.5) return { kind: "mc", big: "√" + v, q: "√" + v + " is between which two whole numbers?", opts: qOpts(m + " and " + (m + 1), [(m - 1) + " and " + m, (m + 1) + " and " + (m + 2), Math.floor(v / 2) + " and " + (Math.floor(v / 2) + 1)]), ans: m + " and " + (m + 1), hint: "Find the perfect squares just below and above " + v + ".", ex: m + "² = " + (m * m) + " and " + (m + 1) + "² = " + ((m + 1) * (m + 1)) + ".", win: "" };
+          var near = v - m * m < (m + 1) * (m + 1) - v ? m : m + 1; return { kind: "num", big: "√" + v, q: "Which whole number is √" + v + " closest to?", ans: near, hint: "Is " + v + " closer to " + (m * m) + " or to " + ((m + 1) * (m + 1)) + "?", ex: v + " is closer to " + (near * near) + ", so √" + v + " ≈ " + near + ".", win: "" }; }
+        var M = pick([
+          function(){ var k = pick([2, 3, 5, 6, 7]), s = pick([2, 3, 4, 5]), n = s * s * k; return { q: "Simplify √" + n + ".", a: s + "√" + k, w: [k + "√" + s, (s * s) + "√" + k, s + "√" + (k * s)], h: "Find the biggest perfect square factor of " + n + ": " + (s * s) + ".", e: "√" + n + " = √" + (s * s) + " · √" + k + " = " + s + "√" + k }; },
+          function(){ var a = pick([2, 3, 5, 6, 8, 12]), b = pick([2, 3, 8, 12, 18, 27]), p = a * b, r = Math.round(Math.sqrt(p)); if(r * r !== p){ a = 2; b = 8; p = 16; r = 4; } return { q: "√" + a + " · √" + b + " = ?", a: String(r), w: ["√" + (a + b), String(a * b), String(r + 1)], h: "√a · √b = √(a·b).", e: "√" + p + " = " + r }; },
+          function(){ var R = pick([["√16", "rational"], ["√20", "irrational"], ["π", "irrational"], ["0.75", "rational"], ["√2", "irrational"], [qFr(5, 7), "rational"], ["0.<u>3</u>", "rational"], ["√49", "rational"]]); return { q: "Is " + R[0] + " rational or irrational?", a: R[1], w: [R[1] === "rational" ? "irrational" : "rational"], h: "Rational numbers can be written as a fraction. √ of a non-perfect square and π cannot.", e: R[0] + " is " + R[1] }; }])();
+        return { kind: "mc", big: "√", q: M.q, opts: qOpts(M.a, M.w), ans: M.a, hint: M.h, ex: M.e + ".", win: "" };
+      } });
+  }
+
+  /* ---------- Galaxy Scale: scientific notation ---------- */
+  function galaxysc(el, level, cb){
+    var lv = level || "write";
+    function sci(m, e){ return qNum(m) + " × 10" + sup(qSgn(e)); }
+    function std(m, e){ var v = m * Math.pow(10, e), t = v.toFixed(Math.max(0, 4 - e)); if(t.indexOf(".") >= 0) t = t.replace(/0+$/, "").replace(/\.$/, ""); var p = t.split("."); p[0] = p[0].replace(/\B(?=(\d{3})+(?!\d))/g, ","); return p.join("."); }
+    return qGame(el, cb, { cls: "qg-galaxy", label: "Star", rounds: 8,
+      scene: function(T){ return '<div class="gx-sky">🪐<b>' + T.big + '</b>🌌</div>'; },
+      make: function(){
+        var m = pick([1.2, 2.5, 3.4, 4.08, 5.6, 6.02, 7.5, 8.1, 9.3]), e = ri(-6, 9); if(e === 0) e = 4;
+        if(lv === "write"){ if(Math.random() < 0.5) return { kind: "num", big: std(m, e), q: std(m, e) + " = " + qNum(m) + " × 10<sup>?</sup>", ans: e, hint: "Count how many places the decimal point moves to get " + qNum(m) + ". " + (e > 0 ? "Big numbers: positive power." : "Tiny numbers: negative power."), ex: "It moves " + Math.abs(e) + " places, so the power is " + e + ".", win: "" };
+          return { kind: "mc", big: sci(m, e), q: "Write " + sci(m, e) + " in standard form.", opts: qOpts(std(m, e), [std(m, e + 1), std(m, e - 1), std(m, -e)]), ans: std(m, e), hint: (e > 0 ? "Move the point " + e + " places right." : "Move the point " + (-e) + " places left."), ex: sci(m, e) + " = " + std(m, e) + ".", win: "" }; }
+        if(lv === "cmp"){ var m2 = pick([1.5, 3.3, 7.2, 9.9]), e2 = e + pick([-1, 1, 0]), A = sci(m, e), B = sci(m2, e2), va = m * Math.pow(10, e), vb = m2 * Math.pow(10, e2); if(va === vb){ e2++; B = sci(m2, e2); vb *= 10; }
+          return { kind: "mc", big: "⚖️", q: "Which is greater?", opts: shuffle([A, B]), ans: va > vb ? A : B, hint: "Compare the powers of 10 first. If they're equal, compare the front numbers.", ex: (va > vb ? A : B) + " is greater.", win: "" }; }
+        var a = pick([2, 3, 4, 1.5, 2.5]), b = pick([2, 3, 4, 6]), p = ri(2, 6), q = ri(2, 5), mul = Math.random() < 0.6, rm, re;
+        if(mul){ rm = a * b; re = p + q; while(rm >= 10){ rm /= 10; re++; } rm = Math.round(rm * 100) / 100;
+          return { kind: "mc", big: "✖️", q: "(" + sci(a, p) + ") × (" + sci(b, q) + ") = ?", opts: qOpts(sci(rm, re), [sci(rm, re - 1), sci(a + b, p + q), sci(rm, p * q)]), ans: sci(rm, re), hint: "Multiply the front numbers, add the powers. Then fix the front number to be between 1 and 10.", ex: a + " × " + b + " = " + qNum(a * b) + ", 10" + sup(p) + " × 10" + sup(q) + " = 10" + sup(p + q) + " → " + sci(rm, re) + ".", win: "" }; }
+        var big2 = a * b; return { kind: "mc", big: "➗", q: "(" + sci(big2, p + q) + ") ÷ (" + sci(b, q) + ") = ?", opts: qOpts(sci(a, p), [sci(a, p + 2 * q), sci(big2 / 10, p), sci(a, q)]), ans: sci(a, p), hint: "Divide the front numbers, subtract the powers.", ex: qNum(big2) + " ÷ " + b + " = " + qNum(a) + ", and " + (p + q) + " − " + q + " = " + p + ".", win: "" };
+      } });
+  }
+
+  /* ---------- Sets Lab ---------- */
+  function setslab(el, level, cb){
+    var lv = level || "two";
+    function venn(a, b, ab, c, abc){ return '<svg viewBox="0 0 260 170" class="st-svg" role="img" aria-label="Venn diagram"><circle cx="100" cy="85" r="62" fill="rgba(96,165,250,.35)" stroke="#93c5fd" stroke-width="3"/><circle cx="160" cy="85" r="62" fill="rgba(244,114,182,.35)" stroke="#f9a8d4" stroke-width="3"/><text x="62" y="30" fill="#fff" font-weight="900">A</text><text x="192" y="30" fill="#fff" font-weight="900">B</text><text x="72" y="90" fill="#fff" font-size="15" font-weight="800" text-anchor="middle">' + a + '</text><text x="130" y="90" fill="#fff" font-size="15" font-weight="800" text-anchor="middle">' + ab + '</text><text x="188" y="90" fill="#fff" font-size="15" font-weight="800" text-anchor="middle">' + b + '</text><text x="240" y="160" fill="#fff" font-size="13" text-anchor="end">' + (c != null ? "outside: " + c : "") + '</text></svg>'; }
+    function setTxt(arr){ return "{" + arr.join(", ") + "}"; }
+    return qGame(el, cb, { cls: "qg-sets", label: "Test", rounds: 8,
+      scene: function(T){ return '<div class="st-lab">' + T.pic + '</div>'; },
+      make: function(){
+        if(lv === "two"){ var a = ri(3, 12), b = ri(3, 12), ab = ri(1, 8), out = ri(0, 6), mode = pick(["both", "only", "union", "total"]), Q = { both: ["How many students like both A and B?", ab], only: ["How many like A only?", a], union: ["How many like A or B (or both)?", a + b + ab], total: ["How many students were asked in all?", a + b + ab + out] }[mode];
+          return { kind: "num", pic: venn(a, b, ab, out), q: "A = likes art, B = likes basketball. " + Q[0], ans: Q[1], hint: "Read the numbers in the right parts of the circles. Don't count the middle twice.", ex: "The answer is " + Q[1] + ".", win: "" }; }
+        if(lv === "three"){ var A = ri(4, 9), Bn = ri(4, 9), both = ri(1, Math.min(A, Bn) - 1), only = A - both;
+          return { kind: "num", pic: venn("?", Bn - both, both, null), q: A + " kids play piano (A), " + Bn + " play drums (B), and " + both + " play both. How many play piano only?", ans: only, hint: "Piano total includes those who play both. Subtract them.", ex: A + " − " + both + " = " + only + ".", win: "" }; }
+        var U = [1, 2, 3, 4, 5, 6, 7, 8, 9, 10], SA = shuffle(U).slice(0, 5).sort(function(x, y){ return x - y; }), SB = shuffle(U).slice(0, 5).sort(function(x, y){ return x - y; }), op = pick(["∩", "∪", "A′"]);
+        var res = op === "∩" ? SA.filter(function(x){ return SB.indexOf(x) >= 0; }) : op === "∪" ? U.filter(function(x){ return SA.indexOf(x) >= 0 || SB.indexOf(x) >= 0; }) : U.filter(function(x){ return SA.indexOf(x) < 0; });
+        var ans = res.length ? setTxt(res) : "∅", wrong = [setTxt(SA.filter(function(x){ return SB.indexOf(x) < 0; })), setTxt(U.filter(function(x){ return SB.indexOf(x) < 0; })), setTxt(SA.concat(SB.filter(function(x){ return SA.indexOf(x) < 0; })).sort(function(x, y){ return x - y; })), setTxt(SA.filter(function(x){ return SB.indexOf(x) >= 0; }))].map(function(s){ return s === "{}" ? "∅" : s; });
+        return { kind: "mc", pic: '<div class="st-def">U = ' + setTxt(U) + '<br>A = ' + setTxt(SA) + '<br>B = ' + setTxt(SB) + '</div>', q: "Find " + (op === "A′" ? "A′ (everything in U not in A)" : "A " + op + " B") + ".", opts: qOpts(ans, wrong), ans: ans, hint: { "∩": "∩ means in BOTH sets.", "∪": "∪ means in EITHER set (list each number once).", "A′": "A′ means NOT in A." }[op], ex: "Answer: " + ans + ".", win: "" };
+      } });
+  }
+
+  /* ---------- Matrix Pixel Art ---------- */
+  function matrixpx(el, level, cb){
+    var lv = level || "add";
+    function mat(M){ return '<span class="mx-m">' + M.map(function(r){ return '<span>' + r.map(function(v){ return "<i>" + qSgn(v) + "</i>"; }).join("") + '</span>'; }).join("") + '</span>'; }
+    function rnd(){ return [[ri(-5, 9), ri(-5, 9)], [ri(-5, 9), ri(-5, 9)]]; }
+    var POS = [["top-left", 0, 0], ["top-right", 0, 1], ["bottom-left", 1, 0], ["bottom-right", 1, 1]];
+    return qGame(el, cb, { cls: "qg-matrix", label: "Pixel", rounds: 8,
+      scene: function(T){ return '<div class="mx-eq">' + T.pic + '</div>'; },
+      make: function(){
+        var A = rnd(), B = rnd(), p = pick(POS), r = p[1], c = p[2], ans, pic, h, e;
+        if(lv === "add"){ var minus = Math.random() < 0.4; ans = minus ? A[r][c] - B[r][c] : A[r][c] + B[r][c]; pic = mat(A) + (minus ? " − " : " + ") + mat(B); h = (minus ? "Subtract" : "Add") + " the numbers in the same spot."; e = qSgn(A[r][c]) + (minus ? " − " : " + ") + "(" + qSgn(B[r][c]) + ") = " + qSgn(ans); }
+        else if(lv === "scalar"){ var k = pick([-3, -2, 2, 3, 4, 5]); ans = k * A[r][c]; pic = qSgn(k) + " · " + mat(A); h = "Multiply every number by " + qSgn(k) + "."; e = qSgn(k) + " × " + qSgn(A[r][c]) + " = " + qSgn(ans); }
+        else { A = [[ri(-3, 5), ri(-3, 5)], [ri(-3, 5), ri(-3, 5)]]; B = [[ri(-3, 5), ri(-3, 5)], [ri(-3, 5), ri(-3, 5)]]; ans = A[r][0] * B[0][c] + A[r][1] * B[1][c]; pic = mat(A) + " · " + mat(B); h = "Row " + (r + 1) + " of the first times column " + (c + 1) + " of the second: multiply pairs and add."; e = "(" + qSgn(A[r][0]) + ")(" + qSgn(B[0][c]) + ") + (" + qSgn(A[r][1]) + ")(" + qSgn(B[1][c]) + ") = " + qSgn(ans); }
+        return { kind: "num", pic: pic, q: "What number goes in the <b>" + p[0] + "</b> pixel of the answer?", ans: ans, hint: h, ex: e + ".", win: "" };
+      } });
+  }
+
+  /* ---------- Mirror Maze: absolute value ---------- */
+  function mirror(el, level, cb){
+    var lv = level || "abs";
+    return qGame(el, cb, { cls: "qg-mirror", label: "Mirror", rounds: 8,
+      scene: function(T){ return '<div class="mr-hall">🪞<b>' + T.big + '</b>🪞</div>'; },
+      make: function(){
+        if(lv === "abs"){ var a = ri(-12, 12), b = ri(-9, 9), M = pick([
+            { t: "|" + qSgn(a) + "|", v: Math.abs(a) }, { t: "|" + qSgn(a) + "| + |" + qSgn(b) + "|", v: Math.abs(a) + Math.abs(b) }, { t: "|" + qSgn(a) + " + " + "(" + qSgn(b) + ")|", v: Math.abs(a + b) }, { t: "−|" + qSgn(a) + "|", v: -Math.abs(a) }]);
+          return { kind: "num", big: M.t, q: "Work out " + M.t + ".", ans: M.v, hint: "Absolute value is distance from 0, so it is never negative. Work inside the bars first.", ex: M.t + " = " + qSgn(M.v) + ".", win: "" }; }
+        var h = ri(-5, 6), d = ri(1, 7), sgn = (h < 0 ? "+ " + (-h) : "− " + h), inner = h === 0 ? "x" : "x " + sgn;
+        if(lv === "eq"){ var ans = "x = " + qSgn(h + d) + " or x = " + qSgn(h - d);
+          return { kind: "mc", big: "|" + inner + "| = " + d, q: "Solve |" + inner + "| = " + d + ".", opts: qOpts(ans, ["x = " + qSgn(h + d) + " only", "x = " + qSgn(d - h) + " or x = " + qSgn(-d - h), "x = " + qSgn(h + d) + " or x = " + qSgn(-h - d)]), ans: ans, hint: "Two cases: " + inner + " = " + d + " or " + inner + " = −" + d + ".", ex: "x = " + qSgn(h) + " ± " + d + ": " + ans + ".", win: "" }; }
+        var lt = Math.random() < 0.5, ans2 = lt ? qSgn(h - d) + " < x < " + qSgn(h + d) : "x < " + qSgn(h - d) + " or x > " + qSgn(h + d);
+        return { kind: "mc", big: "|" + inner + "| " + (lt ? "<" : ">") + " " + d, q: "Solve |" + inner + "| " + (lt ? "<" : ">") + " " + d + ".", opts: qOpts(ans2, [lt ? "x < " + qSgn(h - d) + " or x > " + qSgn(h + d) : qSgn(h - d) + " < x < " + qSgn(h + d), lt ? qSgn(-d - h) + " < x < " + qSgn(d - h) : "x < " + qSgn(-d) + " or x > " + qSgn(d), lt ? "x < " + qSgn(h + d) : "x > " + qSgn(h + d)]), ans: ans2, hint: lt ? "\"Less than\" means close to " + qSgn(h) + ": between two numbers." : "\"Greater than\" means far from " + qSgn(h) + ": two separate pieces.", ex: "Distance from " + qSgn(h) + " " + (lt ? "less" : "more") + " than " + d + ": " + ans2 + ".", win: "" };
+      } });
+  }
+
+  /* ---------- Treasure Crossing: systems of equations ---------- */
+  function systems(el, level, cb){
+    var lv = level || "graph";
+    return qGame(el, cb, { cls: "qg-systems", label: "Crossing", rounds: 8,
+      scene: function(T){ return '<div class="sy-map">' + T.pic + '</div>'; },
+      make: function(){
+        var x = ri(-4, 4), y = ri(-4, 4), m1 = pick([1, 2, -1, 3, -2]), m2 = pick([-1, 1, 2, -3, 0.5]); while(m2 === m1) m2 = pick([-2, 3, -1]); var b1 = y - m1 * x, b2 = y - m2 * x, P = qPt(x, y);
+        var wr = [qPt(y, x), qPt(x, -y), qPt(x + 1, y), qPt(-x, y)].filter(function(s){ return s !== P; });
+        if(lv === "graph") return { kind: "mc", pic: gPlot({ fns: [{ f: function(t){ return m1 * t + b1; }, c: "#ffd65a" }, { f: function(t){ return m2 * t + b2; }, c: "#7dd3fc" }] }), q: "Where do the two paths cross? That point solves the system.", opts: qOpts(P, wr), ans: P, hint: "Find the grid point where the yellow and blue lines meet.", ex: "They cross at " + P + ".", win: "" };
+        if(lv === "subst"){ var c = ri(2, 4), k = x + c * y; return { kind: "mc", pic: '<div class="sy-eq">' + qLin(m1, b1) + '<br>x + ' + c + 'y = ' + qSgn(k) + '</div>', q: "Solve the system by substitution.", opts: qOpts(P, wr), ans: P, hint: "Put the first equation in place of y in the second one.", ex: "x = " + qSgn(x) + ", then y = " + qSgn(y) + ": " + P + ".", win: "" }; }
+        var a1 = ri(1, 4), c1 = ri(1, 4), a2 = ri(1, 4), c2 = -c1; var r1 = a1 * x + c1 * y, r2 = a2 * x + c2 * y; if(a1 + a2 === 0) a2++; r2 = a2 * x + c2 * y;
+        return { kind: "mc", pic: '<div class="sy-eq">' + qPoly(0, a1, 0).replace("x", "x") + (c1 ? " + " + (c1 === 1 ? "" : c1) + "y" : "") + " = " + qSgn(r1) + '<br>' + qPoly(0, a2, 0) + " − " + (c1 === 1 ? "" : c1) + "y = " + qSgn(r2) + '</div>', q: "Solve by adding the equations (the y-terms cancel).", opts: qOpts(P, wr), ans: P, hint: "Add the two equations: " + (a1 + a2) + "x = " + qSgn(r1 + r2) + ".", ex: "x = " + qSgn(x) + ", then y = " + qSgn(y) + ": " + P + ".", win: "" };
+      } });
+  }
+
+  /* ---------- Security Zone: linear inequalities in two variables ---------- */
+  function seczone(el, level, cb){
+    var lv = level || "one";
+    function rel(r){ return r; }
+    return qGame(el, cb, { cls: "qg-zone", label: "Zone", rounds: 8,
+      scene: function(T){ return '<div class="sy-map">' + T.pic + '</div>'; },
+      make: function(){
+        var m = pick([1, 2, -1, -2, 0.5]), b = ri(-3, 3), above = Math.random() < 0.5, strict = Math.random() < 0.5, sym = above ? (strict ? ">" : "≥") : (strict ? "<" : "≤"), txt = qLin(m, b).replace("=", sym);
+        var shade = function(X, Y){ var d = "M" + X(-6) + " " + Y(m * -6 + b) + " L" + X(6) + " " + Y(m * 6 + b) + " L" + X(6) + " " + Y(above ? 6 : -6) + " L" + X(-6) + " " + Y(above ? 6 : -6) + " Z"; return '<clipPath id="szc"><rect x="10" y="10" width="220" height="220"/></clipPath><path d="' + d + '" fill="rgba(52,211,153,.3)" clip-path="url(#szc)"/>'; };
+        if(lv === "one"){ var px = ri(-4, 4), py = ri(-4, 4), val = m * px + b; while(py === val) py++; var ok = above ? (strict ? py > val : py >= val) : (strict ? py < val : py <= val);
+          return { kind: "mc", pic: gPlot({ fns: [{ f: function(t){ return m * t + b; } }], pts: [{ x: px, y: py, c: "#f87171", l: qPt(px, py) }] }), q: "Is the guard at " + qPt(px, py) + " inside the zone " + txt + "?", opts: ["Yes", "No"], ans: ok ? "Yes" : "No", hint: "Put x = " + qSgn(px) + " into the right side: " + qNum(val) + ". Is y = " + qSgn(py) + " " + sym + " " + qNum(val) + "?", ex: qSgn(py) + (ok ? " is " : " is not ") + sym + " " + qNum(val) + ".", win: "" }; }
+        if(lv === "sys"){ var m2 = pick([-1, 1, 3]), b2 = ri(-2, 2), good = function(p){ return (above ? p[1] > m * p[0] + b : p[1] < m * p[0] + b) && p[1] < m2 * p[0] + b2; }, right = null, wrongs = [], g = 0;
+          while(!right && g++ < 500){ var c = [ri(-5, 5), ri(-5, 5)]; if(good(c)) right = qPt(c[0], c[1]); }
+          if(!right){ m = 1; b = -6; above = true; right = qPt(0, -5); }
+          g = 0; while(wrongs.length < 3 && g++ < 500){ var w = [ri(-5, 5), ri(-5, 5)]; if(!good(w) && wrongs.indexOf(qPt(w[0], w[1])) < 0) wrongs.push(qPt(w[0], w[1])); }
+          return { kind: "mc", pic: '<div class="sy-eq">' + qLin(m, b).replace("=", above ? ">" : "<") + '<br>' + qLin(m2, b2).replace("=", "<") + '</div>', q: "Which point is in BOTH zones?", opts: qOpts(right, wrongs), ans: right, hint: "Test each point in both inequalities. It must pass both.", ex: right + " passes both.", win: "" }; }
+        var S = pick([
+          { s: "Tickets: adults (x) cost $5 and kids (y) cost $3. You can spend at most $30.", a: "5x + 3y ≤ 30", w: ["5x + 3y ≥ 30", "3x + 5y ≤ 30", "5x + 3y < 30"] },
+          { s: "You need more than 20 points. Quizzes (x) are worth 4 points, tests (y) 6 points.", a: "4x + 6y > 20", w: ["4x + 6y ≥ 20", "4x + 6y < 20", "6x + 4y > 20"] },
+          { s: "A bag holds at least 12 pieces of fruit: apples (x) and pears (y).", a: "x + y ≥ 12", w: ["x + y ≤ 12", "x + y > 12", "xy ≥ 12"] }]);
+        return { kind: "mc", pic: gPlot({ fns: [{ f: function(t){ return m * t + b; } }], shade: [shade] }), q: S.s + " Which inequality fits?", opts: qOpts(S.a, S.w), ans: S.a, hint: "At most → ≤, at least → ≥, more than → >, less than → <.", ex: S.a + ".", win: "" };
+      } });
+  }
+
+  /* ---------- Polynomial Workshop ---------- */
+  function polyw(el, level, cb){
+    var lv = level || "add";
+    return qGame(el, cb, { cls: "qg-poly", label: "Part", rounds: 8,
+      scene: function(T){ return '<div class="pl-bench">🔧<b>' + T.big + '</b></div>'; },
+      make: function(){
+        if(lv === "add"){ var a = [ri(1, 5), ri(-6, 6), ri(-9, 9)], b = [ri(-4, 4) || 2, ri(-6, 6), ri(-9, 9)], sub = Math.random() < 0.5, r = a.map(function(v, i){ return sub ? v - b[i] : v + b[i]; }), e = "(" + qPoly(a[0], a[1], a[2]) + ") " + (sub ? "−" : "+") + " (" + qPoly(b[0], b[1], b[2]) + ")", ans = qPoly(r[0], r[1], r[2]);
+          return { kind: "mc", big: "+", q: "Simplify " + e + ".", opts: qOpts(ans, [qPoly(a[0] + b[0], a[1] + b[1], a[2] + b[2]), qPoly(a[0] - b[0], a[1] + b[1], a[2] - b[2]), qPoly(r[0], r[1], -r[2] || 1)]), ans: ans, hint: sub ? "Subtracting: change the sign of every term in the second group." : "Add the x² terms, the x terms and the numbers separately.", ex: ans + ".", win: "" }; }
+        var p = ri(-7, 7) || 3, q = ri(-7, 7) || -2;
+        if(lv === "binom"){ var ans2 = qPoly(1, p + q, p * q); return { kind: "mc", big: qBin(p) + qBin(q), q: "Multiply " + qBin(p) + qBin(q) + ".", opts: qOpts(ans2, [qPoly(1, p * q, p + q), qPoly(1, 0, p * q), qPoly(1, p + q, p + q)]), ans: ans2, hint: "FOIL: first, outer, inner, last.", ex: "x² + " + qSgn(q) + "x + " + qSgn(p) + "x + " + qSgn(p * q) + " = " + ans2 + ".", win: "" }; }
+        var sq = Math.random() < 0.5, a3 = ri(1, 9), ans3 = sq ? qPoly(1, 2 * a3 * (p < 0 ? -1 : 1), a3 * a3) : qPoly(1, 0, -a3 * a3), t3 = sq ? "(x " + (p < 0 ? "− " : "+ ") + a3 + ")²" : "(x + " + a3 + ")(x − " + a3 + ")";
+        return { kind: "mc", big: t3, q: "Multiply " + t3 + ".", opts: qOpts(ans3, sq ? [qPoly(1, 0, a3 * a3), qPoly(1, a3 * (p < 0 ? -1 : 1), a3 * a3), qPoly(1, 2 * a3 * (p < 0 ? -1 : 1), 2 * a3)] : [qPoly(1, 0, a3 * a3), qPoly(1, -2 * a3, -a3 * a3), qPoly(1, 2 * a3, -a3 * a3)]), ans: ans3, hint: sq ? "(a + b)² = a² + 2ab + b². Don't forget the middle term!" : "(a + b)(a − b) = a² − b². The middle terms cancel.", ex: t3 + " = " + ans3 + ".", win: "" };
+      } });
+  }
+
+  /* ---------- Factor Puzzle ---------- */
+  function factorp(el, level, cb){
+    var lv = level || "gcf";
+    return qGame(el, cb, { cls: "qg-factor", label: "Puzzle", rounds: 8,
+      scene: function(T){ return '<div class="pl-bench">🧩<b>' + T.big + '</b></div>'; },
+      make: function(){
+        if(lv === "gcf"){ var g = ri(2, 6), a = ri(1, 5), b = ri(1, 7) * (Math.random() < 0.4 ? -1 : 1); if(qG(a, Math.abs(b)) > 1) a = 1; var withX = Math.random() < 0.5, E = withX ? qPoly(g * a, g * b, 0) : qPoly(0, g * a, g * b), F = withX ? g + "x(" + qPoly(0, a, b) + ")" : g + "(" + qPoly(0, a, b) + ")";
+          return { kind: "mc", big: E, q: "Factor out the greatest common factor: " + E, opts: qOpts(F, [withX ? g + "(" + qPoly(a, b, 0) + ")" : (g * a) + "(" + qPoly(0, 1, b) + ")", withX ? "x(" + qPoly(0, g * a, g * b) + ")" : g + "(" + qPoly(0, a, g * b) + ")", (withX ? g * 2 : g) + "x(" + qPoly(0, a, b) + ")"]), ans: F, hint: "Find the biggest number (and power of x) that divides every term.", ex: E + " = " + F + ".", win: "" }; }
+        if(lv === "tri"){ var p = ri(-8, 8) || 1, q = ri(-8, 8) || -3, E2 = qPoly(1, p + q, p * q), F2 = qBin(Math.min(p, q)) + qBin(Math.max(p, q));
+          return { kind: "mc", big: E2, q: "Factor " + E2 + ".", opts: qOpts(F2, [qBin(-p) + qBin(-q), qBin(p + q) + qBin(1), qBin(p * q) + qBin(1)].map(function(s){ return s; })), ans: F2, hint: "Find two numbers that multiply to " + qSgn(p * q) + " and add to " + qSgn(p + q) + ".", ex: qSgn(p) + " and " + qSgn(q) + ": " + F2 + ".", win: "" }; }
+        var a2 = ri(1, 10), k = pick([1, 1, 2, 3]), E3 = qPoly(k * k, 0, -a2 * a2), F3 = "(" + (k === 1 ? "" : k) + "x + " + a2 + ")(" + (k === 1 ? "" : k) + "x − " + a2 + ")";
+        return { kind: "mc", big: E3, q: "Factor " + E3 + ".", opts: qOpts(F3, ["(" + (k === 1 ? "" : k) + "x − " + a2 + ")²", "(" + (k === 1 ? "" : k) + "x + " + a2 + ")²", "(" + (k * k === 1 ? "" : k * k) + "x + " + a2 + ")(x − " + a2 + ")"]), ans: F3, hint: "a² − b² = (a + b)(a − b).", ex: E3 + " = " + F3 + ".", win: "" };
+      } });
+  }
+
+  /* ---------- Simplify Factory: rational expressions ---------- */
+  function simpfac(el, level, cb){
+    var lv = level || "simp";
+    function fr(n, d){ return '<span class="fz"><i>' + n + '</i><i>' + d + '</i></span>'; }
+    return qGame(el, cb, { cls: "qg-simp", label: "Batch", rounds: 8,
+      scene: function(T){ return '<div class="pl-bench">🏭<b>' + T.big + '</b></div>'; },
+      make: function(){
+        var a = ri(1, 7), b = ri(1, 7); while(a === b) b = ri(1, 7);
+        if(lv === "simp"){ var S = pick([
+            { n: qPoly(1, 0, -a * a), d: "x + " + a, ans: "x − " + a, w: ["x + " + a, "x² − " + a, "1"] },
+            { n: qPoly(1, a + b, a * b), d: "x + " + a, ans: "x + " + b, w: ["x + " + a, "x + " + (a * b), "x + " + (a + b)] },
+            { n: a + "x + " + (a * b), d: a + "", ans: "x + " + b, w: ["x + " + (a * b), a + "x + " + b, "x"] },
+            { n: "x² + " + a + "x", d: "x", ans: "x + " + a, w: ["x² + " + a, a + "x", "x + 1"] }]);
+          return { kind: "mc", big: fr(S.n, S.d), q: "Simplify the expression (x is not a value that makes the bottom 0).", opts: qOpts(S.ans, S.w), ans: S.ans, hint: "Factor the top, then cancel the factor it shares with the bottom.", ex: "It simplifies to " + S.ans + ".", win: "" }; }
+        if(lv === "mult"){ var ans = fr("x + " + b, a + ""); return { kind: "mc", big: fr("x + " + a, a + "") + " · " + fr("x + " + b, "x + " + a), q: "Multiply and simplify.", opts: qOpts(ans, [fr("x + " + a, a + ""), fr("(x + " + a + ")(x + " + b + ")", a + ""), fr("x + " + b, "x + " + a)]), ans: ans, hint: "Multiply tops and bottoms, then cancel (x + " + a + ").", ex: "The (x + " + a + ") cancels: " + ans + ".", win: "" }; }
+        var ans2 = fr("x", a * b + ""); return { kind: "mc", big: fr("x", a + "") + " ÷ " + b, q: "Divide: " + fr("x", a + "") + " ÷ " + b + ". Which is the answer?", opts: qOpts(ans2, [fr(b + "x", a + ""), fr("x", (a + b) + ""), fr(a + "x", b + "")]), ans: ans2, hint: "Dividing by " + b + " is multiplying by " + qFr(1, b) + ".", ex: fr("x", a + "") + " × " + qFr(1, b) + " = " + ans2 + ".", win: "" };
+      } });
+  }
+
+  /* ---------- Ski Slope: slope ---------- */
+  function skislope(el, level, cb){
+    var lv = level || "graph";
+    return qGame(el, cb, { cls: "qg-ski", label: "Run", rounds: 8,
+      scene: function(T){ return '<div class="sy-map">' + T.pic + '</div>'; },
+      make: function(){
+        var x1 = ri(-5, 1), y1 = ri(-4, 3), dx = ri(1, 4), dy = ri(-5, 5); if(!dy) dy = 2; var x2 = x1 + dx, y2 = Math.max(-6, Math.min(6, y1 + dy)); dy = y2 - y1; if(!dy){ y2 = y1 + 1; dy = 1; }
+        var ans = R(dy, dx);
+        if(lv === "graph") return { kind: "frac", pic: gPlot({ fns: [{ f: function(t){ return y1 + (t - x1) * dy / dx; } }], pts: [{ x: x1, y: y1, l: qPt(x1, y1) }, { x: x2, y: y2, l: qPt(x2, y2) }] }), q: "What is the slope of the ski run? <small>(negative: type − on top; whole number: leave the bottom empty)</small>", ans: ans, hint: "Slope = rise ÷ run. From the left point go across " + dx + ", then " + (dy > 0 ? "up " : "down ") + Math.abs(dy) + ".", ex: qSgn(dy) + " ÷ " + dx + " = " + Rh(ans) + ".", win: "m = " + Rh(ans) };
+        if(lv === "points") return { kind: "frac", pic: '<div class="sy-eq">⛷️ ' + qPt(x1, y1) + ' → ' + qPt(x2, y2) + '</div>', q: "Find the slope through " + qPt(x1, y1) + " and " + qPt(x2, y2) + ". <small>(negative: type − on top)</small>", ans: ans, hint: "(y₂ − y₁) ÷ (x₂ − x₁).", ex: "(" + qSgn(y2) + " − " + "(" + qSgn(y1) + ")) ÷ (" + qSgn(x2) + " − (" + qSgn(x1) + ")) = " + Rh(ans) + ".", win: "m = " + Rh(ans) };
+        if(Math.random() < 0.5){ var m = pick([-3, -2, 2, 3, 4, -1]), b = ri(-5, 5); return { kind: "num", pic: '<div class="sy-eq">' + qLin(m, b) + '</div>', q: "What is the slope of " + qLin(m, b) + "?", ans: m, hint: "In y = mx + b, the slope is m.", ex: "m = " + qSgn(m) + ".", win: "" }; }
+        var mm = pick([2, 3, -2, 5, -4]), bb = ri(-3, 6), xs = [0, 1, 2, 3]; return { kind: "num", pic: '<table class="sm-tbl"><tr><th>x</th>' + xs.map(function(v){ return "<td>" + v + "</td>"; }).join("") + '</tr><tr><th>y</th>' + xs.map(function(v){ return "<td>" + qSgn(mm * v + bb) + "</td>"; }).join("") + '</tr></table>', q: "What is the slope (rate of change) in this table?", ans: mm, hint: "How much does y change when x goes up by 1?", ex: "y changes by " + qSgn(mm) + " each time.", win: "" };
+      } });
+  }
+
+  /* ---------- Line Builder: linear equations ---------- */
+  function linebd(el, level, cb){
+    var lv = level || "si";
+    return qGame(el, cb, { cls: "qg-line", label: "Line", rounds: 8,
+      scene: function(T){ return '<div class="sy-map">' + T.pic + '</div>'; },
+      make: function(){
+        var m = pick([1, 2, 3, -1, -2, -3]), b = ri(-4, 4), e = qLin(m, b);
+        if(lv === "si"){ var fromG = Math.random() < 0.5; return { kind: "mc", pic: fromG ? gPlot({ fns: [{ f: function(t){ return m * t + b; } }], pts: [{ x: 0, y: b, c: "#ffd65a" }] }) : '<div class="sy-eq">m = ' + qSgn(m) + ', b = ' + qSgn(b) + '</div>', q: fromG ? "Which equation is this line?" : "Write the line with slope " + qSgn(m) + " and y-intercept " + qSgn(b) + ".", opts: qOpts(e, [qLin(-m, b), qLin(m, -b || 1), qLin(b || 2, m)]), ans: e, hint: "y = mx + b: m is the slope, b is where the line crosses the y-axis.", ex: e + ".", win: "" }; }
+        if(lv === "ps"){ var px = ri(-3, 3), py = m * px + b, ps = "y " + (py < 0 ? "+ " + (-py) : "− " + py) + " = " + (m === 1 ? "" : m === -1 ? "−" : qSgn(m)) + "(x " + (px < 0 ? "+ " + (-px) : "− " + px) + ")";
+          if(Math.random() < 0.5) return { kind: "mc", pic: '<div class="sy-eq">' + ps + '</div>', q: "Write this point-slope equation in slope-intercept form.", opts: qOpts(e, [qLin(m, b + 2), qLin(m, py), qLin(-m, b)]), ans: e, hint: "Distribute " + qSgn(m) + ", then move the number to the right side.", ex: e + ".", win: "" };
+          return { kind: "mc", pic: gPlot({ pts: [{ x: px, y: py, l: qPt(px, py) }] }), q: "Which line has slope " + qSgn(m) + " and passes through " + qPt(px, py) + "?", opts: qOpts(e, [qLin(m, py), qLin(m, b + m), qLin(-m, b)]), ans: e, hint: "Use y − y₁ = m(x − x₁), or find b from " + qSgn(py) + " = " + qSgn(m) + "·" + qSgn(px) + " + b.", ex: "b = " + qSgn(b) + ", so " + e + ".", win: "" }; }
+        var A = ri(1, 5), B = ri(1, 5), C = A * B * ri(1, 3), xi = C / A, yi = C / B;
+        if(Math.random() < 0.5) return { kind: "num", pic: '<div class="sy-eq">' + A + 'x + ' + B + 'y = ' + C + '</div>', q: "What is the x-intercept of " + A + "x + " + B + "y = " + C + "?", ans: xi, hint: "Set y = 0 and solve for x.", ex: A + "x = " + C + ", x = " + qNum(xi) + ".", win: "" };
+        return { kind: "num", pic: '<div class="sy-eq">' + A + 'x + ' + B + 'y = ' + C + '</div>', q: "What is the y-intercept of " + A + "x + " + B + "y = " + C + "?", ans: yi, hint: "Set x = 0 and solve for y.", ex: B + "y = " + C + ", y = " + qNum(yi) + ".", win: "" };
+      } });
+  }
+
+  /* ---------- Function Machine ---------- */
+  function funcm(el, level, cb){
+    var lv = level || "isf";
+    return qGame(el, cb, { cls: "qg-func", label: "Run", rounds: 8,
+      scene: function(T){ return '<div class="io-mach"><div class="io-top">ƒ ' + T.top + '</div>' + (T.pic || "") + '</div>'; },
+      make: function(){
+        if(lv === "isf"){ var xs = shuffle([1, 2, 3, 4, 5, 6]).slice(0, 4), isF = Math.random() < 0.5, ys = xs.map(function(){ return ri(-5, 9); }); if(!isF){ xs[3] = xs[1]; ys[3] = ys[1] + 2; }
+          return { kind: "mc", top: "?", pic: '<div class="sy-eq">{' + xs.map(function(x, i){ return qPt(x, ys[i]); }).join(", ") + '}</div>', q: "Is this relation a function?", opts: ["Yes", "No"], ans: isF ? "Yes" : "No", hint: "A function gives each input (x) only one output (y). Does any x repeat with a different y?", ex: isF ? "Every x appears once, so it is a function." : "x = " + xs[1] + " has two different outputs, so it is not a function.", win: "" }; }
+        var a = ri(1, 3), b = ri(-5, 5), c = ri(-6, 6), f = function(x){ return a * x * x + b * x + c; }, ft = "f(x) = " + qPoly(a, b, c);
+        if(lv === "eval"){ var x = ri(-4, 5); return { kind: "num", top: ft, q: ft + ". What is f(" + qSgn(x) + ")?", ans: f(x), hint: "Replace every x with (" + qSgn(x) + "). Square first.", ex: "f(" + qSgn(x) + ") = " + qSgn(f(x)) + ".", win: "" }; }
+        var m = ri(2, 4), k = ri(-3, 5), g = function(x){ return m * x + k; }, gt = "g(x) = " + qLin(m, k).slice(4), x0 = ri(-2, 3), O = pick([
+          { t: "(f + g)(" + x0 + ")", v: f(x0) + g(x0) }, { t: "(f − g)(" + x0 + ")", v: f(x0) - g(x0) }, { t: "f(g(" + x0 + "))", v: f(g(x0)) }, { t: "g(f(" + x0 + "))", v: g(f(x0)) }]);
+        return { kind: "num", top: ft + "<br>ƒ " + gt, q: "Find " + O.t + ".", ans: O.v, hint: O.t.indexOf("(g(") > 0 || O.t.indexOf("(f(") > 0 ? "Work from the inside out." : "Find f(" + x0 + ") and g(" + x0 + ") first.", ex: "f(" + x0 + ") = " + f(x0) + ", g(" + x0 + ") = " + g(x0) + ", so " + O.t + " = " + O.v + ".", win: "" };
+      } });
+  }
+
+  /* ---------- Graph Story ---------- */
+  function gstory(el, level, cb){
+    var lv = level || "read";
+    function walk(segs, small){ var W = small ? 120 : 260, H = small ? 70 : 150, x = 10, y = H - 10, d = "M" + x + " " + y, stepX = (W - 20) / segs.length;
+      segs.forEach(function(s){ x += stepX; y -= s * (H - 30) / 4; y = Math.max(10, Math.min(H - 10, y)); d += " L" + x.toFixed(0) + " " + y.toFixed(0); });
+      return '<svg viewBox="0 0 ' + W + ' ' + H + '" class="gs-svg' + (small ? " sm" : "") + '" role="img" aria-label="distance-time graph"><path d="M10 6V' + (H - 10) + 'H' + (W - 4) + '" fill="none" stroke="rgba(255,255,255,.8)" stroke-width="2"/><path d="' + d + '" fill="none" stroke="#ffd65a" stroke-width="' + (small ? 3 : 4) + '"/>' + (small ? "" : '<text x="' + (W / 2) + '" y="' + (H - 0) + '" fill="#fff" font-size="10" text-anchor="middle">time</text><text x="2" y="10" fill="#fff" font-size="10">distance</text>') + '</svg>'; }
+    return qGame(el, cb, { cls: "qg-story", label: "Page", rounds: 8,
+      scene: function(T){ return '<div class="sy-map">' + T.pic + '</div>'; },
+      make: function(){
+        if(lv === "read"){ var segs = shuffle([1, 0, 2, 1]), flat = segs.indexOf(0), fast = segs.indexOf(2), names = ["first part", "second part", "third part", "fourth part"], ask = Math.random() < 0.5;
+          return { kind: "mc", pic: walk(segs), q: ask ? "Lila walks to school. In which part did she stop to talk to a friend?" : "In which part did Lila go the fastest?", opts: names, ans: names[ask ? flat : fast], hint: ask ? "Stopped = distance does not change = a flat line." : "Fastest = the steepest piece.", ex: (ask ? "The flat piece" : "The steepest piece") + " is the " + names[ask ? flat : fast] + ".", win: "" }; }
+        if(lv === "story"){ var S = pick([
+            { s: "Max rides away from home fast, rests, then rides away slowly.", g: [2, 0, 1] }, { s: "Ana walks away slowly, then runs away fast, then stops.", g: [1, 2, 0] },
+            { s: "Ben waits at the bus stop, then the bus drives him away quickly, then he walks slowly.", g: [0, 2, 1] }, { s: "Zoe walks away, stops, then walks back home.", g: [1.5, 0, -1.5] }]);
+          var all = [[2, 0, 1], [1, 2, 0], [0, 2, 1], [1.5, 0, -1.5], [0, 1, 2]], opts = shuffle(all.filter(function(g){ return g.join() !== S.g.join(); })).slice(0, 2).concat([S.g]);
+          return { kind: "mc", pic: '<div class="gs-tale">📖 ' + S.s + '</div>', q: "Which graph tells this story? (distance from home over time)", opts: shuffle(opts.map(function(g){ return walk(g, true); })), ans: walk(S.g, true), hint: "Steep = fast, flat = stopped, going down = coming back.", ex: "Match each part of the story: fast/slow/stop.", win: "" }; }
+        var cut = ri(-1, 2), a = ri(1, 3), b = ri(-3, 4), c = ri(2, 5), x = ri(-4, 5), v = x < cut ? a * x + b : c, txt = "f(x) = { " + qLin(a, b).slice(4) + " if x < " + cut + ";  " + c + " if x ≥ " + cut + " }";
+        return { kind: "num", pic: gPlot({ fns: [{ f: function(t){ return t < cut ? a * t + b : NaN; } }, { f: function(t){ return t >= cut ? c : NaN; }, c: "#7dd3fc" }] }), q: txt + ". What is f(" + qSgn(x) + ")?", ans: v, hint: "First check which piece x = " + qSgn(x) + " belongs to.", ex: qSgn(x) + (x < cut ? " < " : " ≥ ") + cut + ", so f(" + qSgn(x) + ") = " + qSgn(v) + ".", win: "" };
+      } });
+  }
+
+  /* ---------- Curve Catcher: nonlinear and exponential ---------- */
+  function curvec(el, level, cb){
+    var lv = level || "type";
+    function tbl(xs, ys){ return '<table class="sm-tbl"><tr><th>x</th>' + xs.map(function(v){ return "<td>" + v + "</td>"; }).join("") + '</tr><tr><th>y</th>' + ys.map(function(v){ return "<td>" + qSgn(v) + "</td>"; }).join("") + '</tr></table>'; }
+    return qGame(el, cb, { cls: "qg-curve", label: "Catch", rounds: 8,
+      scene: function(T){ return '<div class="sy-map">' + T.pic + '</div>'; },
+      make: function(){
+        var xs = [0, 1, 2, 3, 4];
+        if(lv === "type"){ var t = pick(["linear", "exponential", "quadratic"]), a = ri(2, 4), b = ri(1, 5), ys = xs.map(function(x){ return t === "linear" ? a * x + b : t === "exponential" ? b * Math.pow(2, x) : x * x + b; });
+          return { kind: "mc", pic: tbl(xs, ys), q: "Which kind of function made this table?", opts: ["linear", "exponential", "quadratic"], ans: t, hint: "Same difference each step → linear. Same ratio (×) → exponential. Differences grow by the same amount → quadratic.", ex: { linear: "It adds " + a + " each time: linear.", exponential: "It doubles each time: exponential.", quadratic: "The differences grow by 2 each time: quadratic." }[t], win: "" }; }
+        if(lv === "table"){ var s = ri(1, 5), r = pick([2, 3, 0.5]); if(r === 0.5) s *= 16; var ys2 = [0, 1, 2, 3].map(function(x){ return s * Math.pow(r, x); });
+          return { kind: "num", pic: tbl([0, 1, 2, 3, 4], ys2.map(qNum).concat(["?"])), q: "This is exponential. What is y when x = 4?", ans: s * Math.pow(r, 4), hint: "Each step multiplies by " + qNum(r) + ".", ex: qNum(ys2[3]) + " × " + qNum(r) + " = " + qNum(s * Math.pow(r, 4)) + ".", win: "" }; }
+        var P = pick([100, 200, 500, 1000]), rate = pick([10, 20, 50]), t2 = ri(2, 3), grow = Math.random() < 0.6, A = P * Math.pow(1 + (grow ? 1 : -1) * rate / 100, t2);
+        return { kind: "num", tol: 0.011, pic: gPlot({ lo: 0, hi: 6, ylo: 0, yhi: 6, labels: false, fns: [{ f: function(x){ return Math.pow(grow ? 1.35 : 0.75, x) * (grow ? 0.6 : 5); } }] }), q: (grow ? "A colony of " + P + " bacteria grows " : "A car worth $" + P + " loses ") + rate + "% each year. " + (grow ? "How many bacteria" : "What is it worth") + " after " + t2 + " years?", ans: Math.round(A * 100) / 100, hint: "Multiply by " + qNum(1 + (grow ? 1 : -1) * rate / 100) + " once for each year.", ex: P + " × " + qNum(1 + (grow ? 1 : -1) * rate / 100) + sup(t2) + " = " + qNum(Math.round(A * 100) / 100) + ".", win: "" };
+      } });
+  }
+
+  /* ---------- Parabola Launcher: quadratics ---------- */
+  function parab(el, level, cb){
+    var lv = level || "vertex";
+    return qGame(el, cb, { cls: "qg-parab", label: "Launch", rounds: 8,
+      scene: function(T){ return '<div class="sy-map">' + T.pic + '</div>'; },
+      make: function(){
+        var h = ri(-3, 3), k = ri(-4, 4), up = Math.random() < 0.6, a = up ? 1 : -1;
+        if(lv === "vertex"){ var eq = "y = " + (a < 0 ? "−" : "") + "(x " + (h < 0 ? "+ " + (-h) : "− " + h) + ")²" + (k ? (k < 0 ? " − " + (-k) : " + " + k) : ""), V = qPt(h, k);
+          if(Math.random() < 0.4) return { kind: "num", pic: gPlot({ fns: [{ f: function(x){ return a * (x - h) * (x - h) + k; } }] }), q: "What is the axis of symmetry? x = ?", ans: h, hint: "The axis goes straight through the vertex (the turning point).", ex: "x = " + qSgn(h) + ".", win: "" };
+          return { kind: "mc", pic: gPlot({ fns: [{ f: function(x){ return a * (x - h) * (x - h) + k; } }] }), q: "What is the vertex of " + eq + "?", opts: qOpts(V, [qPt(-h, k), qPt(h, -k), qPt(k, h)].filter(function(s){ return s !== V; })), ans: V, hint: "In y = a(x − h)² + k, the vertex is (h, k). Watch the sign of h!", ex: "Vertex " + V + ".", win: "" }; }
+        var p = ri(-5, 5), q = ri(-5, 5); while(q === p) q = ri(-5, 5); var B = -(p + q), C = p * q, E = qPoly(1, B, C), ans = "x = " + qSgn(Math.min(p, q)) + " or x = " + qSgn(Math.max(p, q));
+        if(lv === "roots") return { kind: "mc", pic: gPlot({ ylo: -8, yhi: 8, fns: [{ f: function(x){ return (x - p) * (x - q); } }] }), q: "Where does the ball land? Solve " + E + " = 0.", opts: qOpts(ans, ["x = " + qSgn(-Math.max(p, q)) + " or x = " + qSgn(-Math.min(p, q)), "x = " + qSgn(B) + " or x = " + qSgn(C), "x = " + qSgn(p + q) + " only"]), ans: ans, hint: "Factor: two numbers that multiply to " + qSgn(C) + " and add to " + qSgn(B) + ". Or read where the curve hits the x-axis.", ex: E + " = " + qBin(-p) + qBin(-q) + " → " + ans + ".", win: "" };
+        var A2 = ri(1, 3), B2 = ri(-8, 8), C2 = ri(-6, 6), D = B2 * B2 - 4 * A2 * C2, n = D > 0 ? "2" : D === 0 ? "1" : "0";
+        if(Math.random() < 0.5) return { kind: "num", pic: '<div class="sy-eq">' + qPoly(A2, B2, C2) + ' = 0</div>', q: "Find the discriminant b² − 4ac.", ans: D, hint: "a = " + A2 + ", b = " + qSgn(B2) + ", c = " + qSgn(C2) + ".", ex: "(" + qSgn(B2) + ")² − 4·" + A2 + "·(" + qSgn(C2) + ") = " + D + ".", win: "" };
+        return { kind: "mc", pic: '<div class="sy-eq">' + qPoly(A2, B2, C2) + ' = 0</div>', q: "How many real solutions does this equation have?", opts: ["0", "1", "2"], ans: n, hint: "Find b² − 4ac: positive → 2, zero → 1, negative → 0.", ex: "b² − 4ac = " + D + ", so " + n + " real solution" + (n === "1" ? "" : "s") + ".", win: "" };
+      } });
+  }
+
+  /* ---------- Graph Dance: transformations of functions ---------- */
+  function gdance(el, level, cb){
+    var lv = level || "shift";
+    return qGame(el, cb, { cls: "qg-gdance", label: "Step", rounds: 8,
+      scene: function(T){ return '<div class="sy-map">' + T.pic + '</div>'; },
+      make: function(){
+        var base = pick([["x²", function(x){ return x * x; }], ["|x|", function(x){ return Math.abs(x); }], ["√x", function(x){ return x < 0 ? NaN : Math.sqrt(x); }]]), h = ri(-3, 3), k = ri(-3, 3); if(!h && !k) h = 2;
+        if(lv === "shift"){ var inner = h ? "x " + (h > 0 ? "− " + h : "+ " + (-h)) : "x", eq = base[0].replace("x", inner === "x" ? "x" : "(" + inner + ")").replace("|(", "|").replace(")|", "|").replace("√(", "√(") + (k ? (k > 0 ? " + " + k : " − " + (-k)) : "");
+          var desc = (h ? (h > 0 ? h + " right" : (-h) + " left") : "") + (h && k ? " and " : "") + (k ? (k > 0 ? k + " up" : (-k) + " down") : "");
+          return { kind: "mc", pic: gPlot({ fns: [{ f: base[1], c: "rgba(255,255,255,.5)" }, { f: function(x){ return base[1](x - h) + k; } }] }), q: "y = " + eq + " moves the graph of y = " + base[0] + " how?", opts: qOpts(desc, [(h ? (h > 0 ? h + " left" : (-h) + " right") : "") + (h && k ? " and " : "") + (k ? (k > 0 ? k + " up" : (-k) + " down") : ""), (h ? (h > 0 ? h + " right" : (-h) + " left") : "") + (h && k ? " and " : "") + (k ? (k > 0 ? k + " down" : (-k) + " up") : ""), (k ? Math.abs(k) + (h > 0 ? " right" : " left") : "1 up") + (h ? " and " + Math.abs(h) + (k > 0 ? " up" : " down") : "")]), ans: desc, hint: "Inside the function, x − h moves RIGHT h. Outside, + k moves UP k.", ex: "It moves " + desc + ".", win: "" }; }
+        if(lv === "reflect"){ var R2 = pick([{ t: "y = −" + base[0], d: "flip over the x-axis", f: function(x){ return -base[1](x); } }, { t: "y = " + base[0].replace("x", "(−x)").replace("|(−x)|", "|−x|"), d: "flip over the y-axis", f: function(x){ return base[1](-x); } }, { t: "y = 2" + base[0], d: "stretch up (taller)", f: function(x){ return 2 * base[1](x); } }]);
+          if(base[0] !== "√x" && R2.d === "flip over the y-axis") R2 = { t: "y = −" + base[0] + " + 2", d: "flip over the x-axis, then up 2", f: function(x){ return -base[1](x) + 2; } };
+          return { kind: "mc", pic: gPlot({ fns: [{ f: base[1], c: "rgba(255,255,255,.5)" }, { f: R2.f }] }), q: "What does " + R2.t + " do to y = " + base[0] + "? (yellow = new graph)", opts: qOpts(R2.d, ["flip over the x-axis", "flip over the y-axis", "stretch up (taller)", "move 2 left", "flip over the x-axis, then up 2"].filter(function(s){ return s !== R2.d; }).slice(0, 3)), ans: R2.d, hint: "A − in front flips over the x-axis. −x inside flips over the y-axis. A number > 1 in front stretches.", ex: R2.d + ".", win: "" }; }
+        if(Math.random() < 0.5){ var eqA = "|x" + (h ? (h > 0 ? " − " + h : " + " + (-h)) : "") + "|" + (k ? (k > 0 ? " + " + k : " − " + (-k)) : ""); return { kind: "mc", pic: gPlot({ fns: [{ f: function(x){ return Math.abs(x - h) + k; } }] }), q: "What is the vertex of y = " + eqA + "?", opts: qOpts(qPt(h, k), [qPt(-h, k), qPt(h, -k), qPt(k, h)].filter(function(s){ return s !== qPt(h, k); })), ans: qPt(h, k), hint: "The V's corner is at (h, k).", ex: "Vertex " + qPt(h, k) + ".", win: "" }; }
+        return { kind: "num", pic: gPlot({ fns: [{ f: function(x){ return x - h < 0 ? NaN : Math.sqrt(x - h) + k; } }] }), q: "y = √(x" + (h ? (h > 0 ? " − " + h : " + " + (-h)) : "") + ")" + (k ? (k > 0 ? " + " + k : " − " + (-k)) : "") + ". The graph starts at x = ?", ans: h, hint: "You can't take the square root of a negative number, so x − h ≥ 0.", ex: "It starts at x = " + qSgn(h) + ".", win: "" };
+      } });
+  }
+
+  /* ---------- Ladder Rescue: Pythagorean theorem ---------- */
+  function ladder(el, level, cb){
+    var lv = level || "hyp", TR = [[3, 4, 5], [6, 8, 10], [5, 12, 13], [8, 15, 17], [9, 12, 15], [7, 24, 25], [12, 16, 20]];
+    function pic(a, b, c, ask){ return '<svg viewBox="0 0 230 170" class="ld-svg" role="img" aria-label="ladder"><rect x="140" y="10" width="70" height="140" fill="#c2410c"/><rect x="152" y="28" width="20" height="20" fill="#fde68a"/><rect x="180" y="28" width="20" height="20" fill="#fde68a"/><line x1="20" y1="150" x2="220" y2="150" stroke="#86efac" stroke-width="4"/><line x1="40" y1="150" x2="140" y2="40" stroke="#e5e7eb" stroke-width="6"/><text x="86" y="166" fill="#fff" font-weight="800" text-anchor="middle">' + (ask === "a" ? "?" : a) + '</text><text x="175" y="110" fill="#fff" font-weight="800" text-anchor="middle">' + (ask === "b" ? "?" : b) + '</text><text x="58" y="92" fill="#ffd65a" font-weight="800" text-anchor="end">' + (ask === "c" ? "?" : c) + '</text></svg>'; }
+    return qGame(el, cb, { cls: "qg-ladder", label: "Rescue", rounds: 8,
+      scene: function(T){ return '<div class="sy-map">' + T.pic + '</div>'; },
+      make: function(){
+        var t = pick(TR), s = pick([1, 1, 2]), a = t[0] * s, b = t[1] * s, c = t[2] * s;
+        if(lv === "hyp") return { kind: "num", pic: pic(a + " ft", b + " ft", "?", "c"), q: "The ladder's foot is " + a + " ft from the wall and it reaches " + b + " ft up. How long is the ladder?", ans: c, unit: "ft", hint: "c² = a² + b² = " + (a * a) + " + " + (b * b) + ".", ex: "√" + (c * c) + " = " + c + " ft.", win: c + " ft" };
+        if(lv === "leg"){ var askUp = Math.random() < 0.5; return { kind: "num", pic: pic(askUp ? a + " ft" : "?", askUp ? "?" : b + " ft", c + " ft", askUp ? "b" : "a"), q: "A " + c + " ft ladder " + (askUp ? "stands " + a + " ft from the wall. How high up the wall does it reach?" : "reaches " + b + " ft up the wall. How far is its foot from the wall?"), ans: askUp ? b : a, unit: "ft", hint: "Leg² = " + c + "² − " + (askUp ? a : b) + "².", ex: "√(" + (c * c) + " − " + (askUp ? a * a : b * b) + ") = " + (askUp ? b : a) + " ft.", win: "" }; }
+        var x1 = ri(-5, 0), y1 = ri(-5, 0), x2 = x1 + t[0], y2 = y1 + t[1]; if(x2 > 6 || y2 > 6){ x1 = -3; y1 = -4; x2 = 0; y2 = 0; t = [3, 4, 5]; }
+        return { kind: "num", pic: gPlot({ fns: [], pts: [{ x: x1, y: y1, l: qPt(x1, y1) }, { x: x2, y: y2, l: qPt(x2, y2) }] }), q: "The helicopter flies straight from " + qPt(x1, y1) + " to " + qPt(x2, y2) + ". How far is that?", ans: t[2], hint: "Across " + (x2 - x1) + ", up " + (y2 - y1) + ". Use a² + b² = c².", ex: "√(" + (x2 - x1) + "² + " + (y2 - y1) + "²) = " + t[2] + ".", win: "" };
+      } });
+  }
+
+  /* ---------- Scatter Plot Detective ---------- */
+  function scatter(el, level, cb){
+    var lv = level || "assoc";
+    function cloud(m, noise, n){ var pts = []; for(var i = 0; i < (n || 12); i++){ var x = ri(0, 10) + Math.random(); pts.push({ x: x, y: Math.max(0.3, Math.min(9.7, 5 + m * (x - 5) + (Math.random() - 0.5) * noise)), r: 4, c: "#7dd3fc" }); } return pts; }
+    return qGame(el, cb, { cls: "qg-scatter", label: "Case", rounds: 8,
+      scene: function(T){ return '<div class="sy-map">' + T.pic + '</div>'; },
+      make: function(){
+        if(lv === "assoc"){ var t = pick(["positive", "negative", "no association"]), m = t === "positive" ? pick([0.6, 0.8]) : t === "negative" ? pick([-0.6, -0.8]) : 0, pts = t === "no association" ? cloud(0, 9, 14) : cloud(m, 2.2);
+          var ctx = { positive: "hours studied vs. test score", negative: "hours of TV vs. test score", "no association": "shoe size vs. test score" }[t];
+          return { kind: "mc", pic: gPlot({ lo: 0, hi: 10, ylo: 0, yhi: 10, labels: false, pts: pts }), q: "Data: " + ctx + ". What kind of association is this?", opts: ["positive", "negative", "no association"], ans: t, hint: "Going right, do the dots go up, go down, or neither?", ex: t + ".", win: "" }; }
+        var m2 = pick([0.5, 1, 1.5, 2, -1, -0.5]), b2 = pick([1, 2, 3, 4, 8]), b3 = m2 < 0 ? 9 : b2, eq = "y = " + qNum(m2) + "x + " + b3;
+        if(lv === "trend"){ var pts2 = []; for(var i = 0; i < 10; i++){ var x = ri(0, 9) + Math.random(); pts2.push({ x: x, y: Math.max(0.2, Math.min(9.8, m2 * x + b3 + (Math.random() - 0.5) * 1.4)), r: 4, c: "#7dd3fc" }); }
+          return { kind: "mc", pic: gPlot({ lo: 0, hi: 10, ylo: 0, yhi: 10, labels: false, pts: pts2 }), q: "Which trend line fits the data best?", opts: qOpts(eq, ["y = " + qNum(-m2) + "x + " + b3, "y = " + qNum(m2 * 3) + "x + " + b3, "y = " + qNum(m2) + "x + " + (b3 + 4)]), ans: eq, hint: "Check the slope's sign and where the line would start at x = 0.", ex: eq + " goes through the middle of the dots.", win: "" }; }
+        var X = ri(4, 12), Y = Math.round((m2 * X + b3) * 100) / 100, ctx2 = pick([["minutes of practice", "points"], ["hours worked", "dollars saved"], ["days", "plant height (cm)"]]);
+        return { kind: "num", pic: '<div class="sy-eq">🔎 ' + eq + '</div>', q: "The trend line for " + ctx2[0] + " (x) and " + ctx2[1] + " (y) is " + eq + ". Predict y when x = " + X + ".", ans: Y, hint: "Put x = " + X + " into the equation.", ex: qNum(m2) + " × " + X + " + " + b3 + " = " + qNum(Y) + ".", win: "" };
+      } });
+  }
+
+  var RUN = { rootgarden:rootgarden, galaxysc:galaxysc, setslab:setslab, matrixpx:matrixpx, mirror:mirror, systems:systems, seczone:seczone, polyw:polyw, factorp:factorp, simpfac:simpfac, skislope:skislope, linebd:linebd, funcm:funcm, gstory:gstory, curvec:curvec, parab:parab, gdance:gdance, ladder:ladder, scatter:scatter, power:power, subdive:subdive, nrace:nrace, smoothie:smoothie, propx:propx, sale:sale, mapm:mapm, tiles:tiles, balscale:balscale, laser:laser, iomach:iomach, angle:angle, tdance:tdance, prob:prob, shrink:shrink, partyfr:partyfr, chef:chef, darts:darts, zoom:zoom, money:money, vend:vend, treasure:treasure, ptrain:ptrain, shape2d:shapes2, area:area, aqua:aqua, units:units, graphb:graphb, cargo:cargo, primes:primes, detective:detective, potion:potion, vault:vault, factory:factory, defuse:defuse, plots:plots, cubeviews:cubeviews, slicematch:slicematch, regroup:regroup, pizzeria:pizzeria, rocket:rocket, cubenet:cubenet, ppuzzle:ppuzzle, perch:perch, mlines:mlines, magic:magic, soccer:soccer, recipe:recipe, fbars:fbars, glow:glow, numchart:numchart, chart:chart, coins:coins, bills:bills, clock:clock, garden:garden, bingo:bingo, bingo2:bingo2, windows:windows };
   return {
     GAMES: GAMES,
     game: game,
@@ -20146,7 +20548,7 @@ var Store = (function(){
   function gameHwText(games){ return games.map(function(x){ var g = TMPlay.game(x.id); return "🎮 " + (g ? g.name : x.id) + " (" + TMPlay.levelName(x.id, x.level) + ")"; }).join("\n"); }
   function gameHwDone(a, gs){ return (a.games || []).every(function(x){ var t = gs && gs.last && gs.last["p:" + x.id + ":" + x.level]; return t && t >= (a.createdAt || 0); }); }
   /* Words a teacher might type for each kind of game, so "time" finds the clock and "shapes" finds the cube nets. */
-  var G_TAGS = { power:"exponents powers squares cubes exponent rules negative exponents zero exponent radicals rational exponents", subdive:"integers negative numbers compare absolute value add subtract multiply divide integers", nrace:"rational numbers number line fractions decimals negative compare operations", smoothie:"ratios rates unit rate unit price equivalent ratios speed", propx:"proportional relationships constant of proportionality direct variation inverse variation tables graphs", sale:"percents percent of a number percent change discount markup fractions decimals", mapm:"scale drawings maps scale factor distance area", tiles:"equivalent expressions like terms distributive property factor algebra tiles", balscale:"equations solve one-step two-step variables on both sides algebra", laser:"inequalities graph solve compound inequalities number line", iomach:"two-variable equations input output tables rules solutions graphs", angle:"angles complementary supplementary vertical parallel lines transversal", tdance:"transformations translation reflection rotation dilation similar figures coordinate plane", prob:"probability spinner marbles compound events experimental theoretical fair game", shrink:"multiplication scaling fractions bigger smaller compare predict", partyfr:"divide fractions division unit fractions whole numbers reciprocal keep change flip", chef:"fractions operations order of operations multi-step negative fractions recipes", darts:"decimals compare number line fractions to decimals convert repeating decimals", zoom:"powers of ten multiply divide decimals place value exponents", money:"money consumer math change discount sales tax tip percent simple interest compound interest budget", vend:"expressions variables evaluate write expressions algebra input output rule", treasure:"coordinate plane graphing points quadrants ordered pairs distance midpoint", ptrain:"patterns sequences arithmetic geometric rule n-th term", shape2d:"geometry 2d shapes polygons triangles quadrilaterals angles classify", area:"area perimeter rectangle triangle trapezoid parallelogram circle circumference composite", aqua:"volume surface area cubes rectangular prism cylinder cone sphere", units:"measurement units convert metric customary length mass capacity time speed density", graphb:"graphs data bar graph line graph read interpret build statistics", cargo:"addition subtraction add subtract big numbers regrouping carry borrow column missing addend", primes:"factors multiples prime composite factor tree prime factorization gcf lcm greatest common factor least common multiple divisibility",
+  var G_TAGS = { rootgarden:"square roots cube roots perfect squares estimate radicals irrational rational", galaxysc:"scientific notation powers of ten exponents large small numbers", setslab:"sets venn diagram union intersection complement", matrixpx:"matrices matrix addition scalar multiplication", mirror:"absolute value equations inequalities", systems:"systems of equations graphing substitution elimination", seczone:"linear inequalities two variables systems graph shading", polyw:"polynomials add subtract multiply foil special products", factorp:"factoring gcf trinomials difference of squares", simpfac:"rational expressions simplify multiply divide", skislope:"slope rate of change rise over run", linebd:"linear equations slope intercept point slope standard form intercepts", funcm:"functions evaluate composition relation", gstory:"graphs interpret distance time piecewise functions", curvec:"exponential growth decay nonlinear quadratic", parab:"quadratics parabola vertex axis roots discriminant", gdance:"transformations of functions shift reflect stretch absolute value square root", ladder:"pythagorean theorem hypotenuse distance formula", scatter:"scatter plots association trend line line of best fit predict", power:"exponents powers squares cubes exponent rules negative exponents zero exponent radicals rational exponents", subdive:"integers negative numbers compare absolute value add subtract multiply divide integers", nrace:"rational numbers number line fractions decimals negative compare operations", smoothie:"ratios rates unit rate unit price equivalent ratios speed", propx:"proportional relationships constant of proportionality direct variation inverse variation tables graphs", sale:"percents percent of a number percent change discount markup fractions decimals", mapm:"scale drawings maps scale factor distance area", tiles:"equivalent expressions like terms distributive property factor algebra tiles", balscale:"equations solve one-step two-step variables on both sides algebra", laser:"inequalities graph solve compound inequalities number line", iomach:"two-variable equations input output tables rules solutions graphs", angle:"angles complementary supplementary vertical parallel lines transversal", tdance:"transformations translation reflection rotation dilation similar figures coordinate plane", prob:"probability spinner marbles compound events experimental theoretical fair game", shrink:"multiplication scaling fractions bigger smaller compare predict", partyfr:"divide fractions division unit fractions whole numbers reciprocal keep change flip", chef:"fractions operations order of operations multi-step negative fractions recipes", darts:"decimals compare number line fractions to decimals convert repeating decimals", zoom:"powers of ten multiply divide decimals place value exponents", money:"money consumer math change discount sales tax tip percent simple interest compound interest budget", vend:"expressions variables evaluate write expressions algebra input output rule", treasure:"coordinate plane graphing points quadrants ordered pairs distance midpoint", ptrain:"patterns sequences arithmetic geometric rule n-th term", shape2d:"geometry 2d shapes polygons triangles quadrilaterals angles classify", area:"area perimeter rectangle triangle trapezoid parallelogram circle circumference composite", aqua:"volume surface area cubes rectangular prism cylinder cone sphere", units:"measurement units convert metric customary length mass capacity time speed density", graphb:"graphs data bar graph line graph read interpret build statistics", cargo:"addition subtraction add subtract big numbers regrouping carry borrow column missing addend", primes:"factors multiples prime composite factor tree prime factorization gcf lcm greatest common factor least common multiple divisibility",
     detective:"word problems multi-step story problems two-step three-step", potion:"fractions equivalent mixed numbers improper fractions simplify simplest form lowest terms",
     vault:"place value digits powers of ten exponents decimals thousandths millions expanded form", factory:"multiplication division area model partial products remainder long division multiply divide",
     defuse:"order of operations pemdas parentheses exponents numerical expressions mixed operations", plots:"fractions multiply multiplying area model mixed numbers whole numbers scaling",
