@@ -787,6 +787,77 @@
   .gp-ans{display:flex;align-items:center;justify-content:center;gap:10px;flex-wrap:wrap;margin-top:16px;}
   .gp-ans > input{width:90px;height:50px;text-align:center;font:800 24px 'Onest',sans-serif;border:2px solid #7fc96b;border-radius:12px;}
   .gp .pzr-in input{border-color:#7fc96b;} .gp .pzr-in span{display:block;width:64px;height:3px;background:#1c3b2a;border-radius:2px;}
+  /* Cargo Rocket */
+  .cg{display:grid;grid-template-columns:130px 1fr;gap:18px;background:linear-gradient(180deg,#0f1a44,#273a86 70%,#3d4f9a);border-radius:24px;padding:18px;color:#fff;overflow:hidden;}
+  .cg-pad{position:relative;min-height:260px;border-radius:16px;background:linear-gradient(180deg,transparent 70%,#56627f 70%);}
+  .cg-fuel{position:absolute;left:8px;bottom:10px;width:14px;height:70%;border-radius:8px;background:#1b2550;overflow:hidden;} .cg-fuel i{position:absolute;left:0;right:0;bottom:0;background:linear-gradient(0deg,#ff8a1a,#ffd34a);transition:height .6s;}
+  .cg-ship{position:absolute;left:50%;bottom:28%;font-size:56px;transform:translateX(-50%) rotate(-45deg);}
+  .cg-ship.go{animation:cgGo 1.6s cubic-bezier(.5,0,.8,.4) forwards;} @keyframes cgGo{to{bottom:140%;}}
+  .cg-panel{min-width:0;} .cg-tip{color:#bcd0ff;font-size:14px;margin:8px 0 0;}
+  .cg-col{display:inline-grid;font:800 34px 'Onest',sans-serif;font-variant-numeric:tabular-nums;background:#fffdf5;color:#14275C;border-radius:16px;padding:12px 20px 14px 44px;position:relative;}
+  .cg-cr,.cg-r{display:grid;grid-template-columns:repeat(var(--w),42px);justify-items:center;} .cg-cr span{font-size:15px;color:#E5484D;height:20px;}
+  .cg-r.op{position:relative;} .cg-r.op b{position:absolute;left:-34px;color:#F07A55;}
+  .cg-line{height:4px;background:#14275C;border-radius:2px;margin:4px 0 8px;}
+  .cg-r.ans input{width:38px;height:48px;text-align:center;font:800 30px 'Onest',sans-serif;border:2px solid #9db8ff;border-radius:10px;color:#14275C;}
+  .cg-r.ans input.ok{border-color:#22b573;background:#ecfff4;color:#16a864;}
+  .cg-story{font-size:19px;line-height:1.5;margin:0 0 8px;} .cg-story b{color:#ffd34a;} .cg-eq{font-size:26px;font-weight:800;margin:0 0 12px;}
+  .cg-in{display:flex;gap:10px;align-items:center;} .cg-in input{width:170px;height:52px;font:800 26px 'Onest',sans-serif;text-align:center;border-radius:12px;border:2px solid #9db8ff;}
+  .cg .g-flash{color:#fff;margin-top:12px;}
+  @media (max-width:640px){ .cg{grid-template-columns:1fr;} .cg-pad{min-height:110px;} .cg-col{font-size:26px;} .cg-cr,.cg-r{grid-template-columns:repeat(var(--w),32px);} .cg-r.ans input{width:30px;height:42px;font-size:24px;} }
+  @media (prefers-reduced-motion:reduce){ .cg-ship.go{animation:none;} }
+  /* Prime Hunter */
+  .ph{display:grid;grid-template-columns:150px 1fr;gap:18px;background:radial-gradient(circle at 15% 20%,#3b1f6e,#120b2e 70%);border-radius:24px;padding:20px;color:#fff;}
+  .ph-alien{display:flex;flex-direction:column;align-items:center;gap:8px;padding-top:10px;} .ph-alien span{font-size:76px;animation:phFloat 3s ease-in-out infinite;}
+  @keyframes phFloat{50%{transform:translateY(-10px)}} .ph-alien.dodge span{animation:phDodge .4s;} @keyframes phDodge{50%{transform:translateX(30px) rotate(20deg)}}
+  .ph-alien.caught span{animation:phCatch .8s forwards;} @keyframes phCatch{to{transform:scale(.4);opacity:.3}}
+  .ph-shield{background:rgba(120,200,255,.18);border:2px solid #7fd3ff;border-radius:99px;padding:6px 16px;font-size:22px;box-shadow:0 0 18px rgba(127,211,255,.6);}
+  .ph-q{font-size:19px;margin:0 0 14px;line-height:1.45;} .ph-q b{color:#ffd34a;}
+  .ph-bubbles{display:grid;grid-template-columns:repeat(6,1fr);gap:10px;margin-bottom:12px;}
+  .ph-b{aspect-ratio:1;border-radius:50%;border:2px solid rgba(255,255,255,.35);background:radial-gradient(circle at 30% 30%,rgba(255,255,255,.5),rgba(120,160,255,.25) 50%,rgba(60,80,200,.25));color:#fff;font:800 20px 'Onest',sans-serif;cursor:pointer;animation:phFloat 3s ease-in-out infinite;animation-delay:calc(var(--i)*-.25s);}
+  .ph-b.on{background:radial-gradient(circle at 30% 30%,#fff,#ffd34a 55%,#ff8a1a);color:#3a2000;} .ph-b.ok{background:#22b573;} .ph-b.no{background:#e5484d;} .ph-b.miss{box-shadow:0 0 0 3px #ffd34a;}
+  .ph-tree{display:flex;justify-content:center;margin:6px 0 12px;overflow-x:auto;} .ph-node{display:flex;flex-direction:column;align-items:center;}
+  .ph-kids{display:flex;gap:16px;margin-top:14px;position:relative;padding-top:6px;border-top:2px solid rgba(255,255,255,.4);}
+  .ph-v{min-width:52px;height:52px;border-radius:50%;border:2px solid #7fd3ff;background:#1d2a66;color:#fff;font:800 20px 'Onest',sans-serif;cursor:pointer;}
+  .ph-v.comp{border-color:#ffd34a;box-shadow:0 0 12px rgba(255,211,74,.6);} .ph-v.prime{background:#22b573;border-color:#22b573;cursor:default;} .ph-v:disabled{cursor:default;}
+  .ph-split{display:flex;flex-wrap:wrap;gap:8px;align-items:center;justify-content:center;margin-bottom:10px;}
+  .ph-pair,.ph-opt{border:2px solid #7fd3ff;background:#1d2a66;color:#fff;border-radius:12px;padding:10px 14px;font:800 18px 'Onest',sans-serif;cursor:pointer;}
+  .ph-opts{display:grid;grid-template-columns:repeat(2,1fr);gap:10px;} .ph-opt.ok{background:#22b573;border-color:#22b573;} .ph-opt.no{background:#e5484d;border-color:#e5484d;}
+  .ph-final{display:flex;flex-wrap:wrap;gap:10px;align-items:center;justify-content:center;font-size:22px;font-weight:800;} .ph-final input{width:220px;height:48px;border-radius:12px;border:2px solid #7fd3ff;font:700 20px 'Onest',sans-serif;text-align:center;}
+  .ph .g-flash{color:#fff;margin-top:12px;}
+  .ph-b:focus-visible,.ph-v:focus-visible,.ph-pair:focus-visible,.ph-opt:focus-visible{outline:3px solid #ffd34a;outline-offset:2px;}
+  @media (max-width:640px){ .ph{grid-template-columns:1fr;} .ph-alien{flex-direction:row;justify-content:center;} .ph-alien span{font-size:48px;} .ph-bubbles{grid-template-columns:repeat(4,1fr);} }
+  @media (prefers-reduced-motion:reduce){ .ph-alien span,.ph-b{animation:none;} }
+  /* Story Detective */
+  .sd{background:#2b2118 url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='8' height='8'%3E%3Ccircle cx='1' cy='1' r='1' fill='%23ffffff10'/%3E%3C/svg%3E");border-radius:24px;padding:20px;color:#2b2118;}
+  .sd-file{position:relative;background:#f7ecd0;border-radius:6px 18px 18px 18px;padding:22px 20px 16px;box-shadow:0 10px 24px rgba(0,0,0,.35);transform:rotate(-.4deg);}
+  .sd-tag{position:absolute;top:-12px;left:16px;background:#c0392b;color:#fff;font:800 12px 'Onest',sans-serif;letter-spacing:.06em;padding:4px 10px;border-radius:6px;transform:rotate(-3deg);}
+  .sd-story{font-size:19px;line-height:1.7;margin:0;}
+  .sd-n{border:0;background:#ffe08a;border-radius:6px;padding:0 6px;font:800 19px 'Onest',sans-serif;color:#2b2118;cursor:default;} .sd-n:not(:disabled){cursor:pointer;box-shadow:0 0 0 2px #c9a23a;}
+  .sd-n.used{background:#bfe8c8;} .sd-n.extra{background:#ddd;text-decoration:line-through;}
+  .sd-ask{color:#f7ecd0;font-size:17px;font-weight:700;margin:16px 0 10px;} .sd-ask b{color:#ffd34a;}
+  .sd-opts{display:flex;flex-wrap:wrap;gap:10px;} .sd-opt{border:0;background:#f7ecd0;border-radius:12px;padding:12px 18px;font:800 20px 'Onest',sans-serif;cursor:pointer;box-shadow:0 4px 0 #b39b66;} .sd-opt:hover{transform:translateY(-2px);}
+  .sd-steps{color:#f7ecd0;font-size:18px;margin:14px 0 0;padding-left:22px;} .sd-steps li.done b{color:#7fe0ae;}
+  .sd-calc{display:flex;flex-wrap:wrap;gap:10px;align-items:center;color:#f7ecd0;font-size:22px;font-weight:800;margin-top:14px;} .sd-calc input{width:130px;height:48px;font:800 22px 'Onest',sans-serif;text-align:center;border-radius:12px;border:2px solid #ffd34a;}
+  .sd-solved{display:inline-block;margin-top:14px;color:#c0392b;background:#f7ecd0;border:3px solid #c0392b;border-radius:8px;padding:6px 14px;font:900 20px 'Onest',sans-serif;transform:rotate(-4deg);}
+  .sd .g-flash{color:#f7ecd0;margin-top:14px;}
+  .sd-n:focus-visible,.sd-opt:focus-visible{outline:3px solid #2f6bff;outline-offset:2px;}
+  /* Potion Lab */
+  .pt{background:radial-gradient(circle at 50% 0%,#5a2a8a,#1c0f33 75%);border-radius:24px;padding:20px;color:#fff;text-align:center;}
+  .pt-q{font-size:18px;margin:0 0 14px;line-height:1.5;} .pt-q .fz{font-size:16px;}
+  .pt-row{display:flex;justify-content:center;align-items:flex-end;gap:22px;flex-wrap:wrap;} .pt-row.many{gap:12px;}
+  .pt-eq{font-size:40px;font-weight:800;align-self:center;}
+  .pt-flask{display:flex;flex-direction:column;align-items:center;gap:8px;}
+  .pt-glass{position:relative;width:90px;height:200px;border:4px solid rgba(255,255,255,.7);border-top:0;border-radius:0 0 26px 26px;display:flex;flex-direction:column;overflow:hidden;background:rgba(255,255,255,.06);}
+  .pt-liq{position:absolute;left:0;right:0;bottom:0;background:linear-gradient(180deg,color-mix(in srgb,var(--c) 70%,#fff),var(--c));transition:height .45s cubic-bezier(.3,1.3,.5,1);box-shadow:0 0 22px var(--c);}
+  .pt-mark{position:relative;z-index:1;flex:1;border:0;border-top:2px dashed rgba(255,255,255,.45);background:none;cursor:pointer;} .pt-mark:first-child{border-top:0;}
+  button.pt-mark:hover{background:rgba(255,255,255,.18);} button.pt-mark:focus-visible{outline:3px solid #ffd34a;outline-offset:-3px;}
+  .pt-lbl{font-size:22px;font-weight:800;min-height:46px;}
+  .pt-groups{display:flex;justify-content:center;align-items:center;gap:8px;flex-wrap:wrap;margin-top:12px;} .pt-gb{width:44px;height:44px;border-radius:12px;border:2px solid rgba(255,255,255,.5);background:rgba(255,255,255,.08);color:#fff;font:800 18px 'Onest',sans-serif;cursor:pointer;} .pt-gb.on{background:#ffd34a;color:#3a2000;}
+  .pt-ans{display:flex;justify-content:center;align-items:center;gap:10px;flex-wrap:wrap;margin-top:14px;} .pt-ans > input{width:90px;height:50px;text-align:center;font:800 24px 'Onest',sans-serif;border-radius:12px;border:2px solid #c9a8ff;}
+  .pt .pzr-in span{display:block;width:64px;height:3px;background:#fff;border-radius:2px;}
+  .pt.brewed .pt-liq{animation:ptGlow 1s 2;} @keyframes ptGlow{50%{filter:brightness(1.6) saturate(1.4)}}
+  .pt .g-flash{color:#fff;margin-top:12px;}
+  @media (max-width:640px){ .pt-glass{width:64px;height:150px;} }
   .gc-cov{display:block;margin-top:4px;font-size:12px;font-weight:700;color:#2f6bff;}
 .lsn-col td.crossed{text-decoration:line-through;text-decoration-color:#E5484D;text-decoration-thickness:3px;}
   .lf{display:inline-flex;flex-direction:column;align-items:center;vertical-align:middle;line-height:1.05;margin:0 .15em;}
@@ -11415,7 +11486,15 @@ var TMPlay = (function(){
     { id:"defuse", icon:"💣", name:"Bomb Squad: Order of Operations", desc:"Cut the wires in the right order: parentheses, exponents, × ÷, then + −. Work out each step to defuse the bomb.", better:"high", unit:"of 6", covers:"Grade 5: G, H · Grade 6: E",
       levels:{ basic:"+ − × ÷", paren:"With parentheses", pow:"Parentheses and exponents" } },
     { id:"plots", icon:"🌱", name:"Garden Plots: Multiply Fractions", desc:"Plant crops in the garden with the area model: fraction × whole number, fraction × fraction and mixed numbers.", better:"high", unit:"of 8", covers:"Grade 5: N, O, P, Q, R · Grade 6: L",
-      levels:{ fw:"Fraction × whole number", ff:"Fraction × fraction", mm:"Mixed × mixed numbers" } }
+      levels:{ fw:"Fraction × whole number", ff:"Fraction × fraction", mm:"Mixed × mixed numbers" } },
+    { id:"cargo", icon:"🚀", name:"Cargo Rocket: Big Number Add & Subtract", desc:"Load the rocket to the exact weight. Add and subtract big numbers in columns, with carries and borrows that show up as you go.", better:"high", unit:"of 8", covers:"Grade 5: B · Grade 6: A",
+      levels:{ a4:"4-digit numbers", a6:"6-digit numbers", miss:"Find the missing number" } },
+    { id:"primes", icon:"👾", name:"Prime Hunter: Factors & Multiples", desc:"Capture the aliens: zap the factors, grow a prime factor tree, and find the GCF and LCM.", better:"high", unit:"aliens", covers:"Grade 5: F · Grade 6: F · Grade 7: E",
+      levels:{ factors:"Find all the factors", tree:"Prime factor trees", gl:"GCF and LCM problems" } },
+    { id:"detective", icon:"🕵️", name:"Story Detective: Multi-step Problems", desc:"Solve each case one clue at a time: pick what to work out first, then the next step, until the case is closed.", better:"high", unit:"of 6", covers:"Grade 5: I",
+      levels:{ two:"Two steps", three:"Three steps", extra:"Two steps + a number you don't need" } },
+    { id:"potion", icon:"🧪", name:"Potion Lab: Equivalent Fractions & Mixed Numbers", desc:"Pour magic potions: make equal fractions, switch between mixed numbers and improper fractions, and simplify.", better:"high", unit:"of 8", covers:"Grade 5: J · Grade 7: F",
+      levels:{ equiv:"Equivalent fractions", mixed:"Mixed numbers ↔ improper fractions", simp:"Simplest form" } }
   ];
   function game(id){ return GAMES.filter(function(g){ return g.id === id; })[0]; }
 
@@ -12900,7 +12979,233 @@ var TMPlay = (function(){
     next();
     return function(){ timers.forEach(clearTimeout); };
   }
-  var RUN = { vault:vault, factory:factory, defuse:defuse, plots:plots, cubeviews:cubeviews, slicematch:slicematch, regroup:regroup, pizzeria:pizzeria, rocket:rocket, cubenet:cubenet, ppuzzle:ppuzzle, perch:perch, mlines:mlines, magic:magic, soccer:soccer, recipe:recipe, fbars:fbars, glow:glow, numchart:numchart, chart:chart, coins:coins, bills:bills, clock:clock, garden:garden, bingo:bingo, bingo2:bingo2, windows:windows };
+  /* ---------- Cargo Rocket: add and subtract big numbers in columns ---------- */
+  function cargo(el, level, cb){
+    var ROUNDS = 8, round = 0, right = 0, T = null, timers = [], lv = level || "a4";
+    function comma(n){ return String(n).replace(/\B(?=(\d{3})+(?!\d))/g, ","); }
+    function make(){
+      if(lv === "miss"){ var cap = pick([5000, 8000, 10000, 12000, 25000, 50000]) + ri(0, 9) * 100, have = ri(Math.round(cap * 0.2), Math.round(cap * 0.8)), sub = Math.random() < 0.5;
+        return sub ? { kind:"miss", text: "The rocket can carry <b>" + comma(cap) + " kg</b>. <b>" + comma(have) + " kg</b> is already loaded. How many more kg can go on?", eq: comma(have) + " + ? = " + comma(cap), ans: cap - have, ex: "Subtract: " + comma(cap) + " − " + comma(have) + " = " + comma(cap - have) + ".", tries: 0 }
+                   : { kind:"miss", text: "The rocket had some fuel. It burned <b>" + comma(have) + " L</b> and has <b>" + comma(cap - have) + " L</b> left. How much did it start with?", eq: "? − " + comma(have) + " = " + comma(cap - have), ans: cap, ex: "Add back what was used: " + comma(cap - have) + " + " + comma(have) + " = " + comma(cap) + ".", tries: 0 }; }
+      var digits = lv === "a6" ? 6 : 4, lo = Math.pow(10, digits - 1), a = ri(lo, lo * 10 - 1), b = ri(Math.round(lo / 3), lo * 10 - 1), op = Math.random() < 0.5 ? "+" : "−";
+      if(op === "−" && b > a){ var t = a; a = b; b = t; }
+      var ans = op === "+" ? a + b : a - b, w = String(Math.max(a, b, ans)).length;
+      return { kind:"col", a: a, b: b, op: op, ans: ans, w: w, typed: Array(w).fill(""), tries: 0 };
+    }
+    function carries(){   // carry or borrow marks over each column, shown once that column is done right
+      var A = String(T.a).padStart(T.w, "0"), B = String(T.b).padStart(T.w, "0"), out = Array(T.w).fill(""), c = 0;
+      for(var i = T.w - 1; i >= 0; i--){ var x = +A[i], y = +B[i];
+        if(T.op === "+"){ var s = x + y + c; c = s >= 10 ? 1 : 0; if(c && i > 0) out[i - 1] = "1"; }
+        else { var d = x - c - y; c = d < 0 ? 1 : 0; if(c) out[i] = "−1"; } }
+      return out;
+    }
+    function done(i){ var s = String(T.ans).padStart(T.w, " "); return T.typed[i] !== "" && T.typed[i] === s[i]; }
+    function draw(msg, cls){
+      var fuel = Math.round((right + (T.solved ? 0 : 0)) / ROUNDS * 100), body;
+      if(T.kind === "col"){
+        var A = String(T.a).padStart(T.w, " "), B = String(T.b).padStart(T.w, " "), cr = carries(), S = String(T.ans).padStart(T.w, " ");
+        var row = function(s){ return s.split("").map(function(ch){ return '<span>' + (ch === " " ? "" : ch) + '</span>'; }).join(""); };
+        body = '<div class="cg-col" style="--w:' + T.w + '"><div class="cg-cr">' + cr.map(function(c, i){ var show = c && (T.op === "+" ? done(i + 1) : done(i)); return '<span>' + (show ? c : "") + '</span>'; }).join("") + '</div>' +
+          '<div class="cg-r">' + row(A) + '</div><div class="cg-r op"><b>' + T.op + '</b>' + row(B) + '</div><div class="cg-line"></div><div class="cg-r ans">' +
+          S.split("").map(function(ch, i){ var ok = done(i); return ch === " " ? '<span></span>' : '<input data-i="' + i + '" maxlength="1" inputmode="numeric" aria-label="Digit ' + (i + 1) + '" class="' + (ok ? "ok" : "") + '" value="' + T.typed[i] + '"' + (ok || T.solved ? " disabled" : "") + '>'; }).join("") + '</div></div>' +
+          '<p class="cg-tip">Type the answer from right to left. Carries and borrows show up as you go.</p>';
+      } else body = '<p class="cg-story">' + T.text + '</p><p class="cg-eq">' + T.eq + '</p><div class="cg-in"><input id="cg-a" inputmode="numeric" aria-label="Answer"' + (T.solved ? ' value="' + T.ans + '" disabled' : "") + '>' + (T.solved ? "" : '<button class="btn gold" id="cg-go">Load ▶</button>') + '</div>';
+      el.innerHTML = topBar(["Launch <b>" + round + "</b> / " + ROUNDS, "⭐ <b>" + right + "</b>"]) +
+        '<div class="cg"><div class="cg-pad"><div class="cg-fuel"><i style="height:' + fuel + '%"></i></div><div class="cg-ship' + (T.solved ? " go" : "") + '">🚀</div><div class="cg-smoke"></div></div><div class="cg-panel">' + body +
+        '<div class="g-flash ' + (cls || "") + '" id="pl-fl">' + (msg || "") + '</div></div></div>';
+      bind();
+    }
+    function bind(){
+      var ins = [].slice.call(el.querySelectorAll("[data-i]"));
+      ins.forEach(function(inp){ inp.oninput = function(){ var i = +inp.dataset.i, v = inp.value.replace(/\D/g, "").slice(-1); T.typed[i] = v; if(v === "") return;
+          var S = String(T.ans).padStart(T.w, " ");
+          if(v !== S[i]){ T.tries++; T.typed[i] = ""; var A = String(T.a).padStart(T.w, "0"), B = String(T.b).padStart(T.w, "0");
+            draw(T.op === "+" ? "Check this column: " + A[i] + " + " + B[i] + " plus any carry. Write only the ones digit." : "Check this column: if the top digit is too small, borrow 1 from the next column.", "bad"); return; }
+          if(T.typed.every(function(x, k){ return S[k] === " " || x === S[k]; })){ finish(); return; }
+          draw(); var left = el.querySelectorAll("[data-i]:not([disabled])"); if(left.length) left[left.length - 1].focus(); }; });
+      if(ins.length && !T.solved){ var open = ins.filter(function(x){ return !x.disabled; }); if(open.length) open[open.length - 1].focus(); }
+      var go = el.querySelector("#cg-go"); if(go){ var a = el.querySelector("#cg-a"); a.focus(); a.onkeydown = function(e){ if(e.key === "Enter") checkMiss(); }; go.onclick = checkMiss; }
+    }
+    function checkMiss(){ var v = el.querySelector("#cg-a").value.replace(/\D/g, ""); if(v === "") return;
+      if(+v === T.ans) finish(); else { T.tries++; draw((+v > T.ans ? "Too heavy! " : "Not enough! ") + (T.tries >= 2 ? T.ex : "Write it as an equation first: " + T.eq), "bad"); } }
+    function finish(){ T.solved = true; if(!T.tries) right++; draw("🚀 Liftoff! " + cheer() + " " + comma(T.ans), "good"); timers.push(setTimeout(next, 1900)); }
+    function next(){ round++; if(round > ROUNDS){ cb.onFinish(right, right + " of " + ROUNDS + " right on the first try"); return; } T = make(); draw(); }
+    next();
+    return function(){ timers.forEach(clearTimeout); };
+  }
+
+  /* ---------- Prime Hunter: factors, prime factor trees, GCF and LCM ---------- */
+  function primes(el, level, cb){
+    var ROUNDS = lv0() === "tree" ? 6 : 8, round = 0, right = 0, T = null, timers = [], lv = level || "factors", ALIENS = ["👾", "👽", "🛸", "🐙", "🦠", "🤖"];
+    function lv0(){ return level || "factors"; }
+    function isPrime(n){ if(n < 2) return false; for(var i = 2; i * i <= n; i++) if(n % i === 0) return false; return true; }
+    function factorsOf(n){ var f = []; for(var i = 1; i <= n; i++) if(n % i === 0) f.push(i); return f; }
+    function g2(a, b){ return b ? g2(b, a % b) : a; }
+    function make(){
+      var al = pick(ALIENS);
+      if(lv === "factors"){ var N = pick([12, 18, 20, 24, 28, 30, 32, 36, 40, 42, 45, 48, 54, 56, 60, 64, 72]), f = factorsOf(N), pool = f.slice(), k = 1;
+        while(pool.length < 12 && k < 200){ var x = ri(2, Math.min(N, 30)); if(pool.indexOf(x) < 0) pool.push(x); k++; }
+        return { kind:"zap", N: N, al: al, f: f, pool: shuffle(pool.slice(0, 12)), hit: [], tries: 0 }; }
+      if(lv === "tree"){ var M = pick([12, 18, 20, 24, 28, 30, 36, 40, 42, 45, 48, 50, 54, 60, 63, 72, 75, 80, 84, 90, 96, 100]); return { kind:"tree", N: M, al: al, nodes: [{ v: M, kids: null }], tries: 0 }; }
+      var a = pick([6, 8, 9, 10, 12, 14, 15, 16, 18, 20, 21, 24, 27, 28, 30, 36]), b = pick([4, 6, 8, 9, 10, 12, 15, 16, 18, 20, 24, 30, 32, 40, 45]); while(a === b) b = pick([5, 6, 14, 22, 25, 35]);
+      var gcf = g2(a, b), lcm = a * b / gcf, askG = Math.random() < 0.5, ans = askG ? gcf : lcm;
+      var opts = [ans]; [askG ? Math.min(a, b) : a * b, askG ? gcf * 2 : lcm * 2, askG ? (gcf > 1 ? gcf / (gcf % 2 ? gcf : 2) : 2) : Math.max(a, b), askG ? 1 : lcm + Math.min(a, b)].forEach(function(x){ if(opts.indexOf(x) < 0 && opts.length < 4 && x > 0 && Number.isInteger(x)) opts.push(x); });
+      while(opts.length < 4){ var y = ans + opts.length * (askG ? 1 : 6); if(opts.indexOf(y) < 0) opts.push(y); }
+      var story = askG ? pick(["Pack " + a + " red and " + b + " blue gems into the most bags so each bag is the same. How many bags?", "What is the greatest common factor of " + a + " and " + b + "?"])
+                       : pick(["One alien blinks every " + a + " seconds, another every " + b + " seconds. They just blinked together. In how many seconds do they blink together again?", "What is the least common multiple of " + a + " and " + b + "?"]);
+      return { kind:"gl", a: a, b: b, al: al, askG: askG, ans: ans, opts: shuffle(opts), story: story, tries: 0,
+        ex: askG ? "Factors of " + a + ": " + factorsOf(a).join(", ") + ". Factors of " + b + ": " + factorsOf(b).join(", ") + ". The greatest one in both lists is " + gcf + "."
+                 : "Multiples of " + a + ": " + [1, 2, 3, 4, 5, 6].map(function(k){ return a * k; }).join(", ") + "… Multiples of " + b + ": " + [1, 2, 3, 4, 5, 6].map(function(k){ return b * k; }).join(", ") + "… The first one in both lists is " + lcm + "." };
+    }
+    function leaves(){ return T.nodes.filter(function(n){ return !n.kids; }); }
+    function treeHTML(n){ var cls = !n.kids ? (isPrime(n.v) ? " prime" : " comp") : "";
+      return '<div class="ph-node"><button class="ph-v' + cls + '" data-node="' + T.nodes.indexOf(n) + '"' + (n.kids || isPrime(n.v) ? " disabled" : "") + '>' + n.v + '</button>' +
+        (n.kids ? '<div class="ph-kids">' + n.kids.map(function(k){ return treeHTML(T.nodes[k]); }).join("") + '</div>' : "") + '</div>'; }
+    function draw(msg, cls){
+      var body;
+      if(T.kind === "zap") body = '<p class="ph-q">Zap every bubble that is a <b>factor of ' + T.N + '</b>. Then press Capture.</p><div class="ph-bubbles">' + T.pool.map(function(x, i){
+          var on = T.hit.indexOf(x) >= 0, mark = T.checked ? (T.f.indexOf(x) >= 0 ? (on ? " ok" : " miss") : (on ? " no" : "")) : (on ? " on" : "");
+          return '<button class="ph-b' + mark + '" data-x="' + x + '" style="--i:' + i + '"' + (T.solved ? " disabled" : "") + '>' + x + '</button>'; }).join("") + '</div>' + (T.solved ? "" : '<div class="btn-row center"><button class="btn gold" id="ph-go">⚡ Capture</button></div>');
+      else if(T.kind === "tree"){ var lf = leaves(), allP = lf.every(function(n){ return isPrime(n.v); });
+        body = '<p class="ph-q">' + (allP ? "Every branch ends in a prime. Write " + T.N + " as a product of primes:" : "Tap a number that is not prime to split it into two factors.") + '</p><div class="ph-tree">' + treeHTML(T.nodes[0]) + '</div>' +
+          (T.split != null ? '<div class="ph-split"><span>Split ' + T.nodes[T.split].v + ' into:</span>' + pairs(T.nodes[T.split].v).map(function(p){ return '<button class="ph-pair" data-p="' + p[0] + '">' + p[0] + ' × ' + p[1] + '</button>'; }).join("") + '</div>' : "") +
+          (allP && !T.solved ? '<div class="ph-final">' + T.N + ' = <input id="ph-f" aria-label="Product of primes" placeholder="2 × 2 × 3"><button class="btn gold" id="ph-go">⚡ Capture</button></div>' : ""); }
+      else body = '<p class="ph-q">' + T.story + '</p><div class="ph-opts">' + T.opts.map(function(o, i){ var mark = T.picked != null ? (o === T.ans ? " ok" : i === T.picked ? " no" : "") : ""; return '<button class="ph-opt' + mark + '" data-o="' + i + '"' + (T.solved ? " disabled" : "") + '>' + o + '</button>'; }).join("") + '</div>';
+      el.innerHTML = topBar(["Alien <b>" + round + "</b> / " + ROUNDS, "🫙 Captured <b>" + right + "</b>"]) +
+        '<div class="ph"><div class="ph-alien' + (T.solved ? " caught" : "") + (cls === "bad" ? " dodge" : "") + '"><span>' + T.al + '</span><b class="ph-shield">' + (T.kind === "gl" ? T.a + " · " + T.b : T.N) + '</b></div><div class="ph-panel">' + body +
+        '<div class="g-flash ' + (cls || "") + '" id="pl-fl">' + (msg || "") + '</div></div></div>';
+      bind();
+    }
+    function pairs(v){ var out = []; for(var i = 2; i * i <= v; i++) if(v % i === 0) out.push([i, v / i]); return out; }
+    function bind(){
+      el.querySelectorAll("[data-x]").forEach(function(b){ b.onclick = function(){ var x = +b.dataset.x, k = T.hit.indexOf(x); if(k >= 0) T.hit.splice(k, 1); else T.hit.push(x); T.checked = false; draw(); }; });
+      el.querySelectorAll("[data-node]").forEach(function(b){ b.onclick = function(){ T.split = +b.dataset.node; draw(); }; });
+      el.querySelectorAll("[data-p]").forEach(function(b){ b.onclick = function(){ var n = T.nodes[T.split], a = +b.dataset.p, c = n.v / a; n.kids = [T.nodes.length, T.nodes.length + 1]; T.nodes.push({ v: a, kids: null }, { v: c, kids: null }); T.split = null;
+        draw(leaves().every(function(x){ return isPrime(x.v); }) ? "All primes! Now write the product." : "🌿 Split! Keep going until every branch is prime.", "good"); }; });
+      el.querySelectorAll("[data-o]").forEach(function(b){ b.onclick = function(){ T.picked = +b.dataset.o; if(T.opts[T.picked] === T.ans) win(); else { T.tries++; draw("The alien dodged! " + T.ex, "bad"); T.solved = true; draw("The alien dodged! " + T.ex, "bad"); timers.push(setTimeout(next, 4200)); } }; });
+      var go = el.querySelector("#ph-go"); if(go) go.onclick = check;
+      var f = el.querySelector("#ph-f"); if(f){ f.focus(); f.onkeydown = function(e){ if(e.key === "Enter") check(); }; }
+    }
+    function check(){
+      if(T.kind === "zap"){ T.checked = true; var miss = T.f.filter(function(x){ return T.pool.indexOf(x) >= 0 && T.hit.indexOf(x) < 0; }), wrong = T.hit.filter(function(x){ return T.f.indexOf(x) < 0; });
+        if(!miss.length && !wrong.length) win(); else { T.tries++; draw((wrong.length ? wrong.join(", ") + (wrong.length > 1 ? " are" : " is") + " not a factor of " + T.N + ". " : "") + (miss.length ? "You missed " + miss.join(", ") + ". " : "") + "Factors of " + T.N + ": " + T.f.join(", ") + ".", "bad"); T.hit = T.hit.filter(function(x){ return T.f.indexOf(x) >= 0; }).concat(miss); } return; }
+      var s = (el.querySelector("#ph-f").value || "").replace(/[x*·]/gi, "×"), got = s.split("×").map(function(x){ return +x.trim(); }).filter(function(x){ return x > 0; });
+      var prod = got.reduce(function(a, b){ return a * b; }, 1);
+      if(got.length && prod === T.N && got.every(isPrime)) win();
+      else { T.tries++; draw(prod !== T.N ? "Those multiply to " + prod + ", not " + T.N + ". Use the primes at the ends of the branches." : "Every factor must be prime. Look at the ends of the branches.", "bad"); }
+    }
+    function win(){ T.solved = true; if(!T.tries) right++; draw("🫙 Captured! " + cheer(), "good"); timers.push(setTimeout(next, 1800)); }
+    function next(){ round++; if(round > ROUNDS){ cb.onFinish(right, right + " of " + ROUNDS + " aliens captured on the first try"); return; } T = make(); draw(); }
+    next();
+    return function(){ timers.forEach(clearTimeout); };
+  }
+
+  /* ---------- Story Detective: multi-step word problems ---------- */
+  function detective(el, level, cb){
+    var ROUNDS = 6, round = 0, right = 0, T = null, timers = [], lv = level || "two";
+    var NAMES = ["Maya", "Leo", "Ava", "Omar", "Zoe", "Sam", "Lily", "Noah", "Mia", "Adam"];
+    var EXTRA = ["The store opens at {X} o'clock.", "{P} is {X} years old.", "It was {X} degrees outside.", "The bus number was {X}.", "{P} lives on floor {X}."];
+    function money(v){ return "$" + v; }
+    function make(){
+      var P = pick(NAMES), A, B, C, D, t, three = lv === "three";
+      if(three){ t = ri(0, 1);
+        if(t === 0){ A = ri(12, 25); B = ri(6, 12); C = ri(2, 4); D = ri(3, 8);
+          return { P: P, text: P + "'s family buys <n>2</n> adult tickets for <n>$" + A + "</n> each and <n>" + D + "</n> kid tickets for <n>$" + B + "</n> each. What is the total cost of the tickets?",
+            steps: [[2 + " × " + A, 2 * A, [2 + " + " + A, A + " − " + 2]], [D + " × " + B, D * B, [D + " + " + B, B + " ÷ " + D]], [2 * A + " + " + D * B, 2 * A + D * B, [2 * A + " × " + D * B, D * B + " − " + 2 * A]]], unit: "dollars", pre: "$" }; }
+        A = ri(4, 9); B = ri(20, 40); C = ri(8, 15); D = ri(3, 6);
+        return { P: P, text: "A school orders <n>" + A + "</n> boxes of pencils with <n>" + B + "</n> pencils in each box. Each of <n>" + D + "</n> classes gets <n>" + C + "</n> pencils. How many pencils are left?",
+          steps: [[A + " × " + B, A * B, [A + " + " + B, B + " − " + A]], [D + " × " + C, D * C, [D + " + " + C, C + " − " + D]], [A * B + " − " + D * C, A * B - D * C, [A * B + " + " + D * C, A * B + " ÷ " + D * C]]], unit: "pencils" };
+      }
+      t = ri(0, 4);
+      if(t === 0){ A = ri(3, 9); B = ri(6, 12); C = ri(5, A * B - 5); T = { text: P + " buys <n>" + A + "</n> packs of stickers with <n>" + B + "</n> stickers in each pack. " + P + " gives away <n>" + C + "</n> stickers. How many stickers are left?", steps: [[A + " × " + B, A * B, [A + " + " + B, B + " − " + A]], [A * B + " − " + C, A * B - C, [A * B + " + " + C, A * B + " × " + C]]], unit: "stickers" }; }
+      else if(t === 1){ A = ri(5, 15); B = ri(4, 9); C = ri(10, 40); T = { text: P + " saves <n>$" + A + "</n> every week for <n>" + B + "</n> weeks, then spends <n>$" + C + "</n> on a game. How much money is left?", steps: [[A + " × " + B, A * B, [A + " + " + B, A + " − " + B]], [A * B + " − " + C, A * B - C, [A * B + " + " + C, C + " − " + B]]], unit: "dollars", pre: "$" }; }
+      else if(t === 2){ B = ri(4, 8); var q = ri(4, 9); A = B * q; C = ri(2, B - 1); T = { text: "A baker makes <n>" + A + "</n> muffins and puts them equally into <n>" + B + "</n> boxes. " + P + " buys <n>" + C + "</n> boxes. How many muffins does " + P + " buy?", steps: [[A + " ÷ " + B, q, [A + " − " + B, A + " × " + B]], [q + " × " + C, q * C, [q + " + " + C, A + " − " + C]]], unit: "muffins" }; }
+      else if(t === 3){ A = ri(20, 60); B = ri(20, 60); C = A + B + ri(30, 150); T = { text: P + " reads <n>" + A + "</n> pages on Monday and <n>" + B + "</n> pages on Tuesday. The book has <n>" + C + "</n> pages. How many pages are left to read?", steps: [[A + " + " + B, A + B, [A + " × " + B, C + " − " + A]], [C + " − " + (A + B), C - A - B, [C + " + " + (A + B), (A + B) + " − " + A]]], unit: "pages" }; }
+      else { A = ri(6, 12); B = ri(12, 30); C = ri(3, 9); T = { text: "A theater has <n>" + A + "</n> rows with <n>" + B + "</n> seats in each row. <n>" + C + "</n> rows are empty. How many seats are in the full rows?", steps: [[A + " − " + C, A - C, [A + " + " + C, A + " × " + C]], [(A - C) + " × " + B, (A - C) * B, [(A - C) + " + " + B, A * B + " − " + C]]], unit: "seats" }; }
+      T.P = P;
+      if(lv === "extra"){ var X = ri(2, 12), xs = pick(EXTRA).replace("{X}", "<n class=\"x\">" + X + "</n>").replace("{P}", P), parts = T.text.split(". "); parts.splice(1, 0, xs.replace(/\.$/, "")); T.text = parts.join(". "); T.extra = X; }
+      return T;
+    }
+    function storyHTML(){ var k = 0; return T.text.replace(/<n( class="x")?>([^<]+)<\/n>/g, function(m, x, v){ var i = k++; var cls = T.found ? (x ? " extra" : " used") : ""; return '<button class="sd-n' + cls + '" data-n="' + i + '"' + (x ? ' data-x="1"' : "") + (T.needFind ? "" : " disabled") + '>' + v + '</button>'; }); }
+    function draw(msg, cls){
+      var st = T.steps[T.s], body = '<div class="sd-file"><span class="sd-tag">CASE #' + (100 + round) + '</span><p class="sd-story">' + storyHTML() + '</p></div>';
+      if(T.needFind) body += '<p class="sd-ask">🔎 One number is not a clue. Tap the number you <b>don\'t</b> need.</p>';
+      else if(!T.solved){
+        body += '<ol class="sd-steps">' + T.steps.map(function(s, i){ return i < T.s ? '<li class="done">' + s[0] + ' = <b>' + s[1] + '</b></li>' : ""; }).join("") + '</ol>';
+        if(T.chose == null) body += '<p class="sd-ask">Step ' + (T.s + 1) + ' of ' + T.steps.length + ': what do you work out' + (T.s === T.steps.length - 1 ? " to answer the question" : " first") + '?</p><div class="sd-opts">' + T.opts.map(function(o, i){ return '<button class="sd-opt" data-o="' + i + '">' + o + '</button>'; }).join("") + '</div>';
+        else body += '<div class="sd-calc"><span>' + st[0] + ' =</span><input id="sd-in" inputmode="numeric" aria-label="Result"><button class="btn gold" id="sd-go">Next clue ▶</button></div>';
+      } else body += '<ol class="sd-steps">' + T.steps.map(function(s){ return '<li class="done">' + s[0] + ' = <b>' + s[1] + '</b></li>'; }).join("") + '</ol><p class="sd-solved">CASE SOLVED: ' + (T.pre || "") + T.steps[T.steps.length - 1][1] + ' ' + (T.pre ? "" : T.unit) + '</p>';
+      el.innerHTML = topBar(["Case <b>" + round + "</b> / " + ROUNDS, "🕵️ Solved clean <b>" + right + "</b>"]) + '<div class="sd' + (T.solved ? " closed" : "") + '">' + body + '<div class="g-flash ' + (cls || "") + '" id="pl-fl">' + (msg || "") + '</div></div>';
+      el.querySelectorAll("[data-n]").forEach(function(b){ b.onclick = function(){ if(!T.needFind) return; if(b.dataset.x){ T.needFind = false; T.found = true; prep(); draw("🔎 Right, that number has nothing to do with the question.", "good"); } else { T.tries++; draw("That number is a clue: the question needs it. Find the one that tells us nothing about the question.", "bad"); } }; });
+      el.querySelectorAll("[data-o]").forEach(function(b){ b.onclick = function(){ var o = T.opts[+b.dataset.o]; if(o === T.steps[T.s][0]){ T.chose = true; draw(); } else { T.tries++; draw(hint(), "bad"); } }; });
+      var go = el.querySelector("#sd-go"); if(go){ var inp = el.querySelector("#sd-in"); inp.focus(); inp.onkeydown = function(e){ if(e.key === "Enter") calc(); }; go.onclick = calc; }
+    }
+    function hint(){ var t = T.steps[T.s][0]; return t.indexOf("×") > 0 ? "Groups of the same size? That's multiplication." : t.indexOf("÷") > 0 ? "Sharing equally into groups? That's division." : t.indexOf("−") > 0 ? "Something is taken away or left over? That's subtraction." : "Putting amounts together? That's addition."; }
+    function prep(){ var s = T.steps[T.s]; T.opts = shuffle([s[0]].concat(s[2])); T.chose = null; }
+    function calc(){ var v = el.querySelector("#sd-in").value.replace(/[^\d]/g, ""); if(v === "") return; var s = T.steps[T.s];
+      if(+v !== s[1]){ T.tries++; draw("Recheck: " + s[0] + " is not " + v + ".", "bad"); return; }
+      T.s++; if(T.s >= T.steps.length){ T.solved = true; if(!T.tries) right++; draw("🕵️ Case closed! " + cheer(), "good"); timers.push(setTimeout(next, 2300)); } else { prep(); draw("✔️ Clue found. On to the next step.", "good"); } }
+    function next(){ round++; if(round > ROUNDS){ cb.onFinish(right, right + " of " + ROUNDS + " cases solved with no mistakes"); return; } T = make(); T.s = 0; T.tries = 0; T.needFind = lv === "extra"; prep(); draw(); }
+    next();
+    return function(){ timers.forEach(clearTimeout); };
+  }
+
+  /* ---------- Potion Lab: equivalent fractions, mixed numbers, simplest form ---------- */
+  function potion(el, level, cb){
+    var ROUNDS = 8, round = 0, right = 0, T = null, timers = [], lv = level || "equiv", COLORS = ["#8A3FE6", "#22B573", "#FF8A1A", "#2F6BFF", "#E5487F", "#00B3B3"];
+    function fz(n, d){ return '<span class="fz"><i>' + n + '</i><i>' + d + '</i></span>'; }
+    function make(){
+      var col = pick(COLORS);
+      if(lv === "equiv"){ var d = pick([2, 3, 4, 5, 6]), n = ri(1, d - 1), k = ri(2, Math.max(2, Math.floor(12 / d))), D = d * k;
+        return { kind: "equiv", n: n, d: d, D: D, ans: n * k, fill: 0, col: col, tries: 0 }; }
+      if(lv === "mixed"){ var d2 = pick([2, 3, 4, 5, 6, 8]), w = ri(1, 3), n2 = ri(1, d2 - 1), toMixed = Math.random() < 0.5;
+        return { kind: "mixed", d: d2, w: w, n: n2, imp: w * d2 + n2, toMixed: toMixed, fill: toMixed ? 0 : 0, col: col, tries: 0, flasks: w + 1 }; }
+      var b = pick([2, 3, 4, 5]), dd = pick([2, 3, 4]) * b, nn = 0; do{ nn = ri(1, dd - 1); }while(g(nn, dd) === 1);
+      return { kind: "simp", n: nn, d: dd, group: 1, col: col, tries: 0 };
+    }
+    function g(a, b){ return b ? g(b, a % b) : a; }
+    function flask(parts, filled, tap, col, label){
+      var h = '<div class="pt-flask"><div class="pt-glass" style="--p:' + parts + ';--c:' + col + '"><div class="pt-liq" style="height:' + (filled / parts * 100) + '%"></div>';
+      for(var i = parts; i >= 1; i--) h += (tap ? '<button class="pt-mark" data-m="' + i + '" aria-label="Fill to ' + i + '/' + parts + '"></button>' : '<span class="pt-mark"></span>');
+      return h + '</div>' + (label ? '<div class="pt-lbl">' + label + '</div>' : "") + '</div>';
+    }
+    function draw(msg, cls){
+      var body;
+      if(T.kind === "equiv") body = '<p class="pt-q">Pour the same amount of potion into the new flask. It has ' + T.D + ' parts.</p><div class="pt-row">' + flask(T.d, T.n, false, T.col, fz(T.n, T.d)) + '<span class="pt-eq">=</span>' + flask(T.D, T.fill, !T.solved, T.col, T.fill ? fz(T.fill, T.D) : fz("?", T.D)) + '</div>' +
+        (T.solved ? "" : '<div class="btn-row center"><button class="btn gold" id="pt-go" ' + (T.fill ? "" : "disabled") + '>🧪 Brew</button></div>');
+      else if(T.kind === "mixed"){
+        var fl = []; for(var i = 0; i < T.flasks; i++){ var f = Math.max(0, Math.min(T.d, (T.toMixed ? T.fill : T.imp) - i * T.d)); fl.push(flask(T.d, f, T.toMixed && !T.solved, T.col, "", i)); }
+        body = '<p class="pt-q">' + (T.toMixed ? "The recipe needs " + fz(T.imp, T.d) + " cups. Tap the flasks to pour " + T.imp + " parts, then write it as a mixed number." : "These flasks hold " + T.w + " " + fz(T.n, T.d) + " cups. Write it as an improper fraction (just one fraction).") + '</p><div class="pt-row many">' + fl.join("") + '</div>' +
+          (T.solved ? "" : '<div class="pt-ans">' + (T.toMixed ? '<input id="pt-w" inputmode="numeric" aria-label="Whole number" placeholder="whole">' : "") + '<span class="pzr-in"><input id="pt-n" inputmode="numeric" aria-label="Numerator"><span></span><input id="pt-d" inputmode="numeric" aria-label="Denominator"></span><button class="btn gold" id="pt-go">🧪 Brew</button></div>');
+      } else {
+        var parts = T.d / T.group, fill = T.n / T.group, fits = Number.isInteger(fill);
+        body = '<p class="pt-q">Simplify the potion label. Group the marks so the potion still lines up with a mark, then read the simplest fraction.</p><div class="pt-row">' + flask(T.d, T.n, false, T.col, fz(T.n, T.d)) + '<span class="pt-eq">=</span>' + flask(fits ? parts : T.d, fits ? fill : T.n, false, T.col, fits && T.group > 1 ? fz(fill, parts) : "?") + '</div>' +
+          '<div class="pt-groups"><span>Group marks by:</span>' + [2, 3, 4, 5, 6].filter(function(k){ return T.d % k === 0; }).map(function(k){ return '<button class="pt-gb' + (T.group === k ? " on" : "") + '" data-g="' + k + '">' + k + '</button>'; }).join("") + '</div>' +
+          (T.solved ? "" : '<div class="pt-ans"><span class="pzr-in"><input id="pt-n" inputmode="numeric" aria-label="Numerator"><span></span><input id="pt-d" inputmode="numeric" aria-label="Denominator"></span><button class="btn gold" id="pt-go">🧪 Brew</button></div>');
+      }
+      el.innerHTML = topBar(["Potion <b>" + round + "</b> / " + ROUNDS, "⭐ <b>" + right + "</b>"]) + '<div class="pt' + (T.solved ? " brewed" : "") + '">' + body + '<div class="g-flash ' + (cls || "") + '" id="pl-fl">' + (msg || "") + '</div></div>';
+      el.querySelectorAll("[data-m]").forEach(function(b){ b.onclick = function(){ var m = +b.dataset.m;
+        if(T.kind === "equiv") T.fill = m; else { var fi = [].indexOf.call(el.querySelectorAll(".pt-flask"), b.closest(".pt-flask")); T.fill = fi * T.d + m; } draw(); }; });
+      el.querySelectorAll("[data-g]").forEach(function(b){ b.onclick = function(){ var k = +b.dataset.g; T.group = T.group === k ? 1 : k; draw(T.n % k ? "The potion is between marks when you group by " + k + ". Try another number." : ""); }; });
+      var go = el.querySelector("#pt-go"); if(go){ go.onclick = check; el.querySelectorAll(".pt-ans input").forEach(function(i){ i.onkeydown = function(e){ if(e.key === "Enter") check(); }; }); }
+    }
+    function val(id){ var e = el.querySelector(id); return e ? e.value.replace(/\D/g, "") : ""; }
+    function check(){
+      var ok, ex;
+      if(T.kind === "equiv"){ ok = T.fill === T.ans; ex = "Each of the " + T.d + " parts is split into " + (T.D / T.d) + ", so " + T.n + " parts become " + T.ans + ": " + T.n + "/" + T.d + " = " + T.ans + "/" + T.D + "."; }
+      else if(T.kind === "mixed"){ var n = val("#pt-n"), d = val("#pt-d"), w = T.toMixed ? +(val("#pt-w") || 0) : 0; if(n === "" || d === "") return;
+        if(T.toMixed){ ok = T.fill === T.imp && w === T.w && +n === T.n && +d === T.d; ex = T.fill !== T.imp ? "Pour exactly " + T.imp + " parts first." : T.imp + " ÷ " + T.d + " = " + T.w + " remainder " + T.n + ", so it is " + T.w + " " + T.n + "/" + T.d + "."; }
+        else { ok = +n === T.imp && +d === T.d; ex = T.w + " × " + T.d + " + " + T.n + " = " + T.imp + ", so it is " + T.imp + "/" + T.d + "."; } }
+      else { var n3 = val("#pt-n"), d3 = val("#pt-d"); if(n3 === "" || d3 === "") return; var G = g(T.n, T.d); ok = +n3 === T.n / G && +d3 === T.d / G;
+        ex = +n3 * T.d === T.n * +d3 ? "That is equal, but not simplest yet. Divide top and bottom by " + G + "." : "Divide the top and the bottom by the same number: " + G + ". " + T.n + "/" + T.d + " = " + T.n / G + "/" + T.d / G + "."; }
+      if(ok){ T.solved = true; if(!T.tries) right++; draw("✨ The potion glows! " + cheer(), "good"); timers.push(setTimeout(next, 1800)); }
+      else { T.tries++; draw("💨 Fizzle! " + ex, "bad"); }
+    }
+    function next(){ round++; if(round > ROUNDS){ cb.onFinish(right, right + " of " + ROUNDS + " potions right on the first try"); return; } T = make(); draw(); }
+    next();
+    return function(){ timers.forEach(clearTimeout); };
+  }
+  var RUN = { cargo:cargo, primes:primes, detective:detective, potion:potion, vault:vault, factory:factory, defuse:defuse, plots:plots, cubeviews:cubeviews, slicematch:slicematch, regroup:regroup, pizzeria:pizzeria, rocket:rocket, cubenet:cubenet, ppuzzle:ppuzzle, perch:perch, mlines:mlines, magic:magic, soccer:soccer, recipe:recipe, fbars:fbars, glow:glow, numchart:numchart, chart:chart, coins:coins, bills:bills, clock:clock, garden:garden, bingo:bingo, bingo2:bingo2, windows:windows };
   return {
     GAMES: GAMES,
     game: game,
@@ -18792,7 +19097,9 @@ var Store = (function(){
   function gameHwText(games){ return games.map(function(x){ var g = TMPlay.game(x.id); return "🎮 " + (g ? g.name : x.id) + " (" + TMPlay.levelName(x.id, x.level) + ")"; }).join("\n"); }
   function gameHwDone(a, gs){ return (a.games || []).every(function(x){ var t = gs && gs.last && gs.last["p:" + x.id + ":" + x.level]; return t && t >= (a.createdAt || 0); }); }
   /* Words a teacher might type for each kind of game, so "time" finds the clock and "shapes" finds the cube nets. */
-  var G_TAGS = { vault:"place value digits powers of ten exponents decimals thousandths millions expanded form", factory:"multiplication division area model partial products remainder long division multiply divide",
+  var G_TAGS = { cargo:"addition subtraction add subtract big numbers regrouping carry borrow column missing addend", primes:"factors multiples prime composite factor tree prime factorization gcf lcm greatest common factor least common multiple divisibility",
+    detective:"word problems multi-step story problems two-step three-step", potion:"fractions equivalent mixed numbers improper fractions simplify simplest form lowest terms",
+    vault:"place value digits powers of ten exponents decimals thousandths millions expanded form", factory:"multiplication division area model partial products remainder long division multiply divide",
     defuse:"order of operations pemdas parentheses exponents numerical expressions mixed operations", plots:"fractions multiply multiplying area model mixed numbers whole numbers scaling",
     clock:"time hours minutes", coins:"money cents pennies nickels dimes quarters", bills:"money dollars", bingo:"money coins", bingo2:"money dollars",
     cubenet:"3d solids cube nets geometry shapes fold faces cylinder cone sphere radius diameter volume surface area",
