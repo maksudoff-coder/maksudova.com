@@ -11527,21 +11527,21 @@ var TMPlay = (function(){
       levels:{ "1":"Up to $5", "2":"Up to $10" } },
     { id:"windows", icon:"🪟", name:"Window Match: Adding to 100", desc:"Match each sum with its answer behind the windows.", better:"low", unit:"mistakes",
       levels:{ open:"Show all", memory:"Memory" } },
-    { id:"glow", icon:"🎯", name:"Neon Arcade: Mean, Median, Mode & Range", desc:"Throw glowing balls to score points, then find the mean, median, mode and range of your own scores.", better:"high", unit:"right answers",
-      levels:{ "1":"Round 1: range & mode", "2":"Round 2: + median", "3":"Round 3: + mean" } },
+    { id:"glow", icon:"🎯", name:"Neon Arcade: Mean, Median, Mode & Range", desc:"Throw glowing balls to score points, then find the mean, median, mode and range of your own scores, up to quartiles and mean absolute deviation.", better:"high", unit:"right answers", covers:"Grade 5: OO · Grade 6: JJ · Grade 7: HH · Grade 8: HH · Algebra 1: II",
+      levels:{ "1":"Round 1: range & mode", "2":"Round 2: + median", "3":"Round 3: + mean", "4":"Round 4: quartiles, box plot & MAD" } },
     { id:"soccer", icon:"⚽", name:"Soccer Math: Rounding and Estimating", desc:"Pick the right answer to kick the ball past the goalie. 10 penalty kicks.", better:"high", unit:"goals",
       levels:{ whole:"Round to tens, hundreds, thousands", dec:"Round decimals", est:"Estimate decimal sums" } },
     { id:"recipe", icon:"🎂", name:"Recipe Remix: Converting Volume", desc:"Change the recipe units to bake the cake: teaspoons, cups, quarts, liters.", better:"high", unit:"of 8",
       levels:{ "1":"Teaspoons, tablespoons, cups", "2":"Cups, pints, quarts, gallons", "3":"Milliliters and liters" } },
-    { id:"pizzeria", icon:"🍕", name:"Fraction Pizzeria", desc:"Serve the animal guests: add, subtract, multiply and divide fractions with pizzas.", better:"high", unit:"of 8",
-      levels:{ like:"Add & subtract: same bottoms", unlike:"Add & subtract: different bottoms", mul:"Multiply fractions", div:"Divide fractions" } },
+    { id:"pizzeria", icon:"🍕", name:"Fraction Pizzeria", desc:"Serve the animal guests: add, subtract, multiply and divide fractions and mixed numbers with pizzas.", better:"high", unit:"of 8", covers:"Grade 5: L, M · Grade 6: K",
+      levels:{ like:"Add & subtract: same bottoms", unlike:"Add & subtract: different bottoms", mixed:"Add & subtract mixed numbers", mul:"Multiply fractions", div:"Divide fractions" } },
     { id:"cubeviews", icon:"🧱", name:"Cube Views: Top, Front and Side", desc:"Look at a cube building. Count the cubes, or pick how it looks from the top, front and side. Build your own in Build mode.", better:"high", unit:"of 10",
       levels:{ count:"How many cubes?", top:"Top view", front:"Front view", side:"Side view", mix:"All mixed", build:"Build mode (free tool)" } },
     { id:"slicematch", icon:"✂️", name:"Slice to Match: Unlike Denominators", desc:"Cut the pieces until both fractions have the same size pieces, then add or subtract them.", better:"high", unit:"of 8",
       levels:{ one:"Add: one bottom changes (1/2 + 1/4)", both:"Add: both bottoms change (1/3 + 1/4)", sub:"Subtract unlike denominators", mix:"Add and subtract mixed" } },
     { id:"regroup", icon:"🧁", name:"Borrow a Whole: Subtract with Regrouping", desc:"Not enough pieces? Break a whole into pieces, then take away. Subtract fractions from whole and mixed numbers.", better:"high", unit:"of 8",
       levels:{ whole:"Whole − fraction (3 − 2/5)", mixed:"Mixed − fraction (2 1/4 − 3/4)", mixmix:"Mixed − mixed (4 1/3 − 1 2/3)" } },
-    { id:"rocket", icon:"🚀", name:"Decimal Rocket", desc:"Fuel the rocket with right answers: add, subtract, multiply and divide decimals. Watch the decimal point!", better:"high", unit:"of 10",
+    { id:"rocket", icon:"🚀", name:"Decimal Rocket", desc:"Fuel the rocket with right answers: add, subtract, multiply and divide decimals. Watch the decimal point!", better:"high", unit:"of 10", covers:"Grade 5: AA, CC, DD, FF, GG · Grade 6: H, I, J · Grade 7: D",
       levels:{ as:"Add & subtract decimals", mul:"Multiply decimals", div:"Divide decimals", mix:"All four operations" } },
     { id:"cubenet", icon:"🧊", name:"3D Shapes and Nets: Cube, Cylinder, Cone, Sphere", desc:"Fold all 11 cube nets and the nets of a cylinder and cone in 3D. See radius, diameter and height, with volume and surface area. Play \"Is it a net?\". A free tool for lessons.", better:"high", unit:"", tool:true,
       levels:{ explore:"Explore the 11 cube nets", solids:"Cylinder, cone and sphere", quiz:"Is it a net? (10 shapes)" } },
@@ -11553,7 +11553,7 @@ var TMPlay = (function(){
       levels:{ mult:"Multiplication", div:"Division", mix:"Multiplication and division" } },
     { id:"ppuzzle", icon:"🧩", name:"Picture Puzzle Math", desc:"Solve the problems and put each numbered picture piece in its place. Also prints as a cut-and-paste worksheet.", better:"low", unit:"mistakes",
       levels:{ "10":"Add & subtract within 10", "20":"Add & subtract within 20", x:"Multiply & divide" } },
-    { id:"perch", icon:"🐦", name:"Birds on a Branch: Ordering Fractions", desc:"Sit the birds on the branch from least to greatest.", better:"high", unit:"of 8",
+    { id:"perch", icon:"🐦", name:"Birds on a Branch: Ordering Fractions", desc:"Sit the birds on the branch from least to greatest.", better:"high", unit:"of 8", covers:"Grade 5: K, Z",
       levels:{ frac:"Fractions", fdec:"Fractions and decimals", mixed:"Fractions and mixed numbers" } },
     { id:"vault", icon:"🔐", name:"Vault Cracker: Place Value", desc:"Answer place-value clues to light the lock and open 4 vaults. Every mistake sets off the alarm!", better:"low", unit:"alarms", covers:"Grade 5: A, C, W",
       levels:{ whole:"Whole numbers to millions", pow:"Powers of ten", dec:"Decimals to thousandths" } },
@@ -11964,7 +11964,9 @@ var TMPlay = (function(){
       var s = data.slice().sort(function(a, b){ return a - b; }), n = s.length, sum = s.reduce(function(a, b){ return a + b; }, 0), cnt = {}, best = 0;
       s.forEach(function(v){ cnt[v] = (cnt[v] || 0) + 1; best = Math.max(best, cnt[v]); });
       var modes = best > 1 ? Object.keys(cnt).filter(function(k){ return cnt[k] === best; }).map(Number) : [];
-      return { s:s, n:n, sum:sum, range: s[n-1] - s[0], median: s[(n-1)/2], mean: Math.round(sum / n * 10) / 10, modes: modes, cnt: cnt };
+      var med = function(arr){ var m = arr.length; return m % 2 ? arr[(m-1)/2] : (arr[m/2-1] + arr[m/2]) / 2; }, lo = s.slice(0, Math.floor(n/2)), hi = s.slice(Math.ceil(n/2)), mu = sum / n;
+      var mad = Math.round(s.reduce(function(a, v){ return a + Math.abs(v - mu); }, 0) / n * 10) / 10;
+      return { s:s, n:n, sum:sum, range: s[n-1] - s[0], median: s[(n-1)/2], mean: Math.round(sum / n * 10) / 10, modes: modes, cnt: cnt, lo: lo, hi: hi, q1: med(lo), q3: med(hi), mad: mad, mu: Math.round(mu * 10) / 10 };
     }
     function quiz(){
       var st = stats();
@@ -11973,11 +11975,17 @@ var TMPlay = (function(){
               how: st.modes.length ? "The mode is the score that appears most often: " + st.modes.join(" and ") + " (" + st.cnt[st.modes[0]] + " times)." : "No score appears more than once, so there is no mode." }];
       if(L >= 2) qs.push({ k:"median", q:"What is the <b>median</b> of your scores?", a:[st.median], how:"Put them in order: " + st.s.join(", ") + ". The middle one (number " + ((st.n+1)/2) + ") is " + st.median + "." });
       if(L >= 3) qs.push({ k:"mean", q:"What is the <b>mean</b> of your scores? (Round to one decimal place if you need to.)", a:[st.mean], how:"Add them: " + st.s.join(" + ") + " = " + st.sum + ". Divide by " + st.n + ": " + st.sum + " ÷ " + st.n + " = " + st.mean + "." });
+      if(L >= 4) qs = [
+        { k:"median", q:"What is the <b>median</b> of your scores?", a:[st.median], how:"The middle score (number " + ((st.n+1)/2) + " in order) is " + st.median + "." },
+        { k:"q1", q:"What is the <b>lower quartile (Q1)</b>? It is the median of the lower half.", a:[st.q1], how:"Lower half: " + st.lo.join(", ") + ". Its middle is " + st.q1 + "." },
+        { k:"q3", q:"What is the <b>upper quartile (Q3)</b>? It is the median of the upper half.", a:[st.q3], how:"Upper half: " + st.hi.join(", ") + ". Its middle is " + st.q3 + "." },
+        { k:"iqr", q:"What is the <b>interquartile range</b> (Q3 − Q1)? This is the length of the box in a box plot.", a:[st.q3 - st.q1], how:"IQR = " + st.q3 + " − " + st.q1 + " = " + (st.q3 - st.q1) + "." },
+        { k:"mad", q:"What is the <b>mean absolute deviation</b>? (Mean is " + st.mu + ". Find how far each score is from it, then average. Round to one decimal.)", a:[st.mad], how:"Average distance from the mean = " + st.mad + "." }];
       qi = 0; right = 0; ask();
     }
     function ask(msg, cls){
       if(qi >= qs.length){ cb.onFinish(right, right + " of " + qs.length + " right"); return; }
-      var q = qs[qi];
+      var q = qs[qi]; el._qT = q;
       el.innerHTML = topBar(["Question <b>"+(qi+1)+"</b> / "+qs.length, "⭐ <b>"+right+"</b>"]) +
         '<div class="gl-arcade gl-q"><div class="gl-sign">✦ YOUR DATA ✦</div><div class="gl-data big">'+dataLine()+'</div>'+
         '<div class="gl-sorted"><small>In order:</small> '+dataLine(true)+'</div>'+
@@ -12541,6 +12549,7 @@ var TMPlay = (function(){
         s += path + ' fill="'+(i < k ? (col || "#F7C548") : "#FFF3DC")+'" stroke="#C8893F" stroke-width="1.5"/>';
         if(i < k){ var am = (a0 + a1) / 2; s += '<circle cx="'+(c + r * 0.55 * Math.cos(am)).toFixed(1)+'" cy="'+(c + r * 0.55 * Math.sin(am)).toFixed(1)+'" r="'+Math.max(2.5, r / 9)+'" fill="#D9472B"/>'; } }
       return s + '</svg>'; }).join(""); }
+  function mixH(n, d){ var w = Math.floor(n / d), r = n % d; return d === 1 || !r ? '<span class="fz1">'+w+'</span>' : (w ? '<span class="fz1">'+w+'</span> ' : "") + '<span class="fz"><i>'+r+'</i><i>'+d+'</i></span>'; }
   function frH(n, d){ return d === 1 ? '<span class="fz1">'+n+'</span>' : '<span class="fz"><i>'+n+'</i><i>'+d+'</i></span>'; }
   function pizzeria(el, level, cb){
     var ROUNDS = 8, round = 0, right = 0, task = null, tries = 0, timers = [], lv = level || "like";
@@ -12549,28 +12558,31 @@ var TMPlay = (function(){
       var d1, d2, n1, n2, op;
       if(lv === "like"){ d1 = d2 = pick([3, 4, 5, 6, 8, 10, 12]); n1 = ri(1, d1 - 1); n2 = ri(1, d1 - 1); op = Math.random() < 0.5 ? "+" : "−"; if(op === "−" && n2 > n1){ var t = n1; n1 = n2; n2 = t; } if(op === "−" && n1 === n2) n1 = Math.min(d1 - 1, n1 + 1) , n2 = Math.max(1, n2 - 1); }
       else if(lv === "unlike"){ var P = pick([[2, 4], [2, 6], [3, 6], [4, 8], [2, 3], [3, 4], [2, 5], [4, 12], [3, 9], [6, 12], [2, 8], [5, 10]]); if(Math.random() < 0.5) P = [P[1], P[0]]; d1 = P[0]; d2 = P[1]; n1 = ri(1, d1 - 1); n2 = ri(1, d2 - 1); op = Math.random() < 0.5 ? "+" : "−"; if(op === "−" && n1 * d2 < n2 * d1){ var a = [n1, d1]; n1 = n2; d1 = d2; n2 = a[0]; d2 = a[1]; } if(op === "−" && n1 * d2 === n2 * d1){ op = "+"; } }
+      else if(lv === "mixed"){ var PM = pick([[2, 2], [3, 3], [4, 4], [2, 4], [3, 6], [2, 3], [3, 4], [4, 8], [2, 6], [5, 10]]); if(Math.random() < 0.5) PM = [PM[1], PM[0]]; d1 = PM[0]; d2 = PM[1]; n1 = ri(1, 3) * d1 + ri(1, d1 - 1); n2 = ri(1, 2) * d2 + ri(1, d2 - 1); op = Math.random() < 0.5 ? "+" : "−"; if(op === "−" && n1 * d2 <= n2 * d1){ var tm = [n1, d1]; n1 = n2; d1 = d2; n2 = tm[0]; d2 = tm[1]; } if(op === "−" && n1 * d2 === n2 * d1){ n1 += d1; } }
       else if(lv === "mul"){ d1 = pick([2, 3, 4, 5, 6]); d2 = pick([2, 3, 4, 5, 6]); n1 = ri(1, d1 - 1); n2 = ri(1, d2 - 1); op = "×"; }
       else { d1 = pick([2, 3, 4, 5, 6, 8]); n1 = ri(1, d1 - 1); if(Math.random() < 0.5){ d2 = d1 * pick([2, 3]); n2 = 1; } else { d2 = pick([2, 3, 4, 5]); n2 = ri(1, d2 - 1); } op = "÷"; }
       var N = op === "+" ? n1 * d2 + n2 * d1 : op === "−" ? n1 * d2 - n2 * d1 : op === "×" ? n1 * n2 : n1 * d2, D = op === "÷" ? d1 * n2 : d1 * d2, g = gcd(N, D);
-      var story = op === "+" ? "I ate " + n1 + "/" + d1 + " of a pizza, then " + n2 + "/" + d2 + " more. How much did I eat?" : op === "−" ? "I had " + n1 + "/" + d1 + " of a pizza and gave away " + n2 + "/" + d2 + ". How much is left?" :
+      var mx = function(n, d){ var w = Math.floor(n / d), r = n % d; return lv === "mixed" ? (w ? w + (r ? " " + r + "/" + d : "") : r + "/" + d) : n + "/" + d; };
+      var story = op === "+" ? (lv === "mixed" ? "We ate " + mx(n1, d1) + " pizzas, then " + mx(n2, d2) + " more. How much pizza did we eat?" : "I ate " + n1 + "/" + d1 + " of a pizza, then " + n2 + "/" + d2 + " more. How much did I eat?") : op === "−" ? (lv === "mixed" ? "We had " + mx(n1, d1) + " pizzas and served " + mx(n2, d2) + ". How much pizza is left?" : "I had " + n1 + "/" + d1 + " of a pizza and gave away " + n2 + "/" + d2 + ". How much is left?") :
         op === "×" ? "I want " + n2 + "/" + d2 + " of the " + n1 + "/" + d1 + " pizza that's left. How much is that?" : "I have " + n1 + "/" + d1 + " of a pizza. Each box holds " + n2 + "/" + d2 + ". How many boxes can I fill?";
       return { n1: n1, d1: d1, n2: n2, d2: d2, op: op, N: N / g, D: D / g, story: story, guest: GUESTS[(round - 1) % GUESTS.length] };
     }
     function hint(){ var t = task;
+      if(lv === "mixed"){ var L2 = t.d1 * t.d2 / gcd(t.d1, t.d2); return "Turn them into improper fractions: " + t.n1 + "/" + t.d1 + " and " + t.n2 + "/" + t.d2 + (t.d1 === t.d2 ? "" : ", then use the bottom " + L2 + " (" + (t.n1 * L2 / t.d1) + "/" + L2 + " and " + (t.n2 * L2 / t.d2) + "/" + L2 + ")") + "."; }
       if(t.op === "+" || t.op === "−"){ if(t.d1 === t.d2) return "Same denominators: " + (t.op === "+" ? "add" : "subtract") + " the tops, keep the bottom " + t.d1 + ".";
         var L = t.d1 * t.d2 / gcd(t.d1, t.d2); return "Make the bottoms the same: " + t.n1 + "/" + t.d1 + " = " + (t.n1 * L / t.d1) + "/" + L + " and " + t.n2 + "/" + t.d2 + " = " + (t.n2 * L / t.d2) + "/" + L + "."; }
       if(t.op === "×") return "Multiply tops, multiply bottoms: " + t.n1 + "×" + t.n2 + " over " + t.d1 + "×" + t.d2 + "."; 
       return "Keep, change, flip: " + t.n1 + "/" + t.d1 + " × " + t.d2 + "/" + t.n2 + "."; }
     function draw(msg, cls, done){
-      var t = task;
+      var t = task; el._qT = t;
       el.innerHTML = topBar(["Order <b>" + round + "</b> / " + ROUNDS, "⭐ <b>" + right + "</b>"]) +
         '<div class="pzr"><div class="pzr-ticket"><span class="pzr-guest">'+t.guest+'</span><p>“'+t.story+'”</p></div>'+
-        '<div class="pzr-table"><div class="pzr-dish">'+pizzaSVG(t.n1, t.d1)+'<b>'+frH(t.n1, t.d1)+'</b></div><span class="pzr-op">'+t.op+'</span>'+
-        '<div class="pzr-dish">'+(t.op === "×" ? '<span class="pzr-of">'+frH(t.n2, t.d2)+' of it</span>' : pizzaSVG(t.n2, t.d2, 92, "#F59E5B"))+(t.op === "×" ? "" : '<b>'+frH(t.n2, t.d2)+'</b>')+'</div><span class="pzr-op">=</span>'+
-        '<div class="pzr-ans">'+(done ? '<div class="pzr-dish">'+(t.N / t.D <= 3 ? pizzaSVG(t.N, t.D, 92, "#7BC67E") : "")+'<b>'+frH(t.N, t.D)+'</b></div>' :
+        '<div class="pzr-table"><div class="pzr-dish">'+pizzaSVG(t.n1, t.d1, lv === "mixed" ? 64 : 92)+'<b>'+(lv === "mixed" ? mixH(t.n1, t.d1) : frH(t.n1, t.d1))+'</b></div><span class="pzr-op">'+t.op+'</span>'+
+        '<div class="pzr-dish">'+(t.op === "×" ? '<span class="pzr-of">'+frH(t.n2, t.d2)+' of it</span>' : pizzaSVG(t.n2, t.d2, lv === "mixed" ? 64 : 92, "#F59E5B"))+(t.op === "×" ? "" : '<b>'+(lv === "mixed" ? mixH(t.n2, t.d2) : frH(t.n2, t.d2))+'</b>')+'</div><span class="pzr-op">=</span>'+
+        '<div class="pzr-ans">'+(done ? '<div class="pzr-dish">'+(t.N / t.D <= 3 ? pizzaSVG(t.N, t.D, lv === "mixed" ? 64 : 92, "#7BC67E") : "")+'<b>'+(lv === "mixed" ? mixH(t.N, t.D) : frH(t.N, t.D))+'</b></div>' :
           '<div class="pzr-in"><input id="pz-n" inputmode="numeric" aria-label="Numerator" autocomplete="off"><span></span><input id="pz-d" inputmode="numeric" aria-label="Denominator" autocomplete="off"></div>')+'</div></div>'+
         (done ? "" : '<div class="btn-row center"><button class="btn gold" id="pz-go">Serve the pizza 🍕</button></div>')+
-        '<div class="g-flash '+(cls || "")+'" id="pl-fl">'+(msg || "Type the answer as a fraction. Any equal fraction is fine; the simplest earns a bonus cheer!")+'</div></div>';
+        '<div class="g-flash '+(cls || "")+'" id="pl-fl">'+(msg || (lv === "mixed" ? "Type the answer as an improper fraction, for example 23/4 for 5 3/4." : "Type the answer as a fraction. Any equal fraction is fine; the simplest earns a bonus cheer!"))+'</div></div>';
       if(done) return;
       var ni = el.querySelector("#pz-n"), di = el.querySelector("#pz-d"); ni.focus();
       ni.onkeydown = function(e){ if(e.key === "Enter" || e.key === "/"){ e.preventDefault(); di.focus(); } };
