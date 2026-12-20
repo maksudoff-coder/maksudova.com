@@ -21276,7 +21276,7 @@ body.in-world .t-book.pg-first{padding-top:40px;}
     ticking = false;
     var land = onLanding(); document.body.classList.toggle("in-world", land);
     if(!land) return;
-    var y = scrollY, vh = innerHeight; document.body.classList.toggle("scrolled", y > 10);
+    var y = scrollY, vh = innerHeight; document.body.classList.toggle("scrolled", y > 10); document.body.classList.toggle("hx-past", y > vh * 0.45);
     var probe = y + vh*.35, cur = "lp-top";
     for(var i=0;i<SPY.length;i++){ var el = document.getElementById(SPY[i]); if(el && el.getBoundingClientRect().top + y - 90 <= probe) cur = SPY[i]; }
     if(y + vh >= document.documentElement.scrollHeight - 4 && document.getElementById("lp-contact")) cur = "lp-contact";
@@ -23170,6 +23170,18 @@ html:root:not(#x):not(#y) body.in-world .t-foot-logo .logo-wrap{width:var(--ls) 
 html:root:not(#x):not(#y) body.in-world .t-foot-logo .logo-wrap img{width:100% !important;height:100% !important;}
 @media (max-width:460px){ html:root:not(#x):not(#y) body.in-world .t-nav-r{gap:6px !important;} html:root:not(#x):not(#y) body.in-world .t-logo span{font-size:18px !important;} }
 html:root:not(#x):not(#y):not([data-theme="dark"]) body.in-world .t-btn-book:not(.t-nav-r .t-btn-book){background:#C47034 !important;border-color:#C47034 !important;box-shadow:0 8px 20px rgba(150,85,35,.25) !important;}
+@media (max-width:760px){
+ html:root:not(#x):not(#y) body.in-world .mc-crew{width:min(200px,56vw) !important;margin:0 auto -14px !important;}
+ html:root:not(#x):not(#y) body.in-world .hx-more{position:fixed !important;left:50% !important;bottom:calc(16px + env(safe-area-inset-bottom)) !important;top:auto !important;transform:translateX(-50%) !important;z-index:60 !important;white-space:nowrap;box-shadow:0 12px 30px rgba(30,50,38,.35) !important;transition:opacity .25s ease,transform .25s ease;}
+ html:root:not(#x):not(#y) body.in-world.hx-past .hx-more{opacity:0 !important;pointer-events:none;transform:translate(-50%,20px) !important;}
+}
+@media (max-width:460px){ html:root:not(#x):not(#y) body.in-world .t-nav-r .lp-blog-m{display:none !important;} }
+@media (prefers-reduced-motion:reduce){ html:root:not(#x):not(#y) body.in-world .hx-more{transition:none;} }
+@media (max-width:760px){
+ html:root:not(#x):not(#y) body.in-world #lp-signin .gl-logo{transform:scale(.72);margin:-14px auto -18px !important;}
+ html:root:not(#x):not(#y) body.in-world:has(#lp-signin input:focus) .hx-more{opacity:0 !important;pointer-events:none;}
+ html:root:not(#x):not(#y) body.in-world .hx-more{font-size:13.5px !important;padding:9px 14px 9px 16px !important;}
+}
 </style>
 <script id="skprev-js">
 (function(){
