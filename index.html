@@ -857,6 +857,82 @@
   .pt .pzr-in span{display:block;width:64px;height:3px;background:#fff;border-radius:2px;}
   .pt.brewed .pt-liq{animation:ptGlow 1s 2;} @keyframes ptGlow{50%{filter:brightness(1.6) saturate(1.4)}}
   .pt .g-flash{color:#fff;margin-top:12px;}
+  /* Batch 3 quest games */
+  .qg{border-radius:24px;padding:18px;color:#fff;text-align:center;display:grid;gap:14px;}
+  .qg-scene{min-height:150px;display:flex;align-items:center;justify-content:center;flex-wrap:wrap;gap:12px;}
+  .qg-panel{background:rgba(0,0,0,.22);border-radius:18px;padding:16px;}
+  .qg-q{font-size:19px;line-height:1.5;font-weight:700;} .qg-q small{display:block;font-size:13.5px;opacity:.8;font-weight:600;margin-top:4px;} .qg-q .fz{font-size:16px;}
+  .qg-opts{display:flex;flex-wrap:wrap;justify-content:center;gap:10px;margin-top:14px;}
+  .qg-opt{border:0;border-radius:14px;padding:12px 18px;min-height:48px;background:#fff;color:#1d2148;font:800 17px 'Onest',sans-serif;cursor:pointer;box-shadow:0 4px 0 rgba(0,0,0,.25);} .qg-opt:hover{transform:translateY(-2px);} .qg-opt.no{opacity:.4;text-decoration:line-through;cursor:default;transform:none;} .qg-opt .fz{font-size:15px;}
+  .qg-in{display:flex;justify-content:center;align-items:center;gap:10px;flex-wrap:wrap;margin-top:14px;font:800 22px 'Onest',sans-serif;}
+  .qg-in > input{width:150px;height:52px;text-align:center;font:800 22px 'Onest',sans-serif;border-radius:14px;border:3px solid rgba(255,255,255,.75);color:#1d2148;}
+  .qg-u{font-size:18px;opacity:.9;}
+  .qg-fin{display:inline-flex;flex-direction:column;align-items:center;gap:4px;} .qg-fin input{width:84px;height:46px;text-align:center;font:800 21px 'Onest',sans-serif;border-radius:12px;border:3px solid rgba(255,255,255,.75);color:#1d2148;} .qg-fin i{display:block;width:90px;height:4px;border-radius:2px;background:#fff;}
+  .qg u{text-decoration:none;border-top:2px solid currentColor;padding-top:1px;}
+  .qg .g-flash{color:#fff;margin-top:12px;} .qg .g-flash .fz{font-size:14px;}
+  .qg button:focus-visible,.qg input:focus-visible{outline:3px solid #ffd65a;outline-offset:2px;}
+  /* Shrink Ray */
+  .qg-shrink{background:radial-gradient(circle at 20% 10%,#3b5bd9,#141a4a 70%);}
+  .sr-lab{display:flex;align-items:center;gap:18px;width:100%;justify-content:center;} .sr-gun{font-size:56px;position:relative;transform:scaleX(-1);} .sr-beam{position:absolute;right:100%;top:45%;width:0;height:8px;border-radius:4px;background:linear-gradient(90deg,#7ff,#f6f);} .sr-beam.on{animation:srBeam .6s ease forwards;}
+  @keyframes srBeam{to{width:120px;}}
+  .sr-obj{display:flex;flex-direction:column;align-items:center;min-width:150px;min-height:140px;justify-content:center;} .sr-obj span{font-size:72px;display:inline-block;transition:transform .8s cubic-bezier(.3,1.4,.5,1);} .sr-obj small{font-weight:800;opacity:.85;}
+  .sr-dial{background:#ffd65a;color:#2a1a00;border-radius:14px;padding:10px 16px;font:900 24px 'Onest',sans-serif;}
+  /* Party Planner */
+  .qg-party{background:radial-gradient(circle at 50% 0%,#ff7eb3,#7a2a8a 75%);}
+  .pp-tbl{display:flex;flex-direction:column;align-items:center;gap:10px;} .pp-food{font-size:58px;} .pp-ppl{font-size:30px;letter-spacing:4px;}
+  .pp-bar{display:grid;grid-template-columns:repeat(var(--n),1fr);width:min(300px,80vw);height:30px;border:3px solid #fff;border-radius:10px;overflow:hidden;} .pp-bar span{border-right:2px solid #fff;} .pp-bar span:last-child{border:0;} .pp-bar span.on{background:#ffd65a;}
+  .pp-bottles{display:flex;gap:12px;flex-wrap:wrap;justify-content:center;} .pp-btl{width:54px;height:120px;border:3px solid #fff;border-radius:12px 12px 16px 16px;display:flex;flex-direction:column-reverse;overflow:hidden;position:relative;background:rgba(255,255,255,.1);} .pp-btl b{position:absolute;top:-2px;left:0;right:0;font-size:20px;} .pp-btl span{flex:1;border-top:2px dashed rgba(255,255,255,.7);background:rgba(255,214,90,.55);} .pp-eq{font:900 30px 'Onest',sans-serif;} .pp-eq .fz{font-size:24px;}
+  /* Chef Challenge */
+  .qg-chef{background:linear-gradient(160deg,#ff9f45,#b4441c);}
+  .ch-card{background:#fff8ec;color:#4a2a10;border-radius:18px;padding:14px 22px;text-align:left;max-width:440px;box-shadow:0 10px 24px rgba(0,0,0,.2);position:relative;} .ch-hat{font-size:40px;position:absolute;right:-12px;top:-24px;} .ch-card ol{margin:0;padding-left:22px;font-weight:800;font-size:17px;line-height:1.9;} .ch-card .fz{font-size:14px;}
+  /* Decimal Darts */
+  .qg-darts{background:radial-gradient(circle at 50% 30%,#2fa36b,#0d3d28 75%);}
+  .dd-board{font-size:80px;display:flex;flex-direction:column;align-items:center;} .dd-board span{font:900 30px 'Onest',sans-serif;} .dd-board .fz{font-size:24px;}
+  .dd-line{width:100%;padding:44px 18px 40px;} .dd-axis{position:relative;height:6px;background:#fff;border-radius:3px;}
+  .dd-tick{position:absolute;top:-18px;width:26px;height:42px;margin-left:-13px;border:0;background:none;cursor:pointer;padding:0;} .dd-tick i{display:block;margin:0 auto;width:3px;height:26px;background:rgba(255,255,255,.75);border-radius:2px;} .dd-tick.big i{width:4px;height:34px;background:#fff;}
+  .dd-tick b{position:absolute;top:44px;left:50%;transform:translateX(-50%);font-size:13px;white-space:nowrap;} .dd-tick:hover i{background:#ffd65a;} .dd-tick.no i{background:#ff7676;} .dd-tick.hit::after{content:"🎯";position:absolute;top:-34px;left:50%;transform:translateX(-50%);font-size:26px;}
+  /* Zoom Lab */
+  .qg-zoom{background:radial-gradient(circle at 30% 0%,#14a3b8,#0b2a44 75%);}
+  .zl-scope{font-size:50px;display:flex;align-items:center;gap:10px;} .zl-scope span{font:900 22px 'Onest',sans-serif;background:rgba(255,255,255,.15);border-radius:12px;padding:6px 12px;}
+  .zl-chart{display:grid;grid-template-columns:repeat(9,minmax(0,1fr));gap:3px;width:100%;max-width:560px;} .zl-c{background:rgba(255,255,255,.12);border-radius:8px;padding:4px 2px;} .zl-c small{display:block;font-size:10px;opacity:.8;min-height:13px;} .zl-c b{font:900 24px 'Onest',sans-serif;min-height:30px;display:block;} .zl-c.dot{background:none;} .zl-c.dot b{color:#ffd65a;}
+  /* Money Manager */
+  .qg-money{background:linear-gradient(160deg,#1f8a5b,#0f4a33);}
+  .mm-rcpt{background:#fffdf6;color:#2b2b2b;font-family:ui-monospace,monospace;border-radius:6px 6px 14px 14px;padding:14px 18px;min-width:260px;max-width:380px;text-align:left;box-shadow:0 10px 24px rgba(0,0,0,.25);} .mm-rcpt b{display:block;text-align:center;border-bottom:2px dashed #bbb;padding-bottom:6px;margin-bottom:6px;font-family:'Onest',sans-serif;} .mm-rcpt div{display:flex;justify-content:space-between;gap:16px;padding:3px 0;font-size:15px;}
+  /* Vending Machine */
+  .qg-vend{background:linear-gradient(160deg,#e94b6a,#6b1530);}
+  .vm{background:#2b2f3a;border-radius:18px;padding:12px;width:min(320px,100%);box-shadow:inset 0 0 0 4px #4a5060;} .vm-scr{background:#0e1a12;color:#7dff9b;font:700 17px ui-monospace,monospace;border-radius:10px;padding:10px;line-height:1.5;} .vm-scr b{color:#fff;}
+  .vm-grid{display:grid;grid-template-columns:repeat(4,1fr);gap:6px;margin:10px 0;font-size:26px;} .vm-grid span{background:rgba(255,255,255,.08);border-radius:8px;padding:4px 0;}
+  .vm-tray{height:46px;background:#15171d;border-radius:10px;display:flex;align-items:center;justify-content:center;font-size:30px;} .vm-drop{animation:vmDrop .6s cubic-bezier(.3,1.4,.5,1);} @keyframes vmDrop{from{transform:translateY(-120px);}}
+  /* Treasure Hunt */
+  .qg-treasure{background:radial-gradient(circle at 50% 0%,#e7c98b,#8a6430 80%);color:#2a1a00;} .qg-treasure .qg-panel{background:rgba(255,248,230,.6);} .qg-treasure .g-flash{color:#2a1a00;}
+  .th-map{display:flex;gap:4px;align-items:flex-start;justify-content:center;} .th-ly,.th-lx{display:grid;font-weight:800;font-size:12px;} .th-ly{grid-template-rows:repeat(var(--n),26px);align-items:center;} .th-lx{grid-template-columns:repeat(var(--n),26px);justify-items:center;margin-top:2px;}
+  .th-g{display:grid;grid-template-columns:repeat(var(--n),26px);grid-template-rows:repeat(var(--n),26px);background:repeating-linear-gradient(0deg,transparent 0 12px,rgba(90,60,20,.35) 12px 14px,transparent 14px 26px),repeating-linear-gradient(90deg,transparent 0 12px,rgba(90,60,20,.35) 12px 14px,transparent 14px 26px);border-radius:6px;}
+  .th-p{width:26px;height:26px;border:0;background:none;padding:0;cursor:pointer;border-radius:50%;font-size:17px;line-height:26px;} .th-p::before{content:"";display:block;width:6px;height:6px;margin:10px auto;border-radius:50%;background:rgba(90,60,20,.55);} .th-p.ax::before{background:#7a3d0a;}
+  .th-p.mk::before,.th-p.dug::before{display:none;} .th-p:not([tabindex="-1"]):hover{background:rgba(255,255,255,.6);} .th-p.no{background:rgba(200,40,40,.35);}
+  /* Pattern Train */
+  .qg-train{background:linear-gradient(180deg,#7fc8ff 0,#7fc8ff 62%,#5aa04a 62%);color:#14275c;} .qg-train .qg-panel{background:rgba(255,255,255,.7);} .qg-train .g-flash{color:#14275c;}
+  .tr-rail{width:100%;overflow:hidden;padding:20px 0 8px;border-bottom:6px solid #6b4a2b;} .tr-train{display:flex;align-items:flex-end;gap:6px;justify-content:center;transition:transform 1.4s ease-in;} .tr-train.go{transform:translateX(120%);}
+  .tr-eng{font-size:54px;transform:scaleX(-1);} .tr-car{min-width:58px;height:50px;padding:0 8px;background:#e9443f;color:#fff;border-radius:10px 10px 4px 4px;font:900 22px 'Onest',sans-serif;display:flex;align-items:center;justify-content:center;box-shadow:inset 0 -6px 0 rgba(0,0,0,.2);} .tr-car:nth-child(odd){background:#2f6bff;} .tr-car.q{background:#ffd65a;color:#5a3a00;}
+  /* Shape Detective */
+  .qg-shape{background:radial-gradient(circle at 30% 20%,#4a3a6a,#1c1430 80%);}
+  .sh-desk{position:relative;display:flex;align-items:center;justify-content:center;} .sh-glass{position:absolute;right:-18px;top:-14px;font-size:42px;} .sh-svg{width:min(260px,70vw);height:auto;} .sh-clue{background:#f7ecd0;color:#4a3410;border-radius:12px;padding:14px 18px;font:700 18px Georgia,serif;max-width:420px;} .sh-ang{font:900 30px 'Onest',sans-serif;background:rgba(255,255,255,.1);border-radius:14px;padding:16px 22px;}
+  /* Area Architect */
+  .qg-area{background:linear-gradient(160deg,#2c4f7c,#132640);} .ar-svg{width:min(380px,92vw);height:auto;background:#183052;border-radius:14px;}
+  /* Aquarium Builder */
+  .qg-aqua{background:linear-gradient(180deg,#0a6fa8,#06304f);} .aq-svg{width:min(320px,86vw);height:auto;} .aq-room{display:flex;flex-direction:column;align-items:center;}
+  .aq-shape{width:120px;height:130px;background:linear-gradient(90deg,rgba(80,190,255,.75),rgba(160,230,255,.9),rgba(60,160,230,.75));} .aq-shape.cyl{border-radius:50%/16%;} .aq-shape.cone{clip-path:polygon(50% 100%,0 0,100% 0);border-radius:50%/10%;} .aq-shape.sph{width:130px;border-radius:50%;background:radial-gradient(circle at 35% 30%,#dff6ff,#3aa7e6 60%,#1a6aa8);} .aq-dims{font-weight:800;margin:8px 0 0;}
+  /* Unit Converter Lab */
+  .qg-units{background:linear-gradient(160deg,#5b3fd1,#24175e);}
+  .ul-lab{display:flex;align-items:center;gap:12px;flex-wrap:wrap;justify-content:center;} .ul-flask{background:rgba(255,255,255,.12);border-radius:18px;padding:12px 16px;font-size:40px;display:flex;flex-direction:column;align-items:center;min-width:130px;} .ul-flask b{font:900 20px 'Onest',sans-serif;} .ul-flask.full{background:rgba(127,255,170,.25);} .ul-arrow{background:#ffd65a;color:#3a2800;border-radius:12px;padding:8px 12px;font-weight:800;font-size:14px;max-width:220px;}
+  /* Graph Builder Studio */
+  .qg-graph{background:linear-gradient(160deg,#334155,#0f172a);} .qg-graph .qg-scene{flex-direction:column;}
+  .gb-chart{display:flex;gap:6px;width:min(460px,100%);} .gb-y{display:flex;flex-direction:column;justify-content:space-between;font-size:11px;opacity:.75;padding-bottom:22px;height:212px;} .gb-plot{flex:1;display:flex;gap:8px;align-items:flex-end;background:repeating-linear-gradient(0deg,rgba(255,255,255,.08) 0 1px,transparent 1px calc(190px / var(--rows)));border-left:2px solid #fff;border-bottom:2px solid #fff;padding:0 6px;}
+  .gb-col{flex:1;display:flex;flex-direction:column;align-items:center;gap:3px;} .gb-track{height:190px;width:100%;display:flex;align-items:flex-end;justify-content:center;} .gb-bar{width:70%;min-height:2px;border:0;border-radius:6px 6px 0 0;background:linear-gradient(180deg,#60a5fa,#2563eb);position:relative;padding:0;transition:height .25s;} .gb-bar b{position:absolute;top:-18px;left:0;right:0;font-size:12px;color:#fff;}
+  button.gb-bar{cursor:pointer;} button.gb-bar:hover{background:linear-gradient(180deg,#fbbf24,#d97706);} .gb-bar.no,.gb-bar.bad{background:linear-gradient(180deg,#f87171,#b91c1c);}
+  .gb-col small{font-size:11px;font-weight:800;white-space:nowrap;} .gb-b{border:0;border-radius:8px;width:34px;height:28px;background:#fff;color:#1d2148;font-weight:900;cursor:pointer;}
+  .gb-tbl{border-collapse:collapse;margin:0 auto 8px;font-size:14px;} .gb-tbl th,.gb-tbl td{border:1px solid rgba(255,255,255,.35);padding:4px 10px;} .gb-line{width:min(420px,96%);} .gb-types{font-size:44px;letter-spacing:12px;}
+  @media (max-width:560px){ .qg{padding:12px;} .qg-q{font-size:17px;} .th-g,.th-lx{grid-template-columns:repeat(var(--n),24px);} .th-g,.th-ly{grid-template-rows:repeat(var(--n),24px);} .th-p{width:24px;height:24px;} .th-p::before{margin:9px auto;} .zl-c b{font-size:19px;} .zl-c small{font-size:8.5px;} .tr-car{min-width:44px;font-size:18px;} .tr-eng{font-size:40px;} }
+  @media (prefers-reduced-motion:reduce){ .sr-obj span,.tr-train,.vm-drop,.sr-beam.on{transition:none;animation:none;} }
   @media (max-width:640px){ .pt-glass{width:64px;height:150px;} }
   .gc-cov{display:block;margin-top:4px;font-size:12px;font-weight:700;color:#2f6bff;}
 .lsn-col td.crossed{text-decoration:line-through;text-decoration-color:#E5484D;text-decoration-thickness:3px;}
@@ -11494,7 +11570,35 @@ var TMPlay = (function(){
     { id:"detective", icon:"🕵️", name:"Story Detective: Multi-step Problems", desc:"Solve each case one clue at a time: pick what to work out first, then the next step, until the case is closed.", better:"high", unit:"of 6", covers:"Grade 5: I",
       levels:{ two:"Two steps", three:"Three steps", extra:"Two steps + a number you don't need" } },
     { id:"potion", icon:"🧪", name:"Potion Lab: Equivalent Fractions & Mixed Numbers", desc:"Pour magic potions: make equal fractions, switch between mixed numbers and improper fractions, and simplify.", better:"high", unit:"of 8", covers:"Grade 5: J · Grade 7: F",
-      levels:{ equiv:"Equivalent fractions", mixed:"Mixed numbers ↔ improper fractions", simp:"Simplest form" } }
+      levels:{ equiv:"Equivalent fractions", mixed:"Mixed numbers ↔ improper fractions", simp:"Simplest form" } },
+    { id:"shrink", icon:"🔫", name:"Shrink Ray: Multiplication as Scaling", desc:"Zap objects with the shrink ray. Predict if multiplying by a fraction makes them bigger, smaller or the same, without doing the math.", better:"high", unit:"of 8", covers:"Grade 5: S",
+      levels:{ guess:"Predict: bigger or smaller?", compare:"Compare without multiplying", explain:"Explain why" } },
+    { id:"partyfr", icon:"🎉", name:"Party Planner: Divide Fractions", desc:"Share pizza, pour juice into cups and scoop frosting. Divide fractions by whole numbers and whole numbers by fractions.", better:"high", unit:"of 8", covers:"Grade 5: T, U · Grade 6: M",
+      levels:{ uw:"Unit fraction ÷ whole number", wu:"Whole number ÷ unit fraction", ff:"Fraction ÷ fraction" } },
+    { id:"chef", icon:"👩‍🍳", name:"Chef Challenge: Fraction Operations", desc:"Follow multi-step recipes with fractions: multiply, add, subtract and divide in the right order, even below zero.", better:"high", unit:"dishes", covers:"Grade 5: V · Grade 6: N · Grade 7: G",
+      levels:{ two:"Two steps", three:"Three steps", neg:"With negative fractions" } },
+    { id:"darts", icon:"🎯", name:"Decimal Darts: Compare & Convert", desc:"Throw darts at the number line, compare decimals, switch between fractions and decimals, and spot repeating decimals.", better:"high", unit:"of 8", covers:"Grade 5: X, Y · Grade 6: G · Grade 7: C",
+      levels:{ cmp:"Place and compare decimals", conv:"Fractions ↔ decimals", rep:"Repeating decimals" } },
+    { id:"zoom", icon:"🔬", name:"Zoom Lab: Powers of Ten", desc:"Zoom the microscope in and out. Watch the digits slide in the place value chart when you multiply or divide by 10, 100 and 1,000.", better:"high", unit:"of 8", covers:"Grade 5: BB, EE",
+      levels:{ m10:"× 10, 100, 1,000", d10:"÷ 10, 100, 1,000", mix:"Mixed powers of ten" } },
+    { id:"money", icon:"💵", name:"Money Manager: Consumer Math", desc:"Run the shop counter: give change, work out sales, tax and tips, and grow savings with simple and compound interest.", better:"high", unit:"customers", covers:"Grade 5: HH, VV · Grade 6: X, LL · Grade 7: P · Grade 8: I",
+      levels:{ budget:"Budget and change", tax:"Discount, tax and tips", interest:"Simple and compound interest" } },
+    { id:"vend", icon:"🥤", name:"Vending Machine: Expressions", desc:"Feed numbers into the machine and see what comes out. Evaluate expressions, write the machine's rule, and work with two variables.", better:"high", unit:"snacks", covers:"Grade 5: MM · Grade 6: Y · Grade 7: R · Grade 8: K · Algebra 1: B",
+      levels:{ eval:"Evaluate an expression", write:"Write the rule", multi:"Two variables" } },
+    { id:"treasure", icon:"🚩", name:"Coordinate Treasure Hunt", desc:"Read the pirate map and dig at the right point. First quadrant, then all four quadrants, then distance and midpoints.", better:"high", unit:"treasures", covers:"Grade 5: LL · Grade 6: R · Grade 7: M · Grade 8: O · Algebra 1: I",
+      levels:{ q1:"First quadrant", four:"All four quadrants", dist:"Distance and midpoint" } },
+    { id:"ptrain", icon:"🚂", name:"Pattern Train: Sequences", desc:"Find the rule on the train cars, fill in the next car, and use the n-th term formula to jump far ahead.", better:"high", unit:"stations", covers:"Grade 5: KK · Grade 7: V · Grade 8: FF · Algebra 1: U",
+      levels:{ rule:"Find the rule", next:"Next car", nth:"n-th term formula" } },
+    { id:"shape2d", icon:"🔍", name:"Shape Detective: 2D Figures", desc:"Solve shape cases: name triangles, quadrilaterals and polygons, match them to clues, and find missing angles.", better:"high", unit:"cases", covers:"Grade 5: PP, QQ, RR · Grade 6: EE · Grade 7: Z · Grade 8: Q",
+      levels:{ name:"Name the shape", props:"Clues and triangle types", angles:"Angle sums" } },
+    { id:"area", icon:"📐", name:"Area Architect: Perimeter & Area", desc:"Design rooms, decks and gardens. Find perimeter and area of rectangles, L-shapes, triangles, trapezoids and circles.", better:"high", unit:"rooms", covers:"Grade 5: SS, TT · Grade 6: GG · Grade 7: BB · Grade 8: V · Algebra 1: D",
+      levels:{ rect:"Rectangles and L-shapes", tritrap:"Triangles, parallelograms, trapezoids", circle:"Circles and mixed shapes" } },
+    { id:"aqua", icon:"🐠", name:"Aquarium Builder: Volume & Surface Area", desc:"Build fish tanks: count cubes, use the volume formula, find how much glass you need, then fill cylinders, cones and spheres.", better:"high", unit:"tanks", covers:"Grade 5: UU · Grade 6: HH · Grade 7: CC · Grade 8: W",
+      levels:{ cubes:"Count the cubes", formula:"Volume and surface area", round:"Cylinders, cones and spheres" } },
+    { id:"units", icon:"⚗️", name:"Unit Converter Lab", desc:"Convert metric and US units in the lab: one step, two steps, then speeds and density.", better:"high", unit:"of 8", covers:"Grade 5: II, JJ · Grade 6: W · Grade 7: Q · Grade 8: J · Algebra 1: E",
+      levels:{ one:"One-step conversions", two:"Two-step conversions", rate:"Speed and density" } },
+    { id:"graphb", icon:"📊", name:"Graph Builder Studio", desc:"Read bar and line graphs, build a bar graph from a table, and catch the bar that doesn't match the data.", better:"high", unit:"charts", covers:"Grade 5: NN · Grade 6: II · Grade 7: GG · Algebra 1: HH",
+      levels:{ read:"Read the graph", build:"Build a bar graph", wrong:"Find the mistake" } }
   ];
   function game(id){ return GAMES.filter(function(g){ return g.id === id; })[0]; }
 
@@ -13205,7 +13309,441 @@ var TMPlay = (function(){
     next();
     return function(){ timers.forEach(clearTimeout); };
   }
-  var RUN = { cargo:cargo, primes:primes, detective:detective, potion:potion, vault:vault, factory:factory, defuse:defuse, plots:plots, cubeviews:cubeviews, slicematch:slicematch, regroup:regroup, pizzeria:pizzeria, rocket:rocket, cubenet:cubenet, ppuzzle:ppuzzle, perch:perch, mlines:mlines, magic:magic, soccer:soccer, recipe:recipe, fbars:fbars, glow:glow, numchart:numchart, chart:chart, coins:coins, bills:bills, clock:clock, garden:garden, bingo:bingo, bingo2:bingo2, windows:windows };
+  /* ================= Batch 3 games (Grade 5 chapters) — shared quest engine ================= */
+  function qFr(n, d){ return '<span class="fz"><i>' + n + '</i><i>' + d + '</i></span>'; }
+  function qG(a, b){ a = Math.abs(a); b = Math.abs(b); while(b){ var t = a % b; a = b; b = t; } return a || 1; }
+  function R(n, d){ d = d || 1; if(d < 0){ n = -n; d = -d; } var g = qG(n, d); return [n / g, d / g]; }
+  function Radd(a, b){ return R(a[0] * b[1] + b[0] * a[1], a[1] * b[1]); }
+  function Rsub(a, b){ return R(a[0] * b[1] - b[0] * a[1], a[1] * b[1]); }
+  function Rmul(a, b){ return R(a[0] * b[0], a[1] * b[1]); }
+  function Rdiv(a, b){ return R(a[0] * b[1], a[1] * b[0]); }
+  function Rh(r){ if(r[1] === 1) return String(r[0]); var neg = r[0] < 0; return (neg ? "−" : "") + qFr(Math.abs(r[0]), r[1]); }
+  function Rmix(r){ var n = Math.abs(r[0]), w = Math.floor(n / r[1]), m = n % r[1], s = r[0] < 0 ? "−" : ""; if(r[1] === 1) return s + n; return s + (w ? w + " " : "") + qFr(m, r[1]); }
+  function qNum(x){ var r = Math.round(x * 1e6) / 1e6, s = String(Math.abs(r)), p = s.split("."); p[0] = p[0].replace(/\B(?=(\d{3})+(?!\d))/g, ","); return (r < 0 ? "−" : "") + p.join("."); }
+  function qMoney(x){ return "$" + (Math.round(x * 100) / 100).toFixed(2).replace(/\B(?=(\d{3})+(?!\d))/g, ","); }
+  function qParse(v){ v = String(v).replace(/[$,\s]/g, "").replace(/−/g, "-"); if(v === "" || v === "-") return NaN; if(/^-?\d+\/\d+$/.test(v)){ var p = v.split("/"); return +p[0] / +p[1]; } return /^-?(\d+\.?\d*|\.\d+)$/.test(v) ? +v : NaN; }
+  function qOpts(ans, wrong){ var o = [ans]; wrong.forEach(function(w){ if(o.indexOf(w) < 0 && o.length < 4) o.push(w); }); return shuffle(o); }
+
+  function qGame(el, cb, o){
+    var ROUNDS = o.rounds || 8, round = 0, right = 0, T = null, timers = [];
+    function inputHTML(){
+      if(T.solved) return "";
+      if(T.kind === "mc") return '<div class="qg-opts">' + T.opts.map(function(x, i){ return '<button class="qg-opt' + ((T.bad || []).indexOf(i) >= 0 ? " no" : "") + '" data-o="' + i + '"' + ((T.bad || []).indexOf(i) >= 0 ? " disabled" : "") + '>' + x + '</button>'; }).join("") + '</div>';
+      if(T.kind === "num") return '<div class="qg-in">' + (T.pre || "") + '<input id="qg-a" inputmode="decimal" autocomplete="off" aria-label="Answer">' + (T.unit ? '<span class="qg-u">' + T.unit + '</span>' : "") + '<button class="btn gold" id="qg-go">' + (o.go || "Check") + '</button></div>';
+      if(T.kind === "frac") return '<div class="qg-in">' + (T.pre || "") + '<span class="qg-fin"><input id="qg-n" inputmode="numeric" autocomplete="off" aria-label="Numerator"><i></i><input id="qg-d" inputmode="numeric" autocomplete="off" aria-label="Denominator"></span><button class="btn gold" id="qg-go">' + (o.go || "Check") + '</button></div>';
+      if(T.kind === "bars") return '<div class="qg-in"><button class="btn gold" id="qg-go">Check my graph</button></div>';
+      return "";
+    }
+    function draw(msg, cls){
+      el._qT = T;
+      el.innerHTML = topBar([(o.label || "Round") + " <b>" + Math.min(round, ROUNDS) + "</b> / " + ROUNDS, "⭐ <b>" + right + "</b>"]) +
+        '<div class="qg ' + o.cls + '"><div class="qg-scene">' + o.scene(T) + '</div><div class="qg-panel"><div class="qg-q">' + T.q + '</div>' + inputHTML() +
+        '<div class="g-flash ' + (cls || "") + '" id="pl-fl">' + (msg || "") + '</div></div></div>';
+      bind();
+    }
+    function bind(){
+      [].forEach.call(el.querySelectorAll("[data-o]"), function(b){ b.onclick = function(){ check(+b.dataset.o); }; });
+      [].forEach.call(el.querySelectorAll("[data-pick]"), function(b){ b.onclick = function(){ if(!T.solved) check(b.dataset.pick, b); }; });
+      [].forEach.call(el.querySelectorAll("[data-up],[data-dn]"), function(b){ b.onclick = function(){ if(T.solved) return; var i = +(b.dataset.up || b.dataset.dn), d = b.dataset.up != null ? T.step : -T.step; T.bars[i] = Math.max(0, Math.min(T.max, T.bars[i] + d)); draw(); var f = el.querySelector('[' + (d > 0 ? "data-up" : "data-dn") + '="' + i + '"]'); if(f) f.focus(); }; });
+      var go = el.querySelector("#qg-go"), a = el.querySelector("#qg-a"), n = el.querySelector("#qg-n"), d = el.querySelector("#qg-d");
+      if(go) go.onclick = function(){ submit(); };
+      [a, n, d].forEach(function(x){ if(x) x.onkeydown = function(e){ if(e.key === "Enter") submit(); }; });
+      if(a) a.focus(); else if(n) n.focus();
+    }
+    function submit(){
+      if(T.kind === "num"){ var v = qParse(el.querySelector("#qg-a").value); if(isNaN(v)) return; check(v); }
+      else if(T.kind === "frac"){ var nv = el.querySelector("#qg-n").value.replace(/−/g, "-").trim(), dv = el.querySelector("#qg-d").value.trim(); if(nv === "" || !/^-?\d+$/.test(nv)) return; if(dv === "") dv = "1"; if(!/^\d+$/.test(dv) || +dv === 0) return; check([+nv, +dv]); }
+      else if(T.kind === "bars") check(T.bars.slice());
+    }
+    function ok(v){
+      if(T.kind === "mc") return T.opts[v] === T.ans;
+      if(T.kind === "num"){ var tol = T.tol != null ? T.tol : 1e-9 * Math.max(1, Math.abs(T.ans)); return Math.abs(v - T.ans) <= tol; }
+      if(T.kind === "frac") return v[0] * T.ans[1] === T.ans[0] * v[1];
+      if(T.kind === "bars") return v.every(function(x, i){ return x === T.ans[i]; });
+      return String(v) === String(T.ans);
+    }
+    function check(v, node){
+      if(T.solved) return;
+      if(ok(v)){ T.solved = true; if(!T.tries) right++; draw("✅ " + cheer() + " " + (T.win || ""), "good"); timers.push(setTimeout(next, T.wait || 2000)); return; }
+      T.tries++;
+      if(T.kind === "mc"){ T.bad = (T.bad || []).concat([v]); }
+      if(node) node.classList.add("no");
+      var m = T.tries >= 2 ? T.ex : (typeof T.hint === "function" ? T.hint(v) : T.hint);
+      if(T.kind === "bars"){ var wrongI = v.map(function(x, i){ return x === T.ans[i] ? -1 : i; }).filter(function(i){ return i >= 0; }); m = "Check the bar for <b>" + T.names[wrongI[0]] + "</b>. " + (T.tries >= 2 ? "It should be " + T.ans[wrongI[0]] + "." : "Read its number in the table again."); }
+      if(T.kind === "frac" && v[1] && Math.abs(v[0] / v[1] - T.ans[0] / T.ans[1]) < 1e-9) m = "That's the same value. Type it as one fraction.";
+      draw("🤔 " + m, "bad");
+      if(T.kind !== "mc" && T.kind !== "bars"){ var f = el.querySelector("#qg-a") || el.querySelector("#qg-n"); if(f) f.select && f.select(); }
+    }
+    function next(){ round++; if(round > ROUNDS){ cb.onFinish(right, right + " of " + ROUNDS + " right on the first try"); return; } T = o.make(round); T.tries = 0; T.bad = []; draw(); }
+    next();
+    return function(){ timers.forEach(clearTimeout); };
+  }
+
+  /* ---------- Shrink Ray: multiplication as scaling ---------- */
+  function shrink(el, level, cb){
+    var lv = level || "guess", OBJ = [["🌳", "tree", "cm"], ["🐘", "elephant", "kg"], ["🏠", "house", "m"], ["🚌", "bus", "m"], ["🦒", "giraffe", "cm"], ["🍕", "pizza", "cm"], ["🏰", "castle", "m"], ["🐳", "whale", "kg"]];
+    function factor(kind){
+      if(kind === "lt") return pick([[1, 2], [3, 4], [2, 3], [3, 5], [5, 8], [7, 10], [4, 5], [9, 10]]);
+      if(kind === "gt") return pick([[3, 2], [5, 4], [7, 4], [4, 3], [9, 5], [11, 10], [2, 1], [5, 2]]);
+      var k = ri(2, 9); return [k, k];
+    }
+    function fh(f){ return f[1] === 1 ? String(f[0]) : qFr(f[0], f[1]); }
+    return qGame(el, cb, { cls: "qg-shrink", label: "Zap", rounds: 8, go: "Zap",
+      scene: function(T){ var s = T.solved ? T.scale : 1; return '<div class="sr-lab"><div class="sr-gun">🔫<span class="sr-beam' + (T.solved ? " on" : "") + '"></span></div><div class="sr-obj"><span style="transform:scale(' + Math.max(.35, Math.min(1.9, s)) + ')">' + T.obj[0] + '</span><small>' + T.size + ' ' + T.obj[2] + '</small></div><div class="sr-dial">× ' + (T.dial || fh(T.f)) + '</div></div>'; },
+      make: function(){
+        var obj = pick(OBJ), size = pick([12, 18, 24, 30, 36, 40, 48, 60, 72, 90, 120]), kind = pick(["lt", "gt", "lt", "gt", "eq"]), f = factor(kind), val = f[0] / f[1];
+        var word = kind === "lt" ? "smaller" : kind === "gt" ? "bigger" : "the same size";
+        var why = kind === "lt" ? fh(f) + " is less than 1, so the " + obj[1] + " gets smaller." : kind === "gt" ? fh(f) + " is greater than 1, so the " + obj[1] + " gets bigger." : fh(f) + " is equal to 1, so the size does not change.";
+        var T = { obj: obj, size: size, f: f, scale: val, kind: "mc" };
+        if(lv === "guess"){ T.q = "The shrink ray multiplies the " + obj[1] + "'s " + size + " " + obj[2] + " by " + fh(f) + ". What happens?"; T.opts = shuffle(["It gets bigger", "It gets smaller", "It stays the same size"]); T.ans = kind === "lt" ? "It gets smaller" : kind === "gt" ? "It gets bigger" : "It stays the same size";
+          T.hint = "Is " + fh(f) + " more than 1, less than 1, or equal to 1?"; T.ex = why; T.win = "It got " + word + "."; return T; }
+        if(lv === "compare"){ var a = "" + size + " × " + fh(f), b = String(size), f2 = factor(kind === "lt" ? "gt" : "lt");
+          if(Math.random() < 0.5){ T.q = "Without multiplying: which is greater?"; T.opts = shuffle([a, b, "They are equal"]); T.ans = kind === "gt" ? a : kind === "lt" ? b : "They are equal"; T.hint = "Compare " + fh(f) + " with 1."; T.ex = why + " So " + (kind === "gt" ? a + " > " + b : kind === "lt" ? a + " < " + b : "they are equal") + "."; }
+          else { if(kind === "eq"){ f = factor("gt"); a = size + " × " + fh(f); T.f = f; T.scale = f[0] / f[1]; } f2 = factor(f[0] / f[1] > 1 ? "lt" : "gt"); var c = size + " × " + fh(f2);
+            var big = (f[0] / f[1]) > (f2[0] / f2[1]) ? a : c; T.dial = "?"; T.q = "Two rays zap the same " + obj[1] + ". Which result is greater?"; T.opts = shuffle([a, c]); T.ans = big; T.hint = "Same starting number, so compare the two factors."; T.ex = "The bigger factor gives the bigger result: " + big + "."; }
+          T.win = ""; return T; }
+        var n = size, lessF = factor("lt"), moreF = factor("gt");
+        var Q = pick([
+          { q: "Which factor makes " + n + " × □ <b>less than</b> " + n + "?", ans: fh(lessF), w: [fh(moreF), fh(factor("eq")), "2"], ex: "Only a factor less than 1 makes the product smaller: " + fh(lessF) + "." },
+          { q: "Which factor makes " + n + " × □ <b>greater than</b> " + n + "?", ans: fh(moreF), w: [fh(lessF), fh(factor("eq")), qFr(1, 2)], ex: "A factor greater than 1 makes the product bigger: " + fh(moreF) + "." },
+          { q: "Mia says " + n + " × " + fh(lessF) + " is greater than " + n + ". Why is she wrong?", ans: "Because " + fh(lessF) + " is less than 1", w: ["Because multiplying always makes bigger", "Because " + n + " is even", "Because the denominator is big"], ex: "Multiplying by a number less than 1 gives a smaller result." },
+          { q: "Which is true about " + n + " × " + fh(moreF) + "?", ans: "It is greater than " + n, w: ["It is less than " + n, "It equals " + n, "You can't tell without multiplying"], ex: fh(moreF) + " is greater than 1, so the product is greater than " + n + "." }
+        ]);
+        T.q = Q.q; T.dial = "□"; T.opts = qOpts(Q.ans, Q.w); T.ans = Q.ans; T.hint = "Think: is the factor more or less than 1?"; T.ex = Q.ex; T.win = ""; return T;
+      } });
+  }
+
+  /* ---------- Party Planner: dividing fractions ---------- */
+  function partyfr(el, level, cb){
+    var lv = level || "uw", FOOD = [["🍕", "pizza"], ["🎂", "cake"], ["🥧", "pie"], ["🍫", "chocolate bar"], ["🧀", "cheese"]];
+    return qGame(el, cb, { cls: "qg-party", label: "Guest", rounds: 8,
+      scene: function(T){ return '<div class="pp-tbl">' + T.art + '</div>'; },
+      make: function(){
+        if(lv === "uw"){ var u = ri(2, 6), k = ri(2, 6), f = pick(FOOD), ans = R(1, u * k);
+          return { kind: "frac", q: "There is " + qFr(1, u) + " of a " + f[1] + " left. " + k + " friends share it equally. What part of the whole " + f[1] + " does each friend get?", ans: ans,
+            art: '<div class="pp-food">' + f[0] + '</div><div class="pp-bar" style="--n:' + u + '">' + Array.from({ length: u }, function(_, i){ return '<span class="' + (i === 0 ? "on" : "") + '"></span>'; }).join("") + '</div><div class="pp-ppl">' + "🧒".repeat(k) + '</div>',
+            hint: qFr(1, u) + " ÷ " + k + " is the same as " + qFr(1, u) + " × " + qFr(1, k) + ".", ex: qFr(1, u) + " ÷ " + k + " = " + qFr(1, u) + " × " + qFr(1, k) + " = " + qFr(1, u * k) + ".", win: "Each friend gets " + qFr(1, u * k) + "." }; }
+        if(lv === "wu"){ var w = ri(2, 6), uu = pick([2, 3, 4, 5, 6, 8]), drink = pick([["🧃", "liters of juice", "L", "cup"], ["🥤", "liters of lemonade", "L", "glass"], ["🍰", "cakes", "of a cake", "slice"], ["🍉", "watermelons", "of a melon", "piece"]]);
+          return { kind: "num", q: "You have <b>" + w + " " + drink[1] + "</b>. Each " + drink[3] + " is " + qFr(1, uu) + " " + drink[2] + ". How many " + drink[3] + "s can you serve?", ans: w * uu, unit: drink[3] + "s",
+            art: '<div class="pp-bottles">' + Array.from({ length: w }, function(){ return '<div class="pp-btl" style="--n:' + uu + '"><b>' + drink[0] + '</b>' + Array.from({ length: uu }, function(){ return "<span></span>"; }).join("") + '</div>'; }).join("") + '</div>',
+            hint: "How many " + qFr(1, uu) + "s fit in 1? Then multiply by " + w + ".", ex: w + " ÷ " + qFr(1, uu) + " = " + w + " × " + uu + " = " + (w * uu) + ".", win: (w * uu) + " " + drink[3] + "s!" }; }
+        var a = R(ri(1, 5), pick([2, 3, 4, 6, 8])), b = R(1, pick([4, 6, 8, 12])); if(a[0] === 0) a = R(3, 4);
+        var whole = Math.random() < 0.5, x = whole ? b : R(ri(1, 3), pick([3, 4, 5, 8])), ans = Rdiv(a, x), item = pick(["frosting", "flour", "punch", "popcorn"]);
+        return { kind: "frac", q: (whole ? "You have " + Rh(a) + " cup of " + item + ". A scoop holds " + Rh(x) + " cup. How many scoops?" : "Work out " + Rh(a) + " ÷ " + Rh(x) + ".") + " <small>(for a whole number, leave the bottom box empty)</small>", ans: ans,
+          art: '<div class="pp-food">🎉</div><div class="pp-eq">' + Rh(a) + ' ÷ ' + Rh(x) + '</div>', hint: "Keep, change, flip: " + Rh(a) + " × " + qFr(x[1], x[0]) + ".", ex: Rh(a) + " × " + qFr(x[1], x[0]) + " = " + Rh(ans) + ".", win: "= " + Rh(ans) };
+      } });
+  }
+
+  /* ---------- Chef Challenge: multi-step fraction recipes ---------- */
+  function chef(el, level, cb){
+    var lv = level || "two";
+    function fr(){ return R(ri(1, 7), pick([2, 3, 4, 6, 8])); }
+    return qGame(el, cb, { cls: "qg-chef", label: "Dish", rounds: lv === "two" ? 8 : 6,
+      scene: function(T){ return '<div class="ch-card"><div class="ch-hat">👩‍🍳</div><ol>' + T.steps.map(function(s){ return "<li>" + s + "</li>"; }).join("") + '</ol></div>'; },
+      make: function(){
+        if(lv === "two"){ var a = fr(), n = ri(2, 4), s = R(1, pick([2, 3, 4, 8])), item = pick(["flour", "sugar", "milk", "rice", "oats"]);
+          var tot = Rmul(a, [n, 1]); if(tot[0] * s[1] <= s[0] * tot[1]) s = R(1, 8);
+          var ans = Rsub(tot, s);
+          return { kind: "frac", q: "You measure " + Rh(a) + " cup of " + item + " for each of " + n + " batches. Then you scoop out " + Rh(s) + " cup for the topping. How much " + item + " is left in the bowl?", ans: ans,
+            steps: [Rh(a) + " cup × " + n + " batches", "take away " + Rh(s) + " cup"], hint: "First " + Rh(a) + " × " + n + " = " + Rh(tot) + ". Then subtract " + Rh(s) + ".", ex: Rh(a) + " × " + n + " − " + Rh(s) + " = " + Rh(tot) + " − " + Rh(s) + " = " + Rh(ans) + ".", win: "= " + Rh(ans) + " cup" }; }
+        if(lv === "three"){ var p = fr(), q = fr(), m = ri(2, 3), t = R(1, pick([2, 4, 8])), sum = Radd(p, q), prod = Rmul(sum, [m, 1]), ans2 = Rsub(prod, t);
+          return { kind: "frac", q: "Work out (" + Rh(p) + " + " + Rh(q) + ") × " + m + " − " + Rh(t) + ".", ans: ans2, steps: ["mix " + Rh(p) + " + " + Rh(q), "make it " + m + " times", "take out " + Rh(t)],
+            hint: "Parentheses first: " + Rh(p) + " + " + Rh(q) + " = " + Rh(sum) + ".", ex: Rh(sum) + " × " + m + " = " + Rh(prod) + ", then " + Rh(prod) + " − " + Rh(t) + " = " + Rh(ans2) + ".", win: "= " + Rh(ans2) }; }
+        var x = R(-ri(1, 5), pick([2, 3, 4, 6])), y = fr(), z = R(ri(1, 3), pick([2, 3, 4])), ops = pick(["+×", "−÷"]), r1, ans3, txt;
+        if(ops === "+×"){ r1 = Rmul(y, z); ans3 = Radd(x, r1); txt = "(" + Rh(x) + ") + " + Rh(y) + " × " + Rh(z); }
+        else { r1 = Rdiv(y, z); ans3 = Rsub(x, r1); txt = "(" + Rh(x) + ") − " + Rh(y) + " ÷ " + Rh(z); }
+        return { kind: "frac", q: "The freezer starts at " + Rh(x) + " °C. Work out " + txt + ". <small>(a negative answer: type − in the top box)</small>", ans: ans3, steps: ["× and ÷ first", "then + or −", "watch the sign"],
+          hint: "Do the " + (ops === "+×" ? "×" : "÷") + " first: it gives " + Rh(r1) + ".", ex: Rh(x) + (ops === "+×" ? " + " : " − ") + Rh(r1) + " = " + Rh(ans3) + ".", win: "= " + Rh(ans3) };
+      } });
+  }
+
+  /* ---------- Decimal Darts: compare, convert, repeating decimals ---------- */
+  function darts(el, level, cb){
+    var lv = level || "cmp";
+    function line(T){ var lo = T.lo, step = T.step, n = Math.round(1 / step);
+      return '<div class="dd-line"><div class="dd-axis">' + Array.from({ length: n + 1 }, function(_, i){ var v = Math.round((lo + i * step) * 1000) / 1000, big = Math.abs(v * 10 - Math.round(v * 10)) < 1e-9;
+        return '<button class="dd-tick' + (big ? " big" : "") + (T.solved && String(v) === String(T.ans) ? " hit" : "") + '" data-pick="' + v + '" aria-label="' + v + '" style="left:' + (i / n * 100) + '%"><i></i>' + (big || n <= 10 ? "<b>" + qNum(v) + "</b>" : "") + '</button>'; }).join("") + '</div></div>'; }
+    return qGame(el, cb, { cls: "qg-darts", label: "Dart", rounds: 8,
+      scene: function(T){ return T.line ? line(T) : '<div class="dd-board">🎯<span>' + (T.big || "") + '</span></div>'; },
+      make: function(){
+        var mode = lv === "cmp" ? pick(["line", "line", "mc"]) : lv === "conv" ? pick(["line", "d2f", "f2d"]) : pick(["rep", "rep2", "f2d"]);
+        if(mode === "line"){ var lo = ri(0, 3), hund = lv === "cmp" && Math.random() < 0.5, step = hund ? 0.05 : 0.1, k = ri(1, Math.round(1 / step) - 1), v = Math.round((lo + k * step) * 1000) / 1000;
+          var label = qNum(v); if(lv === "conv"){ var fr = R(Math.round(v * 100), 100); label = Rmix(fr); }
+          return { kind: "pick", line: true, lo: lo, step: step, ans: String(v), q: "Throw the dart at <b>" + label + "</b>.", hint: "Count the ticks from " + lo + ". Each tick is " + qNum(step) + ".", ex: label + " is " + k + " ticks after " + lo + ".", win: "Bullseye at " + qNum(v) + "!" }; }
+        if(mode === "mc"){ var base = ri(1, 9) / 10, nums = shuffle([base + ri(1, 9) / 100, base + ri(1, 9) / 1000, base, base + ri(1, 9) / 10]).map(function(x){ return Math.round(x * 1000) / 1000; });
+          nums = nums.filter(function(x, i){ return nums.indexOf(x) === i; }); var mx = Math.max.apply(null, nums);
+          return { kind: "mc", q: "Which number is the greatest?", opts: shuffle(nums.map(qNum)), ans: qNum(mx), big: "?", hint: "Line up the decimal points and compare tenths first, then hundredths.", ex: qNum(mx) + " has the largest value when you compare place by place.", win: "" }; }
+        if(mode === "d2f"){ var f = pick([[1, 2], [1, 4], [3, 4], [1, 5], [2, 5], [3, 5], [4, 5], [1, 8], [3, 8], [1, 20], [3, 20], [7, 25], [9, 50]]);
+          return { kind: "frac", q: "Write <b>" + qNum(f[0] / f[1]) + "</b> as a fraction in simplest form.", ans: f, big: qNum(f[0] / f[1]), hint: "Read it as a fraction over 10, 100 or 1,000, then simplify.", ex: qNum(f[0] / f[1]) + " = " + qFr(f[0], f[1]) + ".", win: "= " + qFr(f[0], f[1]) }; }
+        if(mode === "f2d"){ var g = pick([[1, 4], [3, 4], [2, 5], [7, 10], [3, 8], [5, 8], [9, 20], [11, 25], [17, 50], [7, 4], [9, 5]]);
+          return { kind: "num", q: "Write " + qFr(g[0], g[1]) + " as a decimal.", ans: g[0] / g[1], big: qFr(g[0], g[1]), hint: "Divide " + g[0] + " by " + g[1] + ", or make the denominator 10, 100 or 1,000.", ex: qFr(g[0], g[1]) + " = " + qNum(g[0] / g[1]) + ".", win: "= " + qNum(g[0] / g[1]) }; }
+        var rep = pick([[1, 3, "0.<u>3</u>"], [2, 3, "0.<u>6</u>"], [1, 9, "0.<u>1</u>"], [5, 9, "0.<u>5</u>"], [1, 11, "0.<u>09</u>"], [3, 11, "0.<u>27</u>"], [1, 6, "0.1<u>6</u>"], [5, 6, "0.8<u>3</u>"], [4, 33, "0.<u>12</u>"]]);
+        if(mode === "rep") return { kind: "mc", q: "Which decimal equals " + qFr(rep[0], rep[1]) + "? <small>(a bar over digits means they repeat forever)</small>", opts: qOpts(rep[2], [qNum(Math.floor(rep[0] / rep[1] * 100) / 100), qNum(Math.floor(rep[0] / rep[1] * 10) / 10), qNum(Math.round(rep[0] / rep[1] * 1000) / 1000)]), ans: rep[2], big: qFr(rep[0], rep[1]),
+          hint: "Divide " + rep[0] + " ÷ " + rep[1] + ". Do the digits start to repeat?", ex: rep[0] + " ÷ " + rep[1] + " = " + rep[2] + " (the digits under the bar repeat forever).", win: "" };
+        return { kind: "mc", q: "Which fraction equals " + rep[2] + "? <small>(the digits under the bar repeat)</small>", opts: qOpts(qFr(rep[0], rep[1]), [qFr(rep[0] + 1, rep[1]), qFr(rep[0], rep[1] + 1), qFr(rep[1] - rep[0], rep[1])].filter(function(x){ return x !== qFr(rep[0], rep[1]); })), ans: qFr(rep[0], rep[1]), big: rep[2],
+          hint: "Try dividing each numerator by its denominator.", ex: rep[0] + " ÷ " + rep[1] + " = " + rep[2] + ".", win: "" };
+      } });
+  }
+
+  /* ---------- Zoom Lab: multiply and divide by powers of ten ---------- */
+  function zoom(el, level, cb){
+    var lv = level || "m10";
+    function chart(x){ var s = qNum(x).replace(/,/g, ""), p = s.split("."), ip = p[0], fp = p[1] || "";
+      var cols = ["10,000s", "1,000s", "100s", "10s", "1s", ".", "10ths", "100ths", "1,000ths"], digs = ip.padStart(5, " ").slice(-5).split("").concat(["."]).concat(fp.padEnd(3, " ").slice(0, 3).split(""));
+      return '<div class="zl-chart">' + cols.map(function(c, i){ return '<div class="zl-c' + (c === "." ? " dot" : "") + '"><small>' + (c === "." ? "" : c) + '</small><b>' + (digs[i] === " " ? "" : digs[i]) + '</b></div>'; }).join("") + '</div>'; }
+    return qGame(el, cb, { cls: "qg-zoom", label: "Sample", rounds: 8,
+      scene: function(T){ return '<div class="zl-scope">🔬<span>' + T.lens + '</span></div>' + chart(T.solved ? T.ans : T.x); },
+      make: function(){
+        var p = ri(1, 3), P = Math.pow(10, p), mul = lv === "m10" ? true : lv === "d10" ? false : Math.random() < 0.5, dec = mul ? ri(1, 3) : ri(0, 3 - p), x = (mul ? ri(11, 999) : ri(11, 9999)) / Math.pow(10, dec);
+        x = Math.round(x * 1000) / 1000; var ans = Math.round((mul ? x * P : x / P) * 1e6) / 1e6;
+        var opTxt = lv === "mix" ? (mul ? "× 10<sup>" + p + "</sup>" : "÷ 10<sup>" + p + "</sup>") : (mul ? "× " + qNum(P) : "÷ " + qNum(P));
+        if(lv === "mix" && Math.random() < 0.35){ var y = Math.round(x * P * 1e6) / 1e6;
+          return { kind: "mc", x: x, lens: "?", q: qNum(x) + " × □ = " + qNum(y) + ". What goes in the box?", opts: shuffle(["10", "100", "1,000", "10,000"]), ans: qNum(P), hint: "Count how many places the decimal point moved.", ex: "The point moved " + p + " place" + (p > 1 ? "s" : "") + " to the right, so it is " + qNum(P) + ".", win: "" }; }
+        return { kind: "num", x: x, lens: opTxt, q: "Zoom: " + qNum(x) + " " + opTxt + " = ?", ans: ans, hint: (mul ? "Multiplying" : "Dividing") + " by " + qNum(P) + " moves the decimal point " + p + " place" + (p > 1 ? "s" : "") + " to the " + (mul ? "right" : "left") + ".", ex: qNum(x) + " " + opTxt + " = " + qNum(ans) + ".", win: "= " + qNum(ans) };
+      } });
+  }
+
+  /* ---------- Money Manager: budgets, discounts, tax, tips, interest ---------- */
+  function money(el, level, cb){
+    var lv = level || "budget", ITEMS = [["📓", "notebook", 3.75], ["🖊️", "pen pack", 4.5], ["🎒", "backpack", 24.99], ["🧃", "juice box", 1.25], ["🍎", "apple", 0.85], ["📐", "ruler", 2.4], ["🎨", "paint set", 12.6], ["⚽", "soccer ball", 18.5], ["🧢", "cap", 14.25]];
+    return qGame(el, cb, { cls: "qg-money", label: "Customer", rounds: 8, go: "Pay",
+      scene: function(T){ return '<div class="mm-rcpt"><b>🏪 Shop receipt</b>' + T.lines.map(function(l){ return '<div><span>' + l[0] + '</span><span>' + l[1] + '</span></div>'; }).join("") + '</div>'; },
+      make: function(){
+        if(lv === "budget"){ var a = pick(ITEMS), b = pick(ITEMS.filter(function(x){ return x !== a; })), na = ri(1, 4), tot = Math.round((a[2] * na + b[2]) * 100) / 100, have = Math.ceil(tot / 10) * 10 + pick([0, 10, 20]), ch = Math.round((have - tot) * 100) / 100;
+          return { kind: "num", pre: "$", lines: [[a[0] + " " + na + " × " + a[1], qMoney(a[2] * na)], [b[0] + " " + b[1], qMoney(b[2])], ["You pay with", qMoney(have)]], q: "How much change do you get back?", ans: ch, tol: 0.005,
+            hint: "Add the costs first: " + qMoney(tot) + ". Then subtract from " + qMoney(have) + ".", ex: qMoney(have) + " − " + qMoney(tot) + " = " + qMoney(ch) + ".", win: "Change: " + qMoney(ch) }; }
+        if(lv === "tax"){ var pr = pick([20, 24, 30, 36, 40, 45, 48, 50, 60, 80, 120]), kind = pick(["off", "tax", "tip"]), pc = kind === "off" ? pick([10, 20, 25, 30, 40, 50]) : kind === "tax" ? pick([5, 6, 8, 10]) : pick([15, 18, 20]), amt = Math.round(pr * pc) / 100;
+          if(kind === "off") return { kind: "num", pre: "$", lines: [["👕 Jacket", qMoney(pr)], ["🏷️ Sale", pc + "% off"]], q: "What is the sale price?", ans: pr - amt, tol: 0.005, hint: pc + "% of " + qMoney(pr) + " is the discount. Subtract it.", ex: qMoney(pr) + " − " + qMoney(amt) + " = " + qMoney(pr - amt) + ".", win: qMoney(pr - amt) };
+          if(kind === "tax") return { kind: "num", pre: "$", lines: [["🎧 Headphones", qMoney(pr)], ["🧾 Sales tax", pc + "%"]], q: "What is the total with tax?", ans: pr + amt, tol: 0.005, hint: "Tax = " + pc + "% of " + qMoney(pr) + ". Add it on.", ex: qMoney(pr) + " + " + qMoney(amt) + " = " + qMoney(pr + amt) + ".", win: qMoney(pr + amt) };
+          return { kind: "num", pre: "$", lines: [["🍝 Dinner", qMoney(pr)], ["💁 Tip", pc + "%"]], q: "How much is the tip?", ans: amt, tol: 0.005, hint: "Find " + pc + "% of " + qMoney(pr) + ": multiply by " + qNum(pc / 100) + ".", ex: qMoney(pr) + " × " + qNum(pc / 100) + " = " + qMoney(amt) + ".", win: "Tip: " + qMoney(amt) }; }
+        var P = pick([200, 400, 500, 800, 1000, 1500, 2000]), r = pick([2, 3, 4, 5, 10]), t = ri(2, 4), comp = Math.random() < 0.4 && t <= 3;
+        if(comp){ var A = P; for(var i = 0; i < t; i++) A = Math.round(A * (1 + r / 100) * 100) / 100;
+          return { kind: "num", pre: "$", lines: [["🏦 Savings", qMoney(P)], ["📈 Rate", r + "% a year, compounded yearly"], ["⏳ Time", t + " years"]], q: "How much is in the account after " + t + " years?", ans: A, tol: 0.011, hint: "Each year, multiply the balance by " + qNum(1 + r / 100) + ".", ex: qMoney(P) + " × " + qNum(1 + r / 100) + "<sup>" + t + "</sup> = " + qMoney(A) + ".", win: qMoney(A) }; }
+        var I = P * r * t / 100;
+        return { kind: "num", pre: "$", lines: [["🏦 Savings", qMoney(P)], ["📈 Simple interest", r + "% a year"], ["⏳ Time", t + " years"]], q: "How much interest does it earn?", ans: I, tol: 0.005, hint: "Interest = principal × rate × time.", ex: qMoney(P) + " × " + qNum(r / 100) + " × " + t + " = " + qMoney(I) + ".", win: "Interest: " + qMoney(I) };
+      } });
+  }
+
+  /* ---------- Vending Machine: expressions ---------- */
+  function vend(el, level, cb){
+    var lv = level || "eval", SNACK = ["🍫", "🍪", "🥨", "🍩", "🧃", "🍿", "🍬", "🥤"];
+    return qGame(el, cb, { cls: "qg-vend", label: "Snack", rounds: 8,
+      scene: function(T){ return '<div class="vm"><div class="vm-scr">' + T.screen + '</div><div class="vm-grid">' + SNACK.map(function(s){ return "<span>" + s + "</span>"; }).join("") + '</div><div class="vm-tray">' + (T.solved ? '<b class="vm-drop">' + T.snack + '</b>' : "") + '</div></div>'; },
+      make: function(){
+        var snack = pick(SNACK);
+        if(lv === "eval"){ var a = ri(2, 9), b = ri(1, 12), x = ri(2, 10), form = pick(["ax+b", "ax−b", "a(x+b)", "x²+b"]), val, txt;
+          if(form === "ax+b"){ txt = a + "x + " + b; val = a * x + b; } else if(form === "ax−b"){ txt = a + "x − " + b; val = a * x - b; } else if(form === "a(x+b)"){ txt = a + "(x + " + b + ")"; val = a * (x + b); } else { txt = "x² + " + b; val = x * x + b; }
+          return { kind: "num", snack: snack, screen: "Rule: <b>" + txt + "</b><br>Coin x = <b>" + x + "</b>", q: "What number comes out?", ans: val, hint: "Put " + x + " in place of x. " + (form === "a(x+b)" ? "Parentheses first." : "Multiply before you add or subtract."), ex: txt.replace(/x/g, "(" + x + ")") + " = " + val + ".", win: "Out comes " + val + "!" }; }
+        if(lv === "write"){ var n = ri(2, 9), m = ri(2, 6), S = pick([
+            { t: "adds " + n + ", then multiplies by " + m, ans: m + "(x + " + n + ")", w: [m + "x + " + n, "x + " + (n * m), n + "(x + " + m + ")"] },
+            { t: "multiplies by " + m + ", then adds " + n, ans: m + "x + " + n, w: [m + "(x + " + n + ")", n + "x + " + m, "x + " + (m + n)] },
+            { t: "subtracts " + n + ", then divides by " + m, ans: "(x − " + n + ") ÷ " + m, w: ["x − " + n + " ÷ " + m, "(x − " + m + ") ÷ " + n, m + "x − " + n] },
+            { t: "squares the number, then subtracts " + n, ans: "x² − " + n, w: ["(x − " + n + ")²", "2x − " + n, "x − " + n + "²"] }]);
+          if(Math.random() < 0.4){ var k = ri(2, 6), c = ri(1, 9), xs = [1, 2, 3, 4], tbl = xs.map(function(x){ return x + " → " + (k * x + c); }).join("<br>");
+            return { kind: "mc", snack: snack, screen: "In → Out<br>" + tbl, q: "Which rule does the machine use?", opts: qOpts(k + "x + " + c, [(k + c) + "x", c + "x + " + k, "x + " + (k + c)]), ans: k + "x + " + c, hint: "Each time x goes up by 1, the output goes up by " + k + ".", ex: "Out goes up by " + k + " each step, and 1 → " + (k + c) + ", so the rule is " + k + "x + " + c + ".", win: "" }; }
+          return { kind: "mc", snack: snack, screen: "The machine<br><b>" + S.t + "</b>", q: "Which expression shows the rule for a number x?", opts: qOpts(S.ans, S.w), ans: S.ans, hint: "The first step happens to x first. Use parentheses to keep it together.", ex: "It " + S.t + ": " + S.ans + ".", win: "" }; }
+        var A = ri(2, 6), B = ri(-5, 6); if(B === 0) B = 3; var c1 = ri(2, 5), c2 = ri(2, 4), f2 = pick(["c1a+b²", "c1a−c2b", "ab+c1", "(a+b)²"]), v2, t2;
+        if(f2 === "c1a+b²"){ t2 = c1 + "a + b²"; v2 = c1 * A + B * B; } else if(f2 === "c1a−c2b"){ t2 = c1 + "a − " + c2 + "b"; v2 = c1 * A - c2 * B; } else if(f2 === "ab+c1"){ t2 = "ab + " + c1; v2 = A * B + c1; } else { t2 = "(a + b)²"; v2 = (A + B) * (A + B); }
+        return { kind: "num", snack: snack, screen: "Rule: <b>" + t2 + "</b><br>a = <b>" + A + "</b>, b = <b>" + (B < 0 ? "−" + (-B) : B) + "</b>", q: "What number comes out?", ans: v2, hint: "Swap in both numbers. Watch the negative sign" + (B < 0 ? "" : "s") + ".", ex: t2 + " with a = " + A + ", b = " + B + " gives " + v2 + ".", win: "Out comes " + v2 + "!" };
+      } });
+  }
+
+  /* ---------- Coordinate Treasure Hunt ---------- */
+  function treasure(el, level, cb){
+    var lv = level || "q1";
+    function grid(T){ var lo = T.lo, hi = T.hi, n = hi - lo, cells = "";
+      for(var y = hi; y >= lo; y--) for(var x = lo; x <= hi; x++){ var key = x + "," + y, mk = (T.marks || {})[key], dug = T.solved && key === T.ans;
+        cells += '<button class="th-p' + (x === 0 || y === 0 ? " ax" : "") + (mk ? " mk" : "") + (dug ? " dug" : "") + '" ' + (T.clickable ? 'data-pick="' + key + '"' : "tabindex=\"-1\"") + ' aria-label="(' + x + ', ' + y + ')" style="grid-column:' + (x - lo + 1) + ';grid-row:' + (hi - y + 1) + '">' + (dug ? "💰" : mk || "") + '</button>'; }
+      var labX = "", labY = ""; for(var i = lo; i <= hi; i++){ labX += '<span style="grid-column:' + (i - lo + 1) + '">' + i + '</span>'; labY += '<span style="grid-row:' + (hi - i + 1) + '">' + i + '</span>'; }
+      return '<div class="th-map"><div class="th-ly" style="--n:' + (n + 1) + '">' + labY + '</div><div><div class="th-g" style="--n:' + (n + 1) + '">' + cells + '</div><div class="th-lx" style="--n:' + (n + 1) + '">' + labX + '</div></div></div>'; }
+    function pt(x, y){ return "(" + (x < 0 ? "−" + (-x) : x) + ", " + (y < 0 ? "−" + (-y) : y) + ")"; }
+    return qGame(el, cb, { cls: "qg-treasure", label: "Dig", rounds: 8,
+      scene: grid,
+      make: function(){
+        var four = lv !== "q1", lo = four ? -5 : 0, hi = four ? 5 : 8;
+        if(lv === "dist"){ var mode = pick(["h", "v", "mid", "pyth"]);
+          if(mode === "pyth"){ var tri = pick([[3, 4, 5], [6, 8, 10]]), ax = ri(-5, 5 - tri[0]), ay = ri(-5, 5 - tri[1]), bx = ax + tri[0], by = ay + tri[1], mk = {}; mk[ax + "," + ay] = "🚩"; mk[bx + "," + by] = "❌";
+            return { lo: lo, hi: hi, marks: mk, kind: "num", q: "How far is it from " + pt(ax, ay) + " to " + pt(bx, by) + " in a straight line?", ans: tri[2], hint: "Make a right triangle: across " + tri[0] + ", up " + tri[1] + ". Use a² + b² = c².", ex: "√(" + tri[0] + "² + " + tri[1] + "²) = √" + (tri[2] * tri[2]) + " = " + tri[2] + ".", win: "Distance: " + tri[2] }; }
+          if(mode === "mid"){ var x1 = pick([-4, -2, 0, 2]), y1 = pick([-4, -2, 0, 2]), x2 = x1 + pick([2, 4, 6]), y2 = y1 + pick([-2, 2, 4]); if(x2 > 5) x2 -= 8; if(y2 > 5) y2 -= 8; if(y2 < -5) y2 += 8;
+            var mx = (x1 + x2) / 2, my = (y1 + y2) / 2, m2 = {}; m2[x1 + "," + y1] = "🚩"; m2[x2 + "," + y2] = "⛵";
+            return { lo: lo, hi: hi, marks: m2, clickable: true, kind: "pick", ans: mx + "," + my, q: "The treasure is exactly halfway between the flag " + pt(x1, y1) + " and the ship " + pt(x2, y2) + ". Dig there!", hint: "Average the x's and average the y's.", ex: "Midpoint = " + pt(mx, my) + ".", win: "Found it at " + pt(mx, my) + "!" }; }
+          var sx = ri(-5, 5), sy = ri(-5, 5), d = ri(3, 8), ex2 = mode === "h" ? (sx + d <= 5 ? sx + d : sx - d) : sx, ey2 = mode === "v" ? (sy + d <= 5 ? sy + d : sy - d) : sy, m3 = {}; m3[sx + "," + sy] = "🚩"; m3[ex2 + "," + ey2] = "❌";
+          return { lo: lo, hi: hi, marks: m3, kind: "num", q: "How many units from " + pt(sx, sy) + " to " + pt(ex2, ey2) + "?", ans: d, hint: "They share the same " + (mode === "h" ? "y" : "x") + ". Subtract the other coordinates.", ex: "|" + (mode === "h" ? ex2 + " − (" + sx + ")" : ey2 + " − (" + sy + ")") + "| = " + d + ".", win: d + " units" }; }
+        var x = ri(four ? -5 : 1, hi), y = ri(four ? -5 : 1, hi);
+        if(four && (x === 0 || y === 0)){ x = x || 3; y = y || -2; }
+        if(Math.random() < 0.3){ var mm = {}; mm[x + "," + y] = "❌";
+          if(four && Math.random() < 0.5){ var qd = x > 0 ? (y > 0 ? "I" : "IV") : (y > 0 ? "II" : "III");
+            return { lo: lo, hi: hi, marks: mm, kind: "mc", q: "Which quadrant is the ❌ in?", opts: ["I", "II", "III", "IV"], ans: qd, hint: "Quadrant I is top right, then go counterclockwise: II, III, IV.", ex: pt(x, y) + " is in quadrant " + qd + ".", win: "" }; }
+          return { lo: lo, hi: hi, marks: mm, kind: "mc", q: "What are the coordinates of the ❌?", opts: qOpts(pt(x, y), [pt(y, x), pt(x, -y), pt(-x, y), pt(x + 1, y)].filter(function(s){ return s !== pt(x, y); })), ans: pt(x, y), hint: "Go across first (x), then up or down (y).", ex: "Across " + x + ", " + (y < 0 ? "down " + (-y) : "up " + y) + ": " + pt(x, y) + ".", win: "" }; }
+        return { lo: lo, hi: hi, clickable: true, kind: "pick", ans: x + "," + y, q: "Dig at " + pt(x, y) + ".", hint: function(v){ var p = String(v).split(","); return p[0] === String(y) && p[1] === String(x) ? "You swapped them! x is across, y is up." : "Start at (0, 0). Go across " + x + ", then " + (y < 0 ? "down " + (-y) : "up " + y) + "."; }, ex: "Across " + x + ", then " + (y < 0 ? "down " + (-y) : "up " + y) + ".", win: "Treasure at " + pt(x, y) + "!" };
+      } });
+  }
+
+  /* ---------- Pattern Train: sequences ---------- */
+  function ptrain(el, level, cb){
+    var lv = level || "rule";
+    function seq(){ if(Math.random() < 0.7){ var a = ri(-5, 20), d = pick([-6, -4, -3, -2, 2, 3, 4, 5, 6, 7, 9, 11]); return { a: a, d: d, geo: false, t: function(n){ return a + (n - 1) * d; } }; }
+      var a2 = pick([1, 2, 3, 4, 5]), r = pick([2, 3]); return { a: a2, r: r, geo: true, t: function(n){ return a2 * Math.pow(r, n - 1); } }; }
+    function nm(v){ return v < 0 ? "−" + (-v) : String(v); }
+    return qGame(el, cb, { cls: "qg-train", label: "Station", rounds: 8,
+      scene: function(T){ return '<div class="tr-rail"><div class="tr-train' + (T.solved ? " go" : "") + '"><span class="tr-eng">🚂</span>' + T.cars.map(function(c){ return '<span class="tr-car' + (c === "?" ? " q" : "") + '">' + (c === "?" && T.solved ? T.show : c) + '</span>'; }).join("") + '</div></div>'; },
+      make: function(){
+        var S = seq(), terms = [1, 2, 3, 4].map(S.t);
+        if(lv === "rule"){ var ans = S.geo ? "Multiply by " + S.r : (S.d > 0 ? "Add " + S.d : "Subtract " + (-S.d)), w = S.geo ? ["Add " + (terms[1] - terms[0]), "Multiply by " + (S.r + 1), "Add " + S.r] : ["Multiply by 2", (S.d > 0 ? "Add " + (S.d + 1) : "Subtract " + (1 - S.d)), (S.d > 0 ? "Subtract " + S.d : "Add " + (-S.d))];
+          return { kind: "mc", cars: terms.map(nm), q: "What is the rule of this train?", opts: qOpts(ans, w), ans: ans, show: "", hint: "Look at how you get from one car to the next. Check every pair.", ex: terms.map(nm).join(", ") + ": " + ans.toLowerCase() + " each time.", win: "" }; }
+        if(lv === "next"){ var k = Math.random() < 0.4 ? 6 : 5, cars = terms.map(nm); if(k === 6) cars.push(nm(S.t(5)));
+          return { kind: "num", cars: cars.concat(["?"]), q: "What number goes on the next car?", ans: S.t(k), show: nm(S.t(k)), hint: S.geo ? "Each car is multiplied by the same number." : "Each car changes by the same amount. Find it.", ex: "The rule is " + (S.geo ? "× " + S.r : (S.d > 0 ? "+ " + S.d : "− " + (-S.d))) + ", so the next car is " + nm(S.t(k)) + ".", win: "Car " + k + ": " + nm(S.t(k)) }; }
+        var a = ri(1, 9), d = ri(2, 7), N = pick([10, 12, 15, 20, 25, 50]), c0 = a - d, form = d + "n " + (c0 >= 0 ? "+ " + c0 : "− " + (-c0)), t4 = [1, 2, 3, 4].map(function(n){ return a + (n - 1) * d; });
+        if(Math.random() < 0.5) return { kind: "mc", cars: t4.map(nm), q: "Which formula gives the n-th car?", opts: qOpts(form, [(d + 1) + "n " + (c0 - 1 >= 0 ? "+ " + (c0 - 1) : "− " + (1 - c0)), "n + " + d, d + "n " + (a >= 0 ? "+ " + a : "− " + (-a))].filter(function(x){ return x !== form; })), ans: form, show: "", hint: "The jump is " + d + ", so start with " + d + "n. Then check n = 1.", ex: "a<sub>n</sub> = " + form + ". Check: n = 1 gives " + a + ".", win: "" };
+        return { kind: "num", cars: t4.map(nm).concat(["…", "?"]), q: "Rule: a<sub>n</sub> = " + form + ". What is car number " + N + "?", ans: d * N + c0, show: nm(d * N + c0), hint: "Put n = " + N + " into the formula.", ex: d + " × " + N + " " + (c0 >= 0 ? "+ " + c0 : "− " + (-c0)) + " = " + (d * N + c0) + ".", win: "Car " + N + ": " + (d * N + c0) };
+      } });
+  }
+
+  /* ---------- Shape Detective: 2D figures ---------- */
+  function shapes2(el, level, cb){
+    var lv = level || "name";
+    function poly(pts, extra){ return '<svg viewBox="0 0 200 160" class="sh-svg" role="img" aria-label="shape"><polygon points="' + pts.map(function(p){ return p.join(","); }).join(" ") + '" fill="rgba(255,214,90,.25)" stroke="#ffd65a" stroke-width="4" stroke-linejoin="round"/>' + (extra || "") + '</svg>'; }
+    function reg(n){ var pts = []; for(var i = 0; i < n; i++){ var a = -Math.PI / 2 + i * 2 * Math.PI / n; pts.push([Math.round(100 + 66 * Math.cos(a)), Math.round(82 + 66 * Math.sin(a))]); } return pts; }
+    var SH = [
+      { n: "equilateral triangle", p: [[100, 18], [172, 142], [28, 142]] }, { n: "right triangle", p: [[40, 20], [40, 140], [170, 140]], x: '<path d="M40 122 h18 v18" fill="none" stroke="#fff" stroke-width="3"/>' },
+      { n: "isosceles triangle", p: [[100, 14], [150, 146], [50, 146]] }, { n: "scalene triangle", p: [[30, 140], [180, 120], [80, 24]] },
+      { n: "square", p: [[45, 25], [155, 25], [155, 135], [45, 135]] }, { n: "rectangle", p: [[20, 40], [180, 40], [180, 120], [20, 120]] },
+      { n: "parallelogram", p: [[50, 40], [185, 40], [150, 125], [15, 125]] }, { n: "rhombus", p: [[100, 12], [165, 80], [100, 148], [35, 80]] },
+      { n: "trapezoid", p: [[60, 35], [140, 35], [185, 130], [15, 130]] }, { n: "pentagon", p: reg(5) }, { n: "hexagon", p: reg(6) }, { n: "octagon", p: reg(8) }];
+    var NAMES = SH.map(function(s){ return s.n; });
+    return qGame(el, cb, { cls: "qg-shape", label: "Case", rounds: 8,
+      scene: function(T){ return '<div class="sh-desk"><span class="sh-glass">🔍</span>' + T.pic + '</div>'; },
+      make: function(){
+        if(lv === "name"){ var s = pick(SH), close = { "square": ["rectangle", "rhombus"], "rectangle": ["square", "parallelogram"], "rhombus": ["square", "parallelogram"], "parallelogram": ["rectangle", "trapezoid"], "trapezoid": ["parallelogram", "rhombus"] }[s.n] || shuffle(NAMES.filter(function(x){ return x !== s.n; })).slice(0, 3);
+          return { kind: "mc", pic: poly(s.p, s.x), q: "Detective, what is the most exact name for this shape?", opts: qOpts(s.n, close.concat(shuffle(NAMES.filter(function(x){ return x !== s.n && close.indexOf(x) < 0; })))), ans: s.n, hint: "Count the sides. Then look for equal sides, parallel sides and right angles.", ex: "It is a " + s.n + ".", win: "Case closed: " + s.n + "." }; }
+        if(lv === "props"){ var C = pick([
+            { c: "I have 4 equal sides but my angles are not right angles.", a: "rhombus" }, { c: "I have 4 right angles but my sides are not all equal.", a: "rectangle" },
+            { c: "I have exactly one pair of parallel sides.", a: "trapezoid" }, { c: "I have 4 equal sides and 4 right angles.", a: "square" },
+            { c: "I have 3 sides and all of them are different lengths.", a: "scalene triangle" }, { c: "I have 3 sides and exactly 2 of them are equal.", a: "isosceles triangle" },
+            { c: "I have 6 sides.", a: "hexagon" }, { c: "I have 8 sides.", a: "octagon" }, { c: "I have 2 pairs of parallel sides, and no right angles. My sides are not all equal.", a: "parallelogram" }]);
+          var s2 = SH.filter(function(x){ return x.n === C.a; })[0];
+          if(Math.random() < 0.35){ var A1 = ri(30, 80), A2 = ri(30, 150 - A1), A3 = 180 - A1 - A2, typ = A1 === 90 || A2 === 90 || A3 === 90 ? "right" : (A1 > 90 || A2 > 90 || A3 > 90 ? "obtuse" : "acute");
+            return { kind: "mc", pic: '<div class="sh-ang">' + A1 + "°, " + A2 + "°, " + A3 + '°</div>', q: "A triangle has these angles. What kind of triangle is it?", opts: ["acute", "right", "obtuse"], ans: typ, hint: "Look at the biggest angle. Is it less than, equal to, or more than 90°?", ex: "The biggest angle is " + Math.max(A1, A2, A3) + "°, so it is " + typ + ".", win: "" }; }
+          return { kind: "mc", pic: '<div class="sh-clue">📜 "' + C.c + '"</div>', q: "Who am I?", opts: qOpts(C.a, shuffle(NAMES.filter(function(x){ return x !== C.a; })).slice(0, 3)), ans: C.a, hint: "Check each clue against the shape's sides and angles.", ex: "That's a " + C.a + ".", win: "Case closed!" , after: s2 }; }
+        var mode = pick(["third", "sum", "each", "quad"]);
+        if(mode === "third"){ var a = ri(25, 90), b = ri(20, 150 - a); return { kind: "num", pic: poly([[30, 140], [180, 140], [85, 25]], '<text x="40" y="132" fill="#fff" font-size="16">' + a + '°</text><text x="140" y="132" fill="#fff" font-size="16">' + b + '°</text><text x="82" y="58" fill="#ffd65a" font-size="18">?</text>'), q: "Two angles of a triangle are " + a + "° and " + b + "°. What is the third angle?", ans: 180 - a - b, unit: "°", hint: "The angles of a triangle add up to 180°.", ex: "180° − " + a + "° − " + b + "° = " + (180 - a - b) + "°.", win: (180 - a - b) + "°" }; }
+        if(mode === "quad"){ var q1 = ri(60, 120), q2 = ri(60, 120), q3 = ri(50, 110), q4 = 360 - q1 - q2 - q3; if(q4 < 30){ q3 -= 40; q4 += 40; }
+          return { kind: "num", pic: poly([[25, 40], [170, 20], [185, 140], [40, 130]]), q: "A quadrilateral has angles " + q1 + "°, " + q2 + "° and " + q3 + "°. What is the fourth angle?", ans: q4, unit: "°", hint: "The angles of a quadrilateral add up to 360°.", ex: "360° − " + q1 + "° − " + q2 + "° − " + q3 + "° = " + q4 + "°.", win: q4 + "°" }; }
+        var n = pick([5, 6, 8, 10, 12]), sum = (n - 2) * 180, nm2 = { 5: "pentagon", 6: "hexagon", 8: "octagon", 10: "decagon", 12: "dodecagon" }[n];
+        if(mode === "sum") return { kind: "num", pic: poly(reg(n)), q: "What is the sum of the interior angles of a " + nm2 + " (" + n + " sides)?", ans: sum, unit: "°", hint: "Split it into triangles from one corner: " + n + " − 2 triangles.", ex: "(" + n + " − 2) × 180° = " + sum + "°.", win: sum + "°" };
+        return { kind: "num", pic: poly(reg(n)), q: "Each angle of a regular " + nm2 + " is how many degrees?", ans: sum / n, unit: "°", hint: "Find the total (" + n + " − 2) × 180°, then share it among " + n + " angles.", ex: sum + "° ÷ " + n + " = " + (sum / n) + "°.", win: (sum / n) + "°" };
+      } });
+  }
+
+  /* ---------- Area Architect: perimeter and area ---------- */
+  function area(el, level, cb){
+    var lv = level || "rect";
+    function txt(x, y, s, c){ return '<text x="' + x + '" y="' + y + '" fill="' + (c || "#fff") + '" font-size="15" font-weight="800" text-anchor="middle">' + s + '</text>'; }
+    function svg(inner){ return '<svg viewBox="0 0 260 180" class="ar-svg" role="img" aria-label="floor plan"><defs><pattern id="arg" width="13" height="13" patternUnits="userSpaceOnUse"><path d="M13 0H0V13" fill="none" stroke="rgba(255,255,255,.12)"/></pattern></defs><rect width="260" height="180" fill="url(#arg)"/>' + inner + '</svg>'; }
+    var F = 'fill="rgba(110,200,255,.3)" stroke="#7fd4ff" stroke-width="3"';
+    return qGame(el, cb, { cls: "qg-area", label: "Room", rounds: lv === "circle" ? 6 : 8,
+      scene: function(T){ return '<div class="ar-plan">' + T.pic + '</div>'; },
+      make: function(){
+        if(lv === "rect"){ var L = ri(4, 15), W = ri(3, 10), ask = pick(["A", "P", "L"]);
+          if(ask === "L"){ var L2 = ri(2, L - 2), W2 = ri(2, W - 1); var A = L * W - (L - L2) * (W - W2);
+            return { kind: "num", pic: svg('<path d="M30 20 H' + (30 + L2 * 13) + ' V' + (20 + (W - W2) * 13) + ' H' + (30 + L * 13) + ' V' + (20 + W * 13) + ' H30 Z" ' + F + '/>' + txt(30 + L * 6.5, 40 + W * 13, L + " m") + txt(18, 24 + W * 6.5, W + " m") + txt(30 + L2 * 6.5, 15, L2 + " m") + txt(44 + L * 13, 24 + (W - W2 / 2) * 13, W2 + " m")), q: "This L-shaped room: what is its area?", ans: A, unit: "m²", hint: "Split it into two rectangles and add their areas.", ex: L + " × " + W + " − " + (L - L2) + " × " + (W - W2) + " = " + A + " m².", win: A + " m²" }; }
+          return { kind: "num", pic: svg('<rect x="30" y="20" width="' + L * 13 + '" height="' + W * 13 + '" ' + F + '/>' + txt(30 + L * 6.5, 40 + W * 13, L + " m") + txt(16, 24 + W * 6.5, W + " m")), q: ask === "A" ? "How many square meters of carpet cover this floor?" : "How many meters of baseboard go around this room?", ans: ask === "A" ? L * W : 2 * (L + W), unit: ask === "A" ? "m²" : "m",
+            hint: ask === "A" ? "Area = length × width." : "Perimeter = add all four sides.", ex: ask === "A" ? L + " × " + W + " = " + (L * W) + " m²." : "2 × (" + L + " + " + W + ") = " + (2 * (L + W)) + " m.", win: (ask === "A" ? L * W + " m²" : 2 * (L + W) + " m") }; }
+        if(lv === "tritrap"){ var k = pick(["tri", "trap", "para"]), b = ri(4, 14), h = ri(3, 10);
+          if(k === "tri"){ if(b * h % 2) b++; return { kind: "num", pic: svg('<polygon points="30,' + (20 + h * 13) + ' ' + (30 + b * 13) + ',' + (20 + h * 13) + ' ' + (60 + b * 4) + ',20" ' + F + '/><line x1="' + (60 + b * 4) + '" y1="20" x2="' + (60 + b * 4) + '" y2="' + (20 + h * 13) + '" stroke="#ffd65a" stroke-dasharray="5 4" stroke-width="2"/>' + txt(30 + b * 6.5, 38 + h * 13, b + " ft") + txt(76 + b * 4, 24 + h * 6.5, h + " ft", "#ffd65a")), q: "A triangle-shaped garden bed. What is its area?", ans: b * h / 2, unit: "ft²", hint: "Area of a triangle = ½ × base × height.", ex: "½ × " + b + " × " + h + " = " + (b * h / 2) + " ft².", win: (b * h / 2) + " ft²" }; }
+          if(k === "para") return { kind: "num", pic: svg('<polygon points="' + (60) + ',20 ' + (60 + b * 12) + ',20 ' + (30 + b * 12) + ',' + (20 + h * 13) + ' 30,' + (20 + h * 13) + '" ' + F + '/><line x1="60" y1="20" x2="60" y2="' + (20 + h * 13) + '" stroke="#ffd65a" stroke-dasharray="5 4" stroke-width="2"/>' + txt(30 + b * 6, 38 + h * 13, b + " ft") + txt(74, 24 + h * 6.5, h + " ft", "#ffd65a")), q: "A parallelogram patio. What is its area?", ans: b * h, unit: "ft²", hint: "Area = base × height (the dashed height, not the slanted side).", ex: b + " × " + h + " = " + (b * h) + " ft².", win: (b * h) + " ft²" };
+          var t2 = ri(2, b - 1); if((b + t2) * h % 2) h++; return { kind: "num", pic: svg('<polygon points="' + (30 + (b - t2) * 6.5) + ',20 ' + (30 + (b + t2) * 6.5) + ',20 ' + (30 + b * 13) + ',' + (20 + h * 13) + ' 30,' + (20 + h * 13) + '" ' + F + '/>' + txt(30 + b * 6.5, 14, t2 + " ft") + txt(30 + b * 6.5, 38 + h * 13, b + " ft") + '<line x1="' + (30 + b * 6.5) + '" y1="20" x2="' + (30 + b * 6.5) + '" y2="' + (20 + h * 13) + '" stroke="#ffd65a" stroke-dasharray="5 4" stroke-width="2"/>' + txt(46 + b * 6.5, 24 + h * 6.5, h + " ft", "#ffd65a")), q: "A trapezoid-shaped deck. What is its area?", ans: (b + t2) * h / 2, unit: "ft²", hint: "Area = (top + bottom) ÷ 2 × height.", ex: "(" + t2 + " + " + b + ") ÷ 2 × " + h + " = " + ((b + t2) * h / 2) + " ft².", win: ((b + t2) * h / 2) + " ft²" }; }
+        var r = ri(2, 9), m = pick(["A", "C", "semi"]), PI = 3.14, ans = m === "A" ? PI * r * r : m === "C" ? 2 * PI * r : 2 * r * (r + 2) + PI * r * r / 2; ans = Math.round(ans * 100) / 100;
+        if(m === "semi") return { kind: "num", tol: 0.051, pic: svg('<path d="M40 100 H' + (40 + 2 * r * 10) + ' V' + (100 + (r + 2) * 6) + ' H40 Z" ' + F + '/><path d="M40 100 A' + r * 10 + ' ' + r * 10 + ' 0 0 1 ' + (40 + 2 * r * 10) + ' 100" ' + F + '/>' + txt(40 + r * 10, 116 + (r + 2) * 6, (2 * r) + " m") + txt(28, 104 + (r + 2) * 3, (r + 2) + " m")), q: "A stage is a rectangle with a half circle on top. What is its area? Use π ≈ 3.14.", ans: ans, unit: "m²", hint: "Rectangle " + (2 * r) + " × " + (r + 2) + ", plus half of π × " + r + "².", ex: (2 * r) + " × " + (r + 2) + " + ½ × 3.14 × " + r + "² = " + qNum(ans) + " m².", win: qNum(ans) + " m²" };
+        return { kind: "num", tol: 0.051, pic: svg('<circle cx="130" cy="92" r="' + Math.min(80, 30 + r * 6) + '" ' + F + '/><line x1="130" y1="92" x2="' + (130 + Math.min(80, 30 + r * 6)) + '" y2="92" stroke="#ffd65a" stroke-width="3"/><circle cx="130" cy="92" r="4" fill="#ffd65a"/>' + txt(130 + Math.min(80, 30 + r * 6) / 2, 84, "r = " + r + " m", "#ffd65a")), q: m === "A" ? "A round rug: what is its area? Use π ≈ 3.14." : "A round fence: how long is it (the circumference)? Use π ≈ 3.14.", ans: ans, unit: m === "A" ? "m²" : "m", hint: m === "A" ? "Area = π × r × r." : "Circumference = 2 × π × r.", ex: (m === "A" ? "3.14 × " + r + " × " + r : "2 × 3.14 × " + r) + " = " + qNum(ans) + ".", win: qNum(ans) + (m === "A" ? " m²" : " m") };
+      } });
+  }
+
+  /* ---------- Aquarium Builder: volume and surface area ---------- */
+  function aqua(el, level, cb){
+    var lv = level || "cubes";
+    function box(l, w, h, fill, grid){ var s = 22, ox = 40, oy = 30 + w * s * 0.5, dx = w * s * 0.7, dy = -w * s * 0.5, L = l * s, H = h * s, lines = "";
+      if(grid){ for(var i = 1; i < l; i++) lines += '<line x1="' + (ox + i * s) + '" y1="' + (oy - dy * 0 + 0) + '" x2="' + (ox + i * s) + '" y2="' + (oy + H) + '" />' + '<line x1="' + (ox + i * s) + '" y1="' + oy + '" x2="' + (ox + i * s + dx) + '" y2="' + (oy + dy) + '" />';
+        for(var j = 1; j < h; j++) lines += '<line x1="' + ox + '" y1="' + (oy + j * s) + '" x2="' + (ox + L) + '" y2="' + (oy + j * s) + '" /><line x1="' + (ox + L) + '" y1="' + (oy + j * s) + '" x2="' + (ox + L + dx) + '" y2="' + (oy + j * s + dy) + '" />';
+        for(var k = 1; k < w; k++){ var fx = dx * k / w, fy = dy * k / w; lines += '<line x1="' + (ox + fx) + '" y1="' + (oy + fy) + '" x2="' + (ox + L + fx) + '" y2="' + (oy + fy) + '" /><line x1="' + (ox + L + fx) + '" y1="' + (oy + fy) + '" x2="' + (ox + L + fx) + '" y2="' + (oy + H + fy) + '" />'; } }
+      var W2 = ox + L + dx + 30, H2 = oy + H + 30;
+      return '<svg viewBox="0 0 ' + W2 + ' ' + H2 + '" class="aq-svg" role="img" aria-label="tank"><polygon points="' + ox + ',' + oy + ' ' + (ox + dx) + ',' + (oy + dy) + ' ' + (ox + L + dx) + ',' + (oy + dy) + ' ' + (ox + L) + ',' + oy + '" fill="rgba(140,220,255,.35)" stroke="#bdf" stroke-width="2"/><rect x="' + ox + '" y="' + oy + '" width="' + L + '" height="' + H + '" fill="' + (fill ? "rgba(40,150,255,.55)" : "rgba(140,220,255,.18)") + '" stroke="#bdf" stroke-width="2"/><polygon points="' + (ox + L) + ',' + oy + ' ' + (ox + L + dx) + ',' + (oy + dy) + ' ' + (ox + L + dx) + ',' + (oy + H + dy) + ' ' + (ox + L) + ',' + (oy + H) + '" fill="' + (fill ? "rgba(30,120,220,.55)" : "rgba(140,220,255,.12)") + '" stroke="#bdf" stroke-width="2"/><g stroke="rgba(255,255,255,.45)" stroke-width="1">' + lines + '</g>' +
+        '<text x="' + (ox + L / 2) + '" y="' + (oy + H + 20) + '" fill="#fff" font-weight="800" text-anchor="middle" font-size="14">' + l + '</text><text x="' + (ox - 12) + '" y="' + (oy + H / 2) + '" fill="#fff" font-weight="800" text-anchor="middle" font-size="14">' + h + '</text><text x="' + (ox + L + dx / 2 + 12) + '" y="' + (oy + H + dy / 2 + 14) + '" fill="#fff" font-weight="800" font-size="14">' + w + '</text>' + (fill ? '<text x="' + (ox + L / 2) + '" y="' + (oy + H / 2 + 6) + '" font-size="22" text-anchor="middle">🐠</text>' : "") + '</svg>'; }
+    return qGame(el, cb, { cls: "qg-aqua", label: "Tank", rounds: lv === "round" ? 6 : 8,
+      scene: function(T){ return '<div class="aq-room">' + (T.pic ? T.pic : box(T.l, T.w, T.h, T.solved, T.grid)) + '</div>'; },
+      make: function(){
+        if(lv === "cubes"){ var l = ri(2, 5), w = ri(2, 3), h = ri(2, 4);
+          return { kind: "num", l: l, w: w, h: h, grid: true, q: "Each small cube is 1 cubic foot. How many cubes fill this tank?", ans: l * w * h, unit: "ft³", hint: "Count one layer (" + l + " × " + w + "), then multiply by the number of layers (" + h + ").", ex: l + " × " + w + " × " + h + " = " + (l * w * h) + " cubes.", win: (l * w * h) + " ft³ of water!" }; }
+        if(lv === "formula"){ var L = ri(3, 9), W = ri(2, 6), H = ri(2, 7), sa = Math.random() < 0.45;
+          return { kind: "num", l: L, w: W, h: H, q: sa ? "How much glass covers the whole tank, all 6 faces, in square inches? (sides " + L + " in, " + W + " in, " + H + " in)" : "How much water fills the tank, in cubic inches? (sides " + L + " in, " + W + " in, " + H + " in)", ans: sa ? 2 * (L * W + L * H + W * H) : L * W * H, unit: sa ? "in²" : "in³",
+            hint: sa ? "Surface area = 2 × (lw + lh + wh)." : "Volume = length × width × height.", ex: sa ? "2 × (" + L * W + " + " + L * H + " + " + W * H + ") = " + (2 * (L * W + L * H + W * H)) + " in²." : L + " × " + W + " × " + H + " = " + (L * W * H) + " in³.", win: sa ? (2 * (L * W + L * H + W * H)) + " in² of glass" : (L * W * H) + " in³ of water" }; }
+        var r = ri(1, 6), h2 = ri(2, 10), k = pick(["cyl", "cone", "sph"]), PI = 3.14, v = k === "cyl" ? PI * r * r * h2 : k === "cone" ? PI * r * r * h2 / 3 : 4 / 3 * PI * r * r * r; v = Math.round(v * 10) / 10;
+        var art = { cyl: '<div class="aq-shape cyl"></div>', cone: '<div class="aq-shape cone"></div>', sph: '<div class="aq-shape sph"></div>' }[k];
+        return { kind: "num", tol: Math.max(0.06, v * 0.003), pic: art + '<p class="aq-dims">r = ' + r + ' cm' + (k === "sph" ? "" : ", h = " + h2 + " cm") + '</p>', q: "Find the volume of this " + ({ cyl: "cylinder tank", cone: "cone-shaped funnel", sph: "fish bowl (sphere)" })[k] + ". Use π ≈ 3.14 and round to the nearest tenth.", ans: v, unit: "cm³",
+          hint: { cyl: "V = π r² h", cone: "V = ⅓ π r² h", sph: "V = 4/3 π r³" }[k] + ".", ex: { cyl: "3.14 × " + r + "² × " + h2, cone: "⅓ × 3.14 × " + r + "² × " + h2, sph: "4/3 × 3.14 × " + r + "³" }[k] + " ≈ " + qNum(v) + " cm³.", win: "≈ " + qNum(v) + " cm³" };
+      } });
+  }
+
+  /* ---------- Unit Converter Lab ---------- */
+  function units(el, level, cb){
+    var lv = level || "one";
+    var ONE = [["km", "m", 1000], ["m", "cm", 100], ["L", "mL", 1000], ["kg", "g", 1000], ["ft", "in", 12], ["yd", "ft", 3], ["lb", "oz", 16], ["gal", "qt", 4], ["qt", "pt", 2], ["min", "s", 60], ["h", "min", 60], ["c", "fl oz", 8]];
+    var TWO = [["yd", "in", 36, "1 yd = 3 ft, 1 ft = 12 in"], ["h", "s", 3600, "1 h = 60 min, 1 min = 60 s"], ["gal", "pt", 8, "1 gal = 4 qt, 1 qt = 2 pt"], ["km", "cm", 100000, "1 km = 1,000 m, 1 m = 100 cm"], ["day", "min", 1440, "1 day = 24 h, 1 h = 60 min"], ["gal", "c", 16, "1 gal = 4 qt, 1 qt = 4 c"]];
+    return qGame(el, cb, { cls: "qg-units", label: "Test", rounds: 8,
+      scene: function(T){ return '<div class="ul-lab"><div class="ul-flask">🧪<b>' + T.from + '</b></div><div class="ul-arrow">' + T.rule + '</div><div class="ul-flask' + (T.solved ? " full" : "") + '">⚗️<b>' + (T.solved ? T.to : "? " + T.toU) + '</b></div></div>'; },
+      make: function(){
+        if(lv === "one"){ var u = pick(ONE), big = Math.random() < 0.6, n = big ? pick([2, 3, 4, 5, 6, 8, 1.5, 2.5, 3.5]) : u[2] * pick([2, 3, 4, 5, 6]);
+          if(big) return { kind: "num", from: qNum(n) + " " + u[0], toU: u[1], to: qNum(n * u[2]) + " " + u[1], rule: "1 " + u[0] + " = " + qNum(u[2]) + " " + u[1], q: qNum(n) + " " + u[0] + " = ? " + u[1], ans: n * u[2], unit: u[1], hint: "Big unit to small unit: multiply by " + qNum(u[2]) + ".", ex: qNum(n) + " × " + qNum(u[2]) + " = " + qNum(n * u[2]) + " " + u[1] + ".", win: qNum(n * u[2]) + " " + u[1] };
+          return { kind: "num", from: qNum(n) + " " + u[1], toU: u[0], to: qNum(n / u[2]) + " " + u[0], rule: "1 " + u[0] + " = " + qNum(u[2]) + " " + u[1], q: qNum(n) + " " + u[1] + " = ? " + u[0], ans: n / u[2], unit: u[0], hint: "Small unit to big unit: divide by " + qNum(u[2]) + ".", ex: qNum(n) + " ÷ " + qNum(u[2]) + " = " + qNum(n / u[2]) + " " + u[0] + ".", win: qNum(n / u[2]) + " " + u[0] }; }
+        if(lv === "two"){ var t = pick(TWO), m = pick([2, 3, 4, 5]);
+          return { kind: "num", from: m + " " + t[0], toU: t[1], to: qNum(m * t[2]) + " " + t[1], rule: t[3], q: m + " " + t[0] + " = ? " + t[1], ans: m * t[2], unit: t[1], hint: "Do it in two steps: " + t[3] + ".", ex: m + " × " + qNum(t[2]) + " = " + qNum(m * t[2]) + " " + t[1] + ".", win: qNum(m * t[2]) + " " + t[1] }; }
+        var R2 = pick([
+          function(){ var v = pick([18, 36, 54, 72, 90]); return { from: v + " km/h", toU: "m/s", ans: v / 3.6, rule: "1 km = 1,000 m, 1 h = 3,600 s", hint: "× 1,000 then ÷ 3,600.", ex: v + " × 1,000 ÷ 3,600 = " + qNum(v / 3.6) + " m/s." }; },
+          function(){ var v = pick([15, 30, 45, 60]); return { from: v + " mi/h", toU: "ft/s", ans: v * 5280 / 3600, rule: "1 mi = 5,280 ft, 1 h = 3,600 s", hint: "× 5,280 then ÷ 3,600.", ex: v + " × 5,280 ÷ 3,600 = " + qNum(v * 5280 / 3600) + " ft/s." }; },
+          function(){ var m2 = pick([2, 3, 5, 10]); return { from: m2 + " m/s", toU: "km/h", ans: m2 * 3.6, rule: "1 m/s = 3.6 km/h", hint: "× 3,600 seconds, ÷ 1,000 meters.", ex: m2 + " × 3.6 = " + qNum(m2 * 3.6) + " km/h." }; },
+          function(){ var d = pick([2, 3, 5, 8, 11]), vol = pick([10, 20, 25, 30, 40]); return { from: (d * vol) + " g in " + vol + " cm³", toU: "g/cm³", ans: d, rule: "density = mass ÷ volume", hint: "Divide the mass by the volume.", ex: (d * vol) + " ÷ " + vol + " = " + d + " g/cm³." }; }
+        ])();
+        return { kind: "num", tol: 0.01, from: R2.from, toU: R2.toU, to: qNum(Math.round(R2.ans * 100) / 100) + " " + R2.toU, rule: R2.rule, q: R2.from + " = ? " + R2.toU + " <small>(round to hundredths if needed)</small>", ans: Math.round(R2.ans * 100) / 100, unit: R2.toU, hint: R2.hint, ex: R2.ex, win: qNum(Math.round(R2.ans * 100) / 100) + " " + R2.toU };
+      } });
+  }
+
+  /* ---------- Graph Builder Studio ---------- */
+  function graphb(el, level, cb){
+    var lv = level || "read", CATS = [["🍎", "Apples"], ["🍌", "Bananas"], ["🍇", "Grapes"], ["🍊", "Oranges"], ["🍓", "Berries"]], SPORT = [["⚽", "Soccer"], ["🏀", "Basketball"], ["⚾", "Baseball"], ["🎾", "Tennis"], ["🏐", "Volleyball"]];
+    function bars(T, edit){ var mx = T.max, step = T.step;
+      return '<div class="gb-chart"><div class="gb-y">' + Array.from({ length: mx / step + 1 }, function(_, i){ return "<span>" + (mx - i * step) + "</span>"; }).join("") + '</div><div class="gb-plot" style="--rows:' + (mx / step) + '">' +
+        T.names.map(function(nm, i){ var v = edit ? T.bars[i] : T.vals[i];
+          return '<div class="gb-col">' + (edit ? '<button class="gb-b" data-up="' + i + '" aria-label="More ' + nm + '">▲</button>' : "") + '<div class="gb-track">' + (T.pickBar ? '<button class="gb-bar' + (T.solved && String(i) === T.ans ? " bad" : "") + '" data-pick="' + i + '" aria-label="' + nm + ' bar" style="height:' + (v / mx * 100) + '%"><b>' + v + '</b></button>' : '<div class="gb-bar" style="height:' + (v / mx * 100) + '%"><b>' + v + '</b></div>') + '</div>' + (edit ? '<button class="gb-b" data-dn="' + i + '" aria-label="Less ' + nm + '">▼</button>' : "") + '<small>' + T.icons[i] + " " + nm + '</small></div>'; }).join("") + '</div></div>'; }
+    function table(T){ return '<table class="gb-tbl"><tr>' + T.names.map(function(n, i){ return "<th>" + T.icons[i] + " " + n + "</th>"; }).join("") + '</tr><tr>' + T.ans.map(function(v){ return "<td>" + v + "</td>"; }).join("") + '</tr></table>'; }
+    return qGame(el, cb, { cls: "qg-graph", label: "Chart", rounds: lv === "build" ? 5 : 8,
+      scene: function(T){ return T.pic ? T.pic : T.kind === "bars" ? table(T) + bars(T, true) : bars(T, false) + (T.tbl ? T.tbl : ""); },
+      make: function(){
+        var set = pick([CATS, SPORT]), n = 4, items = shuffle(set).slice(0, n), step = pick([1, 2, 5]), mx = step * 8, vals = items.map(function(){ return ri(1, 8) * step; });
+        var T = { names: items.map(function(x){ return x[1]; }), icons: items.map(function(x){ return x[0]; }), vals: vals, max: mx, step: step };
+        if(lv === "read"){ var i = ri(0, n - 1), j = (i + ri(1, n - 1)) % n, mode = pick(["diff", "total", "most", "line"]);
+          if(mode === "line"){ var days = ["Mon", "Tue", "Wed", "Thu", "Fri"], temps = [ri(40, 60)]; for(var d = 1; d < 5; d++) temps.push(temps[d - 1] + pick([-6, -3, 2, 4, 7, 9])); if(temps.every(function(t, k){ return !k || t <= temps[k - 1]; })) temps[3] = temps[2] + 8;
+            var dif = temps.slice(1).map(function(t, k){ return t - temps[k]; }), best = Math.max.apply(null, dif); if(dif.filter(function(x){ return x === best; }).length > 1){ var bi = dif.indexOf(best); for(var q2 = bi + 1; q2 < 5; q2++) temps[q2] += 3; } var inc = 0, at = 1; for(var e = 1; e < 5; e++) if(temps[e] - temps[e - 1] > inc){ inc = temps[e] - temps[e - 1]; at = e; }
+            var lo = Math.min.apply(null, temps) - 5, hi = Math.max.apply(null, temps) + 5, pts = temps.map(function(t, k){ return (30 + k * 55) + "," + (150 - (t - lo) / (hi - lo) * 130); }).join(" ");
+            T.pic = '<svg viewBox="0 0 280 175" class="gb-line" role="img" aria-label="line graph"><polyline points="' + pts + '" fill="none" stroke="#ffd65a" stroke-width="4"/>' + temps.map(function(t, k){ return '<circle cx="' + (30 + k * 55) + '" cy="' + (150 - (t - lo) / (hi - lo) * 130) + '" r="6" fill="#fff"/><text x="' + (30 + k * 55) + '" y="' + (140 - (t - lo) / (hi - lo) * 130) + '" fill="#fff" font-size="12" text-anchor="middle">' + t + '°</text><text x="' + (30 + k * 55) + '" y="170" fill="#cfe" font-size="12" text-anchor="middle">' + days[k] + '</text>'; }).join("") + '</svg>';
+            if(inc <= 0){ inc = 0; }
+            var opts = [1, 2, 3, 4].map(function(k){ return days[k - 1] + " → " + days[k]; });
+            T.kind = "mc"; T.q = "Between which two days did the temperature go up the most?"; T.opts = opts; T.ans = days[at - 1] + " → " + days[at]; T.hint = "Find the steepest line going up."; T.ex = "From " + days[at - 1] + " to " + days[at] + " it rose " + inc + "°."; T.win = ""; return T; }
+          if(mode === "diff"){ while(vals[i] === vals[j]){ vals[j] = ri(1, 8) * step; } T.kind = "num"; T.q = "How many more " + T.names[vals[i] > vals[j] ? i : j] + " than " + T.names[vals[i] > vals[j] ? j : i] + "?"; T.ans = Math.abs(vals[i] - vals[j]); T.hint = "Read both bars, then subtract."; T.ex = Math.max(vals[i], vals[j]) + " − " + Math.min(vals[i], vals[j]) + " = " + T.ans + "."; T.win = ""; return T; }
+          if(mode === "total"){ T.kind = "num"; T.q = "How many in all?"; T.ans = vals.reduce(function(a, b){ return a + b; }, 0); T.hint = "Add all the bars."; T.ex = vals.join(" + ") + " = " + T.ans + "."; T.win = ""; return T; }
+          var mv = Math.max.apply(null, vals), top = vals.indexOf(mv); vals.forEach(function(v, k){ if(k !== top && v === mv) vals[k] = mv - step; });
+          T.kind = "mc"; T.q = "Which is the favorite (the most)?"; T.opts = shuffle(T.names.slice()); T.ans = T.names[vals.indexOf(Math.max.apply(null, vals))]; T.hint = "Find the tallest bar."; T.ex = T.ans + " has the tallest bar."; T.win = ""; return T; }
+        if(lv === "build"){ T.kind = "bars"; T.ans = vals; T.bars = vals.map(function(){ return 0; }); T.q = "Build the bar graph from the table. Use ▲ and ▼ (each click is " + step + ")."; T.ex = ""; T.hint = ""; T.win = "Perfect graph!"; return T; }
+        if(Math.random() < 0.35){ var G = pick([
+            { q: "You want to show how a plant's height changed each week. Which graph is best?", a: "Line graph" }, { q: "You want to show what part of the class picked each pet. Which graph is best?", a: "Circle (pie) graph" },
+            { q: "You want to compare how many books each grade read. Which graph is best?", a: "Bar graph" }, { q: "You want to see if hours of study and test scores go together. Which graph is best?", a: "Scatter plot" }]);
+          T.pic = '<div class="gb-types">📈 📊 🥧 ⁘</div>'; T.kind = "mc"; T.q = G.q; T.opts = shuffle(["Line graph", "Bar graph", "Circle (pie) graph", "Scatter plot"]); T.ans = G.a; T.hint = "Line = change over time, bar = compare groups, pie = parts of a whole, scatter = two things together."; T.ex = G.a + " fits best."; T.win = ""; return T; }
+        var bad = ri(0, n - 1), real = vals.slice(); vals[bad] = real[bad] + (real[bad] + step <= mx ? step : -step);
+        T.vals = vals; T.ans = String(bad); T.pickBar = true; T.kind = "pick"; T.tbl = '<table class="gb-tbl"><tr>' + T.names.map(function(nm, k){ return "<th>" + T.icons[k] + " " + nm + "</th>"; }).join("") + '</tr><tr>' + real.map(function(v){ return "<td>" + v + "</td>"; }).join("") + '</tr></table>';
+        T.q = "One bar does not match the table. Tap the wrong bar."; T.hint = "Compare each bar's number with the table."; T.ex = T.names[bad] + " should be " + real[bad] + ", not " + vals[bad] + "."; T.win = "You found the mistake!"; return T;
+      } });
+  }
+
+  var RUN = { shrink:shrink, partyfr:partyfr, chef:chef, darts:darts, zoom:zoom, money:money, vend:vend, treasure:treasure, ptrain:ptrain, shape2d:shapes2, area:area, aqua:aqua, units:units, graphb:graphb, cargo:cargo, primes:primes, detective:detective, potion:potion, vault:vault, factory:factory, defuse:defuse, plots:plots, cubeviews:cubeviews, slicematch:slicematch, regroup:regroup, pizzeria:pizzeria, rocket:rocket, cubenet:cubenet, ppuzzle:ppuzzle, perch:perch, mlines:mlines, magic:magic, soccer:soccer, recipe:recipe, fbars:fbars, glow:glow, numchart:numchart, chart:chart, coins:coins, bills:bills, clock:clock, garden:garden, bingo:bingo, bingo2:bingo2, windows:windows };
   return {
     GAMES: GAMES,
     game: game,
@@ -19225,7 +19763,7 @@ var Store = (function(){
   function gameHwText(games){ return games.map(function(x){ var g = TMPlay.game(x.id); return "🎮 " + (g ? g.name : x.id) + " (" + TMPlay.levelName(x.id, x.level) + ")"; }).join("\n"); }
   function gameHwDone(a, gs){ return (a.games || []).every(function(x){ var t = gs && gs.last && gs.last["p:" + x.id + ":" + x.level]; return t && t >= (a.createdAt || 0); }); }
   /* Words a teacher might type for each kind of game, so "time" finds the clock and "shapes" finds the cube nets. */
-  var G_TAGS = { cargo:"addition subtraction add subtract big numbers regrouping carry borrow column missing addend", primes:"factors multiples prime composite factor tree prime factorization gcf lcm greatest common factor least common multiple divisibility",
+  var G_TAGS = { shrink:"multiplication scaling fractions bigger smaller compare predict", partyfr:"divide fractions division unit fractions whole numbers reciprocal keep change flip", chef:"fractions operations order of operations multi-step negative fractions recipes", darts:"decimals compare number line fractions to decimals convert repeating decimals", zoom:"powers of ten multiply divide decimals place value exponents", money:"money consumer math change discount sales tax tip percent simple interest compound interest budget", vend:"expressions variables evaluate write expressions algebra input output rule", treasure:"coordinate plane graphing points quadrants ordered pairs distance midpoint", ptrain:"patterns sequences arithmetic geometric rule n-th term", shape2d:"geometry 2d shapes polygons triangles quadrilaterals angles classify", area:"area perimeter rectangle triangle trapezoid parallelogram circle circumference composite", aqua:"volume surface area cubes rectangular prism cylinder cone sphere", units:"measurement units convert metric customary length mass capacity time speed density", graphb:"graphs data bar graph line graph read interpret build statistics", cargo:"addition subtraction add subtract big numbers regrouping carry borrow column missing addend", primes:"factors multiples prime composite factor tree prime factorization gcf lcm greatest common factor least common multiple divisibility",
     detective:"word problems multi-step story problems two-step three-step", potion:"fractions equivalent mixed numbers improper fractions simplify simplest form lowest terms",
     vault:"place value digits powers of ten exponents decimals thousandths millions expanded form", factory:"multiplication division area model partial products remainder long division multiply divide",
     defuse:"order of operations pemdas parentheses exponents numerical expressions mixed operations", plots:"fractions multiply multiplying area model mixed numbers whole numbers scaling",
