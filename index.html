@@ -13665,6 +13665,130 @@ var Store = (function(){
     var b = f.querySelector(".t-form-b");
     if(b) b.insertAdjacentHTML("afterbegin", '<div class="gl-logo"><img src="'+LOGO_BADGE+'" alt="Tutor Maksudova"></div>');
   }
+  /* ---------- landing: "Try one with Pi" — a real question a visitor can answer right on the first screen ---------- */
+  var PI_BANDS = [["k2","K–2"],["g35","3–5"],["g68","6–8"],["alg","Algebra"]];
+  function frH(n, d){ return '<span class="frac"><span class="fn">'+n+'</span><span class="sr">/</span><span class="fd">'+d+'</span></span>'; }
+  function piProblem(band){
+    var R = function(a, b){ return a + Math.floor(Math.random()*(b - a + 1)); }, P = function(a){ return a[Math.floor(Math.random()*a.length)]; };
+    var q, good, bad, ex, k = R(0, 2), M = "\u2212";
+    if(band === "k2"){
+      if(k === 0){ var a = R(6, 15), b = R(3, 9); q = a + " + " + b + " = ?"; good = a + b; bad = [a + b + 1, a + b - 1]; ex = "Start at " + a + " and count on " + b + ": " + (a + b) + "."; }
+      else if(k === 1){ var a1 = R(11, 19), b1 = R(2, 9); q = a1 + " " + M + " " + b1 + " = ?"; good = a1 - b1; bad = [a1 - b1 + 1, a1 + b1]; ex = "Start at " + a1 + " and count back " + b1 + ": " + good + "."; }
+      else { var t = R(2, 8), o = R(1, 9); q = "What number is " + t + " tens and " + o + " ones?"; good = t*10 + o; bad = [o*10 + t, t + o]; ex = t + " tens = " + t*10 + ", plus " + o + " ones = " + good + "."; }
+    } else if(band === "g35"){
+      if(k === 0){ var x = R(3, 12), y = R(4, 12); q = x + " × " + y + " = ?"; good = x*y; bad = [x*y + x, x*y - y]; ex = x + " groups of " + y + " make " + good + "."; }
+      else if(k === 1){ var d = P([5, 6, 8, 10, 12]), n1 = R(1, d - 2), n2 = R(1, d - n1 - 1); q = frH(n1, d) + " + " + frH(n2, d) + " = ?"; good = frH(n1 + n2, d); bad = [frH(n1 + n2, d + d), frH(n1 + n2 + 1, d)]; ex = "Same denominator: add the tops. " + n1 + " + " + n2 + " = " + (n1 + n2) + ", so the answer is " + (n1 + n2) + "/" + d + "."; }
+      else { var a2 = R(12, 89), b2 = R(11, 59); if(a2 % 10 === 0) a2++; if(b2 % 10 === 0) b2 += 3; q = (a2/10).toFixed(1) + " + " + (b2/10).toFixed(1) + " = ?"; good = ((a2 + b2)/10).toFixed(1); bad = [((a2 + b2 + 10)/10).toFixed(1), ((a2 + b2)/100).toFixed(2)]; ex = "Line up the decimal points: " + a2 + " tenths + " + b2 + " tenths = " + (a2 + b2) + " tenths = " + good + "."; }
+    } else if(band === "g68"){
+      if(k === 0){ var a3 = R(4, 15), b3 = R(a3 + 2, 24); q = M + a3 + " + " + b3 + " = ?"; good = b3 - a3; bad = [M + (b3 - a3), b3 + a3]; ex = "The signs are different, so subtract: " + b3 + " " + M + " " + a3 + " = " + good + ". The larger number is positive."; }
+      else if(k === 1){ var pc = P([10, 20, 25, 50, 75]), w = P([40, 60, 80, 120, 200]); q = pc + "% of " + w + " = ?"; good = pc*w/100; bad = [pc*w/10, w - pc]; ex = pc + "% means " + pc + " out of 100: " + w + " × " + pc + "/100 = " + good + "."; }
+      else { var r1 = R(2, 5), r2 = R(r1 + 1, 9), m = R(2, 5); q = r1 + " : " + r2 + " = " + r1*m + " : ?"; good = r2*m; bad = [r2 + m, r2*m + r1]; ex = r1 + " was multiplied by " + m + ", so multiply " + r2 + " by " + m + " too: " + good + "."; }
+    } else {
+      if(k === 0){ var c = R(2, 6), xv = R(2, 9), e = R(1, 12); q = "Solve: " + c + "x + " + e + " = " + (c*xv + e); good = "x = " + xv; bad = ["x = " + (xv + 1), "x = " + (c*xv + e - e + c)]; ex = "Subtract " + e + ": " + c + "x = " + c*xv + ". Divide by " + c + ": x = " + xv + "."; }
+      else if(k === 1){ var xv2 = R(2, 6), c2 = R(2, 4); q = "If x = " + xv2 + ", what is " + c2 + "x²?"; good = c2*xv2*xv2; bad = [(c2*xv2)*(c2*xv2), c2*xv2*2]; ex = "Square first: " + xv2 + "² = " + xv2*xv2 + ". Then " + c2 + " × " + xv2*xv2 + " = " + good + "."; }
+      else { var x1 = R(0, 3), m2 = R(2, 5), y1 = R(1, 6), dx = R(1, 3); q = "Slope through (" + x1 + ", " + y1 + ") and (" + (x1 + dx) + ", " + (y1 + m2*dx) + ")?"; good = m2; bad = [dx, m2 + 1]; ex = "Rise over run: (" + (y1 + m2*dx) + " " + M + " " + y1 + ") ÷ (" + (x1 + dx) + " " + M + " " + x1 + ") = " + m2*dx + " ÷ " + dx + " = " + m2 + "."; }
+    }
+    good = String(good); bad = bad.map(String).filter(function(b, i, a){ return b !== good && a.indexOf(b) === i; });
+    while(bad.length < 2) bad.push(String(parseFloat(good) + bad.length + 2));
+    var opts = [good, bad[0], bad[1]].sort(function(){ return Math.random() - .5; });
+    return { q: q, opts: opts, correct: opts.indexOf(good), ex: ex };
+  }
+  function piPlayHTML(){
+    return '<div class="pp" id="pp" aria-live="polite">'+
+      '<div class="pp-top"><span class="pp-tag">Try one with Pi</span><div class="pp-bands" role="group" aria-label="Pick a level">'+
+        PI_BANDS.map(function(b, i){ return '<button data-ppb="'+b[0]+'"'+(i === 1 ? ' class="on" aria-pressed="true"' : ' aria-pressed="false"')+'>'+b[1]+'</button>'; }).join("")+'</div></div>'+
+      '<div class="pp-body"><div class="pp-main"><div class="pp-q" id="pp-q"></div><div class="pp-opts" id="pp-opts"></div><div class="pp-say" id="pp-say">Tap the answer you think is right.</div></div>'+
+        '<div class="pp-score"><svg viewBox="0 0 44 44" aria-hidden="true"><circle cx="22" cy="22" r="18" class="pp-ring-bg"/><circle cx="22" cy="22" r="18" class="pp-ring" id="pp-ring"/></svg><b id="pp-sc">0</b><small>SmartScore</small></div></div>'+
+      '<span class="pp-rocket" id="pp-rocket" aria-hidden="true"><svg viewBox="0 0 64 64"><path d="M32 4c10 8 14 20 12 34H20C18 24 22 12 32 4z" fill="#fff"/><path d="M20 38l-8 10 10-2zM44 38l8 10-10-2z" fill="#ff8a1a"/><circle cx="32" cy="22" r="6" fill="#2f6bff" stroke="#bcd0ff" stroke-width="2"/><path d="M26 40h12l-6 16z" fill="#ffc24a"/></svg></span>'+
+    '</div>';
+  }
+  function bindPiPlay(){
+    var box = document.getElementById("pp"); if(!box) return;
+    var band = "g35", cur, score = 0, busy = false, still = window.matchMedia && matchMedia("(prefers-reduced-motion: reduce)").matches;
+    function ring(){ var c = document.getElementById("pp-ring"), L = 2*Math.PI*18; c.style.strokeDasharray = L; c.style.strokeDashoffset = L*(1 - score/100); document.getElementById("pp-sc").textContent = score; }
+    function next(){
+      cur = piProblem(band); busy = false;
+      document.getElementById("pp-q").innerHTML = cur.q;
+      document.getElementById("pp-opts").innerHTML = cur.opts.map(function(o, i){ return '<button data-ppo="'+i+'">'+o+'</button>'; }).join("");
+      document.getElementById("pp-say").textContent = "Tap the answer you think is right.";
+      [].forEach.call(box.querySelectorAll("[data-ppo]"), function(b){ b.onclick = function(){ answer(+b.dataset.ppo, b); }; });
+    }
+    function answer(i, b){
+      if(busy) return; busy = true;
+      var btns = box.querySelectorAll("[data-ppo]"), say = document.getElementById("pp-say");
+      if(i === cur.correct){
+        b.classList.add("ok"); score = Math.min(100, score + (score < 70 ? 14 : 8)); ring();
+        say.innerHTML = score >= 100 ? "<b>SmartScore 100!</b> That's how a skill is mastered." : "<b>Right!</b> Your SmartScore grows with every correct answer.";
+        if(!still){ var r = document.getElementById("pp-rocket"); r.classList.remove("go"); void r.offsetWidth; r.classList.add("go"); }
+        setTimeout(next, still ? 1600 : 1300);
+      } else {
+        b.classList.add("no"); btns[cur.correct].classList.add("ok"); score = Math.max(0, score - 4); ring();
+        say.innerHTML = "<b>Not quite.</b> " + cur.ex;
+        var nb = document.createElement("button"); nb.className = "pp-next"; nb.textContent = "Next question"; nb.onclick = next; say.appendChild(document.createTextNode(" ")); say.appendChild(nb);
+      }
+    }
+    [].forEach.call(box.querySelectorAll("[data-ppb]"), function(b){ b.onclick = function(){
+      band = b.dataset.ppb; [].forEach.call(box.querySelectorAll("[data-ppb]"), function(x){ x.classList.toggle("on", x === b); x.setAttribute("aria-pressed", x === b ? "true" : "false"); }); next(); }; });
+    ring(); next();
+  }
+  /* ---------- landing: the platform in numbers (counted from the site itself) ---------- */
+  function statsHTML(p){
+    var skills = Object.keys(TM.SKILLS).filter(function(k){ return TM.SKILLS[k].g; }).length, courses = TM.CURRICULUM.length, games = 0, vids = 0;
+    try{ games = TMPlay.GAMES.length; }catch(e){}
+    try{ Object.keys(TM.SKILLS).forEach(function(k){ if(LSN.has(k)) vids++; }); }catch(e){}
+    var since = 0; (p.facts || []).forEach(function(f){ var m = String(f.t || "").match(/since\s+(\d{4})/i); if(m) since = +m[1]; });
+    var items = [[Math.floor(skills/100)*100, "+", "skills to practise", "Pre-K to Calculus"], [courses, "", "grades and courses", "including SAT"], [games, "", "math games", "with levels"], [Math.floor(vids/100)*100, "+", "video lessons", "watch, then practise"]];
+    if(since) items.push([new Date().getFullYear() - since, "", "years teaching", "since " + since]);
+    return '<section class="pg-stats" aria-label="The platform in numbers"><div class="lp-in pg-stats-in">'+items.filter(function(x){ return x[0] > 0; }).map(function(x){
+      return '<div class="pg-stat"><b><span data-count="'+x[0]+'">'+x[0].toLocaleString("en-US")+'</span>'+x[1]+'</b><span>'+x[2]+'</span><small>'+x[3]+'</small></div>'; }).join("")+'</div></section>';
+  }
+  function bindStats(){
+    var els = [].slice.call(document.querySelectorAll("[data-count]")); if(!els.length || !("IntersectionObserver" in window)) return;
+    if(window.matchMedia && matchMedia("(prefers-reduced-motion: reduce)").matches) return;
+    els.forEach(function(e){ e.textContent = "0"; });
+    var io = new IntersectionObserver(function(es){ es.forEach(function(en){ if(!en.isIntersecting) return; io.unobserve(en.target);
+      var el = en.target, to = +el.dataset.count, t0 = performance.now();
+      (function step(t){ var k = Math.min(1, (t - t0)/1400), v = Math.round(to*(1 - Math.pow(1 - k, 3))); el.textContent = v.toLocaleString("en-US"); if(k < 1) requestAnimationFrame(step); })(t0);
+    }); }, { threshold: .5 });
+    els.forEach(function(e){ io.observe(e); });
+  }
+  /* ---------- landing: the platform itself, one live preview per feature ---------- */
+  function showcaseHTML(feats){
+    var gimg = ["pizzeria", "rocket", "coins", "clock"], gname = ["Fraction Pizzeria", "Decimal Rocket", "Coins", "Clock"];
+    var stage = {
+      target: '<div class="shw-prac"><div class="shw-q"><div class="shw-qh"><span class="shw-chip">Grade 5 · D.3</span><span class="shw-chip lv">Level 2</span></div><p>'+frH(3, 4)+' + '+frH(1, 8)+' = ?</p>'+
+        '<div class="shw-ops"><span>'+frH(4, 12)+'</span><span class="ok">'+frH(7, 8)+'</span><span>'+frH(4, 8)+'</span></div></div>'+
+        '<div class="shw-side"><div class="shw-ring"><svg viewBox="0 0 44 44"><circle cx="22" cy="22" r="18" class="pp-ring-bg"/><circle cx="22" cy="22" r="18" class="shw-ring-fg"/></svg><b>72</b></div><small>SmartScore</small><div class="shw-lv"><i class="on"></i><i class="on"></i><i></i></div><small>Easy · Medium · Hard</small></div></div>',
+      medal: '<div class="shw-cert"><img src="/img/pi-trophy.webp" alt="" loading="lazy"><div><span class="shw-chip">Certificate</span><h4>Add fractions with unlike denominators</h4><p>SmartScore 100 · Homework goal reached</p><div class="shw-stamp">100</div></div></div>',
+      puzzle: '<div class="shw-games">'+gimg.map(function(g, i){ return '<figure><img src="/img/games/'+g+'.webp" alt="" loading="lazy"><figcaption>'+gname[i]+'</figcaption></figure>'; }).join("")+'</div>',
+      quiz: '<div class="shw-board"><div class="shw-bh"><b>Live quiz: Fractions check</b><span class="shw-live"><i></i>Live</span></div>'+
+        [["Aisha", "🟢 On question 4", "11o1"], ["Kaan", "✅ Finished", "1111"], ["Naziha", "🚨 Left the quiz", "1o"], ["Timur", "🟢 On question 3", "11"]].map(function(r){
+          return '<div class="shw-row"><span>'+r[0]+'</span><em>'+r[1]+'</em><span class="shw-cells">'+[0,1,2,3].map(function(i){ var c = r[2][i]; return '<i class="'+(c === "1" ? "ok" : c === "o" ? "no" : "")+'" style="--d:'+(i*0.35)+'s"></i>'; }).join("")+'</span></div>'; }).join("")+'</div>',
+      video: '<div class="shw-video"><div class="shw-vscreen"><span class="shw-chip">Video lesson</span><h4>Add fractions with unlike denominators</h4><p class="shw-chalk">'+frH(3, 4)+' = '+frH(6, 8)+'&nbsp;&nbsp;→&nbsp;&nbsp;'+frH(6, 8)+' + '+frH(1, 8)+' = '+frH(7, 8)+'</p></div><img src="/img/pi.webp" alt="" loading="lazy"><div class="shw-vbar"><i></i></div><p class="shw-cc">"First make the denominators the same: eighths."</p></div>',
+      chat: '<div class="shw-chat"><div class="shw-msg t"><b>Ms. Dilobar</b>Great work on fractions today! ⭐ Your homework is ready.</div><div class="shw-msg s"><b>Aisha</b>Thank you! Can we do decimals next time?</div><div class="shw-msg t"><b>Ms. Dilobar</b>Yes! See you on Thursday 👋</div><div class="shw-join">📅 Next lesson Thu 5:00 PM <span>Join</span></div></div>'
+    };
+    return '<div class="shw" id="shw"><div class="shw-tabs" role="tablist" aria-label="What students get">'+feats.map(function(f, i){
+        return '<button role="tab" id="sct-'+i+'" aria-controls="scp-'+i+'" aria-selected="'+(i === 0)+'" tabindex="'+(i === 0 ? 0 : -1)+'" data-sct="'+i+'"><span class="fs-ico">'+featIcon(f[0])+'</span><span><b>'+f[1]+'</b><small>'+f[2]+'</small></span></button>'; }).join("")+'</div>'+
+      '<div class="shw-stage">'+feats.map(function(f, i){ return '<div class="shw-pane" role="tabpanel" id="scp-'+i+'" aria-labelledby="sct-'+i+'"'+(i ? " hidden" : "")+'>'+(stage[f[0]] || "")+'</div>'; }).join("")+'</div></div>';
+  }
+  function bindShowcase(){
+    var box = document.getElementById("shw"); if(!box) return;
+    var tabs = [].slice.call(box.querySelectorAll("[data-sct]")), panes = [].slice.call(box.querySelectorAll(".shw-pane")), cur = 0, timer = null;
+    var still = window.matchMedia && matchMedia("(prefers-reduced-motion: reduce)").matches;
+    function show(i, focus){ cur = (i + tabs.length) % tabs.length;
+      tabs.forEach(function(t, k){ t.setAttribute("aria-selected", k === cur); t.tabIndex = k === cur ? 0 : -1; });
+      panes.forEach(function(p, k){ p.hidden = k !== cur; }); if(focus) tabs[cur].focus(); }
+    function stop(){ clearInterval(timer); timer = null; }
+    tabs.forEach(function(t, k){ t.onclick = function(){ stop(); show(k); };
+      t.onkeydown = function(e){ if(e.key === "ArrowDown" || e.key === "ArrowRight"){ e.preventDefault(); stop(); show(cur + 1, true); } if(e.key === "ArrowUp" || e.key === "ArrowLeft"){ e.preventDefault(); stop(); show(cur - 1, true); } }; });
+    if(!still && "IntersectionObserver" in window){
+      var io = new IntersectionObserver(function(es){ es.forEach(function(en){
+        if(en.isIntersecting && !timer && !box.dataset.touched) timer = setInterval(function(){ if(!document.body.contains(box)){ stop(); io.disconnect(); return; } show(cur + 1); }, 5500);
+        if(!en.isIntersecting) stop(); }); }, { threshold: .4 });
+      io.observe(box);
+      box.addEventListener("pointerdown", function(){ box.dataset.touched = "1"; stop(); });
+    }
+  }
   async function viewEntry(fresh0){
     var d = fresh0 || entrySaved() || { p:{}, posts:[], reviews:[] };
     if(!fresh0) entryRefresh(d);
@@ -13733,7 +13857,7 @@ var Store = (function(){
           '<div class="ph-msg" aria-hidden="true"><img src="'+LOGO_BADGE_SM+'" alt=""><div><b>Ms. Dilobar</b><span>Great work on fractions today! ⭐</span></div></div>'+
           '<div class="mc-copy"><h1>Practice math, one skill at a time</h1>'+
             '<p>Homework, quizzes and certificates from your teacher, all in one place.</p>'+
-            '<ul class="ph-list"><li>5,700+ skills from Pre-K to Calculus</li><li>A short test at the end of every section</li><li>Results go straight to parents</li></ul>'+
+            piPlayHTML()+
             (tgUser ? '<a class="mc-ask" href="https://t.me/'+esc(tgUser)+'" target="_blank" rel="noopener">No login yet? Ask on Telegram</a>' : "")+
           '</div>'+
         '</div>'+
@@ -13752,11 +13876,12 @@ var Store = (function(){
         '<figure class="pg-hero-pic"><img src="'+esc(photo)+'" alt="'+esc(p.name)+', online math tutor" fetchpriority="high">'+
           '<figcaption class="pg-hi">Hi! I\'m '+esc((function(n){ n = String(n || "").trim(); var f = n.split(" ")[0]; return (/^tutor$/i.test(f) || !f) ? (n || "your tutor") : f; })(p.name))+' 👋</figcaption></figure>'+
       '</div></section>'+
+      statsHTML(p)+
       /* what students get */
       '<section class="t-sec pg-learn" id="lp-learn"><div class="lp-in">'+
         '<div class="pg-crew-h"><img class="pg-crew l" src="/img/kid-boy.webp" alt="" loading="lazy"><h2 class="t-h center">Everything your child needs to practise</h2><img class="pg-crew r" src="/img/kid-girl.webp" alt="" loading="lazy"></div>'+
         '<p class="t-p center pg-sub">One place for lessons, homework and practice, from the first lesson to the certificate.</p>'+
-        '<div class="pg-feats">'+feats.map(function(f){ return '<div class="pg-feat"><span class="fs-ico">'+featIcon(f[0])+'</span><h3>'+f[1]+'</h3><p>'+f[2]+'</p></div>'; }).join("")+'</div>'+
+        showcaseHTML(feats)+
       '</div></section>'+
       /* the chalkboard: free level test */
       '<section class="t-sec pg-level" id="lp-level"><div class="lp-in">'+
@@ -13787,6 +13912,7 @@ var Store = (function(){
       '</div><div class="lp-in t-copy">© '+new Date().getFullYear()+' <b>Tutor Maksudova</b>. All Rights Reserved. <button class="t-plink" data-privacy>Privacy Policy</button></div></footer>';
 
     app.classList.add("landing");
+    bindPiPlay(); bindStats(); bindShowcase();
     on("[data-jump]", "click", function(){
       var t = document.getElementById(this.dataset.jump), f = this.dataset.focus;
       if(t) t.scrollIntoView({ behavior:"smooth", block: this.dataset.jump === "lp-signin" ? "center" : "start" });
@@ -22202,6 +22328,120 @@ html:root:not(#x) body .sk-search input{width:100%;max-width:560px;padding:11px 
 html:root:not(#x) body .sk-search input:focus{outline:none;border-color:#6b5bd6;box-shadow:0 0 0 4px rgba(107,91,214,.15);}
 html:root:not(#x) body .sk-results .sk-h .link{margin-left:auto;font-size:13px;}
 html:root:not(#x) body .sk-results .sk-gr{font-size:11px;white-space:nowrap;}
+
+/* ===== landing v2: Pi playground, numbers band, platform showcase ===== */
+html body .mc-copy h1{font-size:clamp(28px,2.7vw,38px);margin-bottom:8px;}
+html body .mc-copy > p{font-size:16px;margin-bottom:14px;}
+.pp{position:relative;background:rgba(255,255,255,.96);color:#1a2140;border-radius:22px;padding:14px 16px 14px;box-shadow:0 24px 50px rgba(10,14,50,.35);max-width:520px;}
+.pp-top{display:flex;align-items:center;justify-content:space-between;gap:10px;flex-wrap:wrap;}
+.pp-tag{font-weight:800;font-size:14px;color:#2f6bff;display:inline-flex;align-items:center;gap:6px;}
+.pp-tag::before{content:"";width:8px;height:8px;border-radius:50%;background:#20b46a;box-shadow:0 0 0 4px #dcf6e8;}
+.pp-bands{display:flex;gap:4px;background:#eef2fb;border-radius:99px;padding:3px;}
+.pp-bands button{border:0;background:none;border-radius:99px;padding:5px 11px;font:700 12.5px 'Onest',sans-serif;color:#5b6480;cursor:pointer;}
+.pp-bands button.on{background:#fff;color:#1a2140;box-shadow:0 2px 6px rgba(30,40,90,.14);}
+.pp-bands button:focus-visible,.pp-opts button:focus-visible,.pp-next:focus-visible{outline:3px solid #2f6bff;outline-offset:2px;}
+.pp-body{display:flex;gap:14px;align-items:flex-start;margin-top:10px;}
+.pp-main{flex:1;min-width:0;}
+.pp-q{font-size:24px;font-weight:800;letter-spacing:-.01em;margin:4px 0 10px;min-height:34px;line-height:1.25;}
+.pp-q .frac{font-size:.9em;}
+.pp-opts{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px;}
+.pp-opts button{border:2px solid #e3e8f4;background:#f6f8fd;border-radius:14px;padding:10px 6px;font:800 18px 'Onest',sans-serif;color:#1a2140;cursor:pointer;transition:transform .12s,border-color .12s,background .12s;min-height:48px;}
+.pp-opts button:hover{border-color:#9db8ff;transform:translateY(-2px);}
+.pp-opts button.ok{background:linear-gradient(180deg,#36cf86,#16a864);border-color:#16a864;color:#fff;}
+.pp-opts button.no{background:#ffe9ea;border-color:#ff8f96;color:#c42330;animation:ppShake .35s;}
+@keyframes ppShake{25%{transform:translateX(-5px)}75%{transform:translateX(5px)}}
+.pp-say{margin:10px 0 0;font-size:13.5px;color:#4b5474;min-height:20px;line-height:1.4;}
+.pp-next{border:0;background:#2f6bff;color:#fff;font:700 13px 'Onest',sans-serif;border-radius:99px;padding:5px 12px;cursor:pointer;margin-top:4px;}
+.pp-score{flex:none;width:74px;text-align:center;position:relative;}
+.pp-score svg{width:66px;height:66px;transform:rotate(-90deg);}
+.pp-ring-bg{fill:none;stroke:#eef1f8;stroke-width:5;}
+.pp-ring{fill:none;stroke:url(#ppg) #ff8a1a;stroke:#ff8a1a;stroke-width:5;stroke-linecap:round;transition:stroke-dashoffset .6s cubic-bezier(.2,.8,.2,1);}
+.pp-score b{position:absolute;left:0;right:0;top:20px;font-size:19px;font-weight:800;}
+.pp-score small{display:block;font-size:10.5px;font-weight:700;color:#6b7394;margin-top:-2px;}
+.pp-rocket{position:absolute;right:28px;bottom:10px;width:34px;height:34px;opacity:0;pointer-events:none;}
+.pp-rocket svg{width:100%;height:100%;filter:drop-shadow(0 4px 6px rgba(255,138,26,.5));}
+.pp-rocket.go{animation:ppFly 1.2s cubic-bezier(.4,0,.6,1) forwards;}
+@keyframes ppFly{0%{opacity:1;transform:translate(0,0) scale(.8)}70%{opacity:1}100%{opacity:0;transform:translate(40px,-340px) scale(1.25)}}
+@media (prefers-reduced-motion:reduce){ .pp-rocket.go{animation:none;} .pp-opts button{transition:none;} .pp-ring{transition:none;} }
+:root[data-theme="dark"] .pp{background:rgba(22,30,64,.96);color:#eef2ff;} :root[data-theme="dark"] .pp-q, :root[data-theme="dark"] .pp-opts button{color:#eef2ff;}
+:root[data-theme="dark"] .pp-opts button{background:#24305e;border-color:#34427a;} :root[data-theme="dark"] .pp-bands{background:#24305e;} :root[data-theme="dark"] .pp-bands button.on{background:#3a4a86;color:#fff;}
+:root[data-theme="dark"] .pp-say{color:#c3cbea;} :root[data-theme="dark"] .pp-ring-bg{stroke:#2d3a6c;}
+
+.pg-stats{padding:10px 0 6px;}
+.pg-stats-in{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:0;background:#1a2140;border-radius:26px;padding:26px 10px;color:#fff;box-shadow:0 24px 50px rgba(26,33,64,.22);}
+.pg-stat{text-align:center;padding:4px 14px;border-left:1px solid rgba(255,255,255,.12);}
+.pg-stat:first-child{border-left:0;}
+.pg-stat b{display:block;font-size:clamp(30px,3.2vw,44px);font-weight:800;letter-spacing:-.02em;line-height:1;color:#fff;font-variant-numeric:tabular-nums;}
+.pg-stat:nth-child(1) b{color:#ffb35c;} .pg-stat:nth-child(2) b{color:#8fb0ff;} .pg-stat:nth-child(3) b{color:#7fe0ae;} .pg-stat:nth-child(4) b{color:#d3b6ff;}
+.pg-stat > span{display:block;font-weight:700;font-size:15px;margin-top:8px;}
+.pg-stat small{display:block;color:#a9b3d6;font-size:12.5px;margin-top:2px;}
+@media (max-width:700px){ .pg-stats-in{grid-template-columns:repeat(2,1fr);row-gap:22px;} .pg-stat{border-left:0;} }
+
+.shw{display:grid;grid-template-columns:minmax(0,.9fr) minmax(0,1.1fr);gap:22px;align-items:start;margin-top:26px;}
+.shw-tabs{display:flex;flex-direction:column;gap:8px;}
+.shw-tabs button{display:flex;gap:14px;align-items:flex-start;text-align:left;border:1.5px solid transparent;background:rgba(255,255,255,.6);border-radius:18px;padding:13px 16px;cursor:pointer;font-family:'Onest',sans-serif;color:#1a2140;transition:background .15s,border-color .15s;}
+.shw-tabs button:hover{background:#fff;}
+.shw-tabs button[aria-selected="true"]{background:#fff;border-color:#2f6bff;box-shadow:0 12px 28px rgba(47,107,255,.14);}
+.shw-tabs button:focus-visible{outline:3px solid #2f6bff;outline-offset:2px;}
+.shw-tabs .fs-ico{flex:none;}
+.shw-tabs b{display:block;font-size:16px;font-weight:800;}
+.shw-tabs small{display:none;font-size:13.5px;color:#5b6480;line-height:1.45;margin-top:3px;}
+.shw-tabs button[aria-selected="true"] small{display:block;}
+.shw-stage{position:sticky;top:96px;min-height:400px;border-radius:26px;padding:26px;background:radial-gradient(500px 300px at 90% 0%,rgba(255,179,92,.35),transparent 70%),radial-gradient(500px 340px at 0% 100%,rgba(138,63,230,.35),transparent 70%),linear-gradient(150deg,#2f6bff,#2552d8 60%,#3b2fa8);box-shadow:0 26px 60px rgba(37,82,216,.28);display:grid;place-items:center;overflow:hidden;}
+.shw-pane{width:100%;animation:scIn .35s ease;} .shw-pane[hidden]{display:none;}
+@keyframes scIn{from{opacity:0;transform:translateY(8px)}to{opacity:1;transform:none}}
+.shw-chip{display:inline-block;background:#eef3ff;color:#2f6bff;border-radius:99px;padding:3px 10px;font-size:12px;font-weight:700;}
+.shw-chip.lv{background:#fff3dc;color:#a45600;}
+.shw-prac{display:flex;gap:14px;align-items:stretch;}
+.shw-q{flex:1;background:#fff;border-radius:20px;padding:18px;color:#1a2140;}
+.shw-qh{display:flex;gap:6px;} .shw-q p{font-size:30px;font-weight:800;margin:14px 0;}
+.shw-ops{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;} .shw-ops > span{background:#f3f6fc;border-radius:12px;text-align:center;padding:10px 0;font-weight:800;font-size:18px;}
+.shw-ops > .ok{background:#16a864;color:#fff;animation:scPick 3s ease infinite;}
+@keyframes scPick{0%,40%{background:#f3f6fc;color:#1a2140}50%,100%{background:#16a864;color:#fff}}
+.shw-side{width:120px;background:#fff;border-radius:20px;padding:14px 10px;text-align:center;color:#1a2140;display:flex;flex-direction:column;align-items:center;gap:4px;}
+.shw-ring{position:relative;width:72px;height:72px;} .shw-ring svg{width:72px;height:72px;transform:rotate(-90deg);}
+.shw-ring-fg{fill:none;stroke:#ff8a1a;stroke-width:5;stroke-linecap:round;stroke-dasharray:113;stroke-dashoffset:113;animation:scRing 3s ease infinite;}
+@keyframes scRing{0%,40%{stroke-dashoffset:50}60%,100%{stroke-dashoffset:31.6}}
+.shw-ring b{position:absolute;inset:0;display:grid;place-items:center;font-size:20px;font-weight:800;}
+.shw-side small{font-size:11px;color:#6b7394;font-weight:700;}
+.shw-lv{display:flex;gap:4px;margin-top:8px;} .shw-lv i{width:22px;height:6px;border-radius:4px;background:#e6eaf4;} .shw-lv i.on{background:#2fc6c0;}
+.shw-cert{display:flex;gap:16px;align-items:center;background:#fffdf6;border-radius:20px;padding:20px;color:#1a2140;border:6px double #f2c46b;position:relative;}
+.shw-cert img{width:110px;height:auto;} .shw-cert h4{font-size:20px;margin:8px 0 4px;} .shw-cert p{margin:0;color:#6b7394;font-size:14px;}
+.shw-stamp{position:absolute;right:16px;bottom:12px;width:56px;height:56px;border-radius:50%;border:3px solid #ff8a1a;color:#ff8a1a;display:grid;place-items:center;font-weight:900;transform:rotate(-14deg);}
+.shw-games{display:grid;grid-template-columns:repeat(2,1fr);gap:12px;}
+.shw-games figure{margin:0;background:#fff;border-radius:18px;overflow:hidden;color:#1a2140;} .shw-games img{width:100%;aspect-ratio:16/10;object-fit:cover;display:block;}
+.shw-games figcaption{padding:8px 12px;font-weight:800;font-size:14px;}
+.shw-board{background:#fff;border-radius:20px;padding:16px;color:#1a2140;}
+.shw-bh{display:flex;justify-content:space-between;align-items:center;margin-bottom:10px;}
+.shw-live{display:inline-flex;gap:6px;align-items:center;font-size:12px;font-weight:800;color:#d62839;} .shw-live i{width:8px;height:8px;border-radius:50%;background:#e5484d;animation:scBlink 1.2s infinite;}
+@keyframes scBlink{50%{opacity:.3}}
+.shw-row{display:grid;grid-template-columns:70px 1fr auto;gap:10px;align-items:center;padding:8px 0;border-top:1px solid #eef1f7;font-size:14px;}
+.shw-row > span:first-child{font-weight:800;} .shw-row em{font-style:normal;font-size:12.5px;color:#5b6480;}
+.shw-cells{display:flex;gap:4px;} .shw-cells i{width:20px;height:20px;border-radius:6px;background:#eef1f8;}
+.shw-cells i.ok{background:#22b573;animation:scPop .4s var(--d) both;} .shw-cells i.no{background:#e5484d;animation:scPop .4s var(--d) both;}
+@keyframes scPop{from{transform:scale(.3);opacity:0}to{transform:none;opacity:1}}
+.shw-video{position:relative;background:#0f1a44;border-radius:20px;padding:16px 16px 12px;color:#fff;}
+.shw-vscreen{background:#fffdf7;color:#1a2140;border-radius:14px;padding:18px 18px 22px;text-align:center;} .shw-vscreen h4{margin:8px 0;font-size:19px;}
+.shw-chalk{font-size:22px;font-weight:800;color:#2f6bff;margin:6px 0 0;}
+.shw-video img{position:absolute;right:-6px;bottom:30px;width:84px;}
+.shw-vbar{height:6px;background:#2b3769;border-radius:4px;margin:12px 0 8px;overflow:hidden;} .shw-vbar i{display:block;height:100%;width:30%;background:#ff8a1a;border-radius:4px;animation:scBar 6s linear infinite;}
+@keyframes scBar{from{width:5%}to{width:100%}}
+.shw-cc{margin:0;font-size:13.5px;color:#d7defa;}
+.shw-chat{display:flex;flex-direction:column;gap:10px;}
+.shw-msg{max-width:82%;background:#fff;color:#1a2140;border-radius:18px 18px 18px 6px;padding:10px 14px;font-size:14.5px;box-shadow:0 8px 18px rgba(10,20,60,.15);}
+.shw-msg b{display:block;font-size:12px;color:#2f6bff;margin-bottom:2px;}
+.shw-msg.s{align-self:flex-end;background:#ffe9cf;border-radius:18px 18px 6px 18px;} .shw-msg.s b{color:#a45600;}
+.shw-join{margin-top:6px;background:rgba(255,255,255,.16);border:1px solid rgba(255,255,255,.3);color:#fff;border-radius:16px;padding:10px 12px;display:flex;justify-content:space-between;align-items:center;font-weight:700;font-size:14px;}
+.shw-join span{background:#20b46a;border-radius:99px;padding:5px 14px;}
+@media (prefers-reduced-motion:reduce){ .shw-pane,.shw-ops > .ok,.shw-ring-fg,.shw-cells i,.shw-vbar i,.shw-live i{animation:none !important;} .shw-ring-fg{stroke-dashoffset:31.6;} .shw-ops > .ok{background:#16a864;color:#fff;} }
+:root[data-theme="dark"] .shw-tabs button{background:rgba(30,40,80,.6);color:#eef2ff;} :root[data-theme="dark"] .shw-tabs button[aria-selected="true"]{background:#1e2850;} :root[data-theme="dark"] .shw-tabs small{color:#b9c2e4;}
+@media (max-width:900px){ .shw{grid-template-columns:1fr;} .shw-stage{position:relative;top:0;min-height:0;padding:18px;} .shw-tabs{flex-direction:row;overflow-x:auto;padding-bottom:4px;} .shw-tabs button{flex:none;align-items:center;padding:10px 12px;} .shw-tabs small, .shw-tabs button[aria-selected="true"] small{display:none;} .shw-prac{flex-direction:column;} .shw-side{width:auto;flex-direction:row;justify-content:center;} }
+
+.shw-tabs .fs-ico{width:42px;height:42px;border-radius:13px;display:grid;place-items:center;background:#eef3ff;color:#2f6bff;}
+.shw-tabs .fs-ico svg{width:24px;height:24px;}
+.shw-tabs button[aria-selected="true"] .fs-ico{background:#2f6bff;color:#fff;}
+html body .mc-copy .pp .pp-say, html body .mc-copy .pp .pp-say *{color:#4b5474;font-size:13.5px;max-width:none;}
+html body .mc-copy > p{display:none;}
 </style>
 <script id="skprev-js">
 (function(){
