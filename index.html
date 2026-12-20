@@ -14514,12 +14514,14 @@ var Store = (function(){
           '<div class="ph-msg" aria-hidden="true"><img src="'+LOGO_BADGE_SM+'" alt=""><div><b>Ms. Dilobar</b><span>Great work on fractions today! ⭐</span></div></div>'+
           '<div class="mc-copy"><h1>Practice math, one skill at a time</h1>'+
             '<p>Homework, quizzes and certificates from your teacher, all in one place.</p>'+
-            piPlayHTML()+
+            '<ul class="ph-list"><li>5,700+ skills from Pre-K to Calculus</li><li>A short test at the end of every section</li><li>Results go straight to parents</li></ul>'+
             (tgUser ? '<a class="mc-ask" href="https://t.me/'+esc(tgUser)+'" target="_blank" rel="noopener">No login yet? Ask on Telegram</a>' : "")+
           '</div>'+
         '</div>'+
         '<div class="mc-form"><img class="mc-crew" src="/img/kids-cheer.webp" alt="" aria-hidden="true"><div class="t-form" id="lp-signin"><div class="t-form-h"><h2>'+(setup ? "Teacher setup" : esc(greeting().t) + "!")+'</h2></div><div class="t-form-b login-panel">'+form+'</div></div></div>'+
-      '</section>'+
+      '<button class="hx-more" data-jump="lp-play">See lessons, games and more <span aria-hidden="true">↓</span></button></section>'+
+      '<section class="hx-play" id="lp-play"><div class="lp-in hx-play-in"><div class="hx-play-txt"><h2>Try a question with Pi</h2>'+
+        '<p>This is how practice works on the site: pick a level, answer, and watch the SmartScore grow.</p></div>'+piPlayHTML()+'</div></section>'+
       /* hero: the tutor in her classroom */
       '<section class="pg-hero" id="lp-intro"><div class="lp-in pg-hero-in">'+
         '<div class="pg-hero-txt">'+
@@ -23102,7 +23104,27 @@ html body .mc-copy > p{font-size:16px;margin-bottom:14px;}
 .shw-tabs .fs-ico svg{width:24px;height:24px;}
 .shw-tabs button[aria-selected="true"] .fs-ico{background:#2f6bff;color:#fff;}
 html body .mc-copy .pp .pp-say, html body .mc-copy .pp .pp-say *{color:#4b5474;font-size:13.5px;max-width:none;}
-html body .mc-copy > p{display:none;}
+
+/* ===== landing: dreamy cloud-classroom page background + a clear way down ===== */
+html:root:not(#x):not([data-theme="dark"]) body.in-world{background:linear-gradient(rgba(255,255,255,.32),rgba(255,255,255,.32)),url(/img/bg-clouds.webp) center top/cover fixed,#f1ecf8 !important;}
+@media (max-width:760px){ html:root:not(#x):not([data-theme="dark"]) body.in-world{background:linear-gradient(rgba(255,255,255,.32),rgba(255,255,255,.32)),url(/img/bg-clouds-sm.webp) center top/cover fixed,#f1ecf8 !important;} }
+@media (prefers-color-scheme: dark){ html:root:not(#x):not([data-theme="light"]):not([data-theme="dark"]) body.in-world{background:url(/img/math-bg-dark.webp) 0 0/900px 900px repeat,#0f1430 !important;} }
+html body .mc-auth{position:relative;min-height:calc(100vh - 200px) !important;min-height:calc(100dvh - 200px) !important;margin-bottom:40px !important;}
+.hx-more{position:absolute;left:50%;bottom:-22px;transform:translateX(-50%);z-index:3;display:inline-flex;align-items:center;gap:10px;border:0;cursor:pointer;background:#1d2148;color:#fff;font:700 15px 'Onest',sans-serif;padding:12px 22px;border-radius:99px;box-shadow:0 14px 30px rgba(29,33,72,.35);white-space:nowrap;}
+.hx-more span{display:inline-grid;place-items:center;width:24px;height:24px;border-radius:50%;background:#ffb35c;color:#1d2148;font-weight:900;animation:hxBob 1.6s ease-in-out infinite;}
+.hx-more:hover{background:#2f6bff;} .hx-more:focus-visible{outline:3px solid #ffb35c;outline-offset:3px;}
+@keyframes hxBob{50%{transform:translateY(4px)}}
+@media (max-width:640px){ .hx-more{font-size:14px;padding:10px 18px;} }
+@media (prefers-reduced-motion:reduce){ .hx-more span{animation:none;} }
+
+.hx-play{padding:26px 0 10px;}
+.hx-play-in{display:grid;grid-template-columns:minmax(0,.8fr) minmax(0,1.2fr);gap:30px;align-items:center;}
+.hx-play-txt h2{margin:0 0 8px;font-size:clamp(26px,2.6vw,36px);color:#1d2148;letter-spacing:-.01em;} .hx-play-txt p{margin:0;color:#3b4166;font-size:16.5px;line-height:1.5;}
+.hx-play .pp{max-width:none;background:#fff;box-shadow:0 20px 44px rgba(29,33,72,.14);}
+html body .hx-play .pp-say{color:#4b5474;}
+:root[data-theme="dark"] .hx-play-txt h2{color:#eef2ff;} :root[data-theme="dark"] .hx-play-txt p{color:#c3cbea;}
+@media (max-width:900px){ .hx-play-in{grid-template-columns:1fr;} }
+html body .mc-auth{min-height:calc(100vh - 160px) !important;min-height:calc(100dvh - 160px) !important;}
 </style>
 <script id="skprev-js">
 (function(){
