@@ -14508,18 +14508,18 @@ var Store = (function(){
           '<button class="t-btn t-btn-p" data-jump="lp-signin" data-focus="1">Sign in</button></div>'+
       '</div></nav>'+
       /* sign in (like "book a seat") */
-      '<section class="mc-auth" id="lp-top">'+
-        '<div class="mc-art">'+
-          '<div class="ph-live" aria-hidden="true"><i></i>Live lesson</div>'+
-          '<div class="ph-msg" aria-hidden="true"><img src="'+LOGO_BADGE_SM+'" alt=""><div><b>Ms. Dilobar</b><span>Great work on fractions today! ⭐</span></div></div>'+
-          '<div class="mc-copy"><h1>Practice math, one skill at a time</h1>'+
-            '<p>Homework, quizzes and certificates from your teacher, all in one place.</p>'+
-            piPlayHTML()+
-            (tgUser ? '<a class="mc-ask" href="https://t.me/'+esc(tgUser)+'" target="_blank" rel="noopener">No login yet? Ask on Telegram</a>' : "")+
-          '</div>'+
+      '<section class="mc-auth hx" id="lp-top">'+
+        '<div class="hx-scene" aria-hidden="true">'+
+          '<div class="ph-live"><i></i>Live lesson</div>'+
+          '<div class="ph-msg"><img src="'+LOGO_BADGE_SM+'" alt=""><div><b>Ms. Dilobar</b><span>Great work on fractions today! ⭐</span></div></div>'+
         '</div>'+
+        '<div class="hx-side"><h1 class="hx-h">Practice math, one skill at a time</h1><p class="hx-p">Homework, quizzes and certificates from your teacher, all in one place.</p>'+
         '<div class="mc-form"><img class="mc-crew" src="/img/kids-cheer.webp" alt="" aria-hidden="true"><div class="t-form" id="lp-signin"><div class="t-form-h"><h2>'+(setup ? "Teacher setup" : esc(greeting().t) + "!")+'</h2></div><div class="t-form-b login-panel">'+form+'</div></div></div>'+
-      '</section>'+
+      '</div><button class="hx-more" data-jump="lp-play">See lessons, games and more <span aria-hidden="true">↓</span></button></section>'+
+      /* right under the first screen: a real question to try */
+      '<section class="hx-play" id="lp-play"><div class="lp-in hx-play-in"><div class="hx-play-txt"><h2>Try a question with Pi</h2>'+
+        '<p>This is how practice works on the site: pick a level, answer, and watch the SmartScore grow.</p>'+
+        (tgUser ? '<a class="mc-ask" href="https://t.me/'+esc(tgUser)+'" target="_blank" rel="noopener">No login yet? Ask on Telegram</a>' : "")+'</div>'+piPlayHTML()+'</div></section>'+
       /* hero: the tutor in her classroom */
       '<section class="pg-hero" id="lp-intro"><div class="lp-in pg-hero-in">'+
         '<div class="pg-hero-txt">'+
@@ -23103,6 +23103,57 @@ html body .mc-copy > p{font-size:16px;margin-bottom:14px;}
 .shw-tabs button[aria-selected="true"] .fs-ico{background:#2f6bff;color:#fff;}
 html body .mc-copy .pp .pp-say, html body .mc-copy .pp .pp-say *{color:#4b5474;font-size:13.5px;max-width:none;}
 html body .mc-copy > p{display:none;}
+
+/* ===== landing v3: one scene behind the first screen, and a clear way down ===== */
+html body .mc-auth.hx{position:relative;display:grid;grid-template-columns:minmax(0,1.15fr) minmax(360px,.85fr);gap:24px;width:min(1400px,calc(100% - 24px));margin:12px auto 0;min-height:calc(100vh - 210px);padding:40px 48px 84px;border-radius:32px;overflow:hidden;isolation:isolate;
+  background:url(/img/hero-scene.webp) left center/cover no-repeat,#f6d9e6;box-shadow:0 30px 70px rgba(60,40,120,.22);}
+html body.in-world #lp-top.hx, :root[data-theme="dark"] html body.in-world #lp-top.hx, html body #lp-top.hx{background:url(/img/hero-scene.webp) left center/cover no-repeat,#f6d9e6 !important;}
+html body .mc-auth.hx .t-form{max-width:420px;width:100%;margin:0 auto;}
+html body .mc-auth.hx .gl-logo{height:auto !important;margin:0 0 4px !important;} html body .mc-auth.hx .gl-logo img{width:58px !important;height:58px !important;}
+html body .mc-auth.hx .login-fields{margin-top:6px !important;} html body .mc-auth.hx .login-panel{padding:20px 24px 22px !important;}
+html body .mc-auth.hx .mc-form{background:transparent !important;border:0 !important;box-shadow:none !important;padding:0 !important;-webkit-backdrop-filter:none !important;backdrop-filter:none !important;}
+html body .mc-auth.hx{min-height:min(660px,calc(100vh - 190px)) !important;padding-top:30px !important;}
+.hx-h{font-size:clamp(28px,2.5vw,36px) !important;}
+html body .mc-auth.hx .gl-logo{background:none !important;box-shadow:none !important;width:auto !important;border:0 !important;}
+html body .mc-auth.hx .login-panel, html body .mc-auth.hx .t-form, html body .mc-auth.hx .mc-form{min-height:0 !important;height:auto !important;}
+html body .mc-auth.hx .t-form{max-width:440px !important;}
+html body .mc-auth.hx .hx-side{gap:10px;}
+html body .mc-auth.hx .remember-row{margin-top:4px !important;}
+html body .mc-auth.hx .t-form, html body .mc-auth.hx .t-form-b{padding-top:18px !important;padding-bottom:20px !important;}
+html body .mc-auth.hx .t-form-h{display:none !important;}
+html body .mc-auth.hx .mc-hello{white-space:nowrap;font-size:14.5px;}
+html body .mc-auth.hx{padding-bottom:56px !important;overflow:visible !important;margin-bottom:34px !important;}
+html body .mc-auth.hx .hx-more{bottom:-24px;}
+html body .mc-auth.hx .hx-side{min-width:0;} html body .mc-auth.hx .t-form{max-width:min(440px,100%) !important;}
+html body .mc-auth.hx .mc-crew{display:none !important;}
+html body .hx-play .mc-ask{color:#2f6bff !important;}
+@media (max-width:640px){ html body .mc-auth.hx{padding:18px 14px 56px !important;} html body .mc-auth.hx .mc-hello{white-space:normal;} .hx-h{font-size:26px !important;} }
+html body .mc-auth.hx .mc-form{min-height:0;}
+html body .mc-auth.hx::after{content:"";position:absolute;inset:0;z-index:-1;background:linear-gradient(90deg,transparent 45%,rgba(255,255,255,.18) 70%,rgba(255,255,255,.28));pointer-events:none;}
+.hx-scene{position:relative;min-height:300px;}
+.hx-scene .ph-live{position:absolute;top:0;left:0;} .hx-scene .ph-msg{position:absolute;top:52px;left:0;}
+.hx-side{display:flex;flex-direction:column;justify-content:center;gap:14px;align-self:center;}
+.hx-h{margin:0;font-size:clamp(30px,3vw,44px);line-height:1.08;letter-spacing:-.02em;color:#1d2148;text-shadow:0 2px 18px rgba(255,255,255,.7);}
+.hx-p{margin:0 0 6px;font-size:17px;color:#3b3f6b;text-shadow:0 1px 10px rgba(255,255,255,.8);}
+html body .mc-auth.hx .mc-form{background:rgba(255,255,255,.72);border:1px solid rgba(255,255,255,.7);padding:22px;border-radius:26px;}
+html body .mc-auth.hx .mc-crew{display:none;}
+.hx-more{position:absolute;left:50%;bottom:22px;transform:translateX(-50%);display:inline-flex;align-items:center;gap:10px;border:0;cursor:pointer;background:#1d2148;color:#fff;font:700 15px 'Onest',sans-serif;padding:12px 22px;border-radius:99px;box-shadow:0 14px 30px rgba(29,33,72,.35);}
+.hx-more span{display:inline-grid;place-items:center;width:24px;height:24px;border-radius:50%;background:#ffb35c;color:#1d2148;font-weight:900;animation:hxBob 1.6s ease-in-out infinite;}
+.hx-more:hover{background:#2f6bff;} .hx-more:focus-visible{outline:3px solid #ffb35c;outline-offset:3px;}
+@keyframes hxBob{50%{transform:translateY(4px)}}
+.hx-play{padding:22px 0 10px;}
+.hx-play-in{display:grid;grid-template-columns:minmax(0,.8fr) minmax(0,1.2fr);gap:30px;align-items:start;}
+.hx-play-txt h2{margin:0 0 8px;font-size:clamp(26px,2.6vw,36px);color:#1d2148;letter-spacing:-.01em;} .hx-play-txt p{margin:0 0 12px;color:#4b5474;font-size:16.5px;line-height:1.5;}
+.hx-play .pp{max-width:none;background:#fff;box-shadow:0 20px 44px rgba(29,33,72,.14);}
+.hx-play .pp-say{color:#4b5474;}
+.hx-play .mc-ask{color:#2f6bff;font-weight:700;}
+:root[data-theme="dark"] html body .mc-auth.hx, :root[data-theme="dark"] .mc-auth.hx{filter:brightness(.88);}
+:root[data-theme="dark"] .hx-play-txt h2{color:#eef2ff;} :root[data-theme="dark"] .hx-play-txt p{color:#c3cbea;}
+@media (max-width:980px){ html body .mc-auth.hx{grid-template-columns:1fr;padding:24px 18px 80px;min-height:0;} html body #lp-top.hx, html body.in-world #lp-top.hx{background:url(/img/hero-scene.webp) left top/auto 340px no-repeat,#f3e4ef !important;}
+  .hx-scene{min-height:250px;} .hx-play-in{grid-template-columns:1fr;} }
+@media (max-width:640px){ html body .mc-auth.hx{width:calc(100% - 16px);border-radius:24px;} html body #lp-top.hx, html body.in-world #lp-top.hx{background:url(/img/hero-scene-sm.webp) left top/auto 250px no-repeat,#f3e4ef !important;} .hx-scene{min-height:232px;} .hx-scene .ph-msg{display:none;}
+  .hx-h{font-size:28px;} .hx-more{font-size:14px;padding:10px 18px;} }
+@media (prefers-reduced-motion:reduce){ .hx-more span{animation:none;} }
 </style>
 <script id="skprev-js">
 (function(){
