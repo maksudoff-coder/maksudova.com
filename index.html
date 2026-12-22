@@ -15878,6 +15878,52 @@ var Store = (function(){
       '<span class="pp-rocket" id="pp-rocket" aria-hidden="true"><svg viewBox="0 0 64 64"><path d="M32 4c10 8 14 20 12 34H20C18 24 22 12 32 4z" fill="#fff"/><path d="M20 38l-8 10 10-2zM44 38l8 10-10-2z" fill="#ff8a1a"/><circle cx="32" cy="22" r="6" fill="#2f6bff" stroke="#bcd0ff" stroke-width="2"/><path d="M26 40h12l-6 16z" fill="#ffc24a"/></svg></span>'+
     '</div>';
   }
+  function helpHTML(){
+    return '<section class="hx-help" id="lp-help"><div class="lp-in hx-help-in">'+
+      '<div class="hx-help-txt"><h2>Stuck on a problem? Ask Pi how to solve it</h2>'+
+      '<p>Type a math problem or snap a photo of it. Pi won\'t just give you the answer. He explains the idea and the steps, so you can solve it yourself.</p>'+
+      '<p class="hx-help-small">3 free explanations a day. For homework from Pre-K to Algebra 1.</p></div>'+
+      '<form class="hx-help-card" id="hh-form" novalidate>'+
+        '<label for="hh-text">Your problem</label>'+
+        '<textarea id="hh-text" rows="4" maxlength="1500" placeholder="Example: A shirt costs $40 and is 25% off. What is the sale price?"></textarea>'+
+        '<div class="hh-row"><label class="hh-photo"><input type="file" id="hh-file" accept="image/*"><span>📷 Add a photo</span></label><span class="hh-fname" id="hh-fname"></span>'+
+        '<button type="submit" class="t-btn hh-go" id="hh-go">Show me how</button></div>'+
+        '<img id="hh-prev" class="hh-prev" alt="Your photo" hidden>'+
+        '<div class="hh-out" id="hh-out" aria-live="polite" hidden></div>'+
+        '<div class="hh-cta" id="hh-cta" hidden><span>Want a tutor to go through it with you?</span><button type="button" class="t-btn t-btn-book" data-book>Book a lesson</button></div>'+
+      '</form></div></section>';
+  }
+  function hhFmt(t){
+    var h = esc(t).replace(/\*\*(.+?)\*\*/g, "<b>$1</b>");
+    return h.split(/\n{2,}/).map(function(par){
+      var lines = par.split("\n");
+      if(lines.every(function(l){ return /^\s*(\d+[.)]|[-*•])\s+/.test(l) || !l.trim(); })){ var ol = /^\s*\d/.test(lines[0]); return (ol ? "<ol>" : "<ul>") + lines.filter(function(l){ return l.trim(); }).map(function(l){ return "<li>" + l.replace(/^\s*(\d+[.)]|[-*•])\s+/, "") + "</li>"; }).join("") + (ol ? "</ol>" : "</ul>"); }
+      return "<p>" + lines.join("<br>") + "</p>";
+    }).join("");
+  }
+  function bindHelp(){
+    var f = document.getElementById("hh-form"); if(!f) return;
+    var img = "", file = document.getElementById("hh-file"), out = document.getElementById("hh-out"), go = document.getElementById("hh-go"), prev = document.getElementById("hh-prev");
+    file.onchange = function(){
+      var fl = file.files && file.files[0]; img = ""; prev.hidden = true; document.getElementById("hh-fname").textContent = "";
+      if(!fl) return;
+      var r = new FileReader(); r.onload = function(){ var im = new Image(); im.onload = function(){ var k = Math.min(1, 1280 / Math.max(im.width, im.height)), c = document.createElement("canvas"); c.width = Math.round(im.width * k); c.height = Math.round(im.height * k); c.getContext("2d").drawImage(im, 0, 0, c.width, c.height); img = c.toDataURL("image/jpeg", 0.85); prev.src = img; prev.hidden = false; document.getElementById("hh-fname").textContent = fl.name.slice(0, 28); }; im.onerror = function(){ document.getElementById("hh-fname").textContent = "That file is not a picture."; }; im.src = r.result; }; r.readAsDataURL(fl);
+    };
+    f.onsubmit = async function(e){
+      e.preventDefault();
+      var text = document.getElementById("hh-text").value.trim();
+      if(!text && !img){ out.hidden = false; out.className = "hh-out bad"; out.textContent = "Type a problem or add a photo first."; return; }
+      go.disabled = true; go.textContent = "Pi is thinking…"; out.hidden = false; out.className = "hh-out wait"; out.innerHTML = '<span class="hh-dots"><i></i><i></i><i></i></span>';
+      var t = ""; try{ t = localStorage.getItem("tm-token") || sessionStorage.getItem("tm-token") || ""; }catch(err){}
+      try{
+        var res = await fetch("/api/explain", { method: "POST", headers: Object.assign({ "content-type": "application/json" }, t ? { authorization: "Bearer " + t } : {}), body: JSON.stringify({ text: text, image: img }) });
+        var d = null; try{ d = await res.json(); }catch(err){}
+        if(!res.ok){ out.className = "hh-out bad"; out.textContent = (d && d.error) || "Something went wrong. Please try again."; if(d && d.code === "limit") document.getElementById("hh-cta").hidden = false; }
+        else { out.className = "hh-out"; out.innerHTML = hhFmt(d.text) + '<p class="hh-left">' + (d.left > 0 ? d.left + " free explanation" + (d.left === 1 ? "" : "s") + " left today." : "That was your last free explanation for today.") + '</p>'; document.getElementById("hh-cta").hidden = false; }
+      }catch(err){ out.className = "hh-out bad"; out.textContent = "No internet connection. Please try again."; }
+      go.disabled = false; go.textContent = "Show me how";
+    };
+  }
   function bindPiPlay(){
     var box = document.getElementById("pp"); if(!box) return;
     var band = "g35", cur, score = 0, busy = false, still = window.matchMedia && matchMedia("(prefers-reduced-motion: reduce)").matches;
@@ -16041,6 +16087,7 @@ var Store = (function(){
       '<button class="hx-more" data-jump="lp-play">See lessons, games and more <span aria-hidden="true">↓</span></button></section>'+
       '<section class="hx-play" id="lp-play"><div class="lp-in hx-play-in"><div class="hx-play-txt"><h2>Try a question with Pi</h2>'+
         '<p>This is how practice works on the site: pick a level, answer, and watch the SmartScore grow.</p></div>'+piPlayHTML()+'</div></section>'+
+      helpHTML()+
       /* hero: the tutor in her classroom */
       '<section class="pg-hero" id="lp-intro"><div class="lp-in pg-hero-in">'+
         '<div class="pg-hero-txt">'+
@@ -16090,7 +16137,7 @@ var Store = (function(){
       '</div><div class="lp-in t-copy">© '+new Date().getFullYear()+' <b>Tutor Maksudova</b>. All Rights Reserved. <button class="t-plink" data-privacy>Privacy Policy</button></div></footer>';
 
     app.classList.add("landing");
-    bindPiPlay(); bindStats(); bindShowcase();
+    bindPiPlay(); bindHelp(); bindStats(); bindShowcase();
     on("[data-jump]", "click", function(){
       var t = document.getElementById(this.dataset.jump), f = this.dataset.focus;
       if(t) t.scrollIntoView({ behavior:"smooth", block: this.dataset.jump === "lp-signin" ? "center" : "start" });
@@ -24763,6 +24810,21 @@ html:root:not(#x):not(#y)[data-theme="dark"] body.in-world .shw-tabs button{back
 html:root:not(#x):not(#y)[data-theme="dark"] body.in-world .shw-tabs button[aria-selected="true"]{background:rgba(44,36,30,.82) !important;}
 html:root:not(#x):not(#y)[data-theme="dark"] body.in-world .pg-note{color:#E8A06A !important;}
 html:root:not(#x):not(#y)[data-theme="dark"] body.in-world .t-nav{background:transparent !important;}
+
+.hx-help{padding:18px 0 10px;} .hx-help-in{display:grid;grid-template-columns:minmax(0,.8fr) minmax(0,1.2fr);gap:30px;align-items:center;}
+.hx-help-txt h2{margin:0 0 8px;font-size:clamp(26px,2.6vw,36px);color:#1d2148;letter-spacing:-.01em;} .hx-help-txt p{margin:0 0 8px;color:#262b4a;font-size:16.5px;line-height:1.5;} .hx-help-small{font-size:14px !important;font-weight:700;color:#7a4a1e !important;}
+.hx-help-card{background:#fff;border-radius:22px;padding:20px;box-shadow:0 20px 44px rgba(29,33,72,.14);display:grid;gap:10px;}
+.hx-help-card > label{font-weight:800;color:#1d2148;} .hx-help-card textarea{width:100%;box-sizing:border-box;border:2px solid #e3dccf;border-radius:14px;padding:12px 14px;font:500 16px/1.5 inherit;resize:vertical;min-height:96px;background:#fffdf8;color:#1d2148;} .hx-help-card textarea:focus{outline:3px solid rgba(47,93,70,.35);border-color:#2F5D46;}
+.hh-row{display:flex;align-items:center;gap:10px;flex-wrap:wrap;} .hh-photo{position:relative;display:inline-flex;align-items:center;min-height:44px;padding:0 14px;border-radius:12px;background:#f3ede3;color:#5b3a1e;font-weight:800;cursor:pointer;} .hh-photo input{position:absolute;inset:0;opacity:0;cursor:pointer;} .hh-photo:focus-within{outline:3px solid rgba(47,93,70,.4);}
+.hh-fname{font-size:13px;color:#6b6b7b;flex:1;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;} .hh-go{margin-left:auto;background:#2F5D46 !important;color:#fff !important;border:0 !important;min-height:44px;padding:0 20px !important;}
+.hh-prev{max-width:180px;max-height:140px;border-radius:10px;border:2px solid #eee;object-fit:contain;}
+.hh-out{background:#f6f9f4;border:1px solid #d6e6d9;border-radius:16px;padding:14px 16px;color:#1f2937;font-size:15.5px;line-height:1.6;} .hh-out p{margin:0 0 8px;} .hh-out ol,.hh-out ul{margin:0 0 8px;padding-left:22px;} .hh-out b{color:#2F5D46;} .hh-out.bad{background:#fff4f2;border-color:#f3c9c2;color:#8a2a1c;} .hh-left{font-size:13px;color:#6b6b7b;margin:6px 0 0 !important;}
+.hh-dots{display:inline-flex;gap:6px;} .hh-dots i{width:9px;height:9px;border-radius:50%;background:#2F5D46;animation:hhB 1s infinite ease-in-out;} .hh-dots i:nth-child(2){animation-delay:.15s;} .hh-dots i:nth-child(3){animation-delay:.3s;} @keyframes hhB{50%{transform:translateY(-6px);opacity:.5;}}
+.hh-cta{display:flex;align-items:center;gap:12px;flex-wrap:wrap;justify-content:space-between;background:#fbf3e8;border-radius:14px;padding:10px 14px;font-weight:700;color:#5b3a1e;}
+:root[data-theme="dark"] .hx-help-txt h2{color:#eef2ff;} :root[data-theme="dark"] .hx-help-txt p{color:#d9dcef;} :root[data-theme="dark"] .hx-help-card{background:rgba(30,24,20,.82);} :root[data-theme="dark"] .hx-help-card > label{color:#eef2ff;} :root[data-theme="dark"] .hx-help-card textarea{background:#221b17;color:#f3efe8;border-color:#4a3c32;} :root[data-theme="dark"] .hh-out{background:#1f2a22;border-color:#33503d;color:#e5efe7;} :root[data-theme="dark"] .hh-out b{color:#9fd8b6;} :root[data-theme="dark"] .hh-cta{background:#2b2119;color:#f2d5b5;}
+html:root:not([data-theme="dark"]) body.in-world :is(.hx-help-txt p){text-shadow:0 0 14px rgba(255,250,240,.95),0 0 4px rgba(255,250,240,.9);} html:root:not([data-theme="dark"]) body.in-world .hx-help-txt h2{text-shadow:0 0 22px rgba(255,250,240,.9);}
+@media (max-width:900px){ .hx-help-in{grid-template-columns:1fr;} }
+@media (prefers-reduced-motion:reduce){ .hh-dots i{animation:none;} }
 </style>
 <script id="skprev-js">
 (function(){
