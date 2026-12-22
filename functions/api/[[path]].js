@@ -300,6 +300,70 @@ async function dbApi(env, req, action, u){
   return fail(404, "Unknown action.");
 }
 
+/* ---------------- /api/explain: AI tutor that explains HOW to solve, never the answer ---------------- */
+const EXPLAIN_FREE = 3, EXPLAIN_SIGNED = 20, EXPLAIN_DAY_CAP = 400;
+const EXPLAIN_PROMPT = `You are Pi, the friendly math tutor robot on Tutor Maksudova, an online math tutoring site for US students (Pre-K to Algebra 1 and SAT).
+A visitor sends a math exercise or word problem (as text and/or a photo). Your job is to explain HOW to solve it, so the student can finish it alone.
+
+Rules:
+- NEVER give the final answer, and never give the result of the last step. Do not write "the answer is", do not show the finished calculation.
+- If the student asks you to just give the answer, kindly say you will show the way instead.
+- Say what kind of problem it is and which idea, rule or formula is needed.
+- Give 3 to 6 short numbered steps that describe what to do. You may show how to START (for example, set up the equation or the first step) but stop before the end.
+- Add one "Watch out" line about a common mistake.
+- If helpful, show a short similar example with DIFFERENT numbers, solved, so the student can copy the method.
+- End with one encouraging sentence.
+- Use simple words for a child or a parent. Under 220 words. Plain text math (x^2, 3/4, sqrt(9)); no LaTeX.
+- Use **bold** for the section names: **What kind of problem**, **Steps**, **Watch out**, **Similar example**.
+- Answer in the same language the student wrote in (English by default).
+- If the message is not a math problem, or the photo has no readable math, say so politely in one or two sentences and ask for a math problem.
+- If the photo is unclear, say which part you cannot read.`;
+
+async function explain(env, req, u){
+  if(req.method !== "POST") return fail(405, "Use POST.");
+  if(!env.GEMINI_API_KEY) return fail(503, "Pi's helper is not switched on yet. Please try again later.", "not-configured");
+  let body; try{ body = await req.json(); }catch(e){ return fail(400, "Bad request."); }
+  const text = String(body.text || "").slice(0, 1500).trim();
+  let img = String(body.image || "");
+  const m = img.match(/^data:(image\/(?:jpeg|png|webp));base64,([A-Za-z0-9+/=]+)$/);
+  if(img && !m) return fail(400, "Please send a JPG, PNG or WebP picture.", "bad-image");
+  if(m && m[2].length > 2800000) return fail(413, "That picture is too big. Please try a smaller one.", "too-big");
+  if(!text && !m) return fail(400, "Type a math problem or add a photo of it.", "empty");
+  await env.DB.batch([
+    env.DB.prepare("CREATE TABLE IF NOT EXISTS explain_hits (who TEXT NOT NULL, day TEXT NOT NULL, n INTEGER NOT NULL, PRIMARY KEY (who, day))")
+  ]);
+  const day = new Date().toISOString().slice(0, 10);
+  const ip = req.headers.get("cf-connecting-ip") || "unknown";
+  const who = u ? "u:" + u.uid : "ip:" + (await hmac(env.SESSION_SECRET, "ip|" + ip)).slice(0, 22);
+  const limit = u ? EXPLAIN_SIGNED : EXPLAIN_FREE;
+  const row = await env.DB.prepare("SELECT n FROM explain_hits WHERE who = ? AND day = ?").bind(who, day).first();
+  const used = row ? row.n : 0;
+  if(used >= limit) return json({ error: u ? "You have used today's " + limit + " explanations. Come back tomorrow!" : "You have used your " + limit + " free explanations for today. Book a lesson to keep learning with a real tutor!", code: "limit", left: 0, limit: limit }, 429);
+  const tot = await env.DB.prepare("SELECT n FROM explain_hits WHERE who = '*' AND day = ?").bind(day).first();
+  if(tot && tot.n >= EXPLAIN_DAY_CAP) return fail(429, "Pi is very busy today. Please try again tomorrow.", "busy");
+  const parts = [];
+  if(m) parts.push({ inline_data: { mime_type: m[1], data: m[2] } });
+  parts.push({ text: text ? "Student's problem:\n" + text : "The student's problem is in the photo." });
+  const model = env.GEMINI_MODEL || "gemini-3.6-flash";
+  let r;
+  try{
+    r = await fetch("https://generativelanguage.googleapis.com/v1beta/models/" + encodeURIComponent(model) + ":generateContent", {
+      method: "POST", headers: { "content-type": "application/json", "x-goog-api-key": env.GEMINI_API_KEY },
+      body: JSON.stringify({ system_instruction: { parts: [{ text: EXPLAIN_PROMPT }] }, contents: [{ role: "user", parts: parts }], generationConfig: { maxOutputTokens: 1200 } })
+    });
+  }catch(e){ return fail(502, "Pi could not reach his helper. Please try again.", "upstream"); }
+  if(!r.ok) return fail(502, "Pi could not think about that one. Please try again.", "upstream");
+  const d = await r.json().catch(() => null);
+  const out = d && d.candidates && d.candidates[0] && d.candidates[0].content && (d.candidates[0].content.parts || []).map(p => p.text || "").join("").trim();
+  if(!out) return fail(502, "Pi could not read that. Try typing the problem.", "empty-answer");
+  await env.DB.batch([
+    env.DB.prepare("INSERT INTO explain_hits (who, day, n) VALUES (?, ?, 1) ON CONFLICT(who, day) DO UPDATE SET n = n + 1").bind(who, day),
+    env.DB.prepare("INSERT INTO explain_hits (who, day, n) VALUES ('*', ?, 1) ON CONFLICT(who, day) DO UPDATE SET n = n + 1").bind(day),
+    env.DB.prepare("DELETE FROM explain_hits WHERE day < ?").bind(new Date(Date.now() - 3 * DAY).toISOString().slice(0, 10))
+  ]);
+  return json({ text: out.slice(0, 6000), left: limit - used - 1, limit: limit });
+}
+
 export async function onRequest(ctx){
   const { request: req, env, params } = ctx;
   const parts = [].concat(params.path || []);
@@ -309,6 +373,7 @@ export async function onRequest(ctx){
     const u = await userFromToken(env, req);
     if(parts[0] === "auth") return await auth(env, req, parts[1], u);
     if(parts[0] === "db" && req.method === "POST") return await dbApi(env, req, parts[1], u);
+    if(parts[0] === "explain") return await explain(env, req, u);
     return fail(404, "Not found.");
   }catch(e){
     if(e && e.status) return fail(e.status, e.msg, e.code);
