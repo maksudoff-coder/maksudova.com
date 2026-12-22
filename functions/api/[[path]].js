@@ -349,7 +349,7 @@ async function explain(env, req, u){
   try{
     r = await fetch("https://generativelanguage.googleapis.com/v1beta/models/" + encodeURIComponent(model) + ":generateContent", {
       method: "POST", headers: { "content-type": "application/json", "x-goog-api-key": env.GEMINI_API_KEY },
-      body: JSON.stringify({ system_instruction: { parts: [{ text: EXPLAIN_PROMPT }] }, contents: [{ role: "user", parts: parts }], generationConfig: { maxOutputTokens: 1200 } })
+      body: JSON.stringify({ system_instruction: { parts: [{ text: EXPLAIN_PROMPT }] }, contents: [{ role: "user", parts: parts }], generationConfig: { maxOutputTokens: 1400, thinkingConfig: { thinkingLevel: env.GEMINI_THINKING || "low" } } })
     });
   }catch(e){ return fail(502, "Pi could not reach his helper. Please try again.", "upstream"); }
   if(!r.ok) return fail(502, "Pi could not think about that one. Please try again.", "upstream");
