@@ -15901,6 +15901,36 @@ var Store = (function(){
       return "<p>" + lines.join("<br>") + "</p>";
     }).join("");
   }
+  var HH_ADS = [
+    { t: "While Pi thinks", h: "Learn one-on-one with a real tutor", p: "Live online lessons from Pre-K to Calculus, at your child's pace.", b: "Book a lesson", a: "book" },
+    { t: "While Pi thinks", h: "Not sure where your child stands?", p: "Take the free level test and see which topics need work.", b: "Take the free test", a: "lp-level" },
+    { t: "While Pi thinks", h: "Practice that feels like play", p: "Math and reading games for every chapter, from counting to algebra.", b: "See lessons", a: "lp-play" },
+    { t: "While Pi thinks", h: "SHSAT, SAT, HESI and TEAS prep", p: "Test prep built around the exam, with practice on real question types.", b: "Book a lesson", a: "book" },
+    { t: "While Pi thinks", h: "Parents always know the progress", p: "After each lesson you get an update on what was learned and what comes next.", b: "Book a lesson", a: "book" }
+  ], hhTimer = null;
+  function hhStop(){ if(hhTimer){ clearInterval(hhTimer); hhTimer = null; } }
+  function hhWait(out, photo){
+    hhStop();
+    var k = Math.floor(Math.random() * HH_ADS.length), still = window.matchMedia && matchMedia("(prefers-reduced-motion: reduce)").matches;
+    out.className = "hh-out wait";
+    out.innerHTML = '<div class="hh-ad"><div class="hh-pi"><img src="img/pi.webp" alt="" width="76" height="76"><span class="hh-dots"><i></i><i></i><i></i></span></div>'+
+      '<div class="hh-ad-body"><p class="hh-wait">Pi is reading your problem' + (photo ? " photo" : "") + '. The answer starts in a few seconds.</p><div class="hh-slide" aria-live="off"></div><div class="hh-pips"></div></div></div>';
+    var sl = out.querySelector(".hh-slide"), pips = out.querySelector(".hh-pips");
+    pips.innerHTML = HH_ADS.map(function(){ return "<i></i>"; }).join("");
+    function show(){
+      var a = HH_ADS[k];
+      sl.classList.remove("in"); void sl.offsetWidth;
+      sl.innerHTML = '<b>' + a.h + '</b><span>' + a.p + '</span><button type="button" class="hh-ad-go">' + a.b + '</button>';
+      sl.querySelector(".hh-ad-go").onclick = function(){
+        if(a.a === "book"){ var bb = document.querySelector("#hh-cta [data-book]"); if(bb) bb.click(); }
+        else { var t = document.getElementById(a.a); if(t) t.scrollIntoView({ behavior: "smooth", block: "start" }); }
+      };
+      sl.classList.add("in");
+      [].forEach.call(pips.children, function(x, i){ x.classList.toggle("on", i === k); });
+      k = (k + 1) % HH_ADS.length;
+    }
+    show(); hhTimer = setInterval(show, still ? 6000 : 4000);
+  }
   function bindHelp(){
     var f = document.getElementById("hh-form"); if(!f) return;
     var img = "", file = document.getElementById("hh-file"), out = document.getElementById("hh-out"), go = document.getElementById("hh-go"), prev = document.getElementById("hh-prev");
@@ -15913,22 +15943,24 @@ var Store = (function(){
       e.preventDefault();
       var text = document.getElementById("hh-text").value.trim();
       if(!text && !img){ out.hidden = false; out.className = "hh-out bad"; out.textContent = "Type a problem or add a photo first."; return; }
-      go.disabled = true; go.textContent = "Pi is thinking…"; out.hidden = false; out.className = "hh-out wait"; out.innerHTML = '<span class="hh-dots"><i></i><i></i><i></i></span> <span class="hh-wait">Pi is reading your problem. Answers start in a few seconds' + (img ? ", photos take a little longer" : "") + '.</span>';
+      go.disabled = true; go.textContent = "Pi is thinking…"; out.hidden = false; out.className = "hh-out wait"; hhWait(out, !!img);
       var t = ""; try{ t = localStorage.getItem("tm-token") || sessionStorage.getItem("tm-token") || ""; }catch(err){}
       try{
         var res = await fetch("/api/explain", { method: "POST", headers: Object.assign({ "content-type": "application/json" }, t ? { authorization: "Bearer " + t } : {}), body: JSON.stringify({ text: text, image: img }) });
         if(res.ok && res.body && /text\/plain/.test(res.headers.get("content-type") || "")){
           var rd = res.body.getReader(), dc = new TextDecoder(), acc = "", left = +res.headers.get("x-left");
-          out.className = "hh-out";
-          while(true){ var ch = await rd.read(); if(ch.done) break; acc += dc.decode(ch.value, { stream: true }); out.innerHTML = hhFmt(acc); }
+          var first = true;
+          while(true){ var ch = await rd.read(); if(ch.done) break; acc += dc.decode(ch.value, { stream: true }); if(!acc.trim()) continue; if(first){ first = false; hhStop(); out.className = "hh-out"; } out.innerHTML = hhFmt(acc); }
+          hhStop();
           if(!acc.trim()){ out.className = "hh-out bad"; out.textContent = "Pi could not read that. Try typing the problem."; }
           else { out.innerHTML = hhFmt(acc) + '<p class="hh-left">' + (left > 0 ? left + " free explanation" + (left === 1 ? "" : "s") + " left today." : "That was your last free explanation for today.") + '</p>'; document.getElementById("hh-cta").hidden = false; }
           go.disabled = false; go.textContent = "Show me how"; return;
         }
+        hhStop();
         var d = null; try{ d = await res.json(); }catch(err){}
         if(!res.ok){ out.className = "hh-out bad"; out.textContent = (d && d.error) || "Something went wrong. Please try again."; if(d && d.code === "limit") document.getElementById("hh-cta").hidden = false; }
         else { out.className = "hh-out"; out.innerHTML = hhFmt(d.text) + '<p class="hh-left">' + (d.left > 0 ? d.left + " free explanation" + (d.left === 1 ? "" : "s") + " left today." : "That was your last free explanation for today.") + '</p>'; document.getElementById("hh-cta").hidden = false; }
-      }catch(err){ out.className = "hh-out bad"; out.textContent = "No internet connection. Please try again."; }
+      }catch(err){ hhStop(); out.className = "hh-out bad"; out.textContent = "No internet connection. Please try again."; }
       go.disabled = false; go.textContent = "Show me how";
     };
   }
@@ -24833,6 +24865,12 @@ html:root:not(#x):not(#y)[data-theme="dark"] body.in-world .t-nav{background:tra
 html:root:not([data-theme="dark"]) body.in-world :is(.hx-help-txt p){text-shadow:0 0 14px rgba(255,250,240,.95),0 0 4px rgba(255,250,240,.9);} html:root:not([data-theme="dark"]) body.in-world .hx-help-txt h2{text-shadow:0 0 22px rgba(255,250,240,.9);}
 @media (max-width:900px){ .hx-help-in{grid-template-columns:1fr;} }
 @media (prefers-reduced-motion:reduce){ .hh-dots i{animation:none;} }
+.hh-ad{display:flex;gap:14px;align-items:center;} .hh-pi{position:relative;flex:0 0 auto;width:76px;text-align:center;} .hh-pi img{width:76px;height:76px;object-fit:contain;animation:hhFloat 2.4s ease-in-out infinite;} .hh-pi .hh-dots{position:absolute;top:-4px;right:-10px;background:#fff;border-radius:12px;padding:5px 7px;box-shadow:0 2px 8px rgba(0,0,0,.12);gap:4px;} .hh-pi .hh-dots i{width:6px;height:6px;} @keyframes hhFloat{50%{transform:translateY(-6px) rotate(-3deg);}}
+.hh-ad-body{flex:1;min-width:0;} .hh-ad .hh-wait{margin:0 0 8px !important;font-size:13px;color:#4b5563;} .hh-slide{display:flex;flex-direction:column;gap:3px;min-height:92px;} .hh-slide.in{animation:hhIn .45s ease both;} @keyframes hhIn{from{opacity:0;transform:translateX(10px);}to{opacity:1;transform:none;}} .hh-slide b{font-size:16.5px;color:#2F5D46;} .hh-slide span{font-size:14.5px;color:#374151;} .hh-ad-go{align-self:flex-start;margin-top:6px;border:0;border-radius:999px;padding:7px 14px;font:600 13.5px/1 inherit;font-family:inherit;background:#C8742C;color:#fff;cursor:pointer;} .hh-ad-go:hover{background:#b0631f;} .hh-ad-go:focus-visible{outline:3px solid #2F5D46;outline-offset:2px;}
+.hh-pips{display:flex;gap:5px;margin-top:8px;} .hh-pips i{width:6px;height:6px;border-radius:50%;background:#cfdccf;} .hh-pips i.on{background:#2F5D46;width:16px;border-radius:3px;}
+:root[data-theme="dark"] .hh-slide b{color:#9fd8b6;} :root[data-theme="dark"] .hh-slide span,:root[data-theme="dark"] .hh-ad .hh-wait{color:#cfd8d1;} :root[data-theme="dark"] .hh-pi .hh-dots{background:#2a332d;} :root[data-theme="dark"] .hh-pips i{background:#3b4a40;} :root[data-theme="dark"] .hh-pips i.on{background:#9fd8b6;}
+@media (max-width:520px){ .hh-pi,.hh-pi img{width:58px;height:58px;} .hh-slide{min-height:110px;} }
+@media (prefers-reduced-motion:reduce){ .hh-pi img,.hh-slide.in{animation:none;} }
 </style>
 <script id="skprev-js">
 (function(){
