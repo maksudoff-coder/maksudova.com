@@ -15878,11 +15878,11 @@ var Store = (function(){
       '<span class="pp-rocket" id="pp-rocket" aria-hidden="true"><svg viewBox="0 0 64 64"><path d="M32 4c10 8 14 20 12 34H20C18 24 22 12 32 4z" fill="#fff"/><path d="M20 38l-8 10 10-2zM44 38l8 10-10-2z" fill="#ff8a1a"/><circle cx="32" cy="22" r="6" fill="#2f6bff" stroke="#bcd0ff" stroke-width="2"/><path d="M26 40h12l-6 16z" fill="#ffc24a"/></svg></span>'+
     '</div>';
   }
-  function helpHTML(){
-    return '<section class="hx-help" id="lp-help"><div class="lp-in hx-help-in">'+
-      '<div class="hx-help-txt"><h2>Stuck on a problem? Ask Pi how to solve it</h2>'+
+  function helpHTML(dash){
+    return '<section class="hx-help'+(dash ? " in-dash" : "")+'" id="lp-help"><div class="lp-in hx-help-in">'+
+      '<div class="hx-help-txt"><h2>'+(dash ? "Stuck on homework? Ask Pi" : "Stuck on a problem? Ask Pi how to solve it")+'</h2>'+
       '<p>Type a math problem or snap a photo of it. Pi won\'t just give you the answer. He explains the idea and the steps, so you can solve it yourself.</p>'+
-      '<p class="hx-help-small">3 free explanations a day. For homework from Pre-K to Algebra 1.</p></div>'+
+      '<p class="hx-help-small">'+(dash ? "Up to 20 explanations a day." : "3 free explanations a day. For homework from Pre-K to Algebra 1.")+'</p></div>'+
       '<form class="hx-help-card" id="hh-form" novalidate>'+
         '<label for="hh-text">Your problem</label>'+
         '<textarea id="hh-text" rows="4" maxlength="1500" placeholder="Example: A shirt costs $40 and is 25% off. What is the sale price?"></textarea>'+
@@ -15890,7 +15890,8 @@ var Store = (function(){
         '<button type="submit" class="t-btn hh-go" id="hh-go">Show me how</button></div>'+
         '<img id="hh-prev" class="hh-prev" alt="Your photo" hidden>'+
         '<div class="hh-out" id="hh-out" aria-live="polite" hidden></div>'+
-        '<div class="hh-cta" id="hh-cta" hidden><span>Want a tutor to go through it with you?</span><button type="button" class="t-btn t-btn-book" data-book>Book a lesson</button></div>'+
+        (dash ? '<div class="hh-cta" id="hh-cta" hidden><span>Still stuck? Your teacher can help.</span><button type="button" class="t-btn t-btn-book" data-stab="messages">Message my teacher</button></div>'
+          : '<div class="hh-cta" id="hh-cta" hidden><span>Want a tutor to go through it with you?</span><button type="button" class="t-btn t-btn-book" data-book>Book a lesson</button></div>')+
       '</form></div></section>';
   }
   function hhFmt(t){
@@ -15907,27 +15908,35 @@ var Store = (function(){
     { t: "While Pi thinks", h: "Practice that feels like play", p: "Math and reading games for every chapter, from counting to algebra.", b: "See lessons", a: "lp-play" },
     { t: "While Pi thinks", h: "SHSAT, SAT, HESI and TEAS prep", p: "Test prep built around the exam, with practice on real question types.", b: "Book a lesson", a: "book" },
     { t: "While Pi thinks", h: "Parents always know the progress", p: "After each lesson you get an update on what was learned and what comes next.", b: "Book a lesson", a: "book" }
+  ], HH_TIPS = [
+    { h: "Try the first step yourself", p: "When Pi shows the steps, cover the rest and do one step on paper before you read on.", b: "", a: "" },
+    { h: "Practice makes it stick", p: "After Pi explains, solve two more like it in Practice to earn coins.", b: "Open Practice", a: "tab:practice" },
+    { h: "Your teacher is one message away", p: "If something still feels confusing, write to your teacher in Messages.", b: "Open Messages", a: "tab:messages" },
+    { h: "Keep your streak going", p: "Answer a few questions every day to grow your day streak.", b: "Go to To do", a: "tab:todo" }
   ], hhTimer = null;
   function hhStop(){ if(hhTimer){ clearInterval(hhTimer); hhTimer = null; } }
   function hhWait(out, photo){
     hhStop();
-    var k = Math.floor(Math.random() * HH_ADS.length), still = window.matchMedia && matchMedia("(prefers-reduced-motion: reduce)").matches;
+    var ADS = document.querySelector(".hx-help.in-dash") ? HH_TIPS : HH_ADS;
+    var k = Math.floor(Math.random() * ADS.length), still = window.matchMedia && matchMedia("(prefers-reduced-motion: reduce)").matches;
     out.className = "hh-out wait";
     out.innerHTML = '<div class="hh-ad"><div class="hh-pi"><img src="img/pi.webp" alt="" width="76" height="76"><span class="hh-dots"><i></i><i></i><i></i></span></div>'+
       '<div class="hh-ad-body"><p class="hh-wait">Pi is reading your problem' + (photo ? " photo" : "") + '. The answer starts in a few seconds.</p><div class="hh-slide" aria-live="off"></div><div class="hh-pips"></div></div></div>';
     var sl = out.querySelector(".hh-slide"), pips = out.querySelector(".hh-pips");
-    pips.innerHTML = HH_ADS.map(function(){ return "<i></i>"; }).join("");
+    pips.innerHTML = ADS.map(function(){ return "<i></i>"; }).join("");
     function show(){
-      var a = HH_ADS[k];
+      var a = ADS[k];
       sl.classList.remove("in"); void sl.offsetWidth;
-      sl.innerHTML = '<b>' + a.h + '</b><span>' + a.p + '</span><button type="button" class="hh-ad-go">' + a.b + '</button>';
-      sl.querySelector(".hh-ad-go").onclick = function(){
-        if(a.a === "book"){ var bb = document.querySelector("#hh-cta [data-book]"); if(bb) bb.click(); }
+      sl.innerHTML = '<b>' + a.h + '</b><span>' + a.p + '</span>' + (a.b ? '<button type="button" class="hh-ad-go">' + a.b + '</button>' : "");
+      if(a.b) sl.querySelector(".hh-ad-go").onclick = function(){
+        hhStop();
+        if(a.a.indexOf("tab:") === 0){ S.sTab = a.a.slice(4); render(); }
+        else if(a.a === "book"){ var bb = document.querySelector("#hh-cta [data-book]"); if(bb) bb.click(); }
         else { var t = document.getElementById(a.a); if(t) t.scrollIntoView({ behavior: "smooth", block: "start" }); }
       };
       sl.classList.add("in");
       [].forEach.call(pips.children, function(x, i){ x.classList.toggle("on", i === k); });
-      k = (k + 1) % HH_ADS.length;
+      k = (k + 1) % ADS.length;
     }
     show(); hhTimer = setInterval(show, still ? 6000 : 4000);
   }
@@ -15958,7 +15967,7 @@ var Store = (function(){
         }
         hhStop();
         var d = null; try{ d = await res.json(); }catch(err){}
-        if(!res.ok){ out.className = "hh-out bad"; out.textContent = (d && d.error) || "Something went wrong. Please try again."; if(d && d.code === "limit") document.getElementById("hh-cta").hidden = false; }
+        if(!res.ok){ out.className = "hh-out bad"; out.textContent = (d && d.code === "limit" && document.querySelector(".hx-help.in-dash")) ? "You have used all of today's explanations. Try again tomorrow, or ask your teacher in Messages." : (d && d.error) || "Something went wrong. Please try again."; if(d && d.code === "limit") document.getElementById("hh-cta").hidden = false; }
         else { out.className = "hh-out"; out.innerHTML = hhFmt(d.text) + '<p class="hh-left">' + (d.left > 0 ? d.left + " free explanation" + (d.left === 1 ? "" : "s") + " left today." : "That was your last free explanation for today.") + '</p>'; document.getElementById("hh-cta").hidden = false; }
       }catch(err){ hhStop(); out.className = "hh-out bad"; out.textContent = "No internet connection. Please try again."; }
       go.disabled = false; go.textContent = "Show me how";
@@ -16344,6 +16353,7 @@ var Store = (function(){
      DASHBOARD SHELL: sidebar (desktop) / bottom bar (phone), hero, stat tiles
      ===================================================================== */
   var NAV_I = {
+    pi:'<path d="M5 7.5h14M9 7.5v11M15 7.5v8.5a2.5 2.5 0 0 0 4 2"/>',
     todo:'<path d="M9.5 6.5h10M9.5 12h10M9.5 17.5h10"/><path d="m4 6.5 1.4 1.4L7.8 5.4M4 12l1.4 1.4 2.4-2.5M4 17.5l1.4 1.4 2.4-2.5"/>',
     trophy:'<path d="M8 4h8v5.5a4 4 0 0 1-8 0z"/><path d="M8 6H5.2a2.3 2.3 0 0 0 2.6 4.2M16 6h2.8a2.3 2.3 0 0 1-2.6 4.2M12 13.5V17M8.5 20.5h7M9.5 17h5"/>',
     target:'<circle cx="12" cy="12" r="8.5"/><circle cx="12" cy="12" r="4.6"/><circle cx="12" cy="12" r="1.1" fill="currentColor"/>',
@@ -16440,7 +16450,7 @@ var Store = (function(){
     celebrateBadges(st.id, badges);
 
     var first = String(st.name || "").trim().split(/\s+/)[0] || "friend", gr = greeting(), todayN = ((actS[dayKey()] || {}).n) || 0, GOAL = 20;
-    var SNAV = [["todo","To do","todo"],["results","My results","trophy"],["practice","Practice","target"],["messages","Messages","chat"],["me","Avatar","smile"]];
+    var SNAV = [["todo","To do","todo"],["results","My results","trophy"],["practice","Practice","target"],["askpi","Ask Pi","pi"],["messages","Messages","chat"],["me","Avatar","smile"]];
     var h = '<div class="dash dash-s"><aside class="d-side">' + sideBrand("Student space") +
       '<button class="d-me" data-stab="me" title="My avatar">'+avatarHTML(wallet, 46)+'<span><b>'+esc(st.name)+'</b><small>'+esc(gradeName(st.grade))+'</small></span></button>'+
       '<nav class="d-nav" role="tablist" aria-label="Student menu"><i class="d-ind" aria-hidden="true"></i>'+
@@ -16479,6 +16489,8 @@ var Store = (function(){
             '<div class="gc-foot"><span class="gc-best">'+(best != null ? "🏆 Best: <b>"+best+"</b> "+esc(g.unit) : "No score yet")+'</span>'+
             '<button class="btn gold sm" data-play="'+g.id+'">Play ▶</button></div></div>';
         }).join("") + '</div>';
+    } else if(tab === "askpi"){
+      h += helpHTML(true);
     } else if(tab === "messages"){
       var prof = await getProfile();
       h += chatBoxHTML({ title: prof.name, sub: "Your teacher. Ask anything about math or your homework.", avatar: '<img class="chat-av" src="'+LOGO_BADGE_SM+'" alt="">',
@@ -16588,6 +16600,7 @@ var Store = (function(){
       S.game = { id:id, level: act.dataset.glv.split(":")[1] }; go("game");
     });
     if(!S.sWarm){ S.sWarm = true; setTimeout(function(){ getProfile().catch(function(){}); Store.getNotifyConfig().catch(function(){}); }, 700); }
+    if(tab === "askpi") bindHelp();
     if(tab === "messages") wireChat({ sid: st.id, me: "student", ref: S.chatRef || null, onRefClear: function(){ S.chatRef = null; },
       emptyText: "Have a question? Write to your teacher here. 👋" });
     on("[data-grade]", "click", function(){ S.homeGrade = this.dataset.grade; render(); });
@@ -24871,6 +24884,8 @@ html:root:not([data-theme="dark"]) body.in-world :is(.hx-help-txt p){text-shadow
 :root[data-theme="dark"] .hh-slide b{color:#9fd8b6;} :root[data-theme="dark"] .hh-slide span,:root[data-theme="dark"] .hh-ad .hh-wait{color:#cfd8d1;} :root[data-theme="dark"] .hh-pi .hh-dots{background:#2a332d;} :root[data-theme="dark"] .hh-pips i{background:#3b4a40;} :root[data-theme="dark"] .hh-pips i.on{background:#9fd8b6;}
 @media (max-width:520px){ .hh-pi,.hh-pi img{width:58px;height:58px;} .hh-slide{min-height:110px;} }
 @media (prefers-reduced-motion:reduce){ .hh-pi img,.hh-slide.in{animation:none;} }
+.hh-cta[hidden]{display:none !important;}
+.hx-help.in-dash{background:none;padding:0;margin:0;} .hx-help.in-dash .hx-help-in{padding:0;max-width:none;} .hx-help.in-dash .hx-help-in{grid-template-columns:1fr;gap:12px;} .hx-help.in-dash .hx-help-txt h2{font-size:26px;text-shadow:none;} .hx-help.in-dash .hx-help-txt p{text-shadow:none;} .hx-help.in-dash .hx-help-card{box-shadow:0 8px 24px rgba(29,33,72,.1);}
 </style>
 <script id="skprev-js">
 (function(){
