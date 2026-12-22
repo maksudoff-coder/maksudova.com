@@ -15913,10 +15913,18 @@ var Store = (function(){
       e.preventDefault();
       var text = document.getElementById("hh-text").value.trim();
       if(!text && !img){ out.hidden = false; out.className = "hh-out bad"; out.textContent = "Type a problem or add a photo first."; return; }
-      go.disabled = true; go.textContent = "Pi is thinking…"; out.hidden = false; out.className = "hh-out wait"; out.innerHTML = '<span class="hh-dots"><i></i><i></i><i></i></span> <span class="hh-wait">Pi is reading your problem. This can take up to a minute' + (img ? " for a photo" : "") + '.</span>';
+      go.disabled = true; go.textContent = "Pi is thinking…"; out.hidden = false; out.className = "hh-out wait"; out.innerHTML = '<span class="hh-dots"><i></i><i></i><i></i></span> <span class="hh-wait">Pi is reading your problem. Answers start in a few seconds' + (img ? ", photos take a little longer" : "") + '.</span>';
       var t = ""; try{ t = localStorage.getItem("tm-token") || sessionStorage.getItem("tm-token") || ""; }catch(err){}
       try{
         var res = await fetch("/api/explain", { method: "POST", headers: Object.assign({ "content-type": "application/json" }, t ? { authorization: "Bearer " + t } : {}), body: JSON.stringify({ text: text, image: img }) });
+        if(res.ok && res.body && /text\/plain/.test(res.headers.get("content-type") || "")){
+          var rd = res.body.getReader(), dc = new TextDecoder(), acc = "", left = +res.headers.get("x-left");
+          out.className = "hh-out";
+          while(true){ var ch = await rd.read(); if(ch.done) break; acc += dc.decode(ch.value, { stream: true }); out.innerHTML = hhFmt(acc); }
+          if(!acc.trim()){ out.className = "hh-out bad"; out.textContent = "Pi could not read that. Try typing the problem."; }
+          else { out.innerHTML = hhFmt(acc) + '<p class="hh-left">' + (left > 0 ? left + " free explanation" + (left === 1 ? "" : "s") + " left today." : "That was your last free explanation for today.") + '</p>'; document.getElementById("hh-cta").hidden = false; }
+          go.disabled = false; go.textContent = "Show me how"; return;
+        }
         var d = null; try{ d = await res.json(); }catch(err){}
         if(!res.ok){ out.className = "hh-out bad"; out.textContent = (d && d.error) || "Something went wrong. Please try again."; if(d && d.code === "limit") document.getElementById("hh-cta").hidden = false; }
         else { out.className = "hh-out"; out.innerHTML = hhFmt(d.text) + '<p class="hh-left">' + (d.left > 0 ? d.left + " free explanation" + (d.left === 1 ? "" : "s") + " left today." : "That was your last free explanation for today.") + '</p>'; document.getElementById("hh-cta").hidden = false; }

@@ -347,21 +347,34 @@ async function explain(env, req, u){
   const model = env.GEMINI_MODEL || "gemini-3.6-flash";
   let r;
   try{
-    r = await fetch("https://generativelanguage.googleapis.com/v1beta/models/" + encodeURIComponent(model) + ":generateContent", {
+    r = await fetch("https://generativelanguage.googleapis.com/v1beta/models/" + encodeURIComponent(model) + ":streamGenerateContent?alt=sse", {
       method: "POST", headers: { "content-type": "application/json", "x-goog-api-key": env.GEMINI_API_KEY },
-      body: JSON.stringify({ system_instruction: { parts: [{ text: EXPLAIN_PROMPT }] }, contents: [{ role: "user", parts: parts }], generationConfig: { maxOutputTokens: 1400, thinkingConfig: { thinkingLevel: env.GEMINI_THINKING || "low" } } })
+      body: JSON.stringify({ system_instruction: { parts: [{ text: EXPLAIN_PROMPT }] }, contents: [{ role: "user", parts: parts }], generationConfig: { maxOutputTokens: 1400, thinkingConfig: { thinkingLevel: env.GEMINI_THINKING || "minimal" } } })
     });
   }catch(e){ return fail(502, "Pi could not reach his helper. Please try again.", "upstream"); }
-  if(!r.ok) return fail(502, "Pi could not think about that one. Please try again.", "upstream");
-  const d = await r.json().catch(() => null);
-  const out = d && d.candidates && d.candidates[0] && d.candidates[0].content && (d.candidates[0].content.parts || []).map(p => p.text || "").join("").trim();
-  if(!out) return fail(502, "Pi could not read that. Try typing the problem.", "empty-answer");
+  if(!r.ok || !r.body) return fail(502, "Pi could not think about that one. Please try again.", "upstream");
   await env.DB.batch([
     env.DB.prepare("INSERT INTO explain_hits (who, day, n) VALUES (?, ?, 1) ON CONFLICT(who, day) DO UPDATE SET n = n + 1").bind(who, day),
     env.DB.prepare("INSERT INTO explain_hits (who, day, n) VALUES ('*', ?, 1) ON CONFLICT(who, day) DO UPDATE SET n = n + 1").bind(day),
     env.DB.prepare("DELETE FROM explain_hits WHERE day < ?").bind(new Date(Date.now() - 3 * DAY).toISOString().slice(0, 10))
   ]);
-  return json({ text: out.slice(0, 6000), left: limit - used - 1, limit: limit });
+  const dec = new TextDecoder();
+  let buf = "", sent = 0;
+  const pump = (ctrl, chunk) => {
+    buf += chunk; let k;
+    while((k = buf.indexOf("\n\n")) >= 0 || (k = buf.indexOf("\r\n\r\n")) >= 0){
+      const ev = buf.slice(0, k); buf = buf.slice(k + (buf[k] === "\r" ? 4 : 2));
+      const line = ev.split(/\r?\n/).filter(l => l.startsWith("data:")).map(l => l.slice(5).trim()).join("");
+      if(!line) continue;
+      try{ const d = JSON.parse(line), c = d.candidates && d.candidates[0], ps = c && c.content && c.content.parts || [];
+        for(const p of ps){ if(p.text && !p.thought && sent < 6000){ sent += p.text.length; ctrl.enqueue(enc.encode(p.text)); } } }catch(e){}
+    }
+  };
+  const out = r.body.pipeThrough(new TransformStream({
+    transform(chunk, ctrl){ pump(ctrl, dec.decode(chunk, { stream: true })); },
+    flush(ctrl){ pump(ctrl, dec.decode() + "\n\n"); }
+  }));
+  return new Response(out, { headers: { "content-type": "text/plain; charset=utf-8", "cache-control": "no-store", "x-left": String(limit - used - 1), "x-limit": String(limit) } });
 }
 
 export async function onRequest(ctx){
