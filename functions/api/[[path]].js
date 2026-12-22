@@ -313,7 +313,7 @@ Rules:
 - Add one "Watch out" line about a common mistake.
 - If helpful, show a short similar example with DIFFERENT numbers, solved, so the student can copy the method.
 - End with one encouraging sentence.
-- Use simple words for a child or a parent. Under 220 words. Plain text math (x^2, 3/4, sqrt(9)); no LaTeX.
+- Use simple words for a child or a parent. Under 220 words. Plain text math (x^2, 3/4, sqrt(9)); use × for multiply and ÷ for divide; no LaTeX, no backticks, no code formatting.
 - Use **bold** for the section names: **What kind of problem**, **Steps**, **Watch out**, **Similar example**.
 - Answer in the same language the student wrote in (English by default).
 - If the message is not a math problem, or the photo has no readable math, say so politely in one or two sentences and ask for a math problem.

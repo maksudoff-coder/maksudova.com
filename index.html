@@ -15894,7 +15894,7 @@ var Store = (function(){
       '</form></div></section>';
   }
   function hhFmt(t){
-    var h = esc(t).replace(/\*\*(.+?)\*\*/g, "<b>$1</b>");
+    var h = esc(String(t).replace(/`([^`]*)`/g, "$1").replace(/ \* /g, " × ")).replace(/\*\*(.+?)\*\*/g, "<b>$1</b>");
     return h.split(/\n{2,}/).map(function(par){
       var lines = par.split("\n");
       if(lines.every(function(l){ return /^\s*(\d+[.)]|[-*•])\s+/.test(l) || !l.trim(); })){ var ol = /^\s*\d/.test(lines[0]); return (ol ? "<ol>" : "<ul>") + lines.filter(function(l){ return l.trim(); }).map(function(l){ return "<li>" + l.replace(/^\s*(\d+[.)]|[-*•])\s+/, "") + "</li>"; }).join("") + (ol ? "</ol>" : "</ul>"); }
@@ -15913,7 +15913,7 @@ var Store = (function(){
       e.preventDefault();
       var text = document.getElementById("hh-text").value.trim();
       if(!text && !img){ out.hidden = false; out.className = "hh-out bad"; out.textContent = "Type a problem or add a photo first."; return; }
-      go.disabled = true; go.textContent = "Pi is thinking…"; out.hidden = false; out.className = "hh-out wait"; out.innerHTML = '<span class="hh-dots"><i></i><i></i><i></i></span>';
+      go.disabled = true; go.textContent = "Pi is thinking…"; out.hidden = false; out.className = "hh-out wait"; out.innerHTML = '<span class="hh-dots"><i></i><i></i><i></i></span> <span class="hh-wait">Pi is reading your problem. This can take up to a minute' + (img ? " for a photo" : "") + '.</span>';
       var t = ""; try{ t = localStorage.getItem("tm-token") || sessionStorage.getItem("tm-token") || ""; }catch(err){}
       try{
         var res = await fetch("/api/explain", { method: "POST", headers: Object.assign({ "content-type": "application/json" }, t ? { authorization: "Bearer " + t } : {}), body: JSON.stringify({ text: text, image: img }) });
@@ -24819,7 +24819,7 @@ html:root:not(#x):not(#y)[data-theme="dark"] body.in-world .t-nav{background:tra
 .hh-fname{font-size:13px;color:#6b6b7b;flex:1;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;} .hh-go{margin-left:auto;background:#2F5D46 !important;color:#fff !important;border:0 !important;min-height:44px;padding:0 20px !important;}
 .hh-prev{max-width:180px;max-height:140px;border-radius:10px;border:2px solid #eee;object-fit:contain;}
 .hh-out{background:#f6f9f4;border:1px solid #d6e6d9;border-radius:16px;padding:14px 16px;color:#1f2937;font-size:15.5px;line-height:1.6;} .hh-out p{margin:0 0 8px;} .hh-out ol,.hh-out ul{margin:0 0 8px;padding-left:22px;} .hh-out b{color:#2F5D46;} .hh-out.bad{background:#fff4f2;border-color:#f3c9c2;color:#8a2a1c;} .hh-left{font-size:13px;color:#6b6b7b;margin:6px 0 0 !important;}
-.hh-dots{display:inline-flex;gap:6px;} .hh-dots i{width:9px;height:9px;border-radius:50%;background:#2F5D46;animation:hhB 1s infinite ease-in-out;} .hh-dots i:nth-child(2){animation-delay:.15s;} .hh-dots i:nth-child(3){animation-delay:.3s;} @keyframes hhB{50%{transform:translateY(-6px);opacity:.5;}}
+.hh-dots{display:inline-flex;gap:6px;vertical-align:middle;} .hh-wait{font-size:14px;color:#4b5563;margin-left:8px;} .hh-dots i{width:9px;height:9px;border-radius:50%;background:#2F5D46;animation:hhB 1s infinite ease-in-out;} .hh-dots i:nth-child(2){animation-delay:.15s;} .hh-dots i:nth-child(3){animation-delay:.3s;} @keyframes hhB{50%{transform:translateY(-6px);opacity:.5;}}
 .hh-cta{display:flex;align-items:center;gap:12px;flex-wrap:wrap;justify-content:space-between;background:#fbf3e8;border-radius:14px;padding:10px 14px;font-weight:700;color:#5b3a1e;}
 :root[data-theme="dark"] .hx-help-txt h2{color:#eef2ff;} :root[data-theme="dark"] .hx-help-txt p{color:#d9dcef;} :root[data-theme="dark"] .hx-help-card{background:rgba(30,24,20,.82);} :root[data-theme="dark"] .hx-help-card > label{color:#eef2ff;} :root[data-theme="dark"] .hx-help-card textarea{background:#221b17;color:#f3efe8;border-color:#4a3c32;} :root[data-theme="dark"] .hh-out{background:#1f2a22;border-color:#33503d;color:#e5efe7;} :root[data-theme="dark"] .hh-out b{color:#9fd8b6;} :root[data-theme="dark"] .hh-cta{background:#2b2119;color:#f2d5b5;}
 html:root:not([data-theme="dark"]) body.in-world :is(.hx-help-txt p){text-shadow:0 0 14px rgba(255,250,240,.95),0 0 4px rgba(255,250,240,.9);} html:root:not([data-theme="dark"]) body.in-world .hx-help-txt h2{text-shadow:0 0 22px rgba(255,250,240,.9);}
