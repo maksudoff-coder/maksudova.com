@@ -24954,11 +24954,11 @@ html[data-ny] img[src$="img/pi.webp"]{content:url(/img/pi-ny.webp);}
 @keyframes nyTw{0%,100%{opacity:1;}50%{opacity:.45;}}
 @media (max-width:860px){
 .ny-gar.top{display:none;}
-.dash .d-side .ny-gar{z-index:1;left:14px;right:14px;top:calc(100% - 3px);height:22px;} .dash .d-side .ny-gar,.dash .d-side .ny-gar i{background-size:104px 22px;}
+.ny-gar.phone{z-index:3;left:14px;right:14px;height:22px;} .ny-gar.phone,.ny-gar.phone i{background-size:104px 22px;}
 .landing .login-panel .ny-hi ~ .gl-logo{display:none !important;}
 .board.pg-chalk .chalk-btns{margin-bottom:74px;}
 }
-@media (min-width:861px){ .dash .d-side .ny-gar{display:none;} }
+@media (min-width:861px){ .ny-gar.phone{display:none;} }
 /* snow */
 #ny-snow{position:fixed;inset:0;width:100%;height:100%;pointer-events:none;z-index:0;}
 /* greeting */
@@ -25001,7 +25001,8 @@ html[data-ny] img[src$="img/pi.webp"]{content:url(/img/pi-ny.webp);}
     var land = !!document.querySelector(".pg-hero"), nav = document.querySelector(".landing .t-nav"), top = document.querySelector("body > .ny-gar.top");
     if(land && nav && !nav.querySelector(".ny-gar")) nav.appendChild(gar());
     if(land){ if(top) top.remove(); } else if(!top) document.body.appendChild(gar("top"));
-    var side = document.querySelector(".dash .d-side"); if(side && !side.querySelector(".ny-gar")) side.appendChild(gar());
+    var side = document.querySelector(".dash .d-side"); var ph = document.querySelector("body > .ny-gar.phone");
+    if(side){ if(!ph){ ph = gar("phone"); document.body.appendChild(ph); } ph.style.top = (side.offsetHeight - 3) + "px"; } else if(ph) ph.remove();
     var box = document.querySelector(".landing #lp-signin .login-panel");
     if(box && !document.querySelector(".ny-hi")){ var g = document.createElement("div"); g.className = "ny-hi"; g.innerHTML = TREE + "<div>" + greet() + "</div>"; box.insertBefore(g, box.firstChild); }
     snow(land);
