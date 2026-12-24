@@ -24961,7 +24961,7 @@ html[data-ny] img[src$="img/pi.webp"]{content:url(/img/pi-ny.webp);}
 @media (min-width:861px){ .ny-gar.phone{display:none;} }
 /* snow */
 #ny-snow{position:fixed;inset:0;width:100%;height:100%;pointer-events:none;z-index:0;}
-#ny-pile{position:absolute;pointer-events:none;z-index:3;}
+#ny-pile{position:absolute;pointer-events:none;z-index:3;} html[data-ny] .landing .mc-form{touch-action:pan-y;}
 /* greeting */
 .ny-hi{display:flex;width:fit-content;align-items:center;gap:10px;margin:0 auto 16px;padding:8px 16px 8px 10px;border-radius:14px;background:#B3342F;color:#fff;font-weight:600;font-size:15px;line-height:1.35;text-align:left;max-width:100%;}
 .ny-hi b{display:block;font-size:16px;font-weight:700;} .ny-hi span{display:block;color:#FFE9DC;font-weight:500;font-size:14px;}
@@ -24996,67 +24996,96 @@ html[data-ny] img[src$="img/pi.webp"]{content:url(/img/pi-ny.webp);}
         x.globalAlpha = .45 + s.r * .15; x.beginPath(); x.arc(s.x, s.y, s.r, 0, 6.3); x.fill(); });
     })(0);
   }
-  /* snow that piles up on the sign-in card, its fields and its button while the mouse is over them */
+  /* snow lying on top of the sign-in card: brush it with the mouse (or a finger) and it rolls up into a snowball */
   function pile(card){
     if(window.matchMedia && matchMedia("(prefers-reduced-motion: reduce)").matches) return;
-    var host = card.parentNode, UP = 110, SIDE = 20, STEP = 3, c = document.createElement("canvas"), x = c.getContext("2d");
-    c.id = "ny-pile"; c.setAttribute("aria-hidden", "true"); host.appendChild(c);
-    var touch = window.matchMedia && matchMedia("(hover: none)").matches, dpr = Math.min(devicePixelRatio || 1, 2);
-    var H = {}, fl = [], raf = 0, last = 0, mx = 0, over = false, hot = null, leftAt = 0, W = 0, HT = 0, owe = 0;
-    /* where snow can lie, in canvas pixels: r = corner radius, max = tallest heap */
-    function spots(){
-      var b = card.getBoundingClientRect(), w = Math.round(b.width) + SIDE * 2, h = Math.round(b.height) + UP;
-      if(w !== W || h !== HT){ W = w; HT = h; c.width = w * dpr; c.height = h * dpr; c.style.width = w + "px"; c.style.height = h + "px"; }
-      c.style.left = (card.offsetLeft - SIDE) + "px"; c.style.top = (card.offsetTop - UP) + "px";
-      var out = [{ k:"card", x:SIDE, y:UP, w:b.width, r:parseFloat(getComputedStyle(card).borderTopLeftRadius) || 0, max:30, from:-6 }];
-      function add(k, el, y, r, max){ if(!el) return; var e = el.getBoundingClientRect(); if(e.width) out.push({ k:k, el:el, x:e.left - b.left + SIDE, y:y(e) - b.top + UP, w:e.width, r:r, max:max, from:e.top - b.top + UP - 46 }); }
-      card.querySelectorAll(".field").forEach(function(f, i){ add("f" + i, f, function(e){ return e.bottom - 1; }, 0, 11); });
-      var go = card.querySelector("#l-go"); add("go", go, function(e){ return e.top; }, go ? parseFloat(getComputedStyle(go).borderTopLeftRadius) || 0 : 0, 13);
-      return out;
-    }
-    function edge(s, px){ var d = Math.min(px, s.w - px); return d >= s.r ? 0 : s.r - Math.sqrt(Math.max(0, s.r * s.r - (s.r - d) * (s.r - d))); }
-    function cap(s, px){ var d = Math.min(px, s.w - px), a = s.r ? s.r * .3 : 0; return d <= a ? 0 : s.max * Math.min(1, Math.pow((d - a) / 46, .6)); }
-    function heap(s){ var n = Math.ceil(s.w / STEP) + 1, a = H[s.k]; if(!a || a.length !== n) a = H[s.k] = new Float32Array(n); return a; }
-    function drop(s, wide){ var px = mx - s.x + (Math.random() + Math.random() + Math.random() - 1.5) * 95; if(wide || px < 4 || px > s.w - 4) px = 4 + Math.random() * (s.w - 8);
-      fl.push({ s:s.k, px:px, y:s.from - Math.random() * 40, r:1.3 + Math.random() * 2.1, v:95 + Math.random() * 75, p:Math.random() * 6.3 }); }
-    function tick(t){
-      raf = 0; if(!c.isConnected || !card.isConnected) return;
-      var d = Math.min(50, t - last || 16) / 1000; last = t;
-      var S = spots(), by = {}, any = false, ca = H.card, full = !!ca && ca.reduce(function(m, v){ return m + v; }, 0) / ca.length > 10; S.forEach(function(s){ by[s.k] = s; });
-      if(over){ owe += d * 62; while(owe > 1){ owe--; drop(hot && by[hot] && Math.random() < .5 ? by[hot] : by.card, Math.random() < .35); } }
-      else if(touch && !full){ owe += d * 9; while(owe > 1){ owe--; drop(by.card, true); } }
-      fl = fl.filter(function(f){
-        var s = by[f.s]; if(!s) return false; f.y += f.v * d; var px = f.px + Math.sin(t / 420 + f.p) * 3, a = heap(s), i = Math.max(0, Math.min(a.length - 1, Math.round(px / STEP)));
-        if(f.y < s.y + edge(s, px) - a[i]) return true;
-        for(var j = -4; j <= 4; j++) if(a[i + j] !== undefined) a[i + j] = Math.min(touch && !over ? s.max * .5 : s.max, a[i + j] + f.r * .34 * Math.exp(-j * j / 7));
-        return false;
-      });
-      x.setTransform(dpr, 0, 0, dpr, 0, 0); x.clearRect(0, 0, W, HT);
-      S.forEach(function(s){
-        var a = heap(s), i, top = 0, melt = !over && !touch && t - leftAt > 6000 ? s.max * .045 * d : 0;
-        for(i = 0; i < a.length; i++){                                  /* slide down steep sides, keep to the rounded shape, melt slowly */
-          if(i){ var g = a[i] - a[i - 1]; if(Math.abs(g) > 1.5){ g = (g - (g > 0 ? 1.5 : -1.5)) * .3; a[i] -= g; a[i - 1] += g; } }
-          a[i] = Math.max(0, Math.min(cap(s, i * STEP), a[i]) - melt); if(a[i] > top) top = a[i];
+    var UP = 120, STEP = 3, c = document.createElement("canvas"), x = c.getContext("2d");
+    c.id = "ny-pile"; c.setAttribute("aria-hidden", "true"); card.parentNode.appendChild(c);
+    var dpr = Math.min(devicePixelRatio || 1, 2), W = 0, HT = 0, SIDE = 0, cw = 0, ch = 0, R = 0, MAX = 0, a = null, goal = null;
+    var balls = [], bits = [], raf = 0, tm = 0, last = 0, P = { on:false, x:0, dir:1, t:-1e9 };
+    function edge(px){ var d = Math.max(0, Math.min(px, cw - px)); return d >= R ? 0 : R - Math.sqrt(Math.max(0, R * R - (R - d) * (R - d))); }
+    function at(px){ return a[Math.max(0, Math.min(a.length - 1, Math.round(px / STEP)))]; }
+    function size(){
+      var b = card.getBoundingClientRect(), side = Math.max(0, Math.min(90, Math.floor(b.left), Math.floor(document.documentElement.clientWidth - b.right)));
+      if(Math.abs(b.width - cw) > 1 || Math.abs(b.height - ch) > 1 || side !== SIDE){
+        var fresh = Math.abs(b.width - cw) > 1; cw = b.width; ch = b.height; SIDE = side; R = parseFloat(getComputedStyle(card).borderTopLeftRadius) || 0;
+        W = Math.round(cw + SIDE * 2); HT = Math.round(ch + UP + 30); c.width = W * dpr; c.height = HT * dpr; c.style.width = W + "px"; c.style.height = HT + "px";
+        if(fresh){
+          MAX = cw < 420 ? 17 : 25; var n = Math.ceil(cw / STEP) + 1; a = new Float32Array(n); goal = new Float32Array(n); balls = [];
+          for(var i = 0; i < n; i++){ var px = i * STEP, d = Math.min(px, cw - px), k = R * .3;
+            goal[i] = d <= k ? 0 : Math.min(1, Math.pow((d - k) / 50, .6)) * MAX * (.8 + .11 * Math.sin(px * .021 + 1) + .07 * Math.sin(px * .053) + .03 * Math.sin(px * .13)); a[i] = goal[i]; }
         }
-        if(top < .3) return; any = true;
-        x.beginPath(); x.moveTo(s.x, s.y + edge(s, 0));
-        for(i = 0; i < a.length; i++){ var px = Math.min(s.w, i * STEP), h = (a[i] * 2 + (a[i - 1] || 0) + (a[i + 1] || 0)) / 4; x.lineTo(s.x + px, s.y + edge(s, px) - h + (h > .6 ? Math.sin(px * .19) * .5 : 0)); }
-        for(i = a.length - 1; i >= 0; i--){ var qx = Math.min(s.w, i * STEP); x.lineTo(s.x + qx, s.y + edge(s, qx) + Math.min(3, a[i] * .22)); }
-        x.closePath();
-        var gr = x.createLinearGradient(0, s.y - s.max, 0, s.y + 3); gr.addColorStop(0, "#fff"); gr.addColorStop(.65, "#F7FAFF"); gr.addColorStop(1, "#CFDDF0");
-        x.shadowColor = "rgba(60,80,120,.28)"; x.shadowBlur = 5 * dpr; x.shadowOffsetY = 2 * dpr; x.fillStyle = gr; x.fill(); x.shadowColor = "transparent"; x.shadowBlur = 0; x.shadowOffsetY = 0;
-      });
-      x.fillStyle = "#fff"; fl.forEach(function(f){ var s = by[f.s]; x.globalAlpha = .92; x.beginPath(); x.arc(s.x + f.px + Math.sin(t / 420 + f.p) * 3, f.y, f.r, 0, 6.3); x.fill(); }); x.globalAlpha = 1;
-      if(over || fl.length || (touch ? !full : any)) raf = requestAnimationFrame(tick);
+      }
+      c.style.left = (card.offsetLeft - SIDE) + "px"; c.style.top = (card.offsetTop - UP) + "px";
     }
-    function wake(){ if(!raf){ last = performance.now(); raf = requestAnimationFrame(tick); } }
-    function aim(el){ var f = el.closest && el.closest(".field"), l = f ? [].indexOf.call(card.querySelectorAll(".field"), f) : -1; return l >= 0 ? "f" + l : el.closest && el.closest("#l-go") ? "go" : null; }
-    card.addEventListener("pointermove", function(e){ if(e.pointerType === "touch") return; mx = e.clientX - card.getBoundingClientRect().left + SIDE; over = true; hot = aim(e.target); wake(); });
-    card.addEventListener("pointerleave", function(e){ if(e.pointerType === "touch") return; over = false; hot = null; leftAt = performance.now(); });
-    card.addEventListener("focusin", function(e){ if(!touch) return; hot = aim(e.target); if(!hot) return; mx = W / 2; over = true; wake(); });
-    card.addEventListener("focusout", function(){ if(touch){ over = false; hot = null; } });
-    if(touch) wake();
+    function burst(b){ var n = Math.round(8 + b.r * .8); for(var i = 0; i < n; i++) bits.push({ x:b.px + (Math.random() - .5) * b.r, y:b.y + (Math.random() - .5) * b.r, vx:(Math.random() - .5) * 240, vy:-60 - Math.random() * 190, r:1.2 + Math.random() * Math.min(5, b.r * .2), l:1 }); }
+    function step(now, d){
+      var busy = false;
+      if(P.on && now - P.t < 260){
+        var near = null; balls.forEach(function(b){ if(!b.fall && Math.abs(b.px - P.x) < b.r + 26 && (!near || b.r > near.r)) near = b; });
+        if(!near && at(P.x) > 5 && balls.length < 5 && P.x > R * .5 && P.x < cw - R * .5){ near = { px:P.x, y:0, r:4, vx:0, rot:0, seed:Math.random() * 6, age:now }; balls.push(near); }
+        balls.forEach(function(b){ b.held = b === near; });
+      } else balls.forEach(function(b){ b.held = false; });
+      balls.forEach(function(b){
+        if(b.fall){ b.vy += 1500 * d; b.px += b.vx * d; b.y += b.vy * d; b.rot += b.vx * d / b.r; busy = true; if(b.y + b.r > ch + 14){ burst(b); b.dead = true; } return; }
+        if(b.held){ var want = (P.x + P.dir * b.r * .55 - b.px) * 13; b.vx += (Math.max(-900, Math.min(900, want)) - b.vx) * Math.min(1, d * 16); b.age = now; }
+        else b.vx *= Math.pow(.22, d);
+        var sl = edge(b.px); if(sl > 2) b.vx += (b.px < cw / 2 ? -1 : 1) * Math.min(900, sl * 70) * d;
+        if(Math.abs(b.vx) < 3 && !b.held) b.vx = 0;
+        var from = b.px; b.px += b.vx * d; b.rot += (b.px - from) / b.r; if(b.vx) busy = true;
+        /* take the snow it rolled over */
+        var i0 = Math.max(0, Math.floor((Math.min(from, b.px) - b.r * .5) / STEP)), i1 = Math.min(a.length - 1, Math.ceil((Math.max(from, b.px) + b.r * .5) / STEP)), got = 0;
+        if(b.vx) for(var i = i0; i <= i1; i++){ var keep = Math.min(goal[i], 2.2 + Math.sin(i * .37 + b.seed) * .5); if(a[i] > keep){ got += (a[i] - keep) * STEP; a[i] = keep; } }
+        if(got) b.r = Math.min(cw < 420 ? 27 : 36, Math.sqrt(b.r * b.r + got * .62 / Math.PI));
+        b.y = edge(b.px) - at(b.px) * .6 - b.r + 1;
+        if(!b.held && now - b.age > 45000){ b.r -= 3 * d; if(b.r < 3) b.dead = true; }
+        if(b.px < R * .22 || b.px > cw - R * .22){ b.fall = true; b.vy = 40; b.vx = (b.px < cw / 2 ? -1 : 1) * Math.max(70, Math.min(170, Math.abs(b.vx))); busy = true; }
+      });
+      for(var i = 0; i < balls.length; i++) for(var j = i + 1; j < balls.length; j++){ var p = balls[i], q = balls[j]; if(p.fall || q.fall || p.dead || q.dead || Math.abs(p.px - q.px) > (p.r + q.r) * .8) continue;
+        var big = p.r >= q.r ? p : q, sm = big === p ? q : p; big.r = Math.min(40, Math.sqrt(big.r * big.r + sm.r * sm.r)); big.age = now; sm.dead = true; }
+      balls = balls.filter(function(b){ return !b.dead; });
+      bits = bits.filter(function(b){ b.vy += 620 * d; b.x += b.vx * d; b.y += b.vy * d; b.l -= d * 1.3; return b.l > 0; }); if(bits.length) busy = true;
+      /* the bare track slowly fills up again once the mouse has been away for a while */
+      var fill = false;
+      for(i = 0; i < a.length; i++){ var g = i ? a[i] - a[i - 1] : 0; if(Math.abs(g) > 3.2){ g = (g - (g > 0 ? 3.2 : -3.2)) * .25; a[i] -= g; a[i - 1] += g; }
+        if(a[i] < goal[i] - .05){ fill = true; if(now - P.t > 9000 && !balls.some(function(b){ return !b.fall && Math.abs(b.px - i * STEP) < b.r; })) a[i] = Math.min(goal[i], a[i] + 1.5 * d); } }
+      return busy ? 2 : (fill || balls.length) ? 1 : 0;
+    }
+    function draw(){
+      x.setTransform(dpr, 0, 0, dpr, 0, 0); x.clearRect(0, 0, W, HT); x.translate(SIDE, UP);
+      var i, px, gr = x.createLinearGradient(0, -MAX, 0, 4); gr.addColorStop(0, "#fff"); gr.addColorStop(.62, "#F7FAFF"); gr.addColorStop(1, "#CBDAEE");
+      x.beginPath(); x.moveTo(0, edge(0));
+      for(i = 0; i < a.length; i++){ px = Math.min(cw, i * STEP); x.lineTo(px, edge(px) - (a[i] * 2 + (a[i - 1] || 0) + (a[i + 1] || 0)) / 4); }
+      for(i = a.length - 1; i >= 0; i--){ px = Math.min(cw, i * STEP); x.lineTo(px, edge(px) + Math.min(3, a[i] * .2)); }
+      x.closePath(); x.shadowColor = "rgba(60,80,120,.28)"; x.shadowBlur = 5 * dpr; x.shadowOffsetY = 2 * dpr; x.fillStyle = gr; x.fill();
+      balls.forEach(function(b){
+        var r = b.r, g = x.createRadialGradient(b.px - r * .35, b.y - r * .4, r * .1, b.px, b.y, r); g.addColorStop(0, "#fff"); g.addColorStop(.6, "#F3F8FF"); g.addColorStop(1, "#B9CCE6");
+        x.shadowColor = "rgba(50,70,110,.35)"; x.shadowBlur = 7 * dpr; x.shadowOffsetY = 3 * dpr; x.fillStyle = g;
+        x.beginPath(); for(var k = 0; k <= 28; k++){ var t = k / 28 * 6.2832, rr = r * (1 + .022 * Math.sin(t * 5 + b.seed) + .014 * Math.sin(t * 9)); x.lineTo(b.px + Math.cos(t + b.rot) * rr, b.y + Math.sin(t + b.rot) * rr); } x.closePath(); x.fill();
+        x.shadowColor = "transparent";
+        if(r > 7){ x.save(); x.translate(b.px, b.y); x.rotate(b.rot); x.lineCap = "round"; x.strokeStyle = "rgba(120,150,195,.45)"; x.lineWidth = Math.max(1, r * .06);
+          x.beginPath(); for(k = 0; k <= 40; k++){ t = k / 40 * 8.2; rr = r * (.12 + .085 * t); x.lineTo(Math.cos(t) * rr, Math.sin(t) * rr); } x.stroke();
+          x.fillStyle = "rgba(120,150,195,.3)"; [[.62, 2.6, .07], [.45, 5.1, .055], [.72, 4.2, .05], [.7, .9, .06]].forEach(function(m){ x.beginPath(); x.arc(Math.cos(m[1]) * r * m[0], Math.sin(m[1]) * r * m[0], r * m[2], 0, 6.3); x.fill(); }); x.restore(); }
+      });
+      x.shadowColor = "transparent"; x.shadowBlur = 0; x.shadowOffsetY = 0; x.fillStyle = "#fff";
+      bits.forEach(function(b){ x.globalAlpha = Math.max(0, Math.min(1, b.l * 1.6)); x.beginPath(); x.arc(b.x, b.y, b.r, 0, 6.3); x.fill(); }); x.globalAlpha = 1;
+    }
+    function tick(){
+      raf = tm = 0; if(!c.isConnected || !card.isConnected) return;
+      var now = performance.now(), d = Math.min(.15, (now - last) / 1000 || .016), st = 0, n = Math.ceil(d / .02); last = now;
+      size(); for(var i = 0; i < n; i++) st = Math.max(st, step(now, d / n)); draw();
+      if(st === 2 || now - P.t < 300) raf = requestAnimationFrame(tick); else if(st === 1) tm = setTimeout(tick, 120);
+    }
+    function wake(){ if(raf) return; if(tm){ clearTimeout(tm); tm = 0; } else last = performance.now(); raf = requestAnimationFrame(tick); }
+    function move(e){
+      if(!c.isConnected){ removeEventListener("pointermove", move); return; }
+      var b = card.getBoundingClientRect(), px = e.clientX - b.left, y = e.clientY - b.top, on = px > -10 && px < b.width + 10 && y > -78 && y < 26;
+      if(on && P.on && Math.abs(px - P.x) > .5){ P.dir = px > P.x ? 1 : -1; P.t = performance.now(); }
+      P.on = on; if(on){ P.x = px; wake(); }
+    }
+    addEventListener("pointermove", move, { passive:true });
     addEventListener("resize", function(){ if(c.isConnected) wake(); });
+    size(); draw(); if(window.ResizeObserver) new ResizeObserver(wake).observe(card);
   }
   var q = false;
   function dress(){
