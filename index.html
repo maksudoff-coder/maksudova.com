@@ -2,6 +2,7 @@
 <html lang="en">
 <head>
 <meta charset="UTF-8">
+<script>/* NEW YEAR LOOK: turns itself off after January 5, 2027 (visitor's own clock). Preview any date with ?ny=1 / ?ny=0 */(function(){var q=/[?&]ny=([01])/.exec(location.search);if(q?q[1]==="1":Date.now()<new Date(2027,0,6).getTime())document.documentElement.setAttribute("data-ny","1")})();</script>
 <script>(function(){var t="light";try{if(localStorage.getItem("tm-theme")==="dark")t="dark"}catch(e){}document.documentElement.setAttribute("data-theme",t)})();</script>
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <title>Tutor Maksudova — Online Math Tutor from Pre-K to Calculus</title>
@@ -24935,5 +24936,79 @@ html:root:not([data-theme="dark"]) body.in-world :is(.hx-help-txt p){text-shadow
   scan();
 })();
 </script>
+<!--NEWYEAR-START--><style>
+/* backgrounds */
+html[data-ny]:root:not(#x):not(#y):not([data-theme="dark"]) body.in-world{background:linear-gradient(rgba(255,252,246,.42),rgba(255,252,246,.42)),url(/img/bg-ny.webp) center top/cover fixed,#f5efe6 !important;}
+html[data-ny]:root:not(#x):not(#y):not(#z)[data-theme="dark"] body.in-world{background:linear-gradient(rgba(14,12,16,.22),rgba(14,12,16,.22)),url(/img/bg-ny-night.webp) center top/cover fixed,#16131a !important;}
+@media (max-width:760px){
+html[data-ny]:root:not(#x):not(#y):not([data-theme="dark"]) body.in-world{background:linear-gradient(rgba(255,252,246,.46),rgba(255,252,246,.46)),url(/img/bg-ny-sm.webp) center top/cover fixed,#f5efe6 !important;}
+html[data-ny]:root:not(#x):not(#y):not(#z)[data-theme="dark"] body.in-world{background:linear-gradient(rgba(14,12,16,.26),rgba(14,12,16,.26)),url(/img/bg-ny-night-sm.webp) center top/cover fixed,#16131a !important;}
+}
+/* Pi in a winter hat */
+html[data-ny] img[src$="img/pi.webp"]{content:url(/img/pi-ny.webp);}
+/* garland */
+.ny-gar{position:absolute;left:34px;right:34px;top:calc(100% - 5px);height:34px;pointer-events:none;z-index:-1;background:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='160' height='34'%3E%3Cpath d='M0 4Q40 24 80 4T160 4' style='display:none'/%3E%3Cpath d='M0 4Q40 20 80 4Q120 20 160 4' fill='none' stroke='%234b5b45' stroke-width='1.6'/%3E%3C/svg%3E") 0 0/160px 34px round no-repeat;}
+.ny-gar.top{position:absolute;left:0;right:0;top:-6px;z-index:60;}
+.ny-gar i{position:absolute;inset:0;background:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='160' height='34'%3E%3Ccircle cx='20' cy='23' r='10' fill='%23E5484D' opacity='.28'/%3E%3Crect x='17.6' y='10' width='4.8' height='5' rx='1' fill='%234b5b45'/%3E%3Cpath d='M20 31c-5-3.500-6-8-4-13q4-4 8 0c2 5 1 9.500-4 13z' fill='%23E5484D'/%3E%3Ccircle cx='100' cy='23' r='10' fill='%23F2B632' opacity='.28'/%3E%3Crect x='97.6' y='10' width='4.8' height='5' rx='1' fill='%234b5b45'/%3E%3Cpath d='M100 31c-5-3.500-6-8-4-13q4-4 8 0c2 5 1 9.500-4 13z' fill='%23F2B632'/%3E%3C/svg%3E") 0 0/160px 34px round no-repeat;animation:nyTw 2.8s ease-in-out infinite;}
+.ny-gar i + i{background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='160' height='34'%3E%3Ccircle cx='60' cy='23' r='10' fill='%232FA36B' opacity='.28'/%3E%3Crect x='57.6' y='10' width='4.8' height='5' rx='1' fill='%234b5b45'/%3E%3Cpath d='M60 31c-5-3.500-6-8-4-13q4-4 8 0c2 5 1 9.500-4 13z' fill='%232FA36B'/%3E%3Ccircle cx='140' cy='23' r='10' fill='%23F28C38' opacity='.28'/%3E%3Crect x='137.6' y='10' width='4.8' height='5' rx='1' fill='%234b5b45'/%3E%3Cpath d='M140 31c-5-3.500-6-8-4-13q4-4 8 0c2 5 1 9.500-4 13z' fill='%23F28C38'/%3E%3C/svg%3E");animation-delay:-1.4s;}
+@keyframes nyTw{0%,100%{opacity:1;}50%{opacity:.45;}}
+@media (max-width:860px){
+.ny-gar.top{display:none;}
+.dash .d-side .ny-gar{z-index:1;left:14px;right:14px;top:calc(100% - 3px);height:22px;} .dash .d-side .ny-gar,.dash .d-side .ny-gar i{background-size:104px 22px;}
+.landing .login-panel .ny-hi ~ .gl-logo{display:none !important;}
+.board.pg-chalk .chalk-btns{margin-bottom:74px;}
+}
+@media (min-width:861px){ .dash .d-side .ny-gar{display:none;} }
+/* snow */
+#ny-snow{position:fixed;inset:0;width:100%;height:100%;pointer-events:none;z-index:0;}
+/* greeting */
+.ny-hi{display:flex;width:fit-content;align-items:center;gap:10px;margin:0 auto 16px;padding:8px 16px 8px 10px;border-radius:14px;background:#B3342F;color:#fff;font-weight:600;font-size:15px;line-height:1.35;text-align:left;max-width:100%;}
+.ny-hi b{display:block;font-size:16px;font-weight:700;} .ny-hi span{display:block;color:#FFE9DC;font-weight:500;font-size:14px;}
+.ny-hi svg{flex:0 0 auto;}
+@media (prefers-reduced-motion:reduce){ .ny-gar i{animation:none;} #ny-snow{display:none;} }
+@media print{ .ny-gar,#ny-snow,.ny-hi{display:none !important;} }
+</style>
+<script>
+(function(){
+  var root = document.documentElement; if(!root.hasAttribute("data-ny")) return;
+  var TREE = '<svg width="30" height="34" viewBox="0 0 30 34" aria-hidden="true"><path d="M15 3l8 10h-4l6 8h-4l6 8H3l6-8H5l6-8H7z" fill="#2FA36B"/><path d="M13 29h4v4h-4z" fill="#7A4B2A"/><path d="M15 0l1.300 2.700 3 .4-2.200 2 .6 2.900L15 6.600 12.300 8l.6-2.900-2.200-2 3-.4z" fill="#F2B632"/><circle cx="12" cy="16" r="1.500" fill="#F2B632"/><circle cx="18" cy="20" r="1.500" fill="#E5484D"/><circle cx="11" cy="25" r="1.500" fill="#E5484D"/><circle cx="19" cy="26" r="1.500" fill="#F2B632"/></svg>';
+  function greet(){
+    var n = new Date(), days = Math.ceil((new Date(2027, 0, 1) - n) / 864e5);
+    return days > 0 ? "<b>" + (days === 1 ? "Tomorrow is 2027!" : days + " days until 2027") + "</b><span>Math fact: 2027 is a prime number.</span>"
+      : "<b>Happy New Year!</b><span>Math fact: 2027 is a prime number.</span>";
+  }
+  function gar(cls){ var g = document.createElement("div"); g.className = "ny-gar" + (cls ? " " + cls : ""); g.setAttribute("aria-hidden", "true"); g.innerHTML = "<i></i><i></i>"; return g; }
+  var cv = null, raf = 0;
+  function snow(on){
+    if(!on){ if(cv){ cancelAnimationFrame(raf); cv.remove(); cv = null; } return; }
+    if(cv || (window.matchMedia && matchMedia("(prefers-reduced-motion: reduce)").matches)) return;
+    cv = document.createElement("canvas"); cv.id = "ny-snow"; cv.setAttribute("aria-hidden", "true"); document.body.insertBefore(cv, document.body.firstChild);
+    var c = cv, x = c.getContext("2d"), w, h, f = [], last = 0, dpr = Math.min(devicePixelRatio || 1, 1.5);
+    function size(){ w = innerWidth; h = innerHeight; c.width = w * dpr; c.height = h * dpr; x.setTransform(dpr, 0, 0, dpr, 0, 0);
+      var n = Math.min(90, Math.round(w * h / 13000)); while(f.length < n) f.push({ x:Math.random() * w, y:Math.random() * h, r:1.2 + Math.random() * 2.8, p:Math.random() * 6.3 }); f.length = n; }
+    size(); addEventListener("resize", function(){ if(cv === c) size(); });
+    (function tick(t){
+      if(cv !== c) return; raf = requestAnimationFrame(tick);
+      if(document.hidden || t - last < 30) return; var d = Math.min(60, t - last || 30) / 1000; last = t;
+      x.clearRect(0, 0, w, h); x.fillStyle = "#fff";
+      f.forEach(function(s){ s.y += (14 + s.r * 13) * d; s.x += Math.sin(t / 1400 + s.p) * 10 * d; if(s.y > h + 5){ s.y = -5; s.x = Math.random() * w; }
+        x.globalAlpha = .45 + s.r * .15; x.beginPath(); x.arc(s.x, s.y, s.r, 0, 6.3); x.fill(); });
+    })(0);
+  }
+  var q = false;
+  function dress(){
+    q = false;
+    var land = !!document.querySelector(".pg-hero"), nav = document.querySelector(".landing .t-nav"), top = document.querySelector("body > .ny-gar.top");
+    if(land && nav && !nav.querySelector(".ny-gar")) nav.appendChild(gar());
+    if(land){ if(top) top.remove(); } else if(!top) document.body.appendChild(gar("top"));
+    var side = document.querySelector(".dash .d-side"); if(side && !side.querySelector(".ny-gar")) side.appendChild(gar());
+    var box = document.querySelector(".landing #lp-signin .login-panel");
+    if(box && !document.querySelector(".ny-hi")){ var g = document.createElement("div"); g.className = "ny-hi"; g.innerHTML = TREE + "<div>" + greet() + "</div>"; box.insertBefore(g, box.firstChild); }
+    snow(land);
+  }
+  new MutationObserver(function(){ if(!q){ q = true; requestAnimationFrame(dress); } }).observe(document.getElementById("app"), { childList:true });
+  dress();
+})();
+</script><!--NEWYEAR-END-->
 </body>
 </html>
