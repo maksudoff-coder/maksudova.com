@@ -2776,6 +2776,11 @@ img.pl-bill.real{display:inline-block;border-radius:3px;filter:drop-shadow(0 2px
 .qgen .q-vis svg{max-width:100%;height:auto;}
 .qgen-opts{display:flex;flex-wrap:wrap;gap:8px;} .qgen-opts span{border:1.5px solid var(--line,#d6dbea);border-radius:10px;padding:4px 12px;font-weight:700;} .qgen-opts span.ok{border-color:#2e9e5b;background:rgba(46,158,91,.12);}
 .zoom-row{display:flex;flex-wrap:wrap;align-items:center;gap:8px;margin:4px 0 12px;} .zoom-row label{margin:0;font-weight:800;} .zoom-row input{flex:1 1 260px;min-width:0;width:auto;padding:8px 12px;}
+.d-chip.rm-chip{border:0;cursor:pointer;font:inherit;font-weight:700;background:#2F6BFF;color:#fff;}
+.callbar{position:fixed;left:50%;bottom:22px;transform:translateX(-50%);z-index:900;display:flex;align-items:center;gap:12px;max-width:calc(100% - 24px);padding:10px 12px 10px 14px;border-radius:16px;background:#16214A;color:#fff;font-size:15px;line-height:1.35;box-shadow:0 14px 40px rgba(12,20,48,.35);}
+.callbar img{width:40px;height:40px;object-fit:contain;flex:0 0 auto;} .callbar button{font:inherit;border:0;cursor:pointer;} .callbar .cb-join{flex:0 0 auto;padding:10px 16px;border-radius:11px;background:#2F6BFF;color:#fff;font-weight:700;} .callbar .cb-x{background:none;color:#AEBBE0;padding:8px;}
+html[data-room] .topbar,html[data-room] #p-back,html[data-room] #p-back2,html[data-room] #p-ask,html[data-room] #g-back,html[data-room] #qz-leave,html[data-room] #qz-home,html[data-room] #g-list,html[data-room] .ny-gar,html[data-room] #ny-snow{display:none !important;}
+html:root:not(#x)[data-room] body .snd-btn{width:auto;} html[data-room] .app{padding-top:14px !important;} .rf-idle{display:grid;place-items:center;align-content:center;min-height:80vh;color:var(--ink-soft);text-align:center;font-weight:600;} .rf-idle img{width:110px;}
 .d-hero-cta .zoom-cta{background:#2d8cff;color:#fff;text-decoration:none;} .d-chip.zm{text-decoration:none;background:#2d8cff;color:#fff;}
 /* @@BRAINCSS */
 .mcb{--brand:#2f6bff;--brand2:#5b8cff;--brand-d:#1f4fd1;--sun:#ff8a1f;--green:#20b46a;--red:#f0484e;--ink:#1a2140;--muted:#6b7394;--line:#e7ebf5;--soft:#eaf1ff;--card:#fff;--sun2:#ffb23f;--gloss:inset 0 1px 0 rgba(255,255,255,.45);--field2:#eff5f1;--r:20px;--shadow:0 1px 2px rgba(31,48,110,.04),0 12px 32px rgba(31,48,110,.08);--track:#e8f0ea;color:var(--ink);}
@@ -15150,6 +15155,8 @@ var Store = (function(){
       return function(){ u1(); u2(); };
     },
     addStroke: function(sid, s){ s = Object.assign({}, s, { uid: session ? session.uid : "" }); return db.collection("boards/" + sid + "/strokes").add(clean(s)).then(function(r){ return r.id; }); },
+    putStroke: function(sid, id, s){ s = Object.assign({}, s, { uid: session ? session.uid : "" }); return db.doc("boards/" + sid + "/strokes/" + id).set(clean(s)); },
+    getStrokes: function(sid){ return db.collection("boards/" + sid + "/strokes").orderBy("at").get().then(all); },
     deleteStroke: function(sid, id){ return db.doc("boards/" + sid + "/strokes/" + id).delete(); },
     clearBoard: async function(sid){ var q = await db.collection("boards/" + sid + "/strokes").get(); for(var i=0; i<q.docs.length; i+=400){ var b = db.batch(); q.docs.slice(i, i+400).forEach(function(d){ b.delete(d.ref); }); await b.commit(); } },
     setBoardMeta: function(sid, m){ return db.doc("boards/" + sid).set(clean(m), { merge:true }); },
@@ -15269,7 +15276,7 @@ var Store = (function(){
    and screens doesn't wait for the network again. Any write clears it.
    ===================================================================== */
 (function(){
-  var TTL = 90000, cache = {}, NOCACHE = { getSession:1, getBoardMeta:1, uid:1 };
+  var TTL = 90000, cache = {}, NOCACHE = { getSession:1, getBoardMeta:1, getStrokes:1, uid:1 };
   function copy(v){ return v == null || typeof v !== "object" ? v : JSON.parse(JSON.stringify(v)); }
   function wipe(){ cache = {}; }
   Object.keys(Store).forEach(function(k){
@@ -15621,7 +15628,11 @@ var Store = (function(){
     Promise.resolve(out).then(function(){ afterRender(prev); S._anim = animKey(); }, function(e){ S._anim = animKey(); console.error("render failed:", e && (e.stack || e.message || e)); });
     return out;
   }
+  /* Inside the lesson room an activity runs in a small frame of this same page (?room-frame).
+     There only the activity itself is drawn; every "back" ends in an empty screen. */
+  var ROOMF = window.parent !== window && /[?&]room-frame\b/.test(location.search);
   function renderView(){
+    if(ROOMF && ["practice", "game", "quiz"].indexOf(S.view) < 0){ if(timer){ clearInterval(timer); timer = null; } if(S.gameStop){ S.gameStop(); S.gameStop = null; } app.innerHTML = '<div class="rf-idle"><img src="/img/cert/pi-star.webp" alt=""><p>Your teacher is choosing what is next.</p></div>'; return; }
     if(S.view !== "practice" && timer){ clearInterval(timer); timer = null; }
     app.classList.toggle("wide", S.view === "role" || S.view === "student-login" || S.view === "teacher-login");
     app.classList.remove("landing");
@@ -16465,11 +16476,11 @@ var Store = (function(){
         '<h2>'+gr.t+', '+esc(first)+'! <span class="d-wave" aria-hidden="true">👋</span></h2>'+
         '<p>'+(left ? 'You have <b>'+left+'</b> thing'+(left === 1 ? "" : "s")+' to do.' : "You're all caught up. Amazing work!")+' '+
           (streak.current ? 'Keep your 🔥 <b>'+streak.current+'-day</b> streak going!' : 'Practise today to start a streak 🔥')+(nextLesson(st) ? '<br>📆 Next lesson: <b>'+esc(lessonWhen(nextLesson(st).at, true))+'</b>' : '')+'</p>'+
-        '<div class="d-hero-cta">'+(zoomHref(st.zoom) ? '<a class="btn d-cta zoom-cta" href="'+esc(zoomHref(st.zoom))+'" target="_blank" rel="noopener">🎥 Join my lesson</a>' : "")+'<button class="btn d-cta" data-stab="practice">Practice now <span aria-hidden="true">→</span></button><button class="btn d-cta alt" data-board>🖊 My board</button></div></div>'+
+        '<div class="d-hero-cta"><button class="btn d-cta room-cta" data-lesson="'+esc(st.id)+'">🎥 Lesson room</button>'+(zoomHref(st.zoom) ? '<a class="btn d-cta zoom-cta" href="'+esc(zoomHref(st.zoom))+'" target="_blank" rel="noopener">🎥 Join my lesson</a>' : "")+'<button class="btn d-cta" data-stab="practice">Practice now <span aria-hidden="true">→</span></button><button class="btn d-cta alt" data-board>🖊 My board</button></div></div>'+
         '<img class="d-kids" src="/img/kids-cheer.webp" alt="" aria-hidden="true" decoding="async">'+'<div class="d-goal" title="Questions answered today">'+goalRing(todayN, GOAL)+'<div class="d-goal-n"><b>'+todayN+'</b><small>of '+GOAL+'</small></div><span class="d-goal-l">'+(todayN >= GOAL ? "Goal done! 🎉" : "Today\'s goal")+'</span></div></section>';
     } else {
       h += '<section class="d-mini"><span class="d-mini-ava">'+avatarHTML(wallet, 44)+'</span><div><b>'+gr.t+', '+esc(first)+'!</b><small>'+esc(todayLabel())+'</small></div>'+
-        (zoomHref(st.zoom) ? '<a class="d-chip zm" href="'+esc(zoomHref(st.zoom))+'" target="_blank" rel="noopener" title="Join my lesson">🎥 Lesson</a>' : "")+
+        '<button class="d-chip rm-chip" data-lesson="'+esc(st.id)+'" title="Lesson room">🎥 Lesson room</button>'+(zoomHref(st.zoom) ? '<a class="d-chip zm" href="'+esc(zoomHref(st.zoom))+'" target="_blank" rel="noopener" title="Join my lesson">🎥 Lesson</a>' : "")+
         '<span class="d-chip fl" title="Day streak">🔥 '+streak.current+'</span><span class="d-chip co" title="Coins">🪙 '+wallet.coins+'</span></section>';
     }
     if(tab === "todo" || tab === "results")
@@ -20690,12 +20701,20 @@ var Store = (function(){
      LESSON BOARD: a shared whiteboard for the teacher and one student (live)
      ===================================================================== */
   var BW = 1600, BH = 1000, BCOLORS = ["#2B1F17","#E74C3C","#2E86DE","#27AE60","#F39C12","#8E44AD"];
+  /* a picture on the board (added in the lesson room): decoded once, then the board is drawn again */
+  var BIMG = {}, BIMG_CB = [];
+  function boardImg(s){
+    var k = s.id || s.src.length + s.src.slice(-60), e = BIMG[k];
+    if(!e){ e = BIMG[k] = { im: new Image(), ok: false }; e.im.onload = function(){ e.ok = true; BIMG_CB = BIMG_CB.filter(function(f){ return f() !== false; }); }; if(/^data:image\/(jpeg|png|webp);base64,/.test(s.src || "")) e.im.src = s.src; }
+    return e.ok ? e.im : null;
+  }
   function drawStroke(ctx, s){
     var p = s.p || [], c = s.c || "#2B1F17"; ctx.strokeStyle = c; ctx.fillStyle = c; ctx.lineWidth = s.w || 4; ctx.lineCap = "round"; ctx.lineJoin = "round";
     if(s.hl){ ctx.globalAlpha = 0.3; } else ctx.globalAlpha = 1;
     if(s.t === "pt"){ ctx.globalAlpha = 1; ctx.beginPath(); ctx.arc(p[0], p[1], 9, 0, Math.PI*2); ctx.fill(); ctx.lineWidth = 3; ctx.strokeStyle = "#ffffff"; ctx.stroke();
       if(s.label){ ctx.font = "800 24px Nunito, Arial"; ctx.textBaseline = "bottom"; ctx.lineWidth = 6; ctx.strokeStyle = "rgba(255,255,255,.92)"; ctx.strokeText(s.label, p[0] + 12, p[1] - 8); ctx.fillStyle = c; ctx.fillText(s.label, p[0] + 12, p[1] - 8); }
       return; }
+    if(s.t === "img"){ var im = boardImg(s); if(im) ctx.drawImage(im, p[0], p[1], p[2] - p[0], p[3] - p[1]); ctx.globalAlpha = 1; return; }
     if(s.t === "text"){ ctx.font = "700 " + (s.size || 34) + "px Nunito, Arial"; ctx.textBaseline = "top"; String(s.text || "").split("\n").forEach(function(line, i){ ctx.fillText(line, p[0], p[1] + i*(s.size || 34)*1.2); }); ctx.globalAlpha = 1; return; }
     if(p.length < 2){ ctx.globalAlpha = 1; return; }
     ctx.beginPath();
@@ -20744,6 +20763,7 @@ var Store = (function(){
   function hitStroke(s, x, y){
     var p = s.p || [], r = 16 + (s.w || 4);
     if(s.t === "pt") return Math.hypot(x-p[0], y-p[1]) < 22;
+    if(s.t === "img") return x >= p[0] && x <= p[2] && y >= p[1] && y <= p[3];
     if(s.t === "text"){ var w = (String(s.text || "").length * (s.size || 34) * 0.55), h = (s.size || 34) * 1.3 * String(s.text || "").split("\n").length; return x >= p[0]-8 && x <= p[0]+w && y >= p[1]-8 && y <= p[1]+h; }
     if(s.t === "rect" || s.t === "circle"){ var x1 = Math.min(p[0],p[2]), x2 = Math.max(p[0],p[2]), y1 = Math.min(p[1],p[3]), y2 = Math.max(p[1],p[3]); return x >= x1-r && x <= x2+r && y >= y1-r && y <= y2+r && !(x > x1+r && x < x2-r && y > y1+r && y < y2-r); }
     for(var i=0; i<p.length-2; i+=2) if(segDist(x, y, p[i], p[i+1], p[i+2], p[i+3]) < r) return true;
@@ -20773,6 +20793,7 @@ var Store = (function(){
     var cv = $("#bd-c"), ctx = cv.getContext("2d");
     function redraw(){ drawBg(ctx, B.bg); B.strokes.forEach(function(s){ if(s.t !== "pt") drawStroke(ctx, s); }); B.strokes.forEach(function(s){ if(s.t === "pt") drawStroke(ctx, s); }); if(B.draft) drawStroke(ctx, B.draft); }
     redraw();
+    BIMG_CB.push(function(){ if(!cv.isConnected) return false; redraw(); });
     stopW("board");
     function setDrawMode(){
       var tb = document.querySelector(".bd-tools"); if(tb) tb.classList.toggle("ro", !B.canDraw);
@@ -21016,7 +21037,7 @@ var Store = (function(){
   }
   async function viewGame(){
     var G = S.game; if(!G) return go(S.teacher ? "teacher" : "student-home");
-    if(S.teacher) return viewGameTeacher(G);
+    if(S.teacher || (ROOMF && G.kind !== "play")) return viewGameTeacher(G);   // in a lesson the student may play the teacher's brain games too
     if(G.kind === "play" && S.sid) return viewGameStudent(G);
     return go("student-home");
   }
@@ -21370,7 +21391,7 @@ var Store = (function(){
         var ur = (S.chats && S.chats[s.id] && S.chats[s.id].unreadTeacher) || 0, cflag = consents[s.id] ? "" : s.consentRequired ? ' <span class="cflag wait" title="Waiting for parent consent">⏳ consent</span>' : ' <span class="cflag warn" title="No parent consent on file">⚠️ consent</span>';
         h += '<tr><td><span class="ini" style="--h:'+warmHue(s.name)+'">'+initials(s.name)+'</span><b>'+esc(s.name)+'</b>'+(owner && s.teacherId ? ' <span class="tag" title="Teacher">👩‍🏫 '+esc(tmap[s.teacherId] || "Removed teacher")+'</span>' : "")+cflag+' <span class="count" data-unread="'+s.id+'" title="Unread messages" style="'+(ur ? "" : "display:none")+'">'+ur+'</span></td><td><code>'+esc(s.login || "")+'</code></td><td>'+gradeName(s.grade)+'</td><td>'+(tk.length ? (done === tk.length ? '<span class="ok">✓ '+done+' of '+tk.length+'</span>' : done+' of '+tk.length+' skills') : '<span class="muted">None</span>')+'</td>'+
              '<td class="num">'+done+'</td><td>'+wk.n+' questions, '+fmtDur(wk.s)+'</td><td>'+ago(s.lastActive)+'</td>'+
-             '<td style="text-align:right;"><button class="btn ghost sm" data-open="'+s.id+'">Open</button></td></tr>';
+             '<td style="text-align:right;"><button class="btn gold sm" data-lesson="'+s.id+'" title="Start a video lesson with '+esc(s.name)+'">🎥 Lesson</button> <button class="btn ghost sm" data-open="'+s.id+'">Open</button></td></tr>';
       });
       h += '</tbody></table></div>';
     }
@@ -21454,7 +21475,7 @@ var Store = (function(){
         TM.CURRICULUM.map(function(g){ var on = (studentGrades(st) || []).indexOf(g.id) >= 0; return '<button class="chip small'+(on ? " active" : "")+'" data-dg="'+g.id+'" aria-pressed="'+on+'">'+(on ? "✓ " : "")+esc(g.name)+'</button>'; }).join("")+'</div></div>'+
       '<div class="zoom-row"><label for="d-zoom">🎥 Lesson link</label><input id="d-zoom" type="url" inputmode="url" placeholder="https://zoom.us/j/..." value="'+esc(st.zoom || "")+'" autocapitalize="off" spellcheck="false">'+
         '<button class="btn plum sm" id="d-zsave">Save</button><button class="btn ghost sm" id="d-zall">Use for all my students</button></div><p class="muted" style="margin:-6px 0 12px;font-size:13px;">The student sees a "Join my lesson" button with this link. New students get the link too.</p>'+
-      '<div class="btn-row"><button class="btn plum sm" id="d-msg">💬 Message</button><button class="btn gold sm" id="d-report">Copy parent report</button><button class="btn ghost sm" id="d-pw">Set new password</button><button class="btn danger sm" id="d-del">Delete student</button></div></div>'+
+      '<div class="btn-row"><button class="btn gold sm" data-lesson="'+esc(st.id)+'">🎥 Start video lesson</button><button class="btn plum sm" id="d-msg">💬 Message</button><button class="btn gold sm" id="d-report">Copy parent report</button><button class="btn ghost sm" id="d-pw">Set new password</button><button class="btn danger sm" id="d-del">Delete student</button></div></div>'+
       consentCardHTML(st, consent) + notifyCard(st) + diagTeacherHTML(revT, stk, walletT) + satTeacherHTML(satT, st) +
       '<div class="stats" style="margin-bottom:6px;"><div class="stat"><b>'+wk.n+'</b><small>questions, last 7 days</small></div><div class="stat"><b>'+fmtDur(wk.s)+'</b><small>practice, last 7 days</small></div>'+
       '<div class="stat"><b>'+total+'</b><small>questions, all time</small></div><div class="stat"><b>'+fmtDur(secs)+'</b><small>practice, all time</small></div><div class="stat"><b>'+mastered+'</b><small>skills mastered</small></div></div>';
@@ -22755,6 +22776,61 @@ var Store = (function(){
   document.addEventListener("click", function(e){ var cb = e.target.closest && e.target.closest("#class-board"); if(cb && S.teacher){ S.boardSid = "class"; go("board"); } });
   document.addEventListener("click", function(e){ var b = e.target.closest && e.target.closest("[data-install]"); if(b){ e.preventDefault(); doInstall(); } });
 
+  /* =====================================================================
+     LESSON ROOM: the video call lives in room.js (loaded only when it is needed).
+     TMApp is what the room may use from this page.
+     ===================================================================== */
+  window.TMApp = { esc: esc, toast: toast, drawStroke: drawStroke, drawBg: drawBg, hitStroke: hitStroke, snapAxes: snapAxes, axesXY: axesXY, BW: BW, BH: BH, BCOLORS: BCOLORS,
+    onBoardImage: function(f){ BIMG_CB.push(f); }, gameIcon: gIco, gradeName: gradeName, skillInfo: skillInfo, asgFor: asgFor, itemFor: itemFor, quizFor: quizFor, linkify: linkify,
+    hasVideo: function(key){ try{ return LSN.has(key); }catch(e){ return false; } } };
+  var ROOM_V = "1", roomLoad = null, roomOpen = false;
+  function loadRoom(){
+    if(!roomLoad) roomLoad = new Promise(function(ok, no){
+      var l = document.createElement("link"); l.rel = "stylesheet"; l.href = "/room.css?v=" + ROOM_V; l.id = "room-css"; l.onload = function(){
+        var s = document.createElement("script"); s.src = "/room.js?v=" + ROOM_V; s.onload = ok; s.onerror = no; document.head.appendChild(s); };
+      l.onerror = no; document.head.appendChild(l);
+    }).catch(function(e){ roomLoad = null; throw e; });
+    return roomLoad;
+  }
+  async function openRoom(sid){
+    if(roomOpen || !sid) return; roomOpen = true; callBar(null);
+    try{
+      await loadRoom();
+      var st = await Store.getStudent(sid), prof = fixProfile((entrySaved() || {}).p), m = Store.me();
+      if(!st) throw new Error("no student");
+      if(S.gameStop){ S.gameStop(); S.gameStop = null; }
+      await TMRoom.open({ sid: sid, student: st, side: S.teacher ? "teacher" : "student", teacherName: m && !m.owner ? m.name || "Teacher" : prof.name || "Tutor Maksudova" });
+    }catch(e){ console.error("lesson room:", e); toast("The lesson room couldn't open. Check your internet connection and try again."); }
+    roomOpen = false; render();
+  }
+  /* a small bar that says someone is waiting in the lesson room */
+  function callBar(o){
+    var b = document.getElementById("tm-callbar");
+    if(!o){ if(b) b.remove(); return; }
+    if(b && b.dataset.k === o.k) return; if(b) b.remove();
+    b = document.createElement("div"); b.id = "tm-callbar"; b.className = "callbar"; b.dataset.k = o.k; b.setAttribute("role", "status");
+    b.innerHTML = '<img src="/img/cert/pi-star.webp" alt=""><span>'+o.text+'</span><button class="cb-join" data-lesson="'+esc(o.sid)+'">Join the lesson</button><button class="cb-x" aria-label="Close">✕</button>';
+    b.querySelector(".cb-x").onclick = function(){ callBar.off = o.k; b.remove(); };
+    document.body.appendChild(b);
+  }
+  if(!ROOMF) setInterval(async function(){
+    if(roomOpen || document.hidden || callBar.busy || !CF.token()) return;
+    callBar.busy = true;
+    try{
+      if(S.teacher && S.view === "teacher"){
+        var w = (await CF.call("room/waiting")).students || [], x = w[0];
+        if(roomOpen) return;
+        if(!x){ callBar.off = null; callBar(null); } else if(callBar.off !== "t" + x.sid) callBar({ k:"t" + x.sid, sid:x.sid, text:"<b>"+esc(x.name)+"</b> is waiting in the lesson room." });
+      } else if(S.sid && S.view === "student-home" && document.querySelector(".dash-s")){
+        var live = (await CF.call("room/status", { room:S.sid })).live;
+        if(roomOpen) return;
+        if(!live){ callBar.off = null; callBar(null); } else if(callBar.off !== "s") callBar({ k:"s", sid:S.sid, text:"<b>Your teacher is ready.</b> The lesson is starting." });
+      } else callBar(null);
+    }catch(e){} finally{ callBar.busy = false; }
+  }, 8000);
+  document.addEventListener("click", function(e){ var b = e.target.closest && e.target.closest("[data-lesson]"); if(!b) return; e.preventDefault();
+    var sid = S.teacher ? b.dataset.lesson : S.sid; if(sid) openRoom(sid); });
+
   /* ---------- start ---------- */
   window.addEventListener("hashchange", function(){
     var m = location.hash.match(/^#quiz=([\w-]+)/); if(!m) return;
@@ -22763,6 +22839,22 @@ var Store = (function(){
     else { try{ sessionStorage.setItem("tm-pq", m[1]); }catch(e){} S.liveQid = m[1]; go("live-join"); }
   });
   (async function init(){
+    if(ROOMF){
+      document.documentElement.setAttribute("data-room", ""); S.view = "idle"; render();
+      var fs = await Store.getSession().catch(function(){ return null; });
+      if(fs && fs.role === "student"){ S.sid = fs.sid; S.student = await Store.getStudent(fs.sid); }
+      window.TMFrame = {
+        ready: !!S.sid,
+        open: async function(a){
+          Store.clearCache(); S.P = null; S.Q = null; S.game = null; if(S.view !== "idle"){ S.view = "idle"; render(); }
+          if(a.kind === "skill"){ await startPractice(a.key, {}); if(a.video && LSN.has(a.key)) LSN.open(a.key); }
+          else if(a.kind === "play" || a.kind === "brain"){ S.game = { kind: a.kind === "play" ? "play" : "", id: a.id, level: a.level }; go("game"); }
+          else if(a.kind === "quiz") await openQuiz(a.id);
+        },
+        close: function(){ if(window.speechSynthesis) try{ speechSynthesis.cancel(); }catch(e){} document.querySelectorAll(".modal-back").forEach(function(m){ m.remove(); }); go("idle"); }
+      };
+      return;
+    }
     var qlink = location.hash.match(/^#quiz=([\w-]+)/);   // a quiz link from the teacher
     if(qlink){ try{ sessionStorage.setItem("tm-pq", qlink[1]); }catch(e){} try{ history.replaceState(null, "", location.pathname); }catch(e){} }
     var who = null; try{ who = localStorage.getItem("tm-who"); }catch(e){}

@@ -1,6 +1,7 @@
 /* Tutor Maksudova — server API (Cloudflare Pages Functions + D1)
    /api/auth/*   sign-in, sessions and accounts (passwords are hashed with PBKDF2)
-   /api/db/*     a small document store; every read and write is checked by the rules below */
+   /api/db/*     a small document store; every read and write is checked by the rules below
+   /api/room/*   helps the two browsers of a video lesson find each other */
 
 const PBKDF2_ITER = 20000;
 const DAY = 86400000;
@@ -377,6 +378,91 @@ async function explain(env, req, u){
   return new Response(out, { headers: { "content-type": "text/plain; charset=utf-8", "cache-control": "no-store", "x-left": String(limit - used - 1), "x-limit": String(limit) } });
 }
 
+/* ---------------- /api/room: the video lesson room (one student and their teacher) ----------------
+   The picture and sound go straight between the two browsers (WebRTC). The server only helps them
+   find each other: room_seen says who is in the room, room_sig carries the short connection notes.
+   A room is a student's id, so only that student and the teacher who may open that student get in. */
+const ROOM_LIVE_MS = 14000, ROOM_ID = /^[\w-]{1,40}$/, ROOM_TYPES = ["hello", "offer", "answer", "ice", "bye"];
+let roomReady = null;
+function roomSchema(env){
+  if(!roomReady) roomReady = env.DB.batch([
+    env.DB.prepare("CREATE TABLE IF NOT EXISTS room_seen (room TEXT NOT NULL, side TEXT NOT NULL, cid TEXT NOT NULL, seen INTEGER NOT NULL, PRIMARY KEY (room, side))"),
+    env.DB.prepare("CREATE TABLE IF NOT EXISTS room_sig (id INTEGER PRIMARY KEY AUTOINCREMENT, room TEXT NOT NULL, side TEXT NOT NULL, cid TEXT NOT NULL, dest TEXT NOT NULL, data TEXT NOT NULL, at INTEGER NOT NULL)"),
+    env.DB.prepare("CREATE INDEX IF NOT EXISTS room_sig_room ON room_sig(room, id)")
+  ]).catch(e => { roomReady = null; throw e; });
+  return roomReady;
+}
+async function iceServers(env){
+  const stun = [{ urls: ["stun:stun.cloudflare.com:3478", "stun:stun.l.google.com:19302"] }];
+  if(!env.TURN_KEY_ID || !env.TURN_KEY_API_TOKEN) return { iceServers: stun, relay: false };
+  try{
+    const r = await fetch("https://rtc.live.cloudflare.com/v1/turn/keys/" + encodeURIComponent(env.TURN_KEY_ID) + "/credentials/generate-ice-servers", {
+      method: "POST", headers: { authorization: "Bearer " + env.TURN_KEY_API_TOKEN, "content-type": "application/json" }, body: JSON.stringify({ ttl: 6 * 3600 }) });
+    const d = r.ok ? await r.json() : null, list = d && [].concat(d.iceServers || []);
+    if(!list || !list.length) return { iceServers: stun, relay: false };
+    // browsers block port 53, and waiting for it only slows the connection down
+    return { relay: true, iceServers: list.map(s => Object.assign({}, s, { urls: [].concat(s.urls).filter(x => !/:53(\?|$)/.test(x)) })).filter(s => s.urls.length) };
+  }catch(e){ return { iceServers: stun, relay: false }; }
+}
+async function roomApi(env, req, action, u){
+  if(req.method !== "POST") return fail(405, "Use POST.");
+  if(!u) return fail(401, "Please sign in again.", "unauthenticated");
+  if(u.role === "guest") return fail(403, "You don't have permission to do that.", "permission-denied");
+  await roomSchema(env);
+  const b = await readBody(req), c = Ctx(env, u), now = Date.now(), live = now - ROOM_LIVE_MS;
+  if(action === "waiting"){   // teacher: which students are in their lesson room now
+    if(c.student) return fail(403, "You don't have permission to do that.", "permission-denied");
+    const rows = (await env.DB.prepare("SELECT room FROM room_seen WHERE side = 'student' AND seen > ?").bind(live).all()).results || [], out = [];
+    for(const r of rows){ const d = await getDoc(env, "students/" + r.room); if(d && (c.owner || (d.teacherId || "") === u.ref)) out.push({ sid: r.room, name: String(d.name || "") }); }
+    return json({ students: out });
+  }
+  const room = String(b.room || "");
+  if(!ROOM_ID.test(room)) return fail(400, "Bad room.");
+  const side = c.self(room) ? "student" : "teacher";
+  if(side === "teacher" && !(!c.student && await getDoc(env, "students/" + room) && await c.mgr(room))) return fail(403, "You don't have permission to do that.", "permission-denied");
+  const other = side === "student" ? "teacher" : "student";
+  if(action === "status"){
+    const o = await env.DB.prepare("SELECT seen FROM room_seen WHERE room = ? AND side = ? AND seen > ?").bind(room, other, live).first();
+    return json({ live: !!o });
+  }
+  const cid = String(b.cid || "");
+  if(!ROOM_ID.test(cid)) return fail(400, "Bad connection id.");
+  if(action === "join"){
+    const last = await env.DB.prepare("SELECT MAX(id) AS id FROM room_sig WHERE room = ?").bind(room).first();
+    await env.DB.batch([
+      env.DB.prepare("DELETE FROM room_sig WHERE at < ?").bind(now - 3600000),
+      env.DB.prepare("INSERT INTO room_seen (room, side, cid, seen) VALUES (?,?,?,?) ON CONFLICT(room, side) DO UPDATE SET cid = excluded.cid, seen = excluded.seen").bind(room, side, cid, now)
+    ]);
+    return json(Object.assign({ side, after: (last && last.id) || 0 }, await iceServers(env)));
+  }
+  const mine = await env.DB.prepare("SELECT cid FROM room_seen WHERE room = ? AND side = ?").bind(room, side).first();
+  if(!mine || mine.cid !== cid) return json({ replaced: true });   // the same person opened the room somewhere else
+  if(action === "leave"){
+    await env.DB.batch([
+      env.DB.prepare("DELETE FROM room_seen WHERE room = ? AND side = ? AND cid = ?").bind(room, side, cid),
+      env.DB.prepare("INSERT INTO room_sig (room, side, cid, dest, data, at) VALUES (?,?,?,'',?,?)").bind(room, side, cid, JSON.stringify({ t: "bye" }), now)
+    ]);
+    return json({ ok: true });
+  }
+  if(action === "send"){
+    const m = b.msg, data = m && ROOM_TYPES.includes(m.t) ? JSON.stringify(m) : "";
+    if(!data || data.length > 60000) return fail(400, "Bad message.");
+    const dest = String(b.to || ""); if(dest && !ROOM_ID.test(dest)) return fail(400, "Bad message.");
+    await env.DB.prepare("INSERT INTO room_sig (room, side, cid, dest, data, at) VALUES (?,?,?,?,?,?)").bind(room, side, cid, dest, data, now).run();
+    return json({ ok: true });
+  }
+  if(action === "poll"){
+    const r = await env.DB.batch([
+      env.DB.prepare("UPDATE room_seen SET seen = ? WHERE room = ? AND side = ? AND cid = ?").bind(now, room, side, cid),
+      env.DB.prepare("SELECT id, cid, data FROM room_sig WHERE room = ? AND id > ? AND side = ? AND (dest = '' OR dest = ?) ORDER BY id LIMIT 60").bind(room, Math.max(0, +b.after || 0), other, cid),
+      env.DB.prepare("SELECT cid FROM room_seen WHERE room = ? AND side = ? AND seen > ?").bind(room, other, live)
+    ]);
+    const o = (r[2].results || [])[0];
+    return json({ msgs: (r[1].results || []).map(x => ({ id: x.id, from: x.cid, m: JSON.parse(x.data) })), other: o ? o.cid : null });
+  }
+  return fail(404, "Unknown action.");
+}
+
 export async function onRequest(ctx){
   const { request: req, env, params } = ctx;
   const parts = [].concat(params.path || []);
@@ -386,6 +472,7 @@ export async function onRequest(ctx){
     const u = await userFromToken(env, req);
     if(parts[0] === "auth") return await auth(env, req, parts[1], u);
     if(parts[0] === "db" && req.method === "POST") return await dbApi(env, req, parts[1], u);
+    if(parts[0] === "room") return await roomApi(env, req, parts[1], u);
     if(parts[0] === "explain") return await explain(env, req, u);
     return fail(404, "Not found.");
   }catch(e){

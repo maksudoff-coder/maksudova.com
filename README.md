@@ -16,3 +16,9 @@ Online math tutoring site for Dilobar Maksudova (Grades 1–8 and Algebra 1).
 | Build output directory | `/` |
 
 After every change, bump `const CACHE` in `sw.js` so visitors get the new version.
+
+## Lesson room (video lessons)
+
+- `room.js` and `room.css` are loaded only when a lesson opens. After changing either one, also raise `ROOM_V` in `index.html`.
+- Picture, sound, board and shared activities go straight between the two browsers. `/api/room/*` only helps them find each other.
+- Optional relay for strict networks (schools, offices): create a TURN key in Cloudflare (Realtime, TURN Server) and add `TURN_KEY_ID` and `TURN_KEY_API_TOKEN` to the Pages project's variables, the token as a secret. Without them, lessons still work on ordinary home networks.
