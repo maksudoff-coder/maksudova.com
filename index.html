@@ -3113,6 +3113,17 @@ html[data-theme="dark"] .mcb{--ink:#e9edff;--muted:#97a1c7;--line:#273160;--soft
 .k-row{letter-spacing:2px;}
 .k-two{display:flex;flex-wrap:wrap;align-items:center;gap:10px 18px;}
 .k-plus{font:800 30px/1 'Onest',sans-serif;color:var(--mc-blue,#2f6bff);}
+/* skip-counting: equal groups on cards, with the running count under each card */
+.sk-groups{display:flex;flex-wrap:wrap;gap:14px 16px;margin:8px 0;}
+.sk-g{display:inline-flex;flex-direction:column;align-items:center;gap:5px;break-inside:avoid;}
+.sk-c{display:grid;gap:4px;justify-items:center;align-items:center;padding:9px;border-radius:16px;background:#EAF3FF;border:2px solid #B9D4F7;}
+.sk-c img{display:block;object-fit:contain;}
+.sk-2{grid-template-columns:repeat(2,auto);} .sk-5{grid-template-columns:repeat(6,auto);} .sk-10{grid-template-columns:repeat(5,auto);}
+.sk-5 img{grid-column:span 2;} .sk-5 img:nth-child(4){grid-column:2 / span 2;}
+.sk-n,.q-vis:has(~ .fb) .sk-late .sk-g::after,.q-line:has(~ .fb) .sk-late .sk-g::after{font:800 20px/1.2 'Onest',sans-serif;font-variant-numeric:tabular-nums;color:inherit;}
+.q-vis:has(~ .fb) .sk-late .sk-g::after,.q-line:has(~ .fb) .sk-late .sk-g::after{content:attr(data-n);}
+.sk-q{min-width:34px;text-align:center;border-radius:9px;background:#FFE4A8;color:#14275C;}
+@media (max-width:480px){.sk-groups{gap:12px 10px;} .sk-c{padding:7px;gap:3px;} .sk-10 img{width:24px;height:24px;} .sk-2 img{width:44px;height:44px;}}
 .k-note{font:600 14px/1.3 'Onest',sans-serif;color:var(--mc-muted,#5b648a);margin:6px 0 2px;}
 .k-big{font:700 26px/1.35 'Onest',sans-serif;letter-spacing:.01em;margin:10px 0 4px;font-variant-numeric:tabular-nums;}
 .k-chart,.k-tbl,.k-cal{border-collapse:collapse;margin:6px 0;font:600 16px/1 'Onest',sans-serif;font-variant-numeric:tabular-nums;}
@@ -5636,16 +5647,25 @@ if(typeof module !== "undefined") module.exports = GEN;
     return G.kCount({ mode:"objects", max:max });
   };
 
-  /* kSkip — skip-counting. spec: by (number or list), dir (up | down | both), max, mode (next | missing | objects | table) */
+  /* kSkip — skip-counting. spec: by (number or list), dir (up | down | both), max, mode (next | missing | objects | table)
+     objects: the things stand in equal groups on separate cards, so the child counts groups, not single things */
+  var SKIP_THINGS = [["apples","apple"],["balls","ball"],["balloons","balloon"],["cars","car"],["cookies","cookie"],["ducks","duck"],["fish","fish"],["flowers","flower"],["frogs","frog"],["gifts","gift"],
+    ["hearts","heart"],["kittens","kitten"],["mushrooms","mushroom"],["pears","pear"],["puppies","puppy"],["rockets","rocket"],["stars","star"],["strawberries","strawberry"],["butterflies","butterfly"],["turtles","turtle"]];
+  function skipGroups(by, groups, t, hole){ // hole: number under every group, "?" under this one; null = no numbers until the answer is in
+    var px = by <= 2 ? 52 : by <= 5 ? 38 : 28, one = '<img src="/img/obj/'+t[1]+'.webp" width="'+px+'" height="'+px+'" alt="">', h = "";
+    for(var k=1;k<=groups;k++) h += '<span class="sk-g" data-n="'+(k*by)+'"><span class="sk-c sk-'+by+'">'+new Array(by+1).join(one)+'</span>'+(hole ? '<b class="sk-n'+(k === hole ? " sk-q" : "")+'">'+(k === hole ? "?" : k*by)+'</b>' : "")+'</span>';
+    return '<div class="sk-groups'+(hole ? "" : " sk-late")+'" role="img" aria-label="'+groups+' groups with '+by+' '+t[0]+' in each">'+h+'</div>'; }
   G.kSkip = function(s){
     s = s || {}; var by = Array.isArray(s.by) ? pick(s.by) : (s.by || 2), max = s.max || 100, dir = s.dir === "both" ? pick(["up","down"]) : (s.dir || "up"), mode = s.mode || "next";
     var lo = s.from ? by*ri(0, Math.floor(max/by) - 6) : by*ri(0, Math.floor(max/by) - 6);
     if(s.any) lo = ri(1, max - 6*by);
     if(lo < 0) lo = 0;
     var seq = []; for(var i=0;i<6;i++) seq.push(lo + i*by); if(dir === "down") seq.reverse();
-    if(mode === "objects"){ var t = th(), groups = ri(2, Math.min(10, Math.floor(max/by))), g = "";
-      for(var k=0;k<groups;k++) g += '<span class="grp">'+new Array(by+1).join(t[2])+'</span>';
-      return num("Count by "+by+"s. How many "+t[0]+" are there?", groups*by, "Count by "+by+"s "+groups+" times: <b>"+(groups*by)+"</b>", { extra:{ vis: '<div class="groups">'+g+'</div>' } }); }
+    if(mode === "objects"){ var t = pick(SKIP_THINGS), top = Math.floor(max/by), groups = ri(Math.min(3, top), Math.min(max > 100 ? 12 : 10, top)), ns = [];
+      for(var k=1;k<=groups;k++) ns.push(k*by);
+      if(groups > 3 && Math.random() < 0.35){ var h = ri(2, groups), nh = h*by;
+        return num("Skip-count the "+t[0]+" by "+by+"s. Which number is missing?", nh, "Each group has "+by+" "+t[0]+", so add "+by+" for each group: "+((h-1)*by)+" + "+by+" = <b>"+nh+"</b>", { extra:{ vis: skipGroups(by, groups, t, h) } }); }
+      return num("Count the "+t[0]+" by "+by+"s. How many "+t[0]+" are there?", groups*by, "Each group has "+by+" "+t[0]+". Do not count them one by one. Say one number for each group: "+ns.slice(0, -1).join(", ")+", <b>"+(groups*by)+"</b>", { extra:{ vis: skipGroups(by, groups, t, null) } }); }
     if(mode === "table"){ var items = by === 2 ? ["bicycles","wheels","bicycle"] : by === 5 ? ["hands","fingers","hand"] : by === 10 ? ["boxes","crayons","box"] : ["groups","things","group"], n0 = ri(1, 3), rows = [];
       for(var r=0;r<4;r++) rows.push([n0+r, r === 3 ? "?" : (n0+r)*by]);
       return num("Each "+items[2]+" has "+by+" "+items[1]+". Complete the table.", (n0+3)*by, "Count by "+by+"s: <b>"+((n0+3)*by)+"</b>", { extra:{ vis: table([items[0], items[1]], rows) } }); }
@@ -10819,6 +10839,9 @@ var CUR_LEGACY = [{"id":"2","name":"Grade 2","band":"elementary","cats":[{"name"
     var args = opt.slice(1);
     return function(){ return f.apply(null, args); };
   }
+  /* Grade 1 "Skip-count by twos / fives / tens": pictures in equal groups instead of bare number rows */
+  [CUR_DATA].concat(typeof CUR_LEGACY !== "undefined" ? [CUR_LEGACY] : []).forEach(function(d){ d.forEach(function(gr){ gr.cats.forEach(function(c){ c.skills.forEach(function(sk){
+    if(/^x1-cn?[1-5]$/.test(sk.id) && sk.o && sk.o[0][0] === "kSkip"){ sk.o[0][1].mode = "objects"; delete sk.o[0][1].any; } }); }); }); });
   /* Levels from the same topic: each skill's easy level may use the picture/model version of its question,
      and its hard level the word-problem, multi-step and reasoning versions ("mode" siblings in the same generator).
      Written as  base modes > hard modes | easy modes ; ...  Modes not used anywhere in the curriculum are ignored. */
@@ -20609,6 +20632,7 @@ var Store = (function(){
       '.ws-n{font-weight:900;min-width:26px;} .ws-p{font-weight:700;font-size:16px;} .ws-v svg{max-width:300px;height:auto;} .ws-o{display:flex;flex-wrap:wrap;gap:6px 22px;margin-top:6px;} .ws-line{margin-top:10px;color:#85715F;}'+
       '.frac{display:inline-flex;flex-direction:column;align-items:center;vertical-align:middle;font-size:.85em;line-height:1.05;margin:0 2px;} .frac .fn{border-bottom:1.5px solid currentColor;padding:0 2px;} .frac .sr{display:none;}'+
       '.fig-t{font:700 13px Nunito,Arial;fill:#2B1F17;} .groups,.objs{font-size:20px;} .grp{display:inline-block;border:1.5px dashed #D9623F;border-radius:10px;padding:3px 6px;margin:2px;} table{border-collapse:collapse;} th,td{padding:3px 8px;text-align:left;}'+
+      '.sk-groups{display:flex;flex-wrap:wrap;gap:10px 12px;margin:6px 0;} .sk-g{display:inline-flex;flex-direction:column;align-items:center;gap:3px;break-inside:avoid;} .sk-c{display:grid;gap:3px;justify-items:center;padding:6px;border:1.5px solid #B9D4F7;border-radius:12px;} .sk-c img{width:22px;height:22px;object-fit:contain;} .sk-2{grid-template-columns:repeat(2,auto);} .sk-5{grid-template-columns:repeat(6,auto);} .sk-10{grid-template-columns:repeat(5,auto);} .sk-5 img{grid-column:span 2;} .sk-5 img:nth-child(4){grid-column:2 / span 2;} .sk-q{padding:0 8px;border:1.5px solid #2B1F17;border-radius:6px;}'+
       '.ws-key{break-before:page;} .ws-key ol{columns:2;font-weight:700;} .ws-foot{margin-top:16px;color:#85715F;font-size:12px;text-align:center;} @media print{ .noprint{display:none;} body{margin:12mm;} }';
     var html = '<!doctype html><html><head><meta charset="utf-8"><title>'+esc(title)+' – worksheet</title><link href="https://fonts.googleapis.com/css2?family=Handlee&family=Nunito:wght@400;700;900&display=swap" rel="stylesheet"><style>'+css+'</style></head><body>'+
       '<div class="noprint" style="text-align:right;margin-bottom:10px;"><button onclick="window.print()" style="font:800 15px Nunito,Arial;padding:10px 20px;border-radius:30px;border:none;background:#D9623F;color:#fff;cursor:pointer;">🖨 Print or save as PDF</button></div>'+
