@@ -2066,6 +2066,12 @@
   .fig{max-width:100%;height:auto;display:block;margin:6px 0;}
   .fig-t{font-family:'Nunito',sans-serif;font-weight:800;font-size:15px;fill:var(--ink);}
   .q-vis svg.fig + svg.fig{margin-top:10px;}
+  .ord{display:flex;align-items:center;gap:12px;flex-wrap:wrap;margin:4px 0 20px;} .ord-e{font-size:13px;font-weight:800;color:var(--ink);opacity:.75;} .ord-row{position:relative;display:flex;flex-wrap:wrap;gap:10px;}
+  .ord-t{min-width:58px;height:58px;padding:0 12px;border:0;border-radius:14px;background:#2B6FE8;color:#fff;font:inherit;font-size:22px;font-weight:800;cursor:grab;touch-action:none;user-select:none;-webkit-user-select:none;box-shadow:0 4px 10px rgba(20,39,92,.22);}
+  .ord-t:focus-visible{outline:3px solid #F5A524;outline-offset:2px;} .ord-t.drag{cursor:grabbing;position:relative;z-index:3;box-shadow:0 10px 22px rgba(20,39,92,.35);} .ord-t:disabled{cursor:default;opacity:1;} .ord-t.correct{background:#1F8A4C;} .ord-t.wrong{background:#C92A2F;}
+  @media (max-width:520px){ .ord-row{gap:7px;} .ord-t{min-width:48px;height:52px;padding:0 8px;font-size:20px;} }
+  .nl-note{margin:0 0 6px;font-weight:700;font-size:15px;} .nl-tap[hidden]{display:inline;} .lsn-vis .nl-tap[hidden],.nl-done .nl-tap[hidden]{display:none;}
+  svg.nl-int{cursor:pointer;touch-action:manipulation;-webkit-tap-highlight-color:transparent;user-select:none;-webkit-user-select:none;} .nl-done svg.nl-int,.lsn-vis svg.nl-int{cursor:default;} .nl-done .nl-sol{display:inline;}
   .groups{display:flex;flex-wrap:wrap;gap:10px;margin:6px 0;}
   .grp{display:inline-flex;flex-wrap:wrap;max-width:130px;gap:2px;padding:8px 10px;border:2px dashed #D9623F;border-radius:14px;font-size:24px;line-height:1.1;}
   .objs{display:flex;flex-wrap:wrap;gap:4px;max-width:360px;font-size:28px;margin:6px 0;}
@@ -3886,6 +3892,8 @@ var TM = (function(){
   }
   function generate(skillId, lastQ, level){
     var sk = SKILLS[skillId], q, tries = 0;
+    if(level && sk && sk.o && sk.o.every(function(x){ return x[0] === "kInt6" && x[1].mode === "order"; })){ // put integers in order: 3, 4 or 5 numbers to drag
+      do{ q = GEN.G.kInt6({ mode: "order", count: level + 2 }); }while(q.q === lastQ && ++tries < 6); q.level = level; return q; }
     if(!sk || !sk.g) throw new Error("This skill has no questions yet.");
     // level 1, 2, 3 = a question with one, two or three steps (see @@STEPS)
     if(level && stepsFn){ for(var st = 0; st < 4; st++){ try{ q = stepsFn(sk, level, function(l){ return drawOne(sk, l); }); }catch(e){ q = null; } if(q && q.q !== lastQ){ q.level = level; return q; } if(!q && level === 1) break; } }
@@ -7863,19 +7871,52 @@ if(typeof module !== "undefined") module.exports = GEN;
 
   /* ---------------- integers ---------------- */
   var CTX = [["degrees below zero", -1, "temperature"], ["feet below sea level", -1, "elevation"], ["dollars withdrawn", -1, "money"], ["degrees above zero", 1, "temperature"], ["feet above sea level", 1, "elevation"], ["dollars deposited", 1, "money"]];
+  /* An integer number line the student can tap to mark numbers (see NUMBER LINE MARKS).
+     o: { max, vert, every: label every n-th integer, pts: [[value, letter]], sol: [values], arcs: true, note: text }
+     "sol" points stay hidden until the question is answered. */
+  function intLine(o){
+    var m = o.max || 10, v = !!o.vert, gap = v ? 18 : 23, pad = 26, n = 2*m, len = n*gap + 2*pad, ax = v ? 62 : 50, ev = o.every || 2, i, b = "", TEAL = "#D9623F";
+    function P1(x){ return v ? pad + (m - x)*gap : pad + (x + m)*gap; }
+    function xy(x, off){ return v ? [ax + off, P1(x)] : [P1(x), ax + off]; }
+    function ln(p, q, w, c){ return '<line x1="'+p[0]+'" y1="'+p[1]+'" x2="'+q[0]+'" y2="'+q[1]+'" stroke="'+(c || INK)+'" stroke-width="'+w+'" stroke-linecap="round"/>'; }
+    function dot(x, c, t){ var p = xy(x, 0), q = xy(x, v ? 18 : -16); return '<circle cx="'+p[0]+'" cy="'+p[1]+'" r="7.5" fill="'+c+'" stroke="#fff" stroke-width="2"/>'+(t ? '<text x="'+q[0]+'" y="'+(q[1] + (v ? 6 : 0))+'" text-anchor="'+(v ? "start" : "middle")+'" class="fig-t" style="font-size:17px">'+t+'</text>' : ""); }
+    var A = v ? [ax, 5] : [5, ax], B = v ? [ax, len - 5] : [len - 5, ax];
+    b += ln(A, B, 2.5);
+    [[A, 1], [B, -1]].forEach(function(e){ var p = e[0], s = e[1]; b += v ? ln(p, [p[0] - 6, p[1] + 9*s], 2.5) + ln(p, [p[0] + 6, p[1] + 9*s], 2.5) : ln(p, [p[0] + 9*s, p[1] - 6], 2.5) + ln(p, [p[0] + 9*s, p[1] + 6], 2.5); });
+    for(i = -m; i <= m; i++){ var h = i === 0 ? 12 : 8; b += ln(xy(i, -h), xy(i, h), i === 0 ? 3 : 2);
+      if(i % ev === 0){ var t = xy(i, v ? -18 : 30); b += '<text x="'+t[0]+'" y="'+(t[1] + (v ? 5 : 0))+'" text-anchor="'+(v ? "end" : "middle")+'" class="fig-t" style="font-size:16px">'+sg(i)+'</text>'; } }
+    (o.pts || []).forEach(function(q){ b += dot(q[0], TEAL, q[1]); });
+    if(o.sol){ var g = ""; o.sol.forEach(function(x, k){
+        if(o.arcs && x){ var a = xy(0, 0), c = xy(x, 0), side = v ? 34 : -34; g += v ? '<path d="M'+a[0]+' '+a[1]+' Q'+(ax + side)+' '+(a[1] + c[1])/2+' '+c[0]+' '+c[1]+'" fill="none" stroke="'+(k ? BLUE : "#1F9D57")+'" stroke-width="3"/>' : '<path d="M'+a[0]+' '+a[1]+' Q'+(a[0] + c[0])/2+' '+(ax + side*1.5)+' '+c[0]+' '+c[1]+'" fill="none" stroke="'+(k ? BLUE : "#1F9D57")+'" stroke-width="3"/>'; }
+        g += dot(x, k ? BLUE : "#1F9D57", o.arcs ? "" : sg(x)); });
+      b += '<g class="nl-sol" display="none">'+g+'</g>'; }
+    var W = v ? 124 : len, Hh = v ? len : 92;
+    return '<p class="nl-note">'+(o.note || "You can use the number line to help.")+'<span class="nl-tap" hidden> Tap it to mark a number.</span></p>'+
+      '<svg class="fig nl-int'+(v ? " nl-v" : "")+'" viewBox="0 0 '+W+' '+Hh+'" width="'+W+'" height="'+Hh+'" role="img" aria-label="number line from '+sg(-m)+' to '+m+'" data-nl="'+[m, v ? 1 : 0, pad, gap, ax].join(",")+'">'+b+'</svg>';
+  }
+  function letters4(v, lim){ var used = [v], ls = ["A", "B", "C", "D"], k, x; [-v, v + pick([-1, 1]), nz(-lim, lim), nz(-lim, lim), nz(-lim, lim), nz(-lim, lim), 1, 2, 3, 4].forEach(function(c){ if(used.length < 4 && c && Math.abs(c) <= lim && used.indexOf(c) < 0) used.push(c); });
+    return used.sort(function(a, b){ return a - b; }).map(function(z, i){ return [z, ls[i]]; }); }
+  function whichPoint(vert){ var lim = vert ? 8 : 10, v = nz(-lim, lim), pts = letters4(v, lim), good = pts.filter(function(p){ return p[0] === v; })[0][1];
+    return mc("Which point is at "+sg(v)+"?", good, ["A", "B", "C", "D"].filter(function(l){ return l !== good; }), "Start at 0 and count "+Math.abs(v)+" "+(Math.abs(v) === 1 ? "unit " : "units ")+(vert ? (v > 0 ? "up" : "down") : v > 0 ? "to the right" : "to the left")+". You land on point <b>"+good+"</b>.", { vis: intLine({ max: lim, vert: vert, every: vert ? 4 : 5, pts: pts, note: "Use the number line." }) }); }
+  function readPoint(vert){ var lim = vert ? 8 : 10, v = nz(-lim, lim);
+    return num("What integer does point A show?", v, "Point A is "+Math.abs(v)+" "+(Math.abs(v) === 1 ? "unit " : "units ")+(vert ? (v > 0 ? "above" : "below") : v > 0 ? "to the right of" : "to the left of")+" 0: <b>"+sg(v)+"</b>", { extra: { vis: intLine({ max: lim, vert: vert, every: vert ? 4 : 5, pts: [[v, "A"]], note: "Use the number line." }) } }); }
   G.kInt6 = function(s){
     s = s || {}; var mode = s.mode || "add", a = nz(-20, 20), b = nz(-20, 20), p = nm();
     switch(mode){
       case "understand": { var c = pick(CTX), n = ri(2, 50); return num("Write an integer for: "+n+" "+c[0]+".", c[1]*n, "<b>"+sg(c[1]*n)+"</b>"); }
-      case "nl": return G.nlRational ? G.nlRational() : num("What is the opposite of "+sg(a)+"?", -a, "<b>"+sg(-a)+"</b>");
-      case "vertical": { var v = nz(-8, 8); return num("A point on a vertical number line is "+Math.abs(v)+" units "+(v > 0 ? "above" : "below")+" 0. What integer is it?", v, "<b>"+sg(v)+"</b>"); }
-      case "opp": return num("What is the opposite of "+sg(a)+"?", -a, "Opposites are the same distance from 0 on opposite sides: <b>"+sg(-a)+"</b>");
-      case "absU": { var x = nz(-15, 15), y = nz(-15, 15); while(Math.abs(x) === Math.abs(y)) y = nz(-15, 15); var big = Math.abs(x) > Math.abs(y) ? x : y; return mc("Which number has the greater absolute value?", sg(big), [sg(big === x ? y : x)], "|"+sg(x)+"| = "+Math.abs(x)+" and |"+sg(y)+"| = "+Math.abs(y)+". <b>"+sg(big)+"</b>"); }
+      case "nl": return Math.random() < 0.5 ? readPoint(false) : whichPoint(false);
+      case "vertical": { var vt = Math.random() < 0.6, kd = Math.random(); if(kd < 0.4) return whichPoint(vt); if(kd < 0.7) return readPoint(vt);
+        var v = nz(-8, 8), u1 = Math.abs(v) === 1 ? " unit " : " units "; return num("A point on a "+(vt ? "vertical" : "horizontal")+" number line is "+Math.abs(v)+u1+(vt ? (v > 0 ? "above" : "below") : v > 0 ? "to the right of" : "to the left of")+" 0. What integer is it?", v, "Start at 0 and count "+Math.abs(v)+u1+(vt ? (v > 0 ? "up" : "down") : v > 0 ? "to the right" : "to the left")+": <b>"+sg(v)+"</b>", { extra: { vis: intLine({ max: vt ? 8 : 10, vert: vt, sol: [v] }) } }); }
+      case "opp": { var o1 = nz(-10, 10); return num("What is the opposite of "+sg(o1)+"?", -o1, "Opposites are the same distance from 0 on opposite sides: <b>"+sg(-o1)+"</b>", { extra: { vis: intLine({ sol: [-o1, o1], arcs: true }) } }); }
+      case "absU": { var x = nz(-10, 10), y = nz(-10, 10); while(Math.abs(x) === Math.abs(y)) y = nz(-10, 10); var big = Math.abs(x) > Math.abs(y) ? x : y, sml = big === x ? y : x; return mc("Which number has the greater absolute value: "+sg(x)+" or "+sg(y)+"?", sg(big), [sg(sml)], "Absolute value is the distance from 0. |"+sg(x)+"| = "+Math.abs(x)+" and |"+sg(y)+"| = "+Math.abs(y)+". <b>"+sg(big)+"</b> is farther from 0.", { vis: intLine({ sol: [big, sml], arcs: true }) }); }
       case "abs": return num("What is |"+sg(a)+"|?", Math.abs(a), "Absolute value is the distance from 0: <b>"+Math.abs(a)+"</b>");
-      case "cmp": return cmpQ("Compare: "+sg(a)+" ? "+sg(b), a, b, "The number farther right on the number line is greater. <b>"+sym(a, b)+"</b>");
-      case "order": { var arr = []; while(arr.length < 4){ var v2 = ri(-20, 20); if(arr.indexOf(v2) < 0) arr.push(v2); } var srt = arr.slice().sort(function(x2, y2){ return x2 - y2; });
-        return mc("Order from least to greatest: "+arr.map(sg).join(", "), srt.map(sg).join(", "), [srt.slice().reverse(), [srt[1], srt[0], srt[2], srt[3]], srt.slice().sort(function(x2, y2){ return Math.abs(x2) - Math.abs(y2); })].map(function(o){ return o.map(sg).join(", "); }).filter(function(z){ return z !== srt.map(sg).join(", "); }), "<b>"+srt.map(sg).join(", ")+"</b>"); }
-      case "absIneq": return cmpQ("Compare: |"+sg(a)+"| ? |"+sg(b)+"|", Math.abs(a), Math.abs(b), Math.abs(a)+" "+sym(Math.abs(a), Math.abs(b))+" "+Math.abs(b)+". <b>"+sym(Math.abs(a), Math.abs(b))+"</b>");
+      case "cmp": { var c1 = nz(-10, 10), c2 = Math.random() < 0.2 ? -c1 : nz(-10, 10); return cmpQ("Compare: "+sg(c1)+" ? "+sg(c2), c1, c2, c1 === c2 ? "The numbers are the same point on the number line. <b>=</b>" : "The number farther right on the number line is greater. <b>"+sym(c1, c2)+"</b>", { vis: intLine({ sol: c1 === c2 ? [c1] : [c1, c2] }) }); }
+      case "order": { var cnt = s.count || 3, arr = []; while(arr.length < cnt){ var v2 = ri(-10, 10); if(arr.indexOf(v2) < 0) arr.push(v2); }
+        var srt = arr.slice().sort(function(x2, y2){ return x2 - y2; }), good = srt.map(sg).join(", "); if(arr.join() === srt.join()) arr.push(arr.shift());
+        var sw = srt.slice(); sw[0] = srt[1]; sw[1] = srt[0]; var sw2 = srt.slice(); sw2[cnt - 1] = srt[cnt - 2]; sw2[cnt - 2] = srt[cnt - 1];
+        var outs = uniq([srt.slice().sort(function(x2, y2){ return Math.abs(x2) - Math.abs(y2) || y2 - x2; }), srt.slice().reverse(), sw, sw2].map(function(o){ return o.map(sg).join(", "); })).filter(function(z){ return z !== good; });
+        var lst = arr.map(sg); return mc("Put "+lst.slice(0, -1).join(", ")+", and "+lst[cnt - 1]+" in order from least to greatest.", good, outs, "On the number line, numbers get greater from left to right: <b>"+good+"</b>", { vis: intLine({ sol: srt }), drag: lst }); }
+      case "absIneq": { var i1 = nz(-10, 10), i2 = Math.random() < 0.2 ? -i1 : nz(-10, 10), I1 = Math.abs(i1), I2 = Math.abs(i2); return cmpQ("Compare: |"+sg(i1)+"| ? |"+sg(i2)+"|", I1, I2, "Absolute value is the distance from 0: "+I1+" "+sym(I1, I2)+" "+I2+". <b>"+sym(I1, I2)+"</b>", { vis: intLine({ sol: i1 === i2 ? [i1] : [i1, i2], arcs: true }) }); }
       case "absWp": { var d1 = ri(10, 90), d2 = ri(10, 90); while(d2 === d1) d2 = ri(10, 90); var deeper = d1 > d2 ? "the whale" : "the dolphin";
         return mc("A whale is at "+M+d1+" feet and a dolphin is at "+M+d2+" feet. Which animal is deeper?", deeper, [deeper === "the whale" ? "the dolphin" : "the whale"], "|"+M+d1+"| = "+d1+", |"+M+d2+"| = "+d2+". <b>"+deeper+"</b> is deeper."); }
       case "addCounters": case "subCounters": { var A = nz(-8, 8), B = nz(-8, 8); if(mode === "addCounters" && (A > 0) === (B > 0)) B = -B; var sub = mode === "subCounters", v = sub ? A - B : A + B, cb = "", i0 = 0;
@@ -10852,7 +10893,7 @@ var CUR_LEGACY = [{"id":"2","name":"Grade 2","band":"elementary","cats":[{"name"
     kFrM5: "ff,ffModel,fff,gt1Model>ffWp,allOps|ffModel;mxw,mxf,mxm,mix3,mxwModel,mxArea>mWp,mRecipe,msWp|mxwModel;uDivW,wDivU,udwAny,uDivWModel,wDivUModel,uDivWArea,wDivUArea,wDivUNl>udwWp,divFracWp|uDivWModel,wDivUModel;"+
       "area,areaU>ffWp;scaleW,scaleF,scaleM,scaleJust>scaleAny;allOps>allWp,msWp",
     kInt6: "add,addCounters,addNl>wp,add3,expr|addCounters,addNl;sub,subCounters,subNl>wp,expr,any|subCounters,subNl;mult,multNl,multSign>expr,any|multNl;div,divSign>expr,any;"+
-      "cmp,order>absIneq,order;abs,absU>absWp,absIneq",
+      "cmp,order>absIneq,order;abs>absWp,absIneq;absU>absIneq",
     kWhole5: "mult23,multBig,mult3,zeros>multWp,cmpProd;divZeros,estQ2,div3by2,div4by2,partialQ2,models>div2Wp,div4Wp,divZerosWp",
     kEqn7: "one>two,wp,likeTerms|tiles;two>paren,likeTerms,wp|tiles,one;tiles>two",
     kEqn8: "both,dist,multi,mixed>bothWp,bothFrac,multiFrac,multiComplete,numSol",
@@ -11510,6 +11551,24 @@ var CUR_LEGACY = [{"id":"2","name":"Grade 2","band":"elementary","cats":[{"name"
   TM.setSteps(make);
 })();
 /* @@STEPS_END */
+/* =====================================================================
+   NUMBER LINE MARKS: tap an integer number line (svg.nl-int) to mark a number, tap again to remove it.
+   The marks are the student's own notes; they never answer the question.
+   ===================================================================== */
+document.addEventListener("click", function(e){
+  var svg = e.target && e.target.closest ? e.target.closest("svg.nl-int") : null;
+  if(!svg || svg.closest(".nl-done,.lsn-vis")) return;
+  var d = svg.getAttribute("data-nl").split(",").map(Number), m = d[0], v = d[1], pad = d[2], gap = d[3], ax = d[4], r = svg.getBoundingClientRect(), vb = svg.viewBox.baseVal;
+  if(!r.width || !r.height) return;
+  var pos = v ? (e.clientY - r.top)*vb.height/r.height : (e.clientX - r.left)*vb.width/r.width, n = Math.round((pos - pad)/gap); n = v ? m - n : n - m;
+  if(n < -m || n > m) return;
+  var old = svg.querySelector('[data-mark="'+n+'"]'); if(old){ old.remove(); return; }
+  var NS = "http://www.w3.org/2000/svg", g = document.createElementNS(NS, "g"), c = document.createElementNS(NS, "circle"), t = document.createElementNS(NS, "text"), p = v ? pad + (m - n)*gap : pad + (n + m)*gap;
+  g.setAttribute("data-mark", n);
+  c.setAttribute("cx", v ? ax : p); c.setAttribute("cy", v ? p : ax); c.setAttribute("r", 7.5); c.setAttribute("fill", "#2f6bff"); c.setAttribute("stroke", "#fff"); c.setAttribute("stroke-width", 2);
+  t.setAttribute("x", v ? ax + 18 : p); t.setAttribute("y", v ? p + 6 : ax - 16); t.setAttribute("text-anchor", v ? "start" : "middle"); t.setAttribute("class", "fig-t"); t.setAttribute("style", "font-size:17px;fill:#2f6bff"); t.textContent = n < 0 ? "\u2212" + (-n) : String(n);
+  g.appendChild(c); g.appendChild(t); svg.appendChild(g);
+});
 /* =====================================================================
    BRAIN GAMES — self-contained mini games
    TMGames.mount(el, gameId, level, { onFinish(score), onExit() }) -> destroy()
@@ -17349,7 +17408,7 @@ var Store = (function(){
   function newQuestion(){
     var P = S.P;
     P.q = P.topic ? customQuestion(P.topic, P.lastQ) : TM.generate(P.key, P.lastQ, pracLevel(P));
-    P.lastQ = P.q.q; P.state = "ask"; P.sel = null; P.given = ""; P.givenText = ""; P.msg = "";
+    P.lastQ = P.q.q; P.state = "ask"; P.sel = null; P.order = null; P.given = ""; P.givenText = ""; P.msg = "";
     try{ window.speechSynthesis && speechSynthesis.cancel(); }catch(e){}
   }
   function backLabel(){ return S.sTab === "practice" ? "Back to Practice" : S.sTab === "results" ? "Back to My results" : "Back to To do"; }
@@ -17385,10 +17444,14 @@ var Store = (function(){
   }
 
   function questionCard(){
-    var P = S.P, q = P.q, a = q.a, locked = P.state !== "ask", h = '<div class="q-line"><div class="q-prompt">'+q.q+'</div><div class="q-btns">'+speakBtn()+(!P.topic && LSN.has(P.key) ? '<button class="vid-btn" id="p-lsn2" title="Watch a video: Pi shows you how" aria-label="Watch a video lesson">▶</button>' : "")+'</div></div>';
+    var P = S.P, q = P.q, a = q.a, locked = P.state !== "ask", h = '<div class="q-line'+(locked ? " nl-done" : "")+'"><div class="q-prompt">'+q.q+'</div><div class="q-btns">'+speakBtn()+(!P.topic && LSN.has(P.key) ? '<button class="vid-btn" id="p-lsn2" title="Watch a video: Pi shows you how" aria-label="Watch a video lesson">▶</button>' : "")+'</div></div>';
     if(q.nsteps) h = '<span class="st-chip s'+q.nsteps+'">'+q.nsteps+(q.nsteps === 1 ? " step" : " steps")+'</span>' + h;
-    if(q.vis) h += '<div class="q-vis">'+q.vis+'</div>';
-    if(a.kind === "mcq"){
+    if(q.vis) h += '<div class="q-vis'+(locked ? " nl-done" : "")+'">'+q.vis+'</div>';
+    if(q.drag){ // number tiles to drag into order; the same question is multiple choice in quizzes and on paper
+      var good = textOf(a.options[a.correct]).split(", "), cur = P.order || q.drag;
+      h += '<div class="ord"><span class="ord-e">Least</span><div class="ord-row" role="group" aria-label="Drag the numbers into order, or use the arrow keys">' + cur.map(function(t, i){
+        return '<button type="button" class="ord-t'+(locked ? (t === good[i] ? " correct" : " wrong") : "")+'" data-ord="'+t+'"'+(locked ? " disabled" : "")+'>'+t+'</button>'; }).join("") + '</div><span class="ord-e">Greatest</span></div>';
+    } else if(a.kind === "mcq"){
       h += '<div class="options" role="radiogroup">' + a.options.map(function(o, i){
         var cls = "option"; if(P.sel === i) cls += " selected";
         if(locked){ if(i === a.correct) cls += " correct"; else if(P.sel === i) cls += " wrong"; }
@@ -17413,6 +17476,30 @@ var Store = (function(){
         '<div class="btn-row"><button class="btn gold" id="p-next">Got it</button>'+(P.preview ? "" : '<button class="btn ghost" id="p-ask">💬 Ask my teacher</button>')+'</div>';
     }
     return h;
+  }
+  /* tiles that are dragged into order with a finger, a mouse or the arrow keys */
+  function orderTiles(row, changed){
+    if(!row) return;
+    var drag = null;
+    function tiles(){ return [].slice.call(row.querySelectorAll(".ord-t")).sort(function(a, b){ return (+a.style.order || 0) - (+b.style.order || 0); }); }
+    function tell(){ changed(tiles().map(function(t){ return t.dataset.ord; })); }
+    // while a tile is dragged only the CSS order changes, so the finger keeps its hold; the page order follows at the end
+    function settle(){ var all = tiles(), act = document.activeElement; all.forEach(function(t){ row.appendChild(t); t.style.order = ""; }); if(all.indexOf(act) >= 0) act.focus(); }
+    tiles().forEach(function(el){
+      if(el.disabled) return;
+      el.addEventListener("pointerdown", function(e){ if(e.button || drag) return; try{ el.setPointerCapture(e.pointerId); }catch(x){} drag = { el: el, id: e.pointerId, x: e.clientX, y: e.clientY, left: el.offsetLeft, top: el.offsetTop, moved: false }; el.classList.add("drag"); });
+      el.addEventListener("pointermove", function(e){
+        if(!drag || drag.el !== el || e.pointerId !== drag.id) return;
+        var dx = e.clientX - drag.x, dy = e.clientY - drag.y; if(!drag.moved && Math.abs(dx) + Math.abs(dy) < 5) return; drag.moved = true;
+        var L = drag.left + dx, T = drag.top + dy, cx = L + el.offsetWidth/2, cy = T + el.offsetHeight/2, all = tiles(), at = all.indexOf(el), to = at, best = 1e9;
+        all.forEach(function(t, i){ var d = Math.abs(t.offsetLeft + t.offsetWidth/2 - cx) + 2*Math.abs(t.offsetTop + t.offsetHeight/2 - cy); if(d < best - 0.5){ best = d; to = i; } });
+        if(to !== at){ all.splice(at, 1); all.splice(to, 0, el); all.forEach(function(t, i){ t.style.order = i + 1; }); tell(); }
+        el.style.transform = "translate(" + (L - el.offsetLeft) + "px," + (T - el.offsetTop) + "px)";
+      });
+      function end(e){ if(!drag || drag.el !== el || e.pointerId !== drag.id) return; drag = null; el.classList.remove("drag"); el.style.transform = ""; settle(); }
+      el.addEventListener("pointerup", end); el.addEventListener("pointercancel", end);
+      el.addEventListener("keydown", function(e){ var d = e.key === "ArrowLeft" ? -1 : e.key === "ArrowRight" ? 1 : 0, all = tiles(), i = all.indexOf(el), t = all[i + d]; if(!d) return; e.preventDefault(); if(!t) return; row.insertBefore(el, d > 0 ? t.nextSibling : t); el.focus(); tell(); });
+    });
   }
   function doneCard(){
     var P = S.P;
@@ -19873,6 +19960,7 @@ var Store = (function(){
       inp.addEventListener("input", function(){ P.given = inp.value; });
       inp.addEventListener("keydown", function(e){ if(e.key === "Enter"){ e.preventDefault(); e.stopPropagation(); submitAnswer(); } });
     }
+    orderTiles($(".ord-row"), function(list){ if(P.state === "ask"){ P.order = list; P.msg = ""; $("#nudge").textContent = ""; } });
     on("[data-opt]", "click", function(){
       if(P.state !== "ask") return;
       P.sel = +this.dataset.opt;
@@ -19886,8 +19974,10 @@ var Store = (function(){
 
   async function submitAnswer(){
     var P = S.P; if(!P || P.state !== "ask" || P.busy) return;
-    var q = P.q, raw;
-    if(q.a.kind === "mcq") raw = P.sel; else { raw = $("#ans").value; P.given = raw; }
+    var q = P.q, raw, ordT = "";
+    if(q.drag){ if(!P.order){ P.msg = "Drag the numbers into order first."; $("#nudge").textContent = P.msg; return; }
+      ordT = P.order.join(", "); raw = q.a.options.map(textOf).indexOf(ordT); if(raw < 0) raw = -1; }
+    else if(q.a.kind === "mcq") raw = P.sel; else { raw = $("#ans").value; P.given = raw; }
     var res = TM.check(q.a, raw);
     if(res.st === "empty"){ P.msg = q.a.kind === "mcq" ? "Choose an answer first." : "Type your answer first."; $("#nudge").textContent = P.msg; return; }
     if(res.st === "invalid" || res.st === "simplify"){ P.msg = res.msg; $("#nudge").textContent = P.msg; if($("#ans")) $("#ans").focus(); return; }
@@ -19906,7 +19996,7 @@ var Store = (function(){
     else if(!P.preview && S.sid && goalHit) Store.addCoins(S.sid, 10).catch(function(){});
     if(goalHit && !P.preview){ var ck = P.key; setTimeout(function(){ checkAssignmentsDone(ck).catch(function(){}); }, 1500); }
     P.n++;
-    P.givenText = q.a.kind === "mcq" ? textOf(q.a.options[raw]) : String(raw).trim();
+    P.givenText = q.drag ? ordT : q.a.kind === "mcq" ? textOf(q.a.options[raw]) : String(raw).trim();
     if(!P.preview){
       // save in the background so the next question isn't delayed by the internet
       var saves = [Store.saveSkillProgress(S.sid, P.key, Object.assign({}, r, { t: ((skillInfo(P.key, P.topic ? [P.topic] : []) || {}).title || "").slice(0, 120) })), Store.addActivity(S.sid, dayKey(now), 1, dt)];
@@ -20182,7 +20272,7 @@ var Store = (function(){
       if(qz.showAnswers !== false && r.correct){
         body += '<h3 style="font-size:18px;margin:18px 0 10px;">Your answers</h3>' + qz.questions.map(function(q, i){
           var ok = r.correct[i];
-          return '<div class="quiz-rev '+(ok?"qr-ok":"qr-no")+'"><span class="qr-ico">'+(ok?"✓":"✗")+'</span><div><div class="qr-q">'+(i+1)+'. '+qPromptHTML(q)+'</div>'+
+          return '<div class="nl-done quiz-rev '+(ok?"qr-ok":"qr-no")+'"><span class="qr-ico">'+(ok?"✓":"✗")+'</span><div><div class="qr-q">'+(i+1)+'. '+qPromptHTML(q)+'</div>'+
             '<div class="qr-a">Your answer: <b>'+esc(answerText(q, (r.answers || [])[i]))+'</b>'+(ok ? "" : ' <span class="qr-c">Correct: <b>'+esc(correctText(q))+'</b></span>')+'</div></div></div>';
         }).join("");
       }
@@ -20355,7 +20445,7 @@ var Store = (function(){
         '<div class="sat-doms">'+doms.map(function(d){ var p = d[2] ? Math.round(100*d[1]/d[2]) : 0; return '<div class="sat-dom"><div><b>'+esc(d[0])+'</b><span>'+d[1]+' / '+d[2]+'</span></div><i><em style="width:'+p+'%"></em></i></div>'; }).join("")+'</div>'+
         (missK.length ? '<h3 style="font-size:18px;margin:20px 0 8px;">💪 Practise these next</h3><div class="card skill-list">'+missK.map(function(k){ var sk = TM.SKILLS[k]; return sk ? skillRow(k, { title:sk.t, code:sk.code, sub:sk.cat }, '<span class="pill">'+miss[k]+' missed</span>') : ""; }).join("")+'</div>' : "")+
         '<details class="sat-rev"><summary>See every question with the answer</summary>'+all.map(function(x, i){
-          return '<div class="quiz-rev '+(x.ok ? "qr-ok" : "qr-no")+'"><span class="qr-ico">'+(x.ok ? "✓" : "✗")+'</span><div><div class="qr-q">'+(i+1)+'. '+x.q.q+'</div>'+(x.q.vis ? '<div class="q-vis">'+x.q.vis+'</div>' : "")+
+          return '<div class="nl-done quiz-rev '+(x.ok ? "qr-ok" : "qr-no")+'"><span class="qr-ico">'+(x.ok ? "✓" : "✗")+'</span><div><div class="qr-q">'+(i+1)+'. '+x.q.q+'</div>'+(x.q.vis ? '<div class="q-vis">'+x.q.vis+'</div>' : "")+
             '<div class="qr-a">Your answer: <b>'+esc(x.a === null || x.a === "" ? "(no answer)" : x.q.a.kind === "mcq" ? textOf(x.q.a.options[+x.a]) : String(x.a))+'</b>'+(x.ok ? "" : ' <span class="qr-c">Correct: <b>'+esc(textOf(x.q.show))+'</b></span>')+'</div>'+
             (x.q.ex && !x.ok ? '<div class="sat-ex">'+x.q.ex+'</div>' : "")+'</div></div>';
         }).join("")+'</details>'+
@@ -21100,7 +21190,7 @@ var Store = (function(){
           return '<div class="diag-dom"><span>'+esc(c)+'</span><span class="pill"><i style="--w:'+pc+'%"></i><em>'+pc+'%</em></span></div>'; }).join("");
       if(T.kind === "review" && wrong.length){
         body += '<h3 style="font-size:18px;margin:18px 0 8px;">Let\'s look at the mistakes</h3>'+wrong.map(function(x){ var q = x.it.q;
-          return '<details class="rv-mis"><summary><span class="qr-ico">✗</span><span>'+q.q+'</span></summary><div class="rv-mis-b">'+(q.vis ? '<div class="q-vis">'+q.vis+'</div>' : "")+
+          return '<details class="rv-mis"><summary><span class="qr-ico">✗</span><span>'+q.q+'</span></summary><div class="rv-mis-b nl-done">'+(q.vis ? '<div class="q-vis">'+q.vis+'</div>' : "")+
             '<p>Your answer: <b>'+esc(T.given[x.i] == null ? "(skipped)" : T.given[x.i])+'</b>, correct: <b class="ok">'+q.show+'</b></p><div class="solution-mini">'+(q.ex || "")+'</div></div></details>'; }).join("");
       }
       if(T.kind === "placement"){
@@ -22819,7 +22909,7 @@ var Store = (function(){
       var sid = this.dataset.qans, s = studs.filter(function(x){ return x.id === sid; })[0], x = res[sid], g = G[sid];
       detail('<h2 class="sec">'+esc(s.name)+'’s answers'+(x.submittedAt ? "" : " so far")+'</h2><div class="card" style="padding:14px 20px;">'+qz.questions.map(function(q, i){
         var ok = g.correct[i], none = !said(x, i);
-        return '<div class="quiz-rev '+(ok ? "qr-ok" : "qr-no")+'"><span class="qr-ico">'+(ok ? "✓" : none ? "–" : "✗")+'</span><div><div class="qr-q">'+(i+1)+'. '+qPromptHTML(q)+'</div>'+
+        return '<div class="nl-done quiz-rev '+(ok ? "qr-ok" : "qr-no")+'"><span class="qr-ico">'+(ok ? "✓" : none ? "–" : "✗")+'</span><div><div class="qr-q">'+(i+1)+'. '+qPromptHTML(q)+'</div>'+
           '<div class="qr-a">Answer: <b>'+esc(answerText(q, (x.answers || [])[i]))+'</b>'+(ok ? "" : ' <span class="qr-c">Correct: <b>'+esc(correctText(q))+'</b></span>')+'</div></div></div>';
       }).join("")+'</div>');
     });
