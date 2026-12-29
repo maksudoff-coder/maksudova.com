@@ -42,3 +42,7 @@ A new kind of geometry question needs one new rule: `R("pattern", function(m){ r
 ## Integer number lines and tiles
 
 `intLine()` (next to `G.kInt6` in `index.html`) draws the number line for the integer skills. Tapping it marks a number (see NUMBER LINE MARKS); the marks are only the student's notes. A question with `drag` shows tiles to drag into order in practice; in quizzes and on paper the same question is multiple choice.
+
+## Moon Hop (skip counting game)
+
+`moonhop()` in the `@@PLAY` block of `index.html`, styles `.mh-*`. It is drawn with page elements and moved with `element.animate`, not a canvas, so the lesson room can mirror it smoothly. The stage must not scroll: keep `overflow:clip` on `.mh`.

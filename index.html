@@ -2699,6 +2699,59 @@
 .gl-q .pl-ask{color:#fff;margin-top:14px;} .gl-q .g-flash{color:#fff;}
 .gl-in{width:120px;font-size:22px;font-weight:900;text-align:center;border-radius:12px;border:2px solid #a35bff;padding:8px;}
 
+/* Moon Hop: skip counting. Pi hops from rock to rock (built from page elements, so the lesson room can mirror it) */
+.mh{position:relative;height:clamp(430px,66vh,640px);max-width:900px;margin:0 auto;border-radius:24px;overflow:hidden;overflow:clip;background:linear-gradient(180deg,#120c3a,#2b1c73 60%,#4b2a96);color:#fff;user-select:none;-webkit-user-select:none;touch-action:manipulation;isolation:isolate;}
+.mh.w1{background:linear-gradient(180deg,#2a0d33,#6b1f4e 60%,#a63d47);} .mh.w2{background:linear-gradient(180deg,#04263f,#0c5068 60%,#14808a);}
+.mh-sky,.mh-world{position:absolute;inset:0;transition:transform .75s cubic-bezier(.35,.05,.25,1);will-change:transform;}
+.mh-sky{inset:-300px 0 0;background-image:radial-gradient(circle,#fff 0 1.4px,transparent 2px),radial-gradient(circle,#ffffffaa 0 1px,transparent 1.6px),radial-gradient(circle,#ffe9a8 0 2px,transparent 2.8px);background-size:130px 150px,83px 97px,290px 310px;background-position:20px 30px,55px 10px,120px 90px;}
+.mh-ground{position:absolute;left:-12%;right:-12%;height:230px;border-radius:50% 50% 0 0/60% 60% 0 0;}
+.mh-ground.home{bottom:-150px;background:radial-gradient(circle at 30% 30%,#7fe0a0 0 12%,transparent 13%),radial-gradient(circle at 68% 22%,#7fe0a0 0 9%,transparent 10%),linear-gradient(180deg,#3fb4ff,#1c64d8);box-shadow:0 -6px 34px #6cc4ff88;}
+.mh-goal{position:absolute;left:50%;width:300px;height:300px;margin-left:-150px;}
+.mh-goal svg{display:block;width:100%;height:100%;filter:drop-shadow(0 0 26px #ffffff55);}
+.mh-rock{position:absolute;width:min(29%,150px);height:96px;padding:0;margin:0;border:0;background:none;transform:translateX(-50%);cursor:pointer;font-family:inherit;z-index:2;-webkit-tap-highlight-color:transparent;}
+.mh-rock span{position:absolute;inset:0;display:flex;align-items:center;justify-content:center;animation:mh-bob 2.6s ease-in-out infinite;}
+.mh-rock:nth-child(3n) span{animation-delay:-.9s;} .mh-rock:nth-child(3n+1) span{animation-delay:-1.7s;}
+.mh-rock svg{position:absolute;inset:0;width:100%;height:100%;filter:drop-shadow(0 8px 8px #0007);}
+.mh-rock b{position:relative;font-size:clamp(28px,5vw,38px);line-height:1;font-weight:900;color:#1c1440;margin-top:-10px;}
+.mh-rock:not(:disabled):hover svg{filter:drop-shadow(0 0 14px #ffe27a);} .mh-rock:focus-visible{outline:4px solid #ffe27a;outline-offset:2px;border-radius:30px;}
+.mh-rock:disabled{cursor:default;}
+.mh-rock.left{z-index:1;} .mh-rock.left span,.mh-rock.under span{animation:none;}
+.mh-rock.under span{animation:mh-dip .4s ease-out;}
+.mh-rock.faded{opacity:.28;transition:opacity .5s;}
+.mh-rock.crumble{pointer-events:none;} .mh-rock.crumble span{animation:mh-crumble .7s ease-in forwards;}
+.mh-arrow{position:absolute;left:50%;top:-50px;margin-left:-20px;width:40px;height:44px;background:#ffd23f;clip-path:polygon(28% 0,72% 0,72% 48%,100% 48%,50% 100%,0 48%,28% 48%);animation:mh-arrow .7s ease-in-out infinite alternate;}
+.mh-pi{position:absolute;width:104px;height:130px;margin-left:-52px;z-index:5;pointer-events:none;}
+.mh-pi svg{display:block;width:100%;height:100%;overflow:visible;filter:drop-shadow(0 6px 6px #0006);}
+.mh-pi g{transform-box:view-box;}
+.mh-pi .bd{animation:mh-breathe 1.8s ease-in-out infinite;transform-origin:60px 146px;}
+.mh-pi .al,.mh-pi .ar{transition:transform .16s;} .mh-pi .al{transform-origin:36px 90px;} .mh-pi .ar{transform-origin:84px 90px;}
+.mh-pi .ll,.mh-pi .lr{transition:transform .16s;} .mh-pi .ll{transform-origin:50px 116px;} .mh-pi .lr{transform-origin:70px 116px;}
+.mh-pi .fire,.mh-pi .e2,.mh-pi .bub{opacity:0;}
+.mh-pi.air .al,.mh-pi.yay .al{transform:rotate(125deg);} .mh-pi.air .ar,.mh-pi.yay .ar{transform:rotate(-125deg);}
+.mh-pi.air .ll{transform:rotate(22deg);} .mh-pi.air .lr{transform:rotate(-22deg);} .mh-pi.air .fire{opacity:1;}
+.mh-pi.fall .al{transform:rotate(100deg);} .mh-pi.fall .ar{transform:rotate(-70deg);} .mh-pi.fall .ll{transform:rotate(35deg);} .mh-pi.fall .e1{opacity:0;} .mh-pi.fall .e2{opacity:1;}
+.mh-pi.back .bub{opacity:1;}
+.mh-pi.yay .bd{animation:mh-yay .5s ease-in-out infinite alternate;}
+.mh-pi.wave .ar{animation:mh-wave .3s ease-in-out 6 alternate;}
+.mh-top{position:absolute;left:0;right:0;top:0;z-index:7;display:flex;align-items:center;justify-content:center;gap:6px;flex-wrap:wrap;padding:12px 10px 18px;background:linear-gradient(180deg,#0009,transparent);}
+.mh-top i{font-style:normal;font-weight:900;font-size:19px;min-width:40px;padding:4px 9px;border-radius:12px;text-align:center;background:#ffffff26;} .mh-top i.q{background:#ffd23f;color:#1c1440;} .mh-top em{font-style:normal;font-weight:800;font-size:14px;color:#ffe27a;}
+.mh .g-flash{position:absolute;left:50%;top:62px;transform:translateX(-50%);z-index:8;margin:0;min-height:0;width:max-content;max-width:92%;padding:10px 18px;border-radius:16px;font-size:18px;text-align:center;background:#fff;color:#1c1440;box-shadow:0 8px 22px #0006;}
+.mh .g-flash:empty{display:none;} .mh .g-flash.good{color:#0d7a45;} .mh .g-flash.bad{color:#b3261e;}
+.mh-star{position:absolute;z-index:6;font-size:24px;line-height:1;margin:-12px 0 0 -12px;pointer-events:none;opacity:0;}
+.mh-card{position:absolute;inset:0;z-index:10;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:12px;padding:18px;text-align:center;background:#0d0830b8;}
+.mh-card h3{margin:0;color:#fff;font-size:clamp(26px,5vw,38px);line-height:1.1;} .mh-card p{margin:0;color:#e9e4ff !important;font-size:18px;font-weight:700;max-width:460px;}
+.mh-card .mh-pi{position:relative;left:auto;bottom:auto;margin:0;width:128px;height:160px;}
+.mh-seq{display:flex;flex-wrap:wrap;gap:6px;justify-content:center;max-width:520px;} .mh-seq i{font-style:normal;font-weight:900;font-size:20px;padding:5px 11px;border-radius:12px;background:#fff;color:#1c1440;}
+@keyframes mh-bob{50%{transform:translateY(-7px) rotate(1.5deg);}}
+@keyframes mh-dip{40%{transform:translateY(12px);}}
+@keyframes mh-crumble{20%{transform:translateX(-6px) rotate(-5deg);}40%{transform:translateX(6px) rotate(5deg);}60%{transform:translateY(10px) scale(.95);opacity:1;}100%{transform:translateY(160px) rotate(35deg) scale(.4);opacity:0;}}
+@keyframes mh-arrow{to{transform:translateY(12px);}}
+@keyframes mh-breathe{50%{transform:scale(1.02,.97);}}
+@keyframes mh-yay{to{transform:translateY(-14px);}}
+@keyframes mh-wave{to{transform:rotate(-150deg);}}
+@media (max-width:480px){.mh-pi{width:88px;height:110px;margin-left:-44px;}.mh-rock{height:84px;}}
+@media (prefers-reduced-motion:reduce){.mh-rock span,.mh-pi .bd,.mh-pi.yay .bd,.mh-arrow{animation:none;}}
+
 /* Soccer Math */
 .sc-field{position:relative;height:380px;border-radius:20px;overflow:hidden;background:repeating-linear-gradient(180deg,#3fae4a 0 38px,#37a043 38px 76px);box-shadow:inset 0 0 0 3px #ffffff66;}
 .sc-goal{position:absolute;left:8%;right:8%;top:16px;height:44%;border:6px solid #fff;border-bottom:0;border-radius:6px 6px 0 0;}
@@ -12998,6 +13051,8 @@ var TMPlay = (function(){
       levels:{ "20":"To 20", "30":"To 30", "40":"To 40", "50":"To 50", "100":"To 100", "120":"To 120" } },
     { id:"chart", icon:"🎨", name:"Color the Number Chart", desc:"Color the chart and find skip-counting patterns.", better:"low", unit:"checks",
       levels:{ free:"Free coloring", "2":"Count by 2s", "5":"Count by 5s", "10":"Count by 10s" } },
+    { id:"moonhop", icon:"🌙", name:"Moon Hop: Skip Counting", desc:"Hop with Pi from rock to rock through space. Tap the next number when you count by 2s, 3s, 4s, 5s or 10s. A wrong rock crumbles!", better:"high", unit:"of 24", covers:"Kindergarten: KK · Grade 1: C · Grade 2: C · Grade 3: M",
+      levels:{ "2":"Count by 2s", "3":"Count by 3s", "4":"Count by 4s", "5":"Count by 5s", "10":"Count by 10s", mix:"Mixed" } },
     { id:"coins", icon:"🪙", name:"Count the Coins", desc:"Put coins in the box to make the amount.", better:"high", unit:"of 8",
       levels:{ "1":"Up to 50¢", "2":"Up to $1", "3":"Up to $2" } },
     { id:"bills", icon:"💵", name:"Coins and Dollar Bills", desc:"Use coins and bills to make the amount.", better:"high", unit:"of 8",
@@ -13625,6 +13680,143 @@ var TMPlay = (function(){
     }
     next();
     return function(){ timers.forEach(clearTimeout); };
+  }
+
+  /* ===================== Moon Hop: skip counting =====================
+     Pi hops from rock to rock through space. Three trips of 8 hops; a wrong rock crumbles, Pi falls and floats back. */
+  function moonhop(el, level, cb){
+    var TRIPS = 3, HOPS = 8, ROW = 158, BASE = 92, X = [18, 50, 82], NAMES = ["the Moon", "Mars", "Saturn"];
+    var calm = !!(window.matchMedia && matchMedia("(prefers-reduced-motion: reduce)").matches);
+    var steps = level === "mix" ? shuffle([2, 3, 4, 5, 10]).slice(0, TRIPS) : [+level || 2, +level || 2, +level || 2];
+    var trip = 0, hop = 0, cur = 0, start = 0, by = 2, right = 0, misses = 0, lock = true, at = 50, timers = [], dead = false, idle = 0;
+    var stage, sky, world, pi, seq = [];
+    function later(f, ms){ timers.push(setTimeout(function(){ if(!dead) f(); }, ms)); }
+    function sound(k){ try{ if(window.tmSfx) window.tmSfx.play(k); }catch(e){} }
+    function speak(t){ try{ if(window.tmSfx && window.tmSfx.muted()) return; }catch(e){} say(t); }
+    function q(s){ return el.querySelector(s); }
+
+    var SKIN = [["#efeaff", "#b9aee0", "#8d80bd"], ["#ffd9b8", "#e79a6b", "#b5633f"], ["#fff0bd", "#e8c264", "#b38a34"]];
+    var ROCKS = ["M8 40 18 16 50 6 92 10 118 26 126 50 104 72 62 80 24 70Z", "M6 46 14 22 40 8 78 5 112 18 125 42 114 66 78 79 34 74Z", "M10 34 34 10 70 6 104 14 124 38 118 62 86 78 46 78 14 62Z"];
+    function rockSVG(){ var c = SKIN[trip];
+      return '<svg viewBox="0 0 132 92" preserveAspectRatio="none" aria-hidden="true"><g transform="translate(0 8)"><path d="'+pick(ROCKS)+'" fill="'+c[2]+'" transform="translate(0 5)"/><path d="'+pick(ROCKS)+'" fill="'+c[1]+'"/><ellipse cx="66" cy="33" rx="50" ry="24" fill="'+c[0]+'"/><ellipse cx="24" cy="54" rx="7" ry="4" fill="'+c[2]+'"/><ellipse cx="102" cy="58" rx="9" ry="5" fill="'+c[2]+'"/></g></svg>'; }
+    function piSVG(){
+      return '<svg viewBox="0 0 120 150" aria-hidden="true"><g class="bd">'+
+        '<g class="fire"><path d="M42 144q7 26 14 0z" fill="#ffb21e"/><path d="M64 144q7 26 14 0z" fill="#ffb21e"/></g>'+
+        '<g class="ll"><rect x="43" y="112" width="13" height="24" rx="6" fill="#b9c0d6"/><path d="M38 146q-1-13 11-13 10 0 9 13z" fill="#f0744f"/></g>'+
+        '<g class="lr"><rect x="64" y="112" width="13" height="24" rx="6" fill="#b9c0d6"/><path d="M62 146q-1-13 9-13 12 0 11 13z" fill="#f0744f"/></g>'+
+        '<g class="al"><rect x="21" y="85" width="13" height="32" rx="6.5" fill="#d9deec"/><circle cx="27.500" cy="118" r="8" fill="#f0744f"/></g>'+
+        '<g class="ar"><rect x="86" y="85" width="13" height="32" rx="6.5" fill="#d9deec"/><circle cx="92.500" cy="118" r="8" fill="#f0744f"/></g>'+
+        '<rect x="33" y="76" width="54" height="46" rx="20" fill="#fff" stroke="#c4cbe0" stroke-width="2"/><circle cx="60" cy="98" r="15" fill="#18224a"/><path d="M52 94q2-3 5-3h12M57 92v12M64 92v9q0 3 4 3" fill="none" stroke="#5fe3ff" stroke-width="2.800" stroke-linecap="round"/>'+
+        '<path d="M60 14V6" stroke="#8b93ad" stroke-width="4"/><circle cx="60" cy="5" r="5" fill="#ffd23f"/>'+
+        '<rect x="12" y="34" width="12" height="24" rx="6" fill="#f0744f"/><rect x="96" y="34" width="12" height="24" rx="6" fill="#f0744f"/>'+
+        '<rect x="18" y="13" width="84" height="64" rx="28" fill="#fff" stroke="#c4cbe0" stroke-width="2"/><rect x="27" y="23" width="66" height="44" rx="19" fill="#18224a"/>'+
+        '<g class="e1" fill="none" stroke="#5fe3ff" stroke-width="4.500" stroke-linecap="round"><path d="M39 43q6-9 12 0M69 43q6-9 12 0M52 53q8 7 16 0"/></g>'+
+        '<g class="e2"><circle cx="45" cy="41" r="6" fill="#5fe3ff"/><circle cx="75" cy="41" r="6" fill="#5fe3ff"/><ellipse cx="60" cy="56" rx="6" ry="5" fill="#5fe3ff"/></g></g>'+
+        '<g class="bub"><circle cx="60" cy="78" r="80" fill="#9fe8ff33" stroke="#d8f7ff" stroke-width="3"/><path d="M12 52q10-22 30-30" fill="none" stroke="#fff" stroke-width="5" stroke-linecap="round"/></g></svg>'; }
+    function planetSVG(t){
+      if(t === 0) return '<svg viewBox="0 0 200 200"><circle cx="100" cy="100" r="82" fill="#f4f0dc"/><g fill="#d3ccb0"><circle cx="60" cy="112" r="15"/><circle cx="138" cy="86" r="19"/><circle cx="100" cy="150" r="12"/><circle cx="84" cy="62" r="8"/></g></svg>';
+      if(t === 1) return '<svg viewBox="0 0 200 200"><circle cx="100" cy="100" r="82" fill="#e8643c"/><path d="M20 88q40 18 78 2t82 6v16q-44-12-80 4t-80-4z" fill="#b9432a"/><circle cx="66" cy="140" r="12" fill="#b9432a"/><path d="M72 23q28-10 56 0-28 16-56 0z" fill="#fff3ea"/></svg>';
+      return '<svg viewBox="0 0 200 200"><path d="M6 122Q100 30 194 78" fill="none" stroke="#d6a94a" stroke-width="13"/><circle cx="100" cy="100" r="66" fill="#f6d98a"/><path d="M36 86q64 22 128 0M36 114q64 22 128 0" stroke="#dfb75c" stroke-width="10" fill="none"/><path d="M6 122Q90 172 194 78" fill="none" stroke="#fff0bd" stroke-width="13" stroke-linecap="round"/></svg>'; }
+
+    function rowY(r){ return BASE + r * ROW; }
+    function pills(){ var b = q(".mh-pills"); if(b) b.innerHTML = topBar(["🚀 Trip <b>"+(trip + 1)+"</b> / "+TRIPS, "Count by <b>"+by+"s</b>", "⭐ <b>"+right+"</b>"]); }
+    function strip(){ var b = q(".mh-top"); if(b) b.innerHTML = '<em>+'+by+'</em>' + seq.slice(-4).map(function(n){ return '<i>'+n+'</i>'; }).join("") + (hop < HOPS ? '<i class="q">?</i>' : ""); }
+    function flash(t, c){ var o = q(".mh .g-flash"); if(o) o.remove(); if(!t) return; var d = document.createElement("div"); d.className = "g-flash " + (c || ""); d.setAttribute("aria-live", "polite"); d.textContent = t; stage.appendChild(d); }
+    function mood(c){ pi.className = "mh-pi" + (c ? " " + c : ""); }
+    function camera(r){ world.style.transform = "translateY(" + (r * ROW) + "px)"; sky.style.transform = "translateY(" + (r * 26) + "px)"; }
+
+    function begin(){
+      by = steps[trip]; hop = 0; at = 50; lock = true;
+      start = level === "mix" ? 0 : trip * (by === 10 ? 4 : HOPS) * by; cur = start; seq = [cur];
+      el.innerHTML = '<div class="mh-pills"></div><div class="mh w'+trip+'"><div class="mh-sky"></div><div class="mh-world"><div class="mh-goal" style="bottom:'+(rowY(HOPS + 1) - 170)+'px">'+planetSVG(trip)+'</div>'+
+        (trip ? '<div class="mh-goal" style="bottom:'+(BASE - 262)+'px;">'+planetSVG(trip - 1)+'</div>' : '<div class="mh-ground home"></div>')+
+        '<div class="mh-pi" style="left:50%;bottom:'+rowY(0)+'px"></div></div><div class="mh-top"></div></div>';
+      stage = q(".mh"); sky = q(".mh-sky"); world = q(".mh-world"); pi = q(".mh-world > .mh-pi"); pi.innerHTML = piSVG();
+      stage.addEventListener("scroll", function(){ stage.scrollTop = stage.scrollLeft = 0; });   // older browsers: focusing a rock must not shift the picture
+      pills(); strip();
+      if(trip){ mood("wave"); flash("Next stop: " + NAMES[trip] + "! " + (level === "mix" ? "Now count by " + by + "s from " : "Keep counting by " + by + "s from ") + start + ".", ""); later(function(){ mood(""); row(); }, 900); return; }
+      card("Hop to " + NAMES[trip] + "!", "Count by " + by + "s. Start at " + start + " and tap the next number. A wrong rock will crumble!", null, "Play ▶", "wave", row);
+    }
+    function card(title, text, nums, btn, face, go){
+      var c = document.createElement("div"); c.className = "mh-card";
+      c.innerHTML = '<div class="mh-pi '+face+'">'+piSVG()+'</div><h3>'+title+'</h3><p>'+text+'</p>'+(nums ? '<div class="mh-seq">'+nums.map(function(n){ return '<i>'+n+'</i>'; }).join("")+'</div>' : "")+'<button class="btn gold big">'+btn+'</button>';
+      stage.appendChild(c); pi.style.visibility = "hidden";
+      c.querySelector("button").onclick = function(){ c.remove(); pi.style.visibility = ""; go(); };
+    }
+
+    /* two wrong numbers: the mistakes children really make (one off, same number again, one hop too far) */
+    function options(){
+      var ans = cur + by, pool = shuffle([ans + 1, ans - 1, ans + by, cur + 1]), more = shuffle([cur - by, by === 10 ? cur + 5 : ans + 2, ans + 1 + by]), out = [ans];
+      pool.concat(more).forEach(function(n){ if(out.length < 3 && n > 0 && n !== cur && out.indexOf(n) < 0) out.push(n); });
+      return shuffle(out);
+    }
+    function row(){
+      misses = 0;
+      options().forEach(function(n, i){
+        var b = document.createElement("button"); b.type = "button"; b.className = "mh-rock"; b.dataset.n = n; b.dataset.row = hop + 1; b.setAttribute("aria-label", "Rock " + n);
+        b.style.left = X[i] + "%"; b.style.bottom = (rowY(hop + 1) - 62 + (i === 1 ? 10 : 0)) + "px";
+        b.innerHTML = '<span>'+rockSVG()+'<b>'+n+'</b></span>'+(trip === 0 && hop === 0 && n === cur + by ? '<div class="mh-arrow"></div>' : "");
+        b.onclick = function(){ tap(b, n, X[i]); };
+        world.insertBefore(b, pi);
+        b.animate([{ opacity:0, transform:"translateX(-50%) scale(.3)" }, { opacity:1, transform:"translateX(-50%) scale(1.12)", offset:.7 }, { opacity:1, transform:"translateX(-50%) scale(1)" }], { duration: 380, delay: i * 70, fill:"backwards", easing:"ease-out" });
+      });
+      lock = false; nudge();
+    }
+    function nudge(){ clearTimeout(idle); idle = setTimeout(function(){ if(dead || lock) return; mood("wave"); later(function(){ if(!lock) mood(""); }, 1900); nudge(); }, 7000); }
+    function fly(x, y, y0, x0, ms){
+      pi.style.left = x + "%"; pi.style.bottom = y + "px"; var top = Math.max(y, y0) + 74;
+      if(calm){ pi.animate([{ left:x0+"%", bottom:y0+"px" }, { left:x+"%", bottom:y+"px" }], { duration:ms }); return; }
+      pi.animate([{ left:x0+"%", bottom:y0+"px", transform:"scale(1.12,.82)", easing:"ease-out" },
+        { left:((x + x0) / 2)+"%", bottom:top+"px", transform:"scale(1.22) rotate("+(x > x0 ? 12 : x < x0 ? -12 : 0)+"deg)", offset:.52, easing:"ease-in" },
+        { left:x+"%", bottom:y+"px", transform:"scale(1.1,.86)", offset:.9 }, { left:x+"%", bottom:y+"px", transform:"none" }], { duration:ms });
+    }
+    function sparkle(x, y){
+      for(var i = 0; i < 7; i++){ var s = document.createElement("div"); s.className = "mh-star"; s.textContent = "⭐"; s.style.left = x + "%"; s.style.bottom = y + "px"; world.appendChild(s);
+        var a = Math.PI * 2 * i / 7; s.animate([{ opacity:1, transform:"scale(.4)" }, { opacity:0, transform:"translate("+Math.round(Math.cos(a) * 84)+"px,"+Math.round(Math.sin(a) * 66 - 20)+"px) scale(1.1) rotate(120deg)" }], { duration:750, easing:"ease-out" });
+        later(s.remove.bind(s), 780); }
+    }
+    function tap(b, n, x){
+      if(lock) return; lock = true; clearTimeout(idle); flash("");
+      var ar = q(".mh-arrow"); if(ar) ar.remove();
+      var y0 = rowY(hop), y = rowY(hop + 1), x0 = at, ok = n === cur + by;
+      mood("air"); sound("pop"); fly(x, y, y0, x0, 620);
+      later(function(){ ok ? landed(b, n, x, y) : crumble(b, n, x, y, y0, x0); }, 560);
+    }
+    function landed(b, n, x, y){
+      mood(""); b.classList.add("under"); b.disabled = true; at = x; cur = n; hop++; seq.push(n); if(!misses) right++;
+      el.querySelectorAll('.mh-rock[data-row="'+hop+'"]').forEach(function(r){ r.disabled = true; if(r !== b) r.classList.add("faded"); });
+      el.querySelectorAll('.mh-rock.under').forEach(function(r){ if(r !== b){ r.classList.remove("under"); r.classList.add("left"); } });
+      sparkle(x, y); pills(); strip(); speak(n); flash(n + "! " + cheer(), "good");
+      camera(hop);
+      if(hop < HOPS) later(row, 420); else later(arrive, 900);
+    }
+    function crumble(b, n, x, y, y0, x0){
+      misses++; b.disabled = true; b.classList.add("crumble"); mood("fall");
+      flash(misses === 1 ? "Oops! Not " + n + ". Start at " + cur + " and count on " + by + "." : cur + " + " + by + " = " + (cur + by) + ". Hop on " + (cur + by) + "!", "bad");
+      pi.style.opacity = 0;
+      pi.animate([{ opacity:1, transform:"none" }, { opacity:1, transform:"translateY(-18px)", offset:.2 }, { opacity:1, transform:"translateY(150px) rotate("+(calm ? 0 : 300)+"deg) scale(.7)", offset:.8 }, { opacity:0, transform:"translateY(230px) rotate("+(calm ? 0 : 420)+"deg) scale(.35)" }], { duration:950, easing:"ease-in" });
+      later(function(){   // a bubble brings Pi back to the last good rock
+        mood("back"); pi.style.left = x0 + "%"; pi.style.bottom = y0 + "px"; pi.style.opacity = 1;
+        pi.animate([{ opacity:0, transform:"translate(-60px,-330px) scale(.6)" }, { opacity:1, transform:"translate(26px,-170px) scale(.8)", offset:.5 }, { opacity:1, transform:"none" }], { duration:1000, easing:"ease-in-out" });
+        later(function(){ mood(""); b.remove(); lock = false; nudge();
+          if(misses > 1){ var g = q('.mh-rock[data-row="'+(hop + 1)+'"][data-n="'+(cur + by)+'"]'); if(g && !g.querySelector(".mh-arrow")) g.insertAdjacentHTML("beforeend", '<div class="mh-arrow"></div>'); }
+        }, 1000);
+      }, 980);
+    }
+    function arrive(){
+      flash(""); var y0 = rowY(HOPS), y = rowY(HOPS + 1) + 60, x0 = at; at = 50; mood("air"); sound("pop"); fly(50, y, y0, x0, 800); camera(HOPS + .75);
+      later(function(){ mood("yay"); sparkle(50, y + 40); sound("win"); speak("You made it to " + NAMES[trip] + "!"); }, 760);
+      later(function(){
+        card("You made it to " + NAMES[trip] + "!", "You counted by " + by + "s:", seq.slice(), trip + 1 < TRIPS ? "Next trip ▶" : "Finish 🏁", "yay", function(){
+          if(trip + 1 < TRIPS){ trip++; begin(); } else { lock = true; cb.onFinish(right, right + " of " + (TRIPS * HOPS) + " hops right on the first try"); }
+        });
+      }, 2100);
+    }
+    function key(e){ if(lock || dead || e.ctrlKey || e.metaKey || e.altKey || !/^[123]$/.test(e.key) || /INPUT|TEXTAREA/.test((e.target || {}).tagName || "")) return;
+      var r = [].slice.call(el.querySelectorAll('.mh-rock[data-row="'+(hop + 1)+'"]')).filter(function(b){ return b.style.left === X[e.key - 1] + "%"; })[0]; if(r) r.click(); }
+    document.addEventListener("keydown", key);
+    begin();
+    return function(){ dead = true; clearTimeout(idle); timers.forEach(clearTimeout); hush(); document.removeEventListener("keydown", key); };
   }
 
   /* ===================== 12. Recipe Remix ===================== */
@@ -16159,7 +16351,7 @@ var TMPlay = (function(){
       } });
   }
 
-  var RUN = { soundsaf:soundsaf, sightpop:sightpop, wordbld:wordbld, storydet:storydet, vocab:vocab, senttrain:senttrain, grammar:grammar, storyord:storyord, rootgarden:rootgarden, galaxysc:galaxysc, setslab:setslab, matrixpx:matrixpx, mirror:mirror, systems:systems, seczone:seczone, polyw:polyw, factorp:factorp, simpfac:simpfac, skislope:skislope, linebd:linebd, funcm:funcm, gstory:gstory, curvec:curvec, parab:parab, gdance:gdance, ladder:ladder, scatter:scatter, power:power, subdive:subdive, nrace:nrace, smoothie:smoothie, propx:propx, sale:sale, mapm:mapm, tiles:tiles, balscale:balscale, laser:laser, iomach:iomach, angle:angle, tdance:tdance, prob:prob, shrink:shrink, partyfr:partyfr, chef:chef, darts:darts, zoom:zoom, money:money, vend:vend, treasure:treasure, ptrain:ptrain, shape2d:shapes2, area:area, aqua:aqua, units:units, graphb:graphb, cargo:cargo, primes:primes, detective:detective, potion:potion, vault:vault, factory:factory, defuse:defuse, plots:plots, cubeviews:cubeviews, slicematch:slicematch, regroup:regroup, pizzeria:pizzeria, rocket:rocket, cubenet:cubenet, ppuzzle:ppuzzle, perch:perch, mlines:mlines, magic:magic, soccer:soccer, recipe:recipe, fbars:fbars, glow:glow, numchart:numchart, chart:chart, coins:coins, bills:bills, clock:clock, garden:garden, bingo:bingo, bingo2:bingo2, windows:windows };
+  var RUN = { moonhop:moonhop, soundsaf:soundsaf, sightpop:sightpop, wordbld:wordbld, storydet:storydet, vocab:vocab, senttrain:senttrain, grammar:grammar, storyord:storyord, rootgarden:rootgarden, galaxysc:galaxysc, setslab:setslab, matrixpx:matrixpx, mirror:mirror, systems:systems, seczone:seczone, polyw:polyw, factorp:factorp, simpfac:simpfac, skislope:skislope, linebd:linebd, funcm:funcm, gstory:gstory, curvec:curvec, parab:parab, gdance:gdance, ladder:ladder, scatter:scatter, power:power, subdive:subdive, nrace:nrace, smoothie:smoothie, propx:propx, sale:sale, mapm:mapm, tiles:tiles, balscale:balscale, laser:laser, iomach:iomach, angle:angle, tdance:tdance, prob:prob, shrink:shrink, partyfr:partyfr, chef:chef, darts:darts, zoom:zoom, money:money, vend:vend, treasure:treasure, ptrain:ptrain, shape2d:shapes2, area:area, aqua:aqua, units:units, graphb:graphb, cargo:cargo, primes:primes, detective:detective, potion:potion, vault:vault, factory:factory, defuse:defuse, plots:plots, cubeviews:cubeviews, slicematch:slicematch, regroup:regroup, pizzeria:pizzeria, rocket:rocket, cubenet:cubenet, ppuzzle:ppuzzle, perch:perch, mlines:mlines, magic:magic, soccer:soccer, recipe:recipe, fbars:fbars, glow:glow, numchart:numchart, chart:chart, coins:coins, bills:bills, clock:clock, garden:garden, bingo:bingo, bingo2:bingo2, windows:windows };
   return {
     GAMES: GAMES,
     game: game,
@@ -22378,7 +22570,7 @@ var Quick = {};
     cubeviews:"3d cubes views top front side counting cubes spatial geometry shapes building blocks", slicematch:"fractions unlike denominators add subtract adding subtracting common denominator lcd equivalent", regroup:"fractions subtract subtracting regrouping borrow mixed numbers whole numbers", pizzeria:"fractions add subtract multiply divide adding subtracting multiplying dividing pizza", rocket:"decimals add subtract multiply divide adding subtracting multiplying dividing decimal point", fbars:"fractions decimals percents manipulatives", perch:"fractions order compare decimals mixed numbers",
     soccer:"rounding estimate decimals", recipe:"measurement volume cups liters units convert", glow:"statistics data mean median mode range",
     mlines:"multiplication times tables facts", magic:"multiplication division facts", ppuzzle:"addition subtraction multiplication division puzzle worksheet",
-    garden:"addition subtraction within 20", numchart:"numbers counting chart 100", chart:"skip counting patterns", windows:"addition 100 memory" };
+    garden:"addition subtraction within 20", numchart:"numbers counting chart 100", chart:"skip counting patterns", moonhop:"skip counting count by twos threes fours fives tens jump jumping number patterns multiples space", windows:"addition 100 memory" };
   function gSearchText(g, levels){ return [g.name, g.desc, G_TAGS[g.id] || "", Object.keys(levels || {}).map(function(k){ return levels[k]; }).join(" ")].join(" ").toLowerCase(); }
   function gFilter(body){
     var q = String(S.gSearch || "").toLowerCase().trim(), words = q.split(/\s+/).filter(Boolean), shown = 0;
