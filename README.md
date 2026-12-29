@@ -22,3 +22,7 @@ After every change, bump `const CACHE` in `sw.js` so visitors get the new versio
 - `room.js` and `room.css` are loaded only when a lesson opens. After changing either one, also raise `ROOM_V` in `index.html`.
 - Picture, sound, board and shared activities go straight between the two browsers. `/api/room/*` only helps them find each other.
 - Optional relay for strict networks (schools, offices): create a TURN key in Cloudflare (Realtime, TURN Server) and add `TURN_KEY_ID` and `TURN_KEY_API_TOKEN` to the Pages project's variables, the token as a secret. Without them, lessons still work on ordinary home networks.
+
+## Question levels
+
+In practice, levels 1, 2 and 3 mean questions with one, two and three steps. The code is the `@@STEPS` block in `index.html` (`TM.setSteps`). It builds the extra steps from the skill's own questions, so new skills get levels without extra work. Skills it cannot handle (mostly picture choices for Pre-K and Kindergarten) fall back to easier and harder versions. The SAT practice sets are left as they are.

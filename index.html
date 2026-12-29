@@ -587,6 +587,11 @@
   .mrow{display:flex;align-items:center;justify-content:center;gap:10px;font-size:1.2em;} table.lsn-tbl.mat{border-left:3px solid #14275C !important;border-right:3px solid #14275C !important;margin:0 !important;} .lsn-tbl.mat td{border:none !important;padding:4px 12px !important;font-weight:700;} .lsn-tbl.mat.res td{color:#1F9D57;}
   .tg{padding:1px 6px;border-radius:6px;} .tg.a{background:#DDEBFF;} .tg.b{background:#FFE4D6;} .tg.c{background:#DFF5E6;}
   .side-lvl{display:flex;flex-direction:column;align-items:center;gap:4px;text-align:center;} .side-lvl b{font-size:14px;color:var(--ink,#14275C);} .side-lvl span{font-size:11.5px;color:#6B7794;line-height:1.3;}
+  /* questions with steps */
+  .st-chip{display:inline-block;margin:0 0 12px;padding:4px 12px;border-radius:999px;font-size:13px;font-weight:800;color:#fff;background:#0B7285;} .st-chip.s2{background:#A85A00;} .st-chip.s3{background:#C92A2F;}
+  .st-row{display:flex;gap:12px;align-items:flex-start;padding:12px 0;border-top:1.5px solid var(--line);} .st-row:first-child{border-top:0;padding-top:0;} .st-b{flex:1;min-width:0;} .st-b .q-vis{margin:10px 0 0;}
+  .st-n{flex:none;display:grid;place-items:center;width:30px;height:30px;border-radius:50%;background:#14275C;color:#fff;font-size:16px;font-weight:800;} :root[data-theme="dark"] .st-n{background:#E8F0FF;color:#14275C;}
+  .st-ask{margin-top:8px;} .st-chain{line-height:2;} .st-o{display:inline-block;margin-right:14px;} .st-more{margin-top:12px;padding-top:12px;border-top:1.5px solid var(--line);}
   .ql-pick{display:flex;gap:3px;margin:2px 0 4px;} .ql-pick button{border:1.5px solid #D5DCEE;background:#fff;border-radius:8px;padding:3px 7px;font:inherit;font-size:11.5px;font-weight:800;color:#5D6A8C;cursor:pointer;min-width:26px;} .ql-pick button:hover{border-color:#2B6FE8;color:#2B6FE8;} .ql-pick button.on{background:#14275C;border-color:#14275C;color:#fff;} .ql-pick button:focus-visible{outline:2px solid #2B6FE8;outline-offset:2px;}
   .ql-dots{display:flex;gap:5px;} .ql-dots i{width:22px;height:8px;border-radius:4px;background:#E2E8F5;} .ql1 .ql-dots i.on{background:#2EC5D6;} .ql2 .ql-dots i.on{background:#F5A524;} .ql3 .ql-dots i.on{background:#E5484D;}
   .coin-row{display:inline-block;margin:0 8px;white-space:nowrap;} .tape{display:flex;justify-content:center;flex-wrap:wrap;gap:0;} .tape span{border:2px solid #2B6FE8;background:#E8F0FF;padding:6px 10px;margin-left:-2px;font-weight:800;}
@@ -3873,9 +3878,17 @@ var TM = (function(){
 
   // Generate a question; avoids repeating the previous prompt.
   // With a level (1 easy, 2 medium, 3 hard) the numbers are made at that level and the question may be reshaped (see levelize).
+  var stepsFn = null;
+  function setSteps(f){ stepsFn = f; }
+  function drawOne(sk, level){ // one of the skill's own questions, with easy (1) or medium (2) numbers
+    for(var t = 0; t < 5; t++){ LV = level; LVn = 0; try{ var c = sk.g(); if(c && c.a) return c; }catch(e){} finally{ LV = 0; } }
+    return null;
+  }
   function generate(skillId, lastQ, level){
     var sk = SKILLS[skillId], q, tries = 0;
     if(!sk || !sk.g) throw new Error("This skill has no questions yet.");
+    // level 1, 2, 3 = a question with one, two or three steps (see @@STEPS)
+    if(level && stepsFn){ for(var st = 0; st < 4; st++){ try{ q = stepsFn(sk, level, function(l){ return drawOne(sk, l); }); }catch(e){ q = null; } if(q && q.q !== lastQ){ q.level = level; return q; } if(!q && level === 1) break; } }
     if(level){ var pool = [], seen = {}, gen = sk.g, form = null;
       // hard: often a harder question type from the same topic; easy: sometimes the picture/model version
       if(level === 3 && sk.hard && Math.random() < 0.65){ gen = sk.hard[Math.floor(Math.random()*sk.hard.length)]; form = "harder"; }
@@ -4111,7 +4124,7 @@ var TM = (function(){
     H: { ri:ri, pick:pick, shuffle:shuffle, gcd:gcd, lcm:lcm, reduce:reduce, nz:nz, abs:abs, factorsOf:factorsOf, fmt:fmt, paren:paren, money:money,
          F:F, Fh:Fh, fracText:fracText, mixedText:mixedText, pw:pw, sqrtH:sqrtH, cbrtH:cbrtH, poly:poly, xMinus:xMinus, X:X, Y:Y, MINUS:MINUS,
          placeParts:placeParts, stepwise:stepwise, rectSVG:rectSVG, triSVG:triSVG, circleSVG:circleSVG, coinsHTML:coinsHTML },
-    generate: generate, check: check, nextScore: nextScore, scoreLevel: scoreLevel, qLevel: qLevel, complexity: complexity,
+    generate: generate, setSteps: setSteps, check: check, nextScore: nextScore, scoreLevel: scoreLevel, qLevel: qLevel, complexity: complexity,
     parseNumber: parseNumber, parseFraction: parseFraction, fmt: fmt, MINUS: MINUS
   };
 })();
@@ -10966,6 +10979,537 @@ var CUR_LEGACY = [{"id":"2","name":"Grade 2","band":"elementary","cats":[{"name"
     }); });
   });
 })();
+/* @@STEPS
+   =====================================================================
+   LEVELS = STEPS. Level 1 is a one-step question, level 2 takes two steps, level 3 takes three.
+   The numbers always come from the skill's own questions, so "Adding 7" stays about adding 7.
+   How a question gets its steps, in this order:
+     1. sums and word problems  -> a story with 1, 2 or 3 steps ("2 kg of onions at $6 and 1 kg of apples at $5")
+     2. simple equations        -> one-, two- and three-step equations
+     3. any other number answer -> the skill's question, then one or two more steps that use the answer
+     4. multiple choice         -> two or three questions of the skill that must all be right
+   A skill that fits none of these returns null, and TM.generate falls back to easier / harder numbers.
+   ===================================================================== */
+(function(){
+  "use strict";
+  var H = TM.H, fmt = H.fmt, M = H.MINUS, Fh = H.Fh, gcd = H.gcd, shuffle = H.shuffle;
+  function rnd(a, b){ return a + Math.floor(Math.random()*(b - a + 1)); }
+  function one(a){ return a[Math.floor(Math.random()*a.length)]; }
+  function r6(x){ return Math.round(x*1e6)/1e6; }
+  function isInt(x){ return Math.abs(x - Math.round(x)) < 1e-9; }
+  function text(h){ return String(h == null ? "" : h).replace(/<svg[\s\S]*?<\/svg>/g, " ").replace(/<[^>]+>/g, "").replace(/&nbsp;/g, " ").replace(/&minus;/g, M).replace(/\s+/g, " ").trim(); }
+  var GR = { P:0, K:0.5, A1:9, GEO:9, A2:10, PC:11, C:12, SAT:10 };
+  function gradeNo(sk){ return GR[sk.grade] != null ? GR[sk.grade] : (+sk.grade || 6); }
+
+  /* ---------- names and things ---------- */
+  var NAMES = ["Ali","Sara","Leo","Mia","Noah","Ava","Omar","Zoe","Sam","Lily","Max","Emma","Adam","Nora","Kai","Ella"];
+  var THINGS = ["stickers","marbles","books","pencils","cards","shells","stamps","beads","buttons","balloons"];
+  function who2(){ var a = shuffle(NAMES.slice()); return [a[0], a[1]]; }
+
+  /* ---------- finished question ---------- */
+  function lines(steps){ return steps.map(function(s, i){ var last = i === steps.length - 1; return "<b>Step " + (i + 1) + ":</b> " + s[0] + " = " + (last ? "<b>" + s[1] + "</b>" : s[1]) + (s[2] ? " (" + s[2] + ")" : ""); }).join("<br>"); }
+  function done(q, v, steps, o){
+    o = o || {}; var u = o.unit ? " " + o.unit : "", pre = o.pre || "", s = o.money ? cash(v).replace("$", "") : fmt(v);
+    q = q.replace(/(^|[^\d.,])1 (stickers|marbles|books|pencils|cards|shells|stamps|beads|buttons|balloons|students|bags|packs|vans|jars|cups)\b/g, function(m, a, b){ return a + "1 " + b.slice(0, -1); }).replace(/\b1 people\b/g, "1 person").replace("There were 1 person", "There was 1 person");
+    var r = { q: q, a: { kind: "num", v: v }, show: pre + s + u, ex: lines(steps), nsteps: steps.length, lvForm: "steps" };
+    if(o.pre) r.pre = o.pre; if(o.unit) r.unit = o.unit; if(o.vis) r.vis = o.vis; if(o.tol) r.a.tol = o.tol;
+    return r;
+  }
+  function cash(v){ var a = Math.abs(v), s = isInt(a) ? fmt(Math.round(a)) : H.money(Math.round(a*100)); return (v < 0 ? M : "") + "$" + s; }
+
+  /* a small calculator that remembers its steps */
+  function Calc(show){
+    var S = [];
+    function w(x){ return x < 0 && S.neg ? "(" + show(x) + ")" : show(x); }
+    return { S: S, go: function(a, op, b, note, sh){
+      var v = op === "+" ? a + b : op === "-" ? a - b : op === "×" ? a*b : a/b; v = r6(v);
+      var f = sh || [show, show, show];
+      S.push([f[0](a) + " " + (op === "-" ? M : op) + " " + (b < 0 ? "(" + f[1](b) + ")" : f[1](b)), f[2](v), note || ""]);
+      return v;
+    } };
+  }
+
+  /* ---------- read a sum out of the skill's own question ---------- */
+  var N = "[$]?\\(?[-\\u2212]?[$]?(?:\\d[\\d,]*)?\\.?\\d+(?: \\d+\\/\\d+|\\/\\d+)?¢?\\)?";
+  var RE2 = new RegExp("(?:^|[.:!)] ?)(" + N + ") ([+\\u2212\\-×÷]) (" + N + ") = \\?$");
+  var RE3 = new RegExp("^(" + N + ") ([+×]) (" + N + ") ([+×]) (" + N + ") = \\?$");
+  function tok(t){
+    var s = t.replace(/[()$¢,]/g, "").replace(/\u2212/g, "-").trim(), m;
+    if((m = s.match(/^(-?)(\d+) (\d+)\/(\d+)$/))) return { n: (m[1] ? -1 : 1)*(+m[2]*+m[4] + +m[3]), d: +m[4], f: 1 };
+    if((m = s.match(/^(-?\d+)\/(\d+)$/))) return { n: +m[1], d: +m[2], f: 1 };
+    var x = parseFloat(s); return isNaN(x) ? null : { x: x };
+  }
+  function val(t){ return t.f ? t.n/t.d : t.x; }
+  function ansVal(q){
+    var a = q.a; if(a.kind === "num" && typeof a.v === "number" && isFinite(a.v)) return a.v;
+    if(a.kind === "frac") return a.n/a.d;
+    return null;
+  }
+  function apply(op, a, b){ return op === "+" ? a + b : op === "-" ? a - b : op === "×" ? a*b : a/b; }
+  function same(a, b){ return Math.abs(a - b) < 1e-6; }
+  function readSum(q){
+    if(/<sup|<table/.test(q.q)) return null;
+    var t = text(q.q), m = t.match(RE2), A, B, op, V = ansVal(q);
+    if(!m) return null;
+    A = tok(m[1]); B = tok(m[3]); op = m[2] === M ? "-" : m[2]; if(!A || !B) return null;
+    if(q.a.kind === "rem"){ if(op !== "÷" || !isInt(val(A)) || !isInt(val(B)) || q.a.q*val(B) + q.a.r !== val(A)) return null; return { op: "rem", A: val(A), B: val(B), Q: q.a.q, R: q.a.r }; }
+    if(V == null || !same(apply(op, val(A), val(B)), V)) return null;
+    return { op: op, A: val(A), B: val(B), V: V, fa: A, fb: B, frac: !!(A.f || B.f || (q.a.kind === "frac" && !isInt(V) && op === "÷")), cents: /¢/.test(t), money: /\$/.test(t), simplest: q.a.simplest };
+  }
+  /* a one-step word problem: two numbers and an answer that is one operation on them */
+  var WPGEN = /^(kWp|wpArith|kRep|multDivWP|kMix4|kMul4|kDiv4|kWhole5|kDivU|kMul|kLen|kMoney2|kMoney3|kMoney5|kFin|kFin4|kCmpWp|massVolWP|kDec4|kDec5|kPuzzle|kInt6)$/;
+  var UNITS = [[/\bfeet\b|\bfoot\b/, "feet"], [/\binch(es)?\b/, "inches"], [/\byards?\b/, "yards"], [/\bmeters?\b/, "meters"], [/\bcentimeters?\b/, "centimeters"], [/\bkilometers?\b|\bkm\b/, "kilometers"], [/\bmiles?\b/, "miles"],
+    [/\bpounds?\b/, "pounds"], [/\bkilograms?\b|\bkg\b/, "kilograms"], [/\bgrams?\b/, "grams"], [/\bliters?\b/, "liters"]];
+  function readStory(q){
+    if(q.vis || q.a.kind !== "num" || q.a.tol || /<sup|<table|<svg|<br/.test(q.q)) return null;
+    var t = text(q.q), V = q.a.v; if(!/\?$/.test(t) || /about how|round|estimate|percent|%|area|perimeter|volume|°|times as|\bper\b|remain|left over|\d:\d|compatible/i.test(t)) return null;
+    var ns = t.match(/\d[\d,]*\.?\d*(?:\/\d+)?/g) || []; if(ns.length !== 2 || ns.some(function(x){ return x.indexOf("/") >= 0; })) return null;
+    var a = parseFloat(ns[0].replace(/,/g, "")), b = parseFloat(ns[1].replace(/,/g, "")), hit = [];
+    ["+", "-", "×", "÷"].forEach(function(op){ if(same(apply(op, a, b), V)) hit.push([op, a, b]); else if((op === "-" || op === "÷") && same(apply(op, b, a), V)) hit.push([op, b, a]); });
+    if(hit.length !== 1) return null;
+    var u = null; UNITS.forEach(function(x){ if(!u && x[0].test(t)) u = x[1]; });
+    return { op: hit[0][0], A: hit[0][1], B: hit[0][2], V: V, cents: /¢/.test(t), money: /\$/.test(t), unit: u, cmp: /\b(more|fewer|less)\b[^.?]*\bthan\b/.test(t) };
+  }
+
+  /* "? + 38 = 74", "8 × n = 56": the missing number becomes the thing to find in a story told backwards */
+  function readMissing(q){
+    if(q.vis || q.a.kind !== "num" || q.a.tol || /<sup|<table|<svg/.test(q.q)) return null;
+    var t = text(q.q).replace(/^Solve for [a-z]: ?/i, "").replace(/\b[a-z]\b(?= [+\u2212×÷=])|(^|[+\u2212×÷] )[a-z](?= =)/g, "$1?"), m = t.match(/(?:^|[.:] ?)(\?|\d[\d,]*) ([+\u2212×÷]) (\?|\d[\d,]*) = (\d[\d,]*)$/), x = q.a.v; if(!m || !isInt(x) || x < 1) return null;
+    var L = m[1] === "?" ? x : +m[1].replace(/,/g, ""), R = m[3] === "?" ? x : +m[3].replace(/,/g, ""), op = m[2] === M ? "-" : m[2], T = +m[4].replace(/,/g, ""); if((m[1] === "?") === (m[3] === "?") || apply(op, L, R) !== T) return null;
+    return { op: op, L: L, R: R, T: T, x: x, left: m[1] === "?" };
+  }
+  function backStory(c, n){
+    var k = Calc(fmt), p = who2(), a = p[0], b = p[1], t = one(THINGS), f = fmt, C, D, end, known = c.left ? c.R : c.L, W, X;
+    if(c.op === "+" || (c.op === "-" && c.left)){
+      var plus = c.op === "+", now = c.T; C = some(known, plus ? now - 1 : 1e9); if(!C) return null; end = plus ? now - C : now + C;
+      var s = a + " had some " + t + ". " + (plus ? a + " got " + f(known) + " more, then gave " + f(C) + " to " + b : a + " gave " + f(known) + " to " + b + ", then found " + f(C) + " more");
+      if(n === 3){ D = some(C, plus ? 1e9 : end - 1); if(!D) return null; s += (plus ? " and found " : " and lost ") + f(D) + (plus ? " more" : ""); W = plus ? end + D : end - D; s += ". Now " + a + " has " + f(W) + ". How many " + t + " did " + a + " have at first?"; k.go(W, plus ? "-" : "+", D, "work backwards"); }
+      else s += ". Now " + a + " has " + f(end) + ". How many " + t + " did " + a + " have at first?";
+      X = k.go(end, plus ? "+" : "-", C, n === 2 ? "work backwards" : ""); X = k.go(X, plus ? "-" : "+", known); return X === c.x ? done(s, X, k.S.slice()) : null;
+    }
+    if(c.op === "-"){ // A - ? = T
+      C = some(c.T + 1, 1e9); end = c.T + C; var s2 = a + " had " + f(c.L) + " " + t + " and gave some to " + b + ". Then " + a + " found " + f(C) + " more";
+      if(n === 3){ D = some(C, end - 1); if(!D) return null; W = k.go(end - D, "+", D, "work backwards"); s2 += " and lost " + f(D) + ". Now " + a + " has " + f(end - D); } else s2 += ". Now " + a + " has " + f(end);
+      X = k.go(end, "-", C, n === 2 ? "work backwards" : ""); X = k.go(c.L, "-", X); return X === c.x ? done(s2 + ". How many " + t + " did " + a + " give to " + b + "?", X, k.S.slice()) : null;
+    }
+    if(c.op === "×" && known > 1){
+      C = some(known, 1e9); end = c.T + C; var s3 = a + " has some boxes with " + f(known) + " " + t + " in each box, and " + f(C) + " loose " + t + ".";
+      if(n === 3){ D = some(C, end - 1); if(!D) return null; s3 += " After " + a + " gives away " + f(D) + " " + t + ", there are " + f(end - D) + " left."; k.go(end - D, "+", D, "work backwards"); } else s3 += " There are " + f(end) + " " + t + " in all.";
+      X = k.go(end, "-", C, "in the boxes"); X = k.go(X, "÷", known, "boxes"); return X === c.x ? done(s3 + (n === 3 ? " How many boxes did " + a + " have?" : " How many boxes are there?"), X, k.S.slice()) : null;
+    }
+    return null;
+  }
+
+  /* ---------- 1. stories ---------- */
+  function some(x, hi){ // an extra number about the size of x, from 1 to hi
+    hi = Math.floor(hi); if(hi < 1) return 0;
+    var top = Math.min(hi, Math.max(2, Math.round(Math.abs(x)*1.2))), lo = top > 20 ? Math.ceil(top*0.2) : 1;
+    var v = rnd(lo, top); if(top >= 1000 && Math.random() < 0.5) v = Math.max(lo, Math.round(v/10)*10); return v;
+  }
+  /* whole things: stickers, people, pages. cap keeps kindergarten sums small. */
+  function countStory(c, n, cap, more, grade){
+    var A = c.A, B = c.B, k = Calc(fmt), p = who2(), a = p[0], b = p[1], t = one(THINGS), f = fmt, V, W, X, C, D, T = [], big = Math.max(A, B) > 60;
+    function add(fn){ T.push(fn); }
+    if(c.cmp && (c.op === "+" || c.op === "-") && n > 1){
+      var word = c.op === "+" ? "more" : "fewer", start = a + " has " + f(A) + " " + t + ". " + b + " has " + f(B) + " " + word + " " + t + " than " + a + ". ";
+      add(function(){ V = k.go(A, c.op, B, b + "'s " + t); W = k.go(A, "+", V, "together");
+        if(n === 2) return [start + "How many " + t + " do they have together?", W];
+        C = some(B, W - 1); if(!C) return null; X = k.go(W, "-", C); return [start + "They put their " + t + " together and give away " + f(C) + ". How many " + t + " are left?", X]; });
+    } else if(c.op === "+"){
+      if(n === 1){
+        add(function(){ return [a + " has " + f(A) + " " + t + " and gets " + f(B) + " more. How many " + t + " does " + a + " have now?", k.go(A, "+", B)]; });
+        add(function(){ return ["There are " + f(A) + " red " + t + " and " + f(B) + " blue " + t + " in a box. How many " + t + " are in the box?", k.go(A, "+", B)]; });
+      } else {
+        add(function(){ V = k.go(A, "+", B); C = some(B, V - 1); if(!C) return null; W = k.go(V, "-", C);
+          if(n === 2) return [a + " had " + f(A) + " " + t + " and got " + f(B) + " more. Then " + a + " gave " + f(C) + " to " + b + ". How many " + t + " does " + a + " have now?", W];
+          D = some(B, cap - W); if(!D) return null; X = k.go(W, "+", D);
+          return [a + " had " + f(A) + " " + t + " and got " + f(B) + " more. Then " + a + " gave " + f(C) + " to " + b + " and found " + f(D) + " more. How many " + t + " does " + a + " have now?", X]; });
+        if(!big) add(function(){ V = k.go(A, "+", B); C = some(B, V - 1); if(!C) return null; W = k.go(V, "-", C);
+          if(n === 2) return ["There were " + f(A) + " people on a bus. " + f(B) + " more got on. Then " + f(C) + " got off. How many people are on the bus now?", W];
+          D = some(B, cap - W); if(!D) return null; X = k.go(W, "+", D);
+          return ["There were " + f(A) + " people on a bus. At the first stop " + f(B) + " more got on. At the next stop " + f(C) + " got off and " + f(D) + " got on. How many people are on the bus now?", X]; });
+        add(function(){ V = k.go(A, "+", B); C = some(B, cap - V); if(!C) return null; W = k.go(V, "+", C);
+          if(n === 2) return ["A box has " + f(A) + " red, " + f(B) + " blue and " + f(C) + " green " + t + ". How many " + t + " are in the box?", W];
+          D = some(B, W - 1); if(!D) return null; X = k.go(W, "-", D);
+          return ["A box has " + f(A) + " red, " + f(B) + " blue and " + f(C) + " green " + t + ". " + a + " takes out " + f(D) + ". How many " + t + " are left in the box?", X]; });
+        if(n === 3 && more && grade >= 1) add(function(){ var m = more(); if(!m || m.A + m.B === A + B) return null; var hi = A + B > m.A + m.B ? [A, B, m.A, m.B] : [m.A, m.B, A, B];
+          V = k.go(hi[0], "+", hi[1], a); W = k.go(hi[2], "+", hi[3], b); X = k.go(V, "-", W);
+          return [a + " found " + f(hi[0]) + " " + t + " on Monday and " + f(hi[1]) + " on Tuesday. " + b + " found " + f(hi[2]) + " on Monday and " + f(hi[3]) + " on Tuesday. How many more " + t + " did " + a + " find in all?", X]; });
+      }
+    } else if(c.op === "-"){
+      if(n === 1){
+        add(function(){ return [a + " had " + f(A) + " " + t + " and gave " + f(B) + " to " + b + ". How many " + t + " does " + a + " have left?", k.go(A, "-", B)]; });
+        add(function(){ return ["A shop had " + f(A) + " " + t + " and sold " + f(B) + ". How many " + t + " are left?", k.go(A, "-", B)]; });
+      } else {
+        add(function(){ V = k.go(A, "-", B); C = some(B, Math.max(cap, A) - V); if(!C) return null; W = k.go(V, "+", C);
+          if(n === 2) return [a + " had " + f(A) + " " + t + " and gave " + f(B) + " to " + b + ". Then " + a + " found " + f(C) + " more. How many " + t + " does " + a + " have now?", W];
+          D = some(B, W - 1); if(!D) return null; X = k.go(W, "-", D);
+          return [a + " had " + f(A) + " " + t + " and gave " + f(B) + " to " + b + ". Then " + a + " found " + f(C) + " more and lost " + f(D) + ". How many " + t + " does " + a + " have now?", X]; });
+        add(function(){ V = k.go(A, "-", B); C = some(B, V); if(!C) return null; W = k.go(V, "-", C);
+          if(n === 2) return ["A shop had " + f(A) + " " + t + ". It sold " + f(B) + " in the morning and " + f(C) + " in the afternoon. How many " + t + " are left?", W];
+          D = some(B, Math.max(cap, A) - W); if(!D) return null; X = k.go(W, "+", D);
+          return ["A shop had " + f(A) + " " + t + ". It sold " + f(B) + " in the morning and " + f(C) + " in the afternoon. Then " + f(D) + " new ones came in. How many " + t + " does the shop have now?", X]; });
+        if(n === 3 && more && grade >= 1) add(function(){ var m = more(); if(!m) return null;
+          V = k.go(A, "-", B, a); W = k.go(m.A, "-", m.B, b); X = k.go(V, "+", W, "together");
+          return [a + " had " + f(A) + " " + t + " and gave away " + f(B) + ". " + b + " had " + f(m.A) + " " + t + " and gave away " + f(m.B) + ". How many " + t + " do they have left together?", X]; });
+      }
+    } else if(c.op === "×"){
+      var g = Math.min(A, B), e = Math.max(A, B); if(g < 1) return null; if(g === 1 && n === 1) return null;
+      if(e <= 12 && Math.random() < 0.5){ var sw = g; g = e; e = sw; }
+      var box = one([["boxes", "box"], ["bags", "bag"], ["packs", "pack"]]), G = f(g) + " " + (g === 1 ? box[1] : box[0]);
+      var there = "There " + (g === 1 ? "is " : "are ") + G + " with " + f(e) + " " + t + " in each " + box[1] + ". ";
+      add(function(){ V = k.go(g, "×", e, n > 1 ? "in the " + box[0] : ""); if(n === 1) return [there + "How many " + t + " are there in all?", V];
+        C = some(e, Math.max(10, V)); W = k.go(V, "+", C, n > 2 ? "in all" : ""); if(n === 2) return [there + "There are also " + f(C) + " loose " + t + ". How many " + t + " are there in all?", W];
+        D = some(e, W - 1); X = k.go(W, "-", D); return [there + "There are also " + f(C) + " loose " + t + ". " + a + " takes " + f(D) + " of the " + t + ". How many are left?", X]; });
+      if(n > 1) add(function(){ V = k.go(g, "×", e); C = some(e, V - 1); if(!C) return null; W = k.go(V, "-", C); if(n === 2) return [there + a + " gives away " + f(C) + " " + t + ". How many " + t + " are left?", W];
+        if(W < 1) return null; D = some(e, Math.max(10, V)); X = k.go(W, "+", D); return [there + a + " gives away " + f(C) + " " + t + " and then buys " + f(D) + " more. How many " + t + " are there now?", X]; });
+      if(n === 3 && more) add(function(){ var m = more(); if(!m || m.A < 1 || m.B < 1) return null; var g2 = Math.min(m.A, m.B), e2 = Math.max(m.A, m.B); if(g2 < 2) return null;
+        V = k.go(g, "×", e, "in the " + box[0]); W = k.go(g2, "×", e2, "in the jars"); X = k.go(V, "+", W);
+        return ["A shop has " + G + " with " + f(e) + " " + t + " in each " + box[1] + ". It also has " + f(g2) + " jars with " + f(e2) + " " + t + " in each jar. How many " + t + " does the shop have?", X]; });
+      if(e <= 60 && g <= 60 && n > 1) T = T.concat(shopTemplates(g, e, n, k, more, a), shopTemplates(g, e, n, k, more, a).slice(0, 1));
+    } else if(c.op === "÷"){
+      if(A < 1 || B < 1 || !isInt(A/B)) return null; V = A/B;
+      if(n === 1){
+        if(B > 1) add(function(){ return [f(A) + " " + t + " are shared equally into " + f(B) + " boxes. How many " + t + " are in each box?", k.go(A, "÷", B)]; });
+        add(function(){ return [f(A) + " " + t + " are packed into bags of " + f(B) + ". How many bags are there?", k.go(A, "÷", B)]; });
+      } else {
+        if(B > 1) add(function(){ V = k.go(A, "÷", B, "each friend"); C = some(V, Math.max(10, V)); W = k.go(V, "+", C); if(n === 2) return [f(A) + " " + t + " are shared equally among " + f(B) + " friends. " + a + " is one of them and then finds " + f(C) + " more. How many " + t + " does " + a + " have now?", W];
+          D = some(V, W - 1); if(!D) return null; X = k.go(W, "-", D); return [f(A) + " " + t + " are shared equally among " + f(B) + " friends. " + a + " is one of them, finds " + f(C) + " more and then gives " + f(D) + " to " + b + ". How many " + t + " does " + a + " have now?", X]; });
+        if(V > 1) add(function(){ V = k.go(A, "÷", B, "bags"); C = some(V, V - 1); W = k.go(V, "-", C, n > 2 ? "bags left" : ""); if(n === 2) return ["A shop packs " + f(A) + " " + t + " into bags of " + f(B) + ". It sells " + f(C) + (C === 1 ? " bag" : " bags") + ". How many bags are left?", W];
+          D = rnd(2, 9); X = k.go(W, "×", D, "", [fmt, cash, cash]); return ["A shop packs " + f(A) + " " + t + " into bags of " + f(B) + ". It sells " + f(C) + (C === 1 ? " bag" : " bags") + " in the morning and the rest in the afternoon for $" + D + " each. How much money does it make in the afternoon?", X, { pre: "$", money: 1 }]; });
+        if(B > 1 && A <= 1000) add(function(){ V = k.go(A, "÷", B, "one ticket", [cash, fmt, cash]); C = rnd(2, 9); if(C === B) C++; W = k.go(V, "×", C, "", [cash, fmt, cash]); if(n === 2) return [f(B) + " tickets cost $" + f(A) + ". All tickets cost the same. How much do " + C + " tickets cost?", W, { pre: "$", money: 1 }];
+          D = rnd(2, 15); X = k.go(W, "+", D, "", [cash, cash, cash]); return [f(B) + " tickets cost $" + f(A) + ". All tickets cost the same. " + a + " buys " + C + " tickets and a $" + D + " snack. How much does " + a + " pay?", X, { pre: "$", money: 1 }]; });
+      }
+    }
+    return run(T, k);
+  }
+  function run(T, k){
+    T = shuffle(T);
+    for(var i = 0; i < T.length; i++){ k.S.length = 0; var r = T[i](); if(r && isFinite(r[1]) && r[1] >= 0) return done(r[0], r[1], k.S.slice(), r[2]); }
+    return null;
+  }
+  /* shopping: "2 kg of onions at $6 and 1 kg of apples at $5" */
+  var FOOD = ["onions","apples","rice","potatoes","tomatoes","grapes","carrots","cherries","pears","nuts"];
+  function shopTemplates(g, price, n, k, more, a){
+    var fd = shuffle(FOOD.slice()), sh = [fmt, cash, cash], mm = [cash, cash, cash], o = { pre: "$", money: 1 }, dec = !isInt(price);
+    function cost2(){ return dec ? r6(Math.max(0.5, Math.round(price*rnd(5, 14))/10)) : rnd(2, Math.max(9, Math.min(30, price*2))); }
+    if(price > 20 || g > 60){ // too dear for a kilogram of onions
+      var it = one([["jackets", "jacket", "a hat"], ["games", "game", "a poster"], ["backpacks", "backpack", "a notebook"]]), gi = fmt(g) + " " + (g === 1 ? it[1] : it[0]);
+      if(g > 60) return [];
+      return [function(){ var V = k.go(g, "×", price, n > 1 ? it[0] : "", sh); if(n === 1) return ["One " + it[1] + " costs " + cash(price) + ". How much do " + gi + " cost?", V, o];
+        var C = dec ? r6(rnd(300, 1500)/100) : rnd(3, 15), W = k.go(V, "+", C, "with " + it[2], mm), s = a + " buys " + gi + " for " + cash(price) + " each and " + it[2] + " for " + cash(C) + ". "; if(n === 2) return [s + "How much does " + a + " pay?", W, o];
+        var P = bill(W); if(P){ var X = k.go(P, "-", W, "change", mm); return [s + a + " pays with " + cash(P) + ". How much change does " + a + " get?", X, o]; }
+        var D = rnd(5, 20); X = k.go(W, "-", D, "", mm); return [s + "The shop takes " + cash(D) + " off the total. How much does " + a + " pay?", X, o]; }];
+    }
+    if(n === 1) return [function(){ var V = k.go(g, "×", price, "", sh); return ["Onions cost " + cash(price) + " per kilogram. How much do " + fmt(g) + " kg of onions cost?", V, o]; }];
+    if(n === 2) return [
+      function(){ var C = cost2(), V = k.go(g, "×", price, fd[0], sh), W = k.go(V, "+", C, "with the " + fd[1], mm);
+        return ["One kilogram of " + fd[0] + " costs " + cash(price) + " and one kilogram of " + fd[1] + " costs " + cash(C) + ". " + a + " buys " + fmt(g) + " kg of " + fd[0] + " and 1 kg of " + fd[1] + ". How much does " + a + " pay?", W, o]; },
+      function(){ var V = k.go(g, "×", price, "the notebooks", sh), C = cost2(), W = k.go(V, "+", C, "", mm);
+        return [a + " buys " + fmt(g) + (g === 1 ? " notebook" : " notebooks") + " for " + cash(price) + " each and a pen for " + cash(C) + ". How much does " + a + " spend?", W, o]; },
+      function(){ var V = k.go(g, "×", price, "", sh), P = bill(V); if(!P) return null; var W = k.go(P, "-", V, "change", mm);
+        return [a + " buys " + fmt(g) + " kg of " + fd[0] + " at " + cash(price) + " per kilogram and pays with " + cash(P) + ". How much change does " + a + " get?", W, o]; } ];
+    return [
+      function(){ var m = more && more(), C = m ? Math.min(m.A, m.B) : 0, D = m ? Math.max(m.A, m.B) : 0; if(!m || !isInt(C) || C < 2 || C > 60 || D > 20){ C = rnd(2, 6); D = cost2(); }
+        var V = k.go(g, "×", price, fd[0], sh), W = k.go(C, "×", D, fd[1], sh), X = k.go(V, "+", W, "", mm);
+        return ["One kilogram of " + fd[0] + " costs " + cash(price) + " and one kilogram of " + fd[1] + " costs " + cash(D) + ". " + a + " buys " + fmt(g) + " kg of " + fd[0] + " and " + fmt(C) + " kg of " + fd[1] + ". How much does " + a + " pay?", X, o]; },
+      function(){ var C = cost2(), V = k.go(g, "×", price, fd[0], sh), W = k.go(V, "+", C, "with the " + fd[1], mm), P = bill(W); if(!P) return null; var X = k.go(P, "-", W, "change", mm);
+        return [a + " buys " + fmt(g) + " kg of " + fd[0] + " at " + cash(price) + " per kilogram and 1 kg of " + fd[1] + " for " + cash(C) + ". " + a + " pays with " + cash(P) + ". How much change does " + a + " get?", X, o]; } ];
+  }
+  function bill(v){ var b = [5, 10, 20, 50, 100, 200, 300, 500, 1000].filter(function(x){ return x > v; }); return b[0] || 0; }
+
+  /* money, decimals and measures */
+  function decStory(c, n, more){
+    var A = c.A, B = c.B, p = who2(), a = p[0], two = isInt(A*100) && isInt(B*100) && isInt(r6(c.V*100)), money = !c.unit && (c.money || (two && Math.random() < 0.6)), T = [], V, W, X, C, D;
+    if(money && !two) money = false;
+    var cents = c.cents, u = cents ? "¢" : c.unit || one(["kilometers", "liters"]), sh = money ? cash : fmt, k = Calc(sh), o = money ? { pre: "$", money: 1 } : { unit: u };
+    function s(x){ return money ? cash(x) : cents ? fmt(x) + "¢" : fmt(x) + " " + u; }
+    function like(x, hi){ // an extra amount with as many decimals as x
+      var ds = Math.min(3, (String(r6(x)).split(".")[1] || "").length), m = Math.pow(10, ds), top = Math.floor(Math.min(hi, Math.max(x*1.2, 2/m))*m + 1e-6); return top < 1 ? 0 : r6(rnd(Math.max(1, Math.ceil(top*0.2)), top)/m); }
+    if(A < 0 || B <= 0) return null;
+    var got = money || cents;
+    if(c.op === "+") T.push(function(){ V = k.go(A, "+", B);
+      if(n === 1) return [got ? a + " buys a book for " + s(A) + " and a pen for " + s(B) + ". How much does " + a + " spend?" : u === "liters" ? "A jug has " + s(A) + " of water. " + a + " pours in " + s(B) + " more. How much water is in the jug?" : "One part is " + s(A) + " and the other part is " + s(B) + ". How much is that in all?", V, o];
+      if(got && n === 2){ var P = cents ? (V < 100 ? 100 : 0) : bill(V); if(!P) return null; W = k.go(P, "-", V, "change"); return [a + " buys a book for " + s(A) + " and a pen for " + s(B) + " and pays with " + s(P) + ". How much change does " + a + " get?", W, o]; }
+      C = like(B, 1e9); if(got){ W = k.go(V, "+", C); var P2 = cents ? (W < 100 ? 100 : W < 200 ? 200 : 0) : bill(W); if(!P2) return null; X = k.go(P2, "-", W, "change"); return [a + " buys a book for " + s(A) + ", a pen for " + s(B) + " and a ruler for " + s(C) + ". " + a + " pays with " + s(P2) + ". How much change does " + a + " get?", X, o]; }
+      var liq = u === "liters", hv = /pounds|grams/.test(u); 
+      if(n === 2){ W = k.go(V, "+", C); return [liq ? "A tank has " + s(A) + " of water. " + a + " pours in " + s(B) + ", then " + s(C) + " more. How much water is in the tank?" : hv ? "Three bags weigh " + s(A) + ", " + s(B) + " and " + s(C) + ". How much do they weigh together?" : "A path has three parts: " + s(A) + ", " + s(B) + " and " + s(C) + ". How long is the whole path?", W, o]; }
+      W = k.go(V, "+", C); D = like(B, W); if(!D) return null; X = k.go(W, "-", D);
+      return [liq ? "A tank has " + s(A) + " of water. " + a + " pours in " + s(B) + ", then " + s(C) + " more. Then " + s(D) + " is used. How much water is left?" : hv ? "Three bags weigh " + s(A) + ", " + s(B) + " and " + s(C) + ". " + a + " takes out " + s(D) + ". How much weight is left?" : "A path has three parts: " + s(A) + ", " + s(B) + " and " + s(C) + ". " + a + " has already walked " + s(D) + ". How much is left?", X, o]; });
+    if(c.op === "-") T.push(function(){ V = k.go(A, "-", B); if(V < 0) return null;
+      if(n === 1) return [got ? a + " has " + s(A) + " and spends " + s(B) + ". How much money is left?" : "There were " + s(A) + (u === "liters" ? " of water in a tank" : /pounds|grams/.test(u) ? " of flour in a bag" : " of rope") + ". " + a + " used " + s(B) + ". How much is left?", V, o];
+      var what = u === "liters" ? " of water in a tank" : /pounds|grams/.test(u) ? " of flour in a bag" : " of rope";
+      C = like(B, V); var plus = !C || Math.random() < 0.4; if(plus) C = like(B, 1e9); W = k.go(V, plus ? "+" : "-", C);
+      var s1 = got ? a + " has " + s(A) + " and spends " + s(B) + " on lunch. " : "There were " + s(A) + what + ". " + a + " used " + s(B) + ". ";
+      var s2 = got ? (plus ? "Then " + a + " earns " + s(C) : "Then " + a + " buys a drink for " + s(C)) : plus ? "Then " + a + " added " + s(C) : "Then " + a + " used " + s(C) + " more";
+      if(n === 2) return [s1 + s2 + ". How much " + (got ? "money does " + a + " have" : "is there") + " now?", W, o];
+      D = plus ? like(B, W) : like(B, 1e9); if(!D) return null; X = k.go(W, plus ? "-" : "+", D);
+      return [s1 + s2 + (got ? (plus ? " and gives " + s(D) + " to a friend" : " and finds " + s(D)) : plus ? " and used " + s(D) + " more" : " and added " + s(D)) + ". How much " + (got ? "money does " + a + " have" : "is there") + " now?", X, o]; });
+    if(c.op === "×"){
+      var g = isInt(B) ? B : isInt(A) ? A : 0, e = isInt(B) ? A : B;
+      if(g && money) T = shopTemplates(g, e, n, k, null, a);
+      else if(g){ var ob = c.unit ? u : "liters"; o = { unit: ob }; s = function(x){ return fmt(x) + " " + ob; }; T.push(function(){ V = k.go(g, "×", e); var one1 = "One jug holds " + s(e) + ". ", nm = "container"; if(ob !== "liters") { one1 = "One piece is " + s(e) + ". "; nm = "piece"; } var gs = fmt(g) + " " + (ob === "liters" ? (g === 1 ? "jug" : "jugs") : nm + (g === 1 ? "" : "s"));
+        if(n === 1) return [one1 + "How much is in " + gs + "?", V, o]; C = like(e, 1e9); W = k.go(V, "+", C);
+        if(n === 2) return [one1 + a + " has " + gs + " and " + s(C) + " more. How much is that in all?", W, o]; D = like(e, W); if(!D) return null; X = k.go(W, "-", D);
+        return [one1 + a + " has " + gs + " and " + s(C) + " more. " + a + " uses " + s(D) + ". How much is left?", X, o]; }); }
+      else if(n > 1) return chainSum(c, n, fmt);
+    }
+    if(c.op === "÷"){
+      if(isInt(B) && B > 1 && isInt(r6(c.V*100)) && isInt(A*100)) T.push(function(){ k = Calc(cash); o = { pre: "$", money: 1 }; V = k.go(A, "÷", B, "one bottle", [cash, fmt, cash]); if(n === 1) return [fmt(B) + " bottles of juice cost " + cash(A) + ". What is the price of one bottle?", V, o];
+        C = rnd(2, 9); if(C === B) C++; W = k.go(V, "×", C, "", [cash, fmt, cash]); if(n === 2) return [fmt(B) + " bottles of juice cost " + cash(A) + ". How much do " + C + " bottles cost?", W, o];
+        var P = bill(W); if(!P) return null; X = k.go(P, "-", W, "change", [cash, cash, cash]); return [fmt(B) + " bottles of juice cost " + cash(A) + ". " + a + " buys " + C + " bottles and pays with " + cash(P) + ". How much change does " + a + " get?", X, o]; });
+      else if(isInt(c.V) && c.V > 1) T.push(function(){ V = k.go(A, "÷", B, "cups", [fmt, fmt, fmt]); if(n === 1) return [a + " pours " + fmt(A) + " liters of juice into cups that hold " + fmt(B) + " liter each. How many cups are filled?", V, {}];
+        C = some(V, V - 1); W = k.go(V, "-", C, "cups left", [fmt, fmt, fmt]); if(n === 2) return [a + " pours " + fmt(A) + " liters of juice into cups that hold " + fmt(B) + " liter each and sells " + fmt(C) + " of the cups. How many cups are left?", W, {}];
+        D = rnd(2, 5); X = k.go(W, "×", D, "", [fmt, cash, cash]); return [a + " pours " + fmt(A) + " liters of juice into cups that hold " + fmt(B) + " liter each. " + a + " drinks " + fmt(C) + " of the cups and sells the rest for $" + D + " each. How much money does " + a + " get?", X, { pre: "$", money: 1 }]; });
+      else if(n > 1) return chainSum(c, n, fmt);
+    }
+    var q = T.length ? run2(T) : null; return q;
+    function run2(T){ T = shuffle(T); for(var i = 0; i < T.length; i++){ k.S.length = 0; var r = T[i](); if(r && isFinite(r[1]) && r[1] >= 0) return done(r[0], r[1], k.S.slice(), r[2]); } return null; }
+  }
+
+  /* integers: temperatures, or one sum after another */
+  function intStory(c, n){
+    var A = c.A, B = c.B, k = Calc(fmt), T, v, moves = [];
+    if((c.op === "+" || c.op === "-") && Math.abs(A) <= 60 && Math.abs(B) <= 60 && isInt(A) && isInt(B) && Math.random() < 0.6){
+      if(n === 1 || !B) return null; v = k.go(A, c.op, B); var d = c.op === "+" ? B : -B; moves.push(d);
+      for(var i = 1; i < n; i++){ var m = rnd(2, 12), s = i === 1 ? (d > 0 ? -1 : 1) : (Math.random() < 0.5 ? 1 : -1); v = k.go(v, s > 0 ? "+" : "-", m); moves.push(s*m); }
+      var w = moves.map(function(x){ return (x > 0 ? "rose " : "fell ") + Math.abs(x) + "°C"; });
+      return done("The temperature was " + fmt(A) + "°C. It " + (n === 2 ? w.join(", then ") : w[0] + ", then " + w[1] + ", then " + w[2]) + ". What is the temperature now?", v, k.S.slice(), { unit: "°C" });
+    }
+    return chainSum(c, n, fmt);
+  }
+  /* "a × b = □,  □ + c = ○,  ○ − d = ?" */
+  var BOX = ["🟦", "🟠"];
+  function chainSum(c, n, sh, head, vis, cap){
+    if(n === 1) return null;
+    var k = Calc(sh), v = k.go(c.A, c.op, c.B), neg = c.A < 0 || c.B < 0 || v < 0, opS = { "+":"+", "-":M, "×":"×", "÷":"÷" }, ds = Math.min(2, Math.max((String(r6(c.A)).split(".")[1] || "").length, (String(r6(c.B)).split(".")[1] || "").length)), m = Math.pow(10, ds);
+    var par = function(x){ return x < 0 ? "(" + sh(x) + ")" : sh(x); }, L = [head || sh(c.A) + " " + opS[c.op] + " " + par(c.B) + " = " + BOX[0]];
+    var lastUp = false; cap = cap || 1e12;
+    for(var i = 1; i < n; i++){
+      var size = Math.max(1, Math.min(Math.abs(c.B), Math.abs(c.A) + 1)), top = Math.max(1, Math.round(size*m)), x = r6(rnd(1, top)/m), up = v + x <= cap && (neg ? Math.random() < 0.5 : i === 1 ? Math.random() < 0.5 : !lastUp);
+      if(!up && !neg && x > v){ x = r6(rnd(1, Math.max(1, Math.floor(v*m + 1e-6)))/m); if(x > v || !v){ up = true; x = r6(1/m); } }
+      if(neg && Math.random() < 0.4) x = -x;
+      var nv = k.go(v, up ? "+" : "-", x); L.push(BOX[i - 1] + " " + (up ? "+" : M) + " " + par(x) + " = " + (i === n - 1 ? "?" : BOX[i])); v = nv; lastUp = up;
+    }
+    return done('<span class="st-chain">' + L.join("<br>").replace("</div><br>", "</div>") + '</span>', v, k.S.slice(), { vis: vis });
+  }
+  /* division with a remainder */
+  function remStory(c, n, draw){
+    if(n === 1) return null;
+    for(var i = 0; i < 12 && c && (c.op !== "rem" || !c.R); i++) c = readSum(draw(2) || { q: "", a: {} }); if(!c || c.op !== "rem" || !c.R) return null;
+    var S = [[fmt(c.A) + " ÷ " + fmt(c.B), fmt(c.Q) + " R " + c.R, ""]], d = one([["students", "vans", "van"], ["books", "boxes", "box"], ["eggs", "cartons", "carton"]]);
+    if(Math.random() < 0.6 || n === 3){
+      S.push([fmt(c.Q) + " + 1", fmt(c.Q + 1), "one more " + d[2] + " for the last " + c.R]);
+      if(n === 2) return done(fmt(c.A) + " " + d[0] + " need a place. Each " + d[2] + " holds " + fmt(c.B) + ". How many " + d[1] + " are needed for all of them?", c.Q + 1, S);
+      var p = rnd(3, 12)*(d[2] === "van" ? 10 : 1); S.push([fmt(c.Q + 1) + " × $" + p, cash((c.Q + 1)*p), ""]);
+      return done(fmt(c.A) + " " + d[0] + " need a place. Each " + d[2] + " holds " + fmt(c.B) + " and costs $" + p + ". How much do enough " + d[1] + " for all of them cost?", (c.Q + 1)*p, S, { pre: "$", money: 1 });
+    }
+    S.push([fmt(c.B) + " " + M + " " + c.R, fmt(c.B - c.R), ""]);
+    return done(fmt(c.A) + " " + d[0] + " are put into " + d[1] + " of " + fmt(c.B) + ". The last " + d[2] + " is not full. How many more " + d[0] + " would fill it?", c.B - c.R, S);
+  }
+
+  /* ---------- fractions ---------- */
+  function Q(n, d){ if(d < 0){ n = -n; d = -d; } var g = gcd(n, d) || 1; return { n: n/g, d: d/g }; }
+  function qop(op, a, b){ return op === "+" ? Q(a.n*b.d + b.n*a.d, a.d*b.d) : op === "-" ? Q(a.n*b.d - b.n*a.d, a.d*b.d) : op === "×" ? Q(a.n*b.n, a.d*b.d) : Q(a.n*b.d, a.d*b.n); }
+  function qh(a){ var s = a.n < 0 ? M : "", n = Math.abs(a.n); if(a.d === 1) return s + fmt(n); return n > a.d ? s + Math.floor(n/a.d) + " " + Fh(n % a.d, a.d) : s + Fh(n, a.d); }
+  function raw(t){ if(!t.f){ var m = (String(t.x).split(".")[1] || "").length, p = Math.pow(10, m); return { n: Math.round(t.x*p), d: p }; } return { n: t.n, d: t.d }; }
+  function rawh(a){ return a.n > a.d && a.d > 1 && a.n % a.d ? Math.floor(a.n/a.d) + " " + Fh(a.n % a.d, a.d) : a.d === 1 ? fmt(a.n) : Fh(a.n, a.d); }
+  function qdone(q, v, S, simplest, vis){
+    var t = v.d === 1 ? fmt(v.n) : (v.n < 0 ? M : "") + Math.abs(v.n) + "/" + v.d + (Math.abs(v.n) > v.d ? " or " + H.mixedText(v.n, v.d) : "");
+    var r = { q: q, a: v.d === 1 ? { kind: "num", v: v.n } : { kind: "frac", n: v.n, d: v.d, simplest: !!simplest }, show: t, ex: lines(S), nsteps: S.length, lvForm: "steps", hint: "You can type a fraction like 3/4 or a mixed number like 1 1/2." };
+    if(vis) r.vis = vis; return r;
+  }
+  function fracStory(c, n){
+    if(n === 1) return null;
+    var A = raw(c.fa), B = raw(c.fb), S = [], a = one(NAMES), ok = true, neg = A.n < 0 || B.n < 0;
+    function go(x, op, y, hx, hy){ var v = qop(op, x, y); S.push([(hx || qh(x)) + " " + (op === "-" ? M : op) + " " + (y.n < 0 ? "(" + (hy || qh(y)) + ")" : (hy || qh(y))), qh(v), ""]); if(v.n < 0 && !neg) ok = false; return v; }
+    if(A.d > 40 || B.d > 40) return null;
+    var V = go(A, c.op, B, rawh(A), rawh(B)), D0 = one([A.d, B.d]); if(D0 === 1) D0 = Math.max(A.d, B.d); if(D0 === 1) D0 = V.d > 1 ? V.d : 2;
+    function part(max){ var top = Math.min(D0 - 1, Math.floor(max*D0 + 1e-9)); if(top < 1) return null; var x = rnd(1, top); return { n: x, d: D0 }; }
+    var W, X, C, D, sum = c.op === "+", story = !neg && Math.random() < 0.75;
+    if(sum || c.op === "-"){
+      var vv = V.n/V.d; C = part(vv); var minus = sum ? !!C && Math.random() < 0.6 : !!C && Math.random() < 0.4; if(!minus) C = part(9); if(!C) return null;
+      W = go(V, minus ? "-" : "+", C, null, rawh(C)); var q;
+      if(n === 3){ D = minus ? part(9) : part(W.n/W.d); if(!D) return null; X = go(W, minus ? "+" : "-", D, null, rawh(D)); }
+      if(!ok) return null;
+      if(story) q = (sum ? "A jug has " + rawh(A) + " " + "liters of juice. " + a + " pours in " + rawh(B) + " liter more" : "A jug has " + rawh(A) + " liters of juice. " + a + " drinks " + rawh(B) + " liter") + (n === 3 ? ", " : " and ") + "then " + (minus ? "pours out " : "adds ") + rawh(C) + " liter" + (n === 3 ? ", and then " + (minus ? "adds " : "pours out ") + rawh(D) + " liter" : "") + ". How many liters of juice are in the jug now?";
+      else q = "Find the value.<br>" + rawh(A) + " " + (sum ? "+" : M) + " " + (B.n < 0 ? "(" + rawh2(B) + ")" : rawh(B)) + " " + (minus ? M : "+") + " " + rawh(C) + (n === 3 ? " " + (minus ? "+" : M) + " " + rawh(D) : "") + " = ?";
+      if(neg) return null;
+      return qdone(q, n === 3 ? X : W, S, c.simplest);
+    }
+    if(neg) return null;
+    var whole = A.d === 1 ? A : B.d === 1 ? B : null, each = whole === A ? B : A;
+    if(c.op === "×" && whole && whole.n > 1 && story){
+      C = part(9); W = go(V, "+", C, null, rawh(C)); if(n === 3){ D = part(W.n/W.d); if(!D) return null; X = go(W, "-", D, null, rawh(D)); }
+      if(!ok) return null;
+      return qdone("One batch of bread uses " + rawh(each) + " cups of flour. " + a + " makes " + fmt(whole.n) + " batches and uses " + rawh(C) + " cup more for the table. " + (n === 3 ? "Then " + a + " puts " + rawh(D) + " cup back. " : "") + "How many cups of flour does " + a + " use" + (n === 3 ? " in the end" : "") + "?", n === 3 ? X : W, S, c.simplest);
+    }
+    C = part(V.n/V.d); var mi = !!C && Math.random() < 0.5; if(!mi) C = part(9); W = go(V, mi ? "-" : "+", C, null, rawh(C)); if(n === 3){ D = mi ? part(9) : part(W.n/W.d); if(!D) return null; X = go(W, mi ? "+" : "-", D, null, rawh(D)); }
+    if(!ok) return null;
+    return qdone('<span class="st-chain">' + rawh(A) + " " + c.op + " " + rawh(B) + " = " + BOX[0] + "<br>" + BOX[0] + " " + (mi ? M : "+") + " " + rawh(C) + " = " + (n === 3 ? BOX[1] + "<br>" + BOX[1] + " " + (mi ? "+" : M) + " " + rawh(D) + " = ?" : "?") + "</span>", n === 3 ? X : W, S, c.simplest);
+  }
+  function rawh2(a){ return a.n < 0 ? M + rawh({ n: -a.n, d: a.d }) : rawh(a); }
+
+  /* ---------- 2. equations ---------- */
+  function equation(n, x, neg){
+    var X = "<i>" + x + "</i>", v = rnd(2, 12)*(neg && Math.random() < 0.35 ? -1 : 1), a = rnd(2, 9), b = rnd(1, 15), s = Math.random() < 0.5 ? 1 : -1, c = rnd(1, 20), S = [], q, f = fmt;
+    if(n === 1){
+      if(Math.random() < 0.5){ if(!neg && s < 0 && v <= b) v = b + rnd(1, 12); q = X + (s > 0 ? " + " : " " + M + " ") + b + " = " + f(v + s*b); S.push([X + " = " + f(v + s*b) + (s > 0 ? " " + M + " " : " + ") + b, X + " = " + f(v), "undo the " + (s > 0 ? "addition" : "subtraction")]); }
+      else { q = a + X + " = " + f(a*v); S.push([X + " = " + f(a*v) + " ÷ " + a, X + " = " + f(v), "undo the multiplication"]); }
+    } else if(n === 2){
+      if(!neg && a*v + s*b < 0) s = 1; var R = a*v + s*b; q = a + X + (s > 0 ? " + " : " " + M + " ") + b + " = " + f(R);
+      S.push([a + X + " = " + f(R) + (s > 0 ? " " + M + " " : " + ") + b, a + X + " = " + f(a*v), ""]); S.push([X + " = " + f(a*v) + " ÷ " + a, X + " = " + f(v), ""]);
+    } else {
+      if(!neg && v + s*b < 0) s = 1; var P = a*(v + s*b), T = P + c; if(v + s*b === 0) return equation(n, x, neg); var inn = X + (s > 0 ? " + " : " " + M + " ") + b; q = a + "(" + inn + ") + " + c + " = " + f(T);
+      S.push([a + "(" + inn + ") = " + f(T) + " " + M + " " + c, a + "(" + inn + ") = " + f(P), ""]); S.push([inn + " = " + f(P) + " ÷ " + a, inn + " = " + f(v + s*b), ""]); S.push([X + " = " + f(v + s*b) + (s > 0 ? " " + M + " " : " + ") + b, X + " = " + f(v), ""]);
+    }
+    var ex = S.map(function(t, i){ return "<b>Step " + (i + 1) + ":</b> " + t[0] + ", so " + (i === S.length - 1 ? "<b>" + t[1] + "</b>" : t[1]) + (t[2] ? " (" + t[2] + ")" : ""); }).join("<br>");
+    return { q: "Solve for " + x + ": " + q, a: { kind: "num", v: v }, show: fmt(v), ex: ex, nsteps: n, lvForm: "steps" };
+  }
+
+  /* ---------- 3. the skill's question, then more steps with the answer ---------- */
+  function box(i, h){ return '<div class="st-row"><span class="st-n">' + i + '</span><div class="st-b">' + h + '</div></div>'; }
+  function body(q){ return String(q.q) + (q.vis ? '<div class="q-vis">' + q.vis + '</div>' : ""); }
+  function unitOf(q){ var s = text(q.show); if(q.unit) return q.unit; var m = s.match(/^[^\d]*[\d,.]+\s*([a-z°%¢][^\d]*)$/i); return m ? m[1].trim() : ""; }
+  function follow(q, n, g, more){
+    var frac = q.a.kind === "frac" && q.a.d > 1;
+    if(q.a.kind === "frac" && !frac) q = Object.assign({}, q, { a: { kind: "num", v: q.a.n/q.a.d } });
+    if(frac) return followFrac(q, n, g);
+    if(q.a.kind === "set") return followSet(q, n);
+    var v = q.a.v; if(typeof v !== "number" || !isFinite(v)) return null;
+    v = r6(v); if(!isInt(v*1000) || (v < 0 && g < 6)) return null;
+    var tol = q.a.tol || 0, u = unitOf(q).replace(/^\$$/, ""), t = text(q.q), pre = q.pre || (/^\$/.test(text(q.show)) ? "$" : ""), S = [["The answer to question 1", (pre ? cash(v) : fmt(v)) + (u && !pre ? (/^[°%¢]/.test(u) ? u : " " + u) : ""), ""]], rows = [body(q)], o = { unit: u && !pre ? u : "", pre: pre, money: !!pre && isInt(r6(v*100)) }, sh = pre ? cash : fmt, C, D, W = v, X;
+    if(pre && !isInt(r6(v*100))) return null;
+    function step(txt, op, b, sa, sb, sv, flip){ var nv = r6(flip ? apply(op, b, W) : apply(op, W, b)), L = flip ? sb(b) : sa(W), R = flip ? sa(W) : sb(b); if((flip ? W : b) < 0) R = "(" + R + ")"; S.push([L + " " + (op === "-" ? M : op) + " " + R, sv(nv), ""]); rows.push(txt); if(op === "×") tol *= Math.abs(b); if(op === "÷") tol /= Math.abs(b); W = nv; }
+    var ang = (/\bangles?\b|\bdegrees?\b/i.test(t) && !/how many (angles|right|degrees below)|radian|triangles? (are|have)|rotat|turn/i.test(t) || /°$/.test(u)) && !/temperature|°[CF]|\bx\b/i.test(t) && v > 0 && v < 180, sq = /^(sq|square) (?!units?)/.test(u), cu = /^(cu|cubic) (?!units?)/.test(u), len = /perimeter|circumference/i.test(t) && /^(ft|in|cm|m|yd|km|mi|mm|feet|inches|meters)$/.test(u);
+    if(g < 3){
+      var small = g < 1 ? 3 : v >= 20 ? 10 : 5, vote = /^(?:.*\. )?how many students (?:voted for|chose|picked|like) [\w ]+\?/i.test(t) && !/ or | and |in all/i.test(t), count = !vote && (/^how many (\w+ )?\w+ are there\b/i.test(t) || /^count the/i.test(t)) && !/less|\bmore\b|fewer|equal|need|group|tens|corner|side/i.test(t); if(!isInt(v)) return null;
+      C = rnd(1, small); D = rnd(1, Math.min(small, v + C)); if(D === C) D = C > 1 ? C - 1 : v + C >= 2 ? 2 : 1; if(g === 0) C = D = 1;
+      var tail = u === "¢" || pre ? u : "";
+      if(vote) step("Then " + C + " more " + (C === 1 ? "student chooses" : "students choose") + " it too." + (n === 2 ? " How many students is that now?" : ""), "+", C, sh, sh, sh);
+      else step(count ? "Then " + fmt(C) + " more " + (C === 1 ? "comes" : "come") + ". " + (n === 2 ? "How many now?" : "") : "Then add " + fmt(C) + tail + " to your answer." + (n === 2 ? " What do you get?" : ""), "+", C, sh, sh, sh);
+      if(n === 3 && g === 0) step(count ? "Then 1 more comes. How many now?" : "Then add 1 again. What do you get?", "+", 1, sh, sh, sh);
+      else if(n === 3) step(count ? "Then " + fmt(D) + (D === 1 ? " goes" : " go") + " away. How many are left?" : "Then take away " + fmt(D) + tail + ". What do you get?", "-", D, sh, sh, sh);
+    } else if((sq || cu || len) && tol === 0){
+      C = rnd(2, 9); var per = sq ? "square " + u.replace(/^(sq|square) /, "") : cu ? "cubic " + u.replace(/^(cu|cubic) /, "") : u;
+      per = per.replace(/\b(in|ft|cm|m|yd|km|mi|mm)$/, function(x){ return { "in":"inch", ft:"foot", cm:"centimeter", m:"meter", yd:"yard", km:"kilometer", mi:"mile", mm:"millimeter" }[x]; });
+      step((sq ? "Covering it costs $" : cu ? "Filling it costs $" : "A border around it costs $") + C + " for each " + per + ". " + (n === 2 ? "What is the total cost?" : "Find that cost."), "×", C, fmt, cash, cash);
+      o = { pre: "$", money: isInt(r6(W*100)) }; if(!o.money) return null;
+      if(n === 3){ D = rnd(5, 30); step("Delivery costs $" + D + " more. How much is it in all?", "+", D, cash, cash, cash); }
+    } else if(ang){
+      step("What angle makes a straight line (180°) with that angle?", "-", 180, fmt, fmt, fmt, true); o = { unit: "°" };
+      if(n === 3) step("That new angle is cut into two equal angles. How many degrees is each one?", "÷", 2, fmt, fmt, fmt);
+    } else if(/^%/.test(u) && v > 0 && v < 100 && tol === 0){
+      step("What percent is left to make 100%?", "-", 100, fmt, fmt, fmt, true); o = { unit: "%" };
+      if(n === 3){ var N0 = one([200, 300, 400, 500, 600]); S.push([fmt(W) + "% of " + N0, fmt(r6(W*N0/100)), ""]); rows.push("Find that percent of " + N0 + "."); W = r6(W*N0/100); o = {}; }
+    } else {
+      if(n === 3 && more){ // two questions from the skill, then put the answers together
+        var kin = function(x){ return text(x).replace(/\b[A-Z][a-z]+\b/g, "").replace(/[\d.,\s]+/g, " ").trim().slice(0, 16); }, r = null; for(var tr = 0; tr < 5 && !r; tr++){ r = more(q); if(r && (kin(r.q) !== kin(q.q) || (g < 6 && r.a.v < 0))) r = null; } if(r && r.a.kind === "num" && r.a.v !== v && unitOf(r) === u && (r.pre || "") === (q.pre || "") && text(r.q).length + t.length < 420 && isInt(r.a.v*1000) && (!pre || isInt(r6(r.a.v*100)))){
+          var w = r6(r.a.v), nn = v >= 0 && w >= 0, plus = Math.random() < 0.5, ex2, big = r6(plus ? v + w : nn ? Math.abs(v - w) : v - w), hi = nn && !plus && w > v ? w : v, lo = hi === v ? w : v, un = u && !pre ? (/^[°%¢]/.test(u) ? u : " " + u) : "";
+          S.push(["The answer to question 2", sh(w) + un, ""]); S.push([sh(hi) + " " + (plus ? "+" : M) + " " + (lo < 0 ? "(" + sh(lo) + ")" : sh(lo)), sh(big), ""]);
+          tol += r.a.tol || 0;
+          ex2 = r.ex;
+          return fin([body(q), body(r), plus ? "Add the two answers. What do you get?" : nn ? "Subtract the smaller answer from the bigger one. What do you get?" : "Subtract the second answer from the first. What do you get?"], big, ex2);
+        } }
+      var up = Math.abs(v) <= 200 && !pre && !u && Math.random() < 0.5; C = up ? rnd(2, 5) : Math.abs(v) >= 200 ? nice(Math.abs(v)*(0.1 + Math.random()*0.4)) : rnd(2, Math.max(9, Math.min(50, Math.round(Math.abs(v)*0.5)))); var us = pre || !u ? "" : (/^[°%¢]/.test(u) ? u : " " + u);
+      step(up ? "Multiply your answer by " + C + "." + (n === 2 ? " What do you get?" : "") : "Add " + sh(C) + us + " to your answer." + (n === 2 ? " What do you get?" : ""), up ? "×" : "+", C, sh, sh, sh);
+      if(n === 3){ D = Math.abs(W) >= 200 ? nice(Math.abs(W)*(0.1 + Math.random()*0.4)) : rnd(1, Math.max(2, Math.min(20, Math.floor(Math.abs(W))))); if(D === C && !up) D = D > 1 ? D - 1 : 2; if(W - D < 0 && v >= 0 && g < 6) return null; step("Then subtract " + sh(D) + us + ". What do you get?", "-", D, sh, sh, sh); }
+    }
+    return fin(rows, W);
+    function fin(rows, v, ex2){ var b = q.hint && /round|nearest/i.test(q.hint) ? q.hint : ""; o.tol = tol ? tol + 1e-9 : 0; var r = done(rows.map(function(h, i){ return box(i + 1, h); }).join(""), v, S, o);
+      r.ex = lines(S) + (q.ex ? '<div class="st-more"><b>How to do step 1:</b> ' + q.ex + "</div>" : "") + (ex2 ? '<div class="st-more"><b>How to do step 2:</b> ' + ex2 + "</div>" : ""); if(b) r.hint = b; return r; }
+  }
+  function nice(x){ var p = Math.pow(10, Math.max(0, Math.floor(Math.log(x)/Math.LN10) - 1)); return Math.max(1, Math.round(x/p)*p); }
+  function followFrac(q, n, g){
+    var A = Q(q.a.n, q.a.d), S = [["The answer to question 1", qh(A), ""]], rows = [body(q)], W, X; if(A.d > 60) return null;
+    if(A.n > 0 && A.n < A.d){
+      W = qop("-", { n: 1, d: 1 }, A); S.push(["1 " + M + " " + qh(A), qh(W), ""]); rows.push(g < 5 ? "How much is left to make 1 whole?" : "Subtract your answer from 1." + (n === 2 ? " What do you get?" : ""));
+      if(n === 3){ if(g < 5 && 2*A.n === A.d) return null; var hi = A.n*2 > A.d ? [A, W] : [W, A]; if(2*A.n === A.d){ X = qop("+", W, { n: 1, d: 1 }); S.push([qh(W) + " + 1", qh(X), ""]); rows.push("Add 1. What do you get?"); } else { X = qop("-", hi[0], hi[1]); S.push([qh(hi[0]) + " " + M + " " + qh(hi[1]), qh(X), ""]); rows.push(g < 5 ? "Now you have two parts. How much bigger is the bigger part?" : "Now you have two numbers. Subtract the smaller one from the bigger one."); } }
+    } else { var k = A.d; W = qop("×", A, { n: k, d: 1 }); S.push([qh(A) + " × " + k, qh(W), ""]); rows.push("Multiply your answer by " + k + "." + (n === 2 ? " What do you get?" : ""));
+      if(n === 3){ var c = rnd(2, 9); X = qop("+", W, { n: c, d: 1 }); S.push([(qh(W)) + " + " + c, qh(X), ""]); rows.push("Then add " + c + ". What do you get?"); } }
+    var r = qdone(rows.map(function(h, i){ return box(i + 1, h); }).join(""), n === 3 ? X : W, S, false); if(q.ex) r.ex += '<div class="st-more"><b>How to do step 1:</b> ' + q.ex + "</div>"; return r;
+  }
+  function followSet(q, n){
+    var vs = q.a.vals; if(!vs || vs.length < 2 || vs.some(function(x){ return !isInt(x*100); })) return null;
+    var S = [["The solutions", vs.map(fmt).join(" and "), ""]], rows = [body(q)], sum = r6(vs.reduce(function(a, b){ return a + b; }, 0)), v = sum;
+    S.push([vs.map(function(x, i){ return i && x < 0 ? "(" + fmt(x) + ")" : fmt(x); }).join(" + "), fmt(sum), ""]); rows.push("Add all the solutions." + (n === 2 ? " What do you get?" : ""));
+    if(n === 3){ var k = rnd(2, 5); v = r6(sum*k); S.push([fmt(sum) + " × " + k, fmt(v), ""]); rows.push("Multiply that sum by " + k + ". What do you get?"); }
+    var r = done(rows.map(function(h, i){ return box(i + 1, h); }).join(""), v, S); if(q.ex) r.ex += '<div class="st-more"><b>How to do step 1:</b> ' + q.ex + "</div>"; return r;
+  }
+
+  /* ---------- 4. multiple choice: two or three questions that must all be right ---------- */
+  var REL = /(\w\w(est)\b|\bmost\b|\bleast\b|\bbest\b|\border\b|\bof these\b|\bbelow\b|\bnot\b|\bthese\b|\bexcept\b|\bdoes(n't| not)\b|\bdifferent\b|\bother\b)/i;
+  function combo(first, n, draw){
+    var qs = [], seen = {}, len = 0, T = "①②③";
+    for(var t = 0; t < 26 && qs.length < n; t++){ var q = t ? draw(2) : first; if(!q || !q.a || q.a.kind !== "mcq" || q.a.options.length < 2) continue;
+      var tx = text(q.q); if(seen[tx + (q.vis || "")]) continue; if(REL.test(tx.replace(/\b(interest|test|nearest|largest common|greatest common|least common|rest|forest|west)\b/gi, ""))) return null;
+      if(q.a.options.some(function(o){ return /<svg|<img|<div|<table/.test(o) || text(o).length > (n === 3 ? 30 : 42); }) || tx.length > 230) continue;
+      // without its own answers a question like "Which number is even?" says nothing, so the wording has to differ
+      seen[tx + (q.vis || "")] = 1; qs.push(q); len += tx.length; }
+    if(qs.length < n) return null;
+    if(qs.every(function(q){ return text(q.q) === text(qs[0].q) && !q.vis; })) return null;
+    function line(ix){ return ix.map(function(k, i){ return '<span class="st-o">' + T.charAt(i) + " " + String(qs[i].a.options[k]).replace(/^\s*<\s*$/, "&lt;") + "</span>"; }).join(" "); }
+    var good = qs.map(function(q){ return q.a.correct; }), opts = [line(good)], guard = 0;
+    while(opts.length < 4 && guard++ < 60){ var ix = good.slice(), bad = guard <= n ? [guard - 1] : [rnd(0, n - 1), rnd(0, n - 1)];
+      bad.forEach(function(i){ var w = qs[i].a.options.map(function(_, k){ return k; }).filter(function(k){ return k !== good[i]; }); ix[i] = one(w); });
+      var L = line(ix); if(opts.indexOf(L) < 0) opts.push(L); }
+    if(opts.length < 3) return null;
+    var g = opts[0]; opts = shuffle(opts);
+    return { q: qs.map(function(q, i){ return box(i + 1, body(q)); }).join("") + '<div class="st-ask">Which line answers ' + (n === 2 ? "both" : "all three") + " questions correctly?</div>",
+      a: { kind: "mcq", options: opts, correct: opts.indexOf(g) }, show: g, nsteps: n, lvForm: "steps",
+      ex: qs.map(function(q, i){ return "<b>Step " + (i + 1) + ":</b> " + q.show + (q.ex ? "<br>" + q.ex : ""); }).join("<br>") };
+  }
+
+  /* ---------- which way fits this skill ---------- */
+  function gens(sk){ return (sk.o || []).map(function(o){ return o[0]; }); }
+  function threeAdd(sk){ return /three (numbers|addends)/i.test(sk.t) && /word problem/i.test(sk.t) && gens(sk).every(function(x){ return x === "kWp"; }) && gens(sk).length; }
+  function multiMoney(sk){ return /multi-?\s?step/i.test(sk.t) && gens(sk).length && gens(sk).every(function(x){ return x === "kMoney4"; }); }
+  function multiWp(sk){ return threeAdd(sk) || multiMoney(sk) || /(two|multi)-?\s?step/i.test(sk.t) && /word problem|mixed operation/i.test(sk.t) && gens(sk).length && gens(sk).every(function(x){ return /^(wp2step|twoStep4|multiStep|kMS|kWp|wpArith)$/.test(x); }) && !/remainder/i.test(sk.t); }
+  function freshSum(g){ // numbers for the "multi-step word problems" skills, by grade
+    var op = one(g < 3 ? ["+", "-"] : ["+", "-", "×", "÷", "×"]), hi = g < 1 ? 5 : g < 2 ? 10 : g < 3 ? 50 : g < 4 ? 100 : 500, a, b;
+    if(op === "+"){ a = rnd(2, hi); b = rnd(2, hi); return { op: op, A: a, B: b, V: a + b }; } if(op === "-"){ b = rnd(2, hi); a = b + rnd(2, hi); return { op: op, A: a, B: b, V: a - b }; }
+    a = rnd(2, 9); b = rnd(2, g < 4 ? 9 : 25); return op === "×" ? { op: op, A: a, B: b, V: a*b } : { op: op, A: a*b, B: a, V: b };
+  }
+  function tell(c, n, g, more){
+    if(c.frac) return fracStory(c, n);
+    if(c.A < 0 || c.B < 0 || c.V < 0) return intStory(c, n);
+    if(c.cents || c.money || c.unit || !isInt(c.A) || !isInt(c.B) || !isInt(c.V)) return decStory(c, n, more);
+    var cap = g < 1 ? Math.max(10, c.A, c.B, c.V) : g < 2 ? Math.max(20, c.A, c.B, c.V)*1.3 : 1e12;
+    return countStory(c, n, cap, more, g) || chainSum(c, n, fmt, null, null, cap);
+  }
+  /* sk: the skill, n: how many steps, draw(level): one of the skill's own questions */
+  function make(sk, n, draw){
+    var g = gradeNo(sk), G = gens(sk), q, c, r;
+    if(sk.grade === "SAT") return null;
+    if(multiWp(sk)) { c = freshSum(g); if(threeAdd(sk)) while(c.op !== "+") c = freshSum(g); if(multiMoney(sk)){ while(c.op === "÷") c = freshSum(g); c.A = r6(c.A + (c.op === "×" ? 0 : rnd(0, 9)/10 + rnd(0, 9)/100)); if(c.op === "×") c.B = r6(rnd(1, 8) + rnd(1, 99)/100); c.V = r6(apply(c.op, c.A, c.B)); c.money = true; } return tell(c, n, g, null); }
+    q = draw(n === 1 ? 1 : 2); if(!q || !q.a) return null;
+    var eq = G.length && G.every(function(x){ return x === "kEqn6" || x === "kEqn7"; }) && text(q.q).match(/^Solve for ([a-z]):/i);
+    if(eq && q.a.kind === "num" && isInt(q.a.v) && !/<svg|class="frac|\d\.\d/.test(q.q) && !q.vis && !/paren|distrib|both|like terms|frac|decimal/i.test(sk.t)) return equation(n, eq[1], g >= 7 || /[-\u2212]\d/.test(text(q.q).replace(/ [\u2212-] \d/g, "")));
+    if(n === 1) return null;
+    c = readSum(q);
+    if(c && c.op === "rem") return remStory(c, n, draw);
+    if(c && q.vis){ if(!c.frac && !c.money && !c.cents){ r = chainSum(c, n, fmt, String(q.q).replace(/=\s*\?(?=[^?]*$)/, "= " + BOX[0]).replace(/(\s|<br\s*\/?>|&nbsp;)+$/i, ""), q.vis, g < 1 ? 10 : g < 2 ? Math.max(20, c.V) : 0); if(r) return r; } return follow(q, n, g, null); }
+    function more(){ for(var i = 0; i < 8; i++){ var z = draw(2), y = z && (readSum(z) || (WPGEN.test(G[0]) && readStory(z))); if(y && y.op === c.op && !y.frac && isInt(y.A) && isInt(y.B) && y.A >= 0 && y.B >= 0) return y; } return null; }
+    if(c){ r = tell(c, n, g, more); if(r) return r; }
+    if(!c && G.length && WPGEN.test(G[0])){ c = readStory(q); if(c){ r = tell(c, n, g, more); if(r) return r; } }
+    if(!c && g >= 1 && g < 6){ var ms = readMissing(q); if(ms){ for(var bt = 0; bt < 4; bt++){ r = backStory(ms, n); if(r) return r; } } }
+    var m3 = !q.vis && text(q.q).match(RE3);
+    if(m3 && q.a.kind === "num" && m3[2] === m3[4]){ // the skill already has two steps: a third one, or just those two
+      var x = [m3[1], m3[3], m3[5]].map(tok); if(x.every(function(t){ return t && !t.f; })){ x = x.map(val); var k = Calc(fmt), v = k.go(x[0], m3[2], x[1]); v = k.go(v, m3[2], x[2]); if(same(v, q.a.v)){ var qq = String(q.q); if(n === 3){ var d = rnd(1, 9); v = k.go(v, "+", d); qq = "(" + text(q.q).replace(/ = \?$/, "") + ") + " + d + " = ?"; } return done(qq, v, k.S.slice()); } } }
+    if(/^(num|frac|set)$/.test(q.a.kind)){
+      for(var t = 0; t < 4; t++){ r = follow(q, n, g, function(not){ for(var i = 0; i < 6; i++){ var z = draw(2); if(z && z.q + (z.vis || "") !== not.q + (not.vis || "")) return z; } return null; }); if(r) return r; q = draw(2); if(!q) return null; }
+      return null;
+    }
+    if(q.a.kind === "mcq"){
+      var ns = q.a.options.map(function(o){ return text(o); }), good = ns[q.a.correct];
+      if(g < 3 && /^how many|^count|pick the number/i.test(text(q.q)) && !/\b(more|fewer)\b/i.test(text(q.q)) && ns.every(function(s){ return /^\d+$/.test(s); }) && !/<svg|<img/.test(q.a.options.join(""))) return follow(Object.assign({}, q, { q: String(q.q).replace(/\s*Pick the number\.?/i, ""), a: { kind: "num", v: +good } }), n, g, null);
+      return g < 1 ? null : combo(q, n, draw);
+    }
+    return null;
+  }
+  TM.setSteps(make);
+})();
+/* @@STEPS_END */
 /* =====================================================================
    BRAIN GAMES — self-contained mini games
    TMGames.mount(el, gameId, level, { onFinish(score), onExit() }) -> destroy()
@@ -16842,6 +17386,7 @@ var Store = (function(){
 
   function questionCard(){
     var P = S.P, q = P.q, a = q.a, locked = P.state !== "ask", h = '<div class="q-line"><div class="q-prompt">'+q.q+'</div><div class="q-btns">'+speakBtn()+(!P.topic && LSN.has(P.key) ? '<button class="vid-btn" id="p-lsn2" title="Watch a video: Pi shows you how" aria-label="Watch a video lesson">▶</button>' : "")+'</div></div>';
+    if(q.nsteps) h = '<span class="st-chip s'+q.nsteps+'">'+q.nsteps+(q.nsteps === 1 ? " step" : " steps")+'</span>' + h;
     if(q.vis) h += '<div class="q-vis">'+q.vis+'</div>';
     if(a.kind === "mcq"){
       h += '<div class="options" role="radiogroup">' + a.options.map(function(o, i){
@@ -19255,13 +19800,13 @@ var Store = (function(){
     }
     return { has: has, open: open, build: build, VOICED: VOICED };
   })();
-  var QLV = [null, ["Level 1", "Warm-up", "Easier numbers to get started"], ["Level 2", "Practice", "Bigger numbers and more steps"], ["Level 3", "Challenge", "The hardest questions in this skill"]];
+  var QLV = [null, ["Level 1", "1 step", "One step to the answer"], ["Level 2", "2 steps", "Two steps to the answer"], ["Level 3", "3 steps", "Three steps to the answer"]];
   function pracLevel(P){ return P.lvlPick || TM.qLevel(P.rec.score); }
-  function levelBox(P){ var pick = P.lvlPick || 0, L = pracLevel(P), nx = L === 1 ? 40 : L === 2 ? 80 : 0;
+  function levelBox(P){ var pick = P.lvlPick || 0, L = pracLevel(P), nx = L === 1 ? 40 : L === 2 ? 80 : 0, qs = P.q && P.q.level === L && !P.q.nsteps && L > 1;
     return '<div class="side-box side-lvl ql'+L+'"><small>Question level</small>'+
       '<div class="ql-pick" role="group" aria-label="Question level">'+[[0, "Auto"], [1, "1"], [2, "2"], [3, "3"]].map(function(o){ return '<button type="button" data-qlv="'+o[0]+'" class="'+(pick === o[0] ? "on" : "")+'" aria-pressed="'+(pick === o[0])+'"'+(o[0] ? ' title="'+QLV[o[0]][0]+': '+QLV[o[0]][1]+'"' : ' title="Gets harder as your SmartScore grows"')+'>'+o[1]+'</button>'; }).join("")+'</div>'+
       '<div class="ql-dots">'+[1, 2, 3].map(function(i){ return '<i class="'+(i <= L ? "on" : "")+'"></i>'; }).join("")+'</div>'+
-      '<b>'+QLV[L][0]+': '+QLV[L][1]+'</b><span>'+(pick ? QLV[L][2] : nx ? "Auto: level "+(L + 1)+" at SmartScore "+nx : "Auto: "+QLV[L][2].toLowerCase())+'</span></div>'; }
+      '<b>'+QLV[L][0]+': '+(qs ? (L === 2 ? "Practice" : "Challenge") : QLV[L][1])+'</b><span>'+(pick ? (qs ? "Harder questions in this skill" : QLV[L][2]) : nx ? "Auto: level "+(L + 1)+" at SmartScore "+nx : "Auto: "+(qs ? "harder questions" : QLV[L][2].toLowerCase()))+'</span></div>'; }
   function viewPractice(){
     var P = S.P; if(!P) return go(S.teacher ? "teacher" : "student-home");
     var info = P.topic ? { title:P.topic.title, code:"★", tags:[gradeName(P.topic.grade) + " practice set"] }
