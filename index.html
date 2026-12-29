@@ -7859,7 +7859,7 @@ if(typeof module !== "undefined") module.exports = GEN;
   /* ---------------- integers ---------------- */
   var CTX = [["degrees below zero", -1, "temperature"], ["feet below sea level", -1, "elevation"], ["dollars withdrawn", -1, "money"], ["degrees above zero", 1, "temperature"], ["feet above sea level", 1, "elevation"], ["dollars deposited", 1, "money"]];
   /* An integer number line the student can tap to mark numbers (see NUMBER LINE MARKS).
-     o: { max, vert, every: label every n-th integer, pts: [[value, letter]], sol: [values], arcs: true, note: text } 
+     o: { max, vert, every: label every n-th integer, pts: [[value, letter]], sol: [values], arcs: true, note: text }
      "sol" points stay hidden until the question is answered. */
   function intLine(o){
     var m = o.max || 10, v = !!o.vert, gap = v ? 18 : 23, pad = 26, n = 2*m, len = n*gap + 2*pad, ax = v ? 62 : 50, ev = o.every || 2, i, b = "", TEAL = "#D9623F";
@@ -7903,7 +7903,7 @@ if(typeof module !== "undefined") module.exports = GEN;
         var sw = srt.slice(); sw[0] = srt[1]; sw[1] = srt[0]; var sw2 = srt.slice(); sw2[cnt - 1] = srt[cnt - 2]; sw2[cnt - 2] = srt[cnt - 1];
         var outs = uniq([srt.slice().sort(function(x2, y2){ return Math.abs(x2) - Math.abs(y2) || y2 - x2; }), srt.slice().reverse(), sw, sw2].map(function(o){ return o.map(sg).join(", "); })).filter(function(z){ return z !== good; });
         var lst = arr.map(sg); return mc("Put "+lst.slice(0, -1).join(", ")+", and "+lst[cnt - 1]+" in order from least to greatest.", good, outs, "On the number line, numbers get greater from left to right: <b>"+good+"</b>", { vis: intLine({ sol: srt }), drag: lst }); }
-      case "absIneq": return cmpQ("Compare: |"+sg(a)+"| ? |"+sg(b)+"|", Math.abs(a), Math.abs(b), Math.abs(a)+" "+sym(Math.abs(a), Math.abs(b))+" "+Math.abs(b)+". <b>"+sym(Math.abs(a), Math.abs(b))+"</b>");
+      case "absIneq": { var i1 = nz(-10, 10), i2 = Math.random() < 0.2 ? -i1 : nz(-10, 10), I1 = Math.abs(i1), I2 = Math.abs(i2); return cmpQ("Compare: |"+sg(i1)+"| ? |"+sg(i2)+"|", I1, I2, "Absolute value is the distance from 0: "+I1+" "+sym(I1, I2)+" "+I2+". <b>"+sym(I1, I2)+"</b>", { vis: intLine({ sol: i1 === i2 ? [i1] : [i1, i2], arcs: true }) }); }
       case "absWp": { var d1 = ri(10, 90), d2 = ri(10, 90); while(d2 === d1) d2 = ri(10, 90); var deeper = d1 > d2 ? "the whale" : "the dolphin";
         return mc("A whale is at "+M+d1+" feet and a dolphin is at "+M+d2+" feet. Which animal is deeper?", deeper, [deeper === "the whale" ? "the dolphin" : "the whale"], "|"+M+d1+"| = "+d1+", |"+M+d2+"| = "+d2+". <b>"+deeper+"</b> is deeper."); }
       case "addCounters": case "subCounters": { var A = nz(-8, 8), B = nz(-8, 8); if(mode === "addCounters" && (A > 0) === (B > 0)) B = -B; var sub = mode === "subCounters", v = sub ? A - B : A + B, cb = "", i0 = 0;
@@ -10880,7 +10880,7 @@ var CUR_LEGACY = [{"id":"2","name":"Grade 2","band":"elementary","cats":[{"name"
     kFrM5: "ff,ffModel,fff,gt1Model>ffWp,allOps|ffModel;mxw,mxf,mxm,mix3,mxwModel,mxArea>mWp,mRecipe,msWp|mxwModel;uDivW,wDivU,udwAny,uDivWModel,wDivUModel,uDivWArea,wDivUArea,wDivUNl>udwWp,divFracWp|uDivWModel,wDivUModel;"+
       "area,areaU>ffWp;scaleW,scaleF,scaleM,scaleJust>scaleAny;allOps>allWp,msWp",
     kInt6: "add,addCounters,addNl>wp,add3,expr|addCounters,addNl;sub,subCounters,subNl>wp,expr,any|subCounters,subNl;mult,multNl,multSign>expr,any|multNl;div,divSign>expr,any;"+
-      "cmp,order>absIneq,order;abs,absU>absWp,absIneq",
+      "cmp,order>absIneq,order;abs>absWp,absIneq;absU>absIneq",
     kWhole5: "mult23,multBig,mult3,zeros>multWp,cmpProd;divZeros,estQ2,div3by2,div4by2,partialQ2,models>div2Wp,div4Wp,divZerosWp",
     kEqn7: "one>two,wp,likeTerms|tiles;two>paren,likeTerms,wp|tiles,one;tiles>two",
     kEqn8: "both,dist,multi,mixed>bothWp,bothFrac,multiFrac,multiComplete,numSol",
@@ -16900,20 +16900,13 @@ var Store = (function(){
   }
 
   function questionCard(){
-<<<<<<< ours
-    var P = S.P, q = P.q, a = q.a, locked = P.state !== "ask", h = '<div class="q-line"><div class="q-prompt">'+q.q+'</div><div class="q-btns">'+speakBtn()+(!P.topic && LSN.has(P.key) ? '<button class="vid-btn" id="p-lsn2" title="Watch a video: Pi shows you how" aria-label="Watch a video lesson">▶</button>' : "")+'</div></div>';
-    if(q.vis) h += '<div class="q-vis">'+q.vis+'</div>';
-    if(a.kind === "mcq"){
-=======
     var P = S.P, q = P.q, a = q.a, locked = P.state !== "ask", h = '<div class="q-line'+(locked ? " nl-done" : "")+'"><div class="q-prompt">'+q.q+'</div><div class="q-btns">'+speakBtn()+(!P.topic && LSN.has(P.key) ? '<button class="vid-btn" id="p-lsn2" title="Watch a video: Pi shows you how" aria-label="Watch a video lesson">▶</button>' : "")+'</div></div>';
-    if(q.nsteps) h = '<span class="st-chip s'+q.nsteps+'">'+q.nsteps+(q.nsteps === 1 ? " step" : " steps")+'</span>' + h;
     if(q.vis) h += '<div class="q-vis'+(locked ? " nl-done" : "")+'">'+q.vis+'</div>';
     if(q.drag){ // number tiles to drag into order; the same question is multiple choice in quizzes and on paper
       var good = textOf(a.options[a.correct]).split(", "), cur = P.order || q.drag;
       h += '<div class="ord"><span class="ord-e">Least</span><div class="ord-row" role="group" aria-label="Drag the numbers into order, or use the arrow keys">' + cur.map(function(t, i){
         return '<button type="button" class="ord-t'+(locked ? (t === good[i] ? " correct" : " wrong") : "")+'" data-ord="'+t+'"'+(locked ? " disabled" : "")+'>'+t+'</button>'; }).join("") + '</div><span class="ord-e">Greatest</span></div>';
     } else if(a.kind === "mcq"){
->>>>>>> theirs
       h += '<div class="options" role="radiogroup">' + a.options.map(function(o, i){
         var cls = "option"; if(P.sel === i) cls += " selected";
         if(locked){ if(i === a.correct) cls += " correct"; else if(P.sel === i) cls += " wrong"; }
