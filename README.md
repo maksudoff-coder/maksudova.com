@@ -17,6 +17,12 @@ Online math tutoring site for Dilobar Maksudova (Grades 1–8 and Algebra 1).
 
 After every change, bump `const CACHE` in `sw.js` so visitors get the new version.
 
+## Teacher panel speed
+
+- `Quick.<read>()` (the SPEED block in `index.html`) draws a screen at once from the last known value and refreshes it quietly. Use it only for drawing. A record that is changed and saved back must be read with `Store`.
+- Redrawing the open tab replaces only its content and keeps the scroll position (`tabBody()`).
+- `/api/db/getmany` reads up to 80 documents in one request; single reads made at the same moment are joined automatically.
+
 ## Lesson room (video lessons)
 
 - `room.js` and `room.css` are loaded only when a lesson opens. After changing either one, also raise `ROOM_V` in `index.html`.

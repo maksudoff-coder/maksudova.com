@@ -80,6 +80,12 @@ async function liveRoster(env, q, qid){
 function parentOf(path){ const s = path.split("/"); s.pop(); return s.join("/"); }
 function validPath(p, isDoc){ if(typeof p !== "string" || !p || p.length > 300 || p.startsWith("/") || p.endsWith("/") || p.indexOf("//") >= 0) return false; const n = p.split("/").length; return isDoc ? n % 2 === 0 : n % 2 === 1; }
 async function getDoc(env, path){ const r = await env.DB.prepare("SELECT data FROM docs WHERE path = ?").bind(path).first(); return r ? JSON.parse(r.data) : null; }
+async function getDocs(env, paths){   // up to 80 at once: D1 allows 100 values in one question
+  const list = [...new Set(paths)], out = {}; if(!list.length) return out;
+  const rows = (await env.DB.prepare("SELECT path, data FROM docs WHERE path IN (" + list.map(() => "?").join(",") + ")").bind(...list).all()).results || [];
+  rows.forEach(r => { out[r.path] = JSON.parse(r.data); });
+  return out;
+}
 function isPlain(v){ return v && typeof v === "object" && !Array.isArray(v) && !v.__fv; }
 function applyOps(base, patch, deep){
   const out = Object.assign({}, base || {});
@@ -101,6 +107,10 @@ function Ctx(env, u){
   const c = {
     u, owner: !!u && u.role === "owner", teacher: !!u && u.role === "teacher", student: !!u && u.role === "student", guest: !!u && u.role === "guest", signed: !!u && u.role !== "guest",
     async stTeacher(sid){ if(!(sid in cache)){ const d = await getDoc(env, "students/" + sid); cache[sid] = d ? (d.teacherId || "") : null; } return cache[sid]; },
+    async know(sids){   // look up many students' teachers at once
+      const need = [...new Set(sids)].filter(x => !(x in cache)), d = await getDocs(env, need.map(x => "students/" + x));
+      need.forEach(x => { const s = d["students/" + x]; cache[x] = s ? (s.teacherId || "") : null; });
+    },
     async mgr(sid){ if(c.owner) return true; if(!c.teacher) return false; const t = await c.stTeacher(sid); return t !== null && t === u.ref; },
     self(sid){ return c.student && u.ref === sid; }
   };
@@ -263,6 +273,18 @@ async function dbApi(env, req, action, u){
     if(!(await canRead(c, b.path, data))) return fail(403, "You don't have permission to do that.", "permission-denied");
     return json({ exists: !!data, data });
   }
+  if(action === "getmany"){   // several documents in one trip; each one is checked by the same rules as "get"
+    const paths = Array.isArray(b.paths) ? b.paths : [];
+    if(!paths.length || paths.length > 80 || !paths.every(p => validPath(p, true))) return fail(400, "Bad path.");
+    const got = await getDocs(env, paths);
+    if(c.teacher) await c.know(paths.filter(p => p.startsWith("students/")).map(p => p.split("/")[1]));
+    const docs = [];
+    for(const p of paths){
+      const data = got[p] || null;
+      docs.push(await canRead(c, p, data) ? { exists: !!data, data } : { error: "You don't have permission to do that.", code: "permission-denied" });
+    }
+    return json({ docs });
+  }
   if(action === "query"){
     if(!validPath(b.path, false)) return fail(400, "Bad path.");
     const rows = (await env.DB.prepare("SELECT path, data FROM docs WHERE parent = ?").bind(b.path).all()).results || [];
@@ -298,7 +320,7 @@ async function dbApi(env, req, action, u){
     await env.DB.batch(stmts);
     return json({ ok: true });
   }
-  return fail(404, "Unknown action.");
+  return fail(404, "Unknown action.", "unknown-action");
 }
 
 /* ---------------- /api/explain: AI tutor that explains HOW to solve, never the answer ---------------- */

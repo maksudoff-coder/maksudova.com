@@ -3204,7 +3204,30 @@ var CF = (function(){
   }
 
   function DocRef(path){ this.path = path; this.id = path.split("/").pop(); }
-  DocRef.prototype.get = async function(){ var r = await call("db/get", { path: this.path }); return DocSnap(this, r.exists ? r.data : null); };
+  // documents asked for in the same moment travel in one request (the schedule needs a lesson log for every student)
+  var waiting = null, NOMANY = false;
+  function getOne(path){ return call("db/get", { path: path }); }
+  function readDoc(path){
+    return new Promise(function(ok, no){
+      if(!waiting){ waiting = []; setTimeout(flushReads, 0); }
+      waiting.push({ path: path, ok: ok, no: no });
+    });
+  }
+  function flushReads(){
+    var all = waiting; waiting = null;
+    for(var i = 0; i < all.length; i += 80) sendReads(all.slice(i, i + 80));
+  }
+  function sendReads(list){
+    function each(){ list.forEach(function(x){ getOne(x.path).then(x.ok, x.no); }); }
+    if(list.length === 1 || NOMANY) return each();
+    call("db/getmany", { paths: list.map(function(x){ return x.path; }) }).then(function(r){
+      list.forEach(function(x, i){ var d = r.docs[i]; if(d.error) x.no(err(d.error, d.code)); else x.ok(d); });
+    }, function(e){
+      if(e.code === "unknown-action" || e.message === "Unknown action."){ NOMANY = true; return each(); }
+      list.forEach(function(x){ x.no(e); });
+    });
+  }
+  DocRef.prototype.get = async function(){ var r = await readDoc(this.path); return DocSnap(this, r.exists ? r.data : null); };
   DocRef.prototype.set = function(data, opt){ return write([{ op: "set", path: this.path, data: data, merge: !!(opt && opt.merge) }]); };
   DocRef.prototype.update = function(data){ return write([{ op: "update", path: this.path, data: data }]); };
   DocRef.prototype.delete = function(){ return write([{ op: "delete", path: this.path }]); };
@@ -15642,7 +15665,7 @@ var Store = (function(){
       }
       delete patch.pin;
       if(Object.keys(patch).length) await db.doc("students/" + id).update(clean(patch));
-      return this.getStudent(id);
+      return true;
     },
     deleteStudent: async function(id){
       var st = await this.getStudent(id);
@@ -15900,26 +15923,71 @@ var Store = (function(){
 /* =====================================================================
    SPEED: recent reads stay in memory for a minute, so moving between tabs
    and screens doesn't wait for the network again. Any write clears it.
+
+   Quick.<read>() is for DRAWING a screen: it answers at once with the last known value, asks the
+   server again in the background, and calls Quick.changed() if the answer is different.
+   Never use Quick for a value that is then changed and saved back: use Store for that.
    ===================================================================== */
+var Quick = {};
 (function(){
-  var TTL = 90000, cache = {}, NOCACHE = { getSession:1, getBoardMeta:1, getStrokes:1, uid:1 };
+  var TTL = 90000, cache = {}, last = {}, gen = 0, NOCACHE = { getSession:1, getBoardMeta:1, getStrokes:1, uid:1, me:1, isOwner:1, peekQuizResult:1 };
+  // always read again, because the answer is usually changed and saved back (only a read still on its way is shared)
+  var FRESH = { getLessonLog:1, listBilling:1, getBilling:1 };
+  // writes that no kept read depends on
+  var NEUTRAL = { sendMessage:1, markChatRead:1, queueNotice:1, deleteNotice:1 };
+  // writes that touch only some of the last known values; any other write forgets them all
+  var TOUCHES = { saveAssignment:/Assign/, deleteAssignment:/Assign/, removeHomeworkFor:/Assign/, saveTopic:/Topic/, deleteTopic:/Topic/,
+    saveQuiz:/Quiz/, deleteQuiz:/Quiz/, resetQuizResult:/Quiz/, patchQuizResult:/Quiz/, updateBooking:/Booking/, deleteBooking:/Booking/,
+    addReview:/^listReviews/, updateReview:/^listReviews/, deleteReview:/^listReviews/, savePost:/Post/, deletePost:/Post/, savePostImages:/Post/,
+    saveNotifyConfig:/NotifyConfig/, markNotified:/getNotified/ };
+  // writes whose result is known, so the screen can be drawn from memory right after the save
+  var PATCH = {
+    saveLessonLog: function(sid, list){ last[keyOf("getLessonLog", [sid])] = JSON.stringify(list); },
+    saveBilling: function(sid, b){ delete last[keyOf("getBilling", [sid])]; edit("listBilling", [], function(all){ all[sid] = b; }); },
+    savePrefs: function(p){ edit("getPrefs", [], function(o){ Object.assign(o, p); }); },
+    updateStudent: function(id, p){ p = Object.assign({}, p); delete p.password; delete p.pin;
+      edit("getStudent", [id], function(o){ Object.assign(o, p); });
+      edit("listStudents", [], function(l){ l.forEach(function(x){ if(x.id === id) Object.assign(x, p); }); }); }
+  };
+  function keyOf(k, args){ return k + JSON.stringify([].slice.call(args)); }
+  function edit(k, args, fn){ var key = keyOf(k, args), v = last[key]; if(!v || v === "null") return; v = JSON.parse(v); fn(v); last[key] = JSON.stringify(v); }
   function copy(v){ return v == null || typeof v !== "object" ? v : JSON.parse(JSON.stringify(v)); }
-  function wipe(){ cache = {}; }
+  function wipe(){ cache = {}; gen++; }
+  function forget(re){ Object.keys(last).forEach(function(k){ if(!re || re.test(k)) delete last[k]; }); }
+  Quick.changed = function(){};
   Object.keys(Store).forEach(function(k){
     var f = Store[k]; if(typeof f !== "function" || NOCACHE[k] || /^watch/.test(k)) return;
     if(/^(get|list|find|has|check)/.test(k)){
       Store[k] = function(){
-        var key = k + JSON.stringify([].slice.call(arguments)), c = cache[key];
-        if(c && Date.now() - c.t < TTL) return c.p.then(copy);
-        var p = f.apply(Store, arguments); cache[key] = { t: Date.now(), p: p };
-        p.then(null, function(){ if(cache[key] && cache[key].p === p) delete cache[key]; });
+        var key = keyOf(k, arguments), c = cache[key];
+        if(c && Date.now() - c.t < TTL && !(FRESH[k] && c.done)) return c.p.then(copy);
+        var g = gen, p = f.apply(Store, arguments), me = cache[key] = { t: Date.now(), p: p };
+        // an answer that was on its way while something was being saved may be old: don't keep it
+        p.then(function(v){ me.done = true; if(g === gen && v !== undefined) last[key] = JSON.stringify(v); },
+               function(){ if(cache[key] === me) delete cache[key]; });
         return p.then(copy);
       };
+      Quick[k] = function(){
+        var key = keyOf(k, arguments), c = cache[key], had = last[key];
+        if(had === undefined) return Store[k].apply(Store, arguments);
+        if(c && c.done && Date.now() - c.t < TTL) return Promise.resolve(JSON.parse(had));
+        Store[k].apply(Store, arguments).then(function(v){ if(JSON.stringify(v) !== had) Quick.changed(); }, function(){});
+        return Promise.resolve(JSON.parse(had));
+      };
     } else {
-      Store[k] = function(){ wipe(); var r = f.apply(Store, arguments); if(r && r.then) r.then(wipe, wipe); return r; };
+      Store[k] = function(){
+        if(NEUTRAL[k]) return f.apply(Store, arguments);
+        var args = arguments; wipe();
+        var r = f.apply(Store, args);
+        if(!r || !r.then) return r;
+        return r.then(function(v){ wipe(); if(PATCH[k]) PATCH[k].apply(null, JSON.parse(JSON.stringify([].slice.call(args)))); else forget(TOUCHES[k]); return v; },
+                      function(e){ wipe(); forget(); throw e; });
+      };
     }
   });
-  Store.clearCache = wipe;
+  // the newest value from the server, for a record that is about to be changed and saved back
+  Store.fresh = function(k){ var args = [].slice.call(arguments, 1); delete cache[keyOf(k, args)]; return Store[k].apply(Store, args); };
+  Store.clearCache = function(){ wipe(); forget(); };
 })();
 /* =====================================================================
    SCREENS
@@ -16187,16 +16255,11 @@ var Store = (function(){
   document.addEventListener("click", function(e){
     var t = e.target.closest && e.target.closest(".d-nav .d-tab[data-stab], .d-nav .d-tab[data-tab], .d-stat[data-tab], .d-cta[data-stab], .d-cta[data-tab], .d-me[data-stab]");
     var nav = document.querySelector(".d-nav"); if(!t || !nav) return;
-    if(t.dataset.tmGo){ delete t.dataset.tmGo; return; }   // the delayed click below, let it through
     var sel = t.dataset.stab ? '[data-stab="'+t.dataset.stab+'"]' : '[data-tab="'+t.dataset.tab+'"]', btn = nav.querySelector(".d-tab" + sel);
     if(!btn || btn.classList.contains("active")) return;
-    nav.querySelectorAll(".d-tab.active").forEach(function(b){ b.classList.remove("active"); }); btn.classList.add("active"); navInd();
-    var m = document.querySelector(".d-main"); if(!m) return;
-    if(REDUCED){ m.classList.add("busy"); return; }
-    // the highlight glides to the new item while the page softly fades out, then the next page fades in
-    e.preventDefault(); e.stopImmediatePropagation();
-    m.classList.add("d-leaving");
-    setTimeout(function(){ if(!t.isConnected) return; t.dataset.tmGo = "1"; t.click(); }, 170);
+    nav.querySelectorAll(".d-tab.active").forEach(function(b){ b.classList.remove("active"); }); btn.classList.add("active");
+    // the next page opens right away; if it has to wait for the network, the old one dims meanwhile
+    var m = document.querySelector(".d-main"); if(m) m.classList.add("busy");
   }, true);
   function stagger(root){
     var kids = $$(".d-stats > .d-stat").concat($$(".d-content > *:not(script):not(style)"));
@@ -16214,6 +16277,7 @@ var Store = (function(){
       if(document.querySelector(".dash")) stagger();
       if(S.view === "role" || S.view === "student-login" || S.view === "teacher-login") setupReveal();
     } else if(prev.s !== now.s){
+      if(now.v === "teacher") return;   // work screens open at once, without an entrance
       if(document.querySelector(".dash")){ stagger(); return; }
       var targets = $$(".big-tabs ~ *, #tab-body, .quiz-box, .practice-grid, .post-grid, article.post");
       targets.forEach(function(el, i){ el.style.animationDelay = (i * 40) + "ms"; replay(el, "tab-in"); });
@@ -16249,9 +16313,9 @@ var Store = (function(){
   }, { passive:true });
 
   function render(){
-    var prev = S._anim; S._anim = null;
+    var prev = S._anim || S._animLast; S._anim = null; if(prev) S._animLast = prev;
     var out = renderView();
-    Promise.resolve(out).then(function(){ afterRender(prev); S._anim = animKey(); }, function(e){ S._anim = animKey(); console.error("render failed:", e && (e.stack || e.message || e)); });
+    Promise.resolve(out).then(function(){ afterRender(prev); S._anim = animKey(); }, function(e){ S._anim = animKey(); if(e === OLD_DRAW) return; console.error("render failed:", e && (e.stack || e.message || e)); });
     return out;
   }
   /* Inside the lesson room an activity runs in a small frame of this same page (?room-frame).
@@ -20836,7 +20900,7 @@ var Store = (function(){
   /* ----- teacher: lesson requests ----- */
   var BK_STATUS = { "new":"🆕 New", contacted:"📞 Contacted", booked:"✅ Booked", closed:"🗂 Closed" };
   async function tabBookings(el){
-    var list = (await Store.listBookings()).sort(function(a, b){ return (b.createdAt || 0) - (a.createdAt || 0); });
+    var list = (await Quick.listBookings()).sort(function(a, b){ return (b.createdAt || 0) - (a.createdAt || 0); });
     var h = '<div class="section-title"><div><h2 style="font-size:20px;">Lesson requests</h2><p class="muted" style="margin:2px 0 0;">People who pressed “Book a lesson” on the home page. Choose the times in Settings → Booking.</p></div></div>';
     if(!list.length) h += '<div class="card empty"><img class="pi-empty" src="/img/pi-read.webp" alt="" loading="lazy"><h3 style="font-size:18px;">No requests yet</h3><p class="muted">New requests will appear here, and on Telegram if your bot is connected.</p></div>';
     list.forEach(function(r){
@@ -21016,7 +21080,7 @@ var Store = (function(){
 
   /* ----- teacher: approve reviews ----- */
   async function tabReviews(el){
-    var list = (await Store.listReviews(true)).sort(function(a, b){ return (a.approved ? 1 : 0) - (b.approved ? 1 : 0) || (b.createdAt || 0) - (a.createdAt || 0); });
+    var list = (await Quick.listReviews(true)).sort(function(a, b){ return (a.approved ? 1 : 0) - (b.approved ? 1 : 0) || (b.createdAt || 0) - (a.createdAt || 0); });
     var pend = list.filter(function(r){ return !r.approved; }).length;
     var h = '<div class="section-title"><div><h2 style="font-size:20px;">Feedback</h2><p class="muted" style="margin:2px 0 0;">Reviews appear on the home page only after you approve them. '+(pend ? "<b>"+pend+" waiting.</b>" : "")+'</p></div>'+
       '<button class="btn gold sm" id="rv-add">+ Add a review</button></div><div id="rv-addbox"></div>';
@@ -21547,8 +21611,7 @@ var Store = (function(){
   }
   async function tabGames(body){
     var best = tBest(); S.gameLv = S.gameLv || {}; S.pLv = S.pLv || {};
-    body.innerHTML = '<p class="muted">Loading…</p>';
-    var r = await Promise.all([Store.listStudents().catch(function(){ return []; }), Store.listAssignments().catch(function(){ return []; })]);
+    var r = await Promise.all([Quick.listStudents().catch(function(){ return []; }), Quick.listAssignments().catch(function(){ return []; })]);
     var studs = r[0].sort(function(a,b){ return a.name.localeCompare(b.name); }), gasg = r[1].filter(function(a){ return a.games && a.games.length; });
     function pCards(list){ return list.map(function(g){
         var levels = TMPlay.levels(g.id), lv = S.pLv[g.id] || Object.keys(levels)[0], b = best["p:" + g.id + ":" + lv], open = S.pHw === g.id;
@@ -21886,8 +21949,51 @@ var Store = (function(){
      TEACHER PANEL
      ===================================================================== */
   var TABS = [["students","Students"],["teachers","Teachers"],["messages","💬 Messages"],["skills","Skills"],["sets","My practice sets"],["quizzes","📝 Quizzes"],["games","🎮 Games"],["schedule","📆 Schedule"],["bookings","📅 Requests"],["payments","💵 Payments"],["reviews","⭐ Feedback"],["blog","📰 Blog"],["settings","Settings"]];
+  /* Redraws of the tab that is already open happen in place: the old content stays on screen until the new
+     one is ready, then they are swapped in one step, so the page never empties, jumps or scrolls.
+     tabBody() gives a tab its new, still detached body; the first el.innerHTML = ... puts it on the page. */
+  var OLD_DRAW = { message: "a newer draw took over" }, drawNo = 0, HTML_PROP = Object.getOwnPropertyDescriptor(Element.prototype, "innerHTML");
+  var SCROLLERS = ".sg-wrap, .table-wrap, .conv";
+  function tabBody(no){
+    var nb = document.createElement("div"), live = false; nb.id = "tab-body"; nb.className = "d-content";
+    Object.defineProperty(nb, "innerHTML", { configurable: true,
+      get: function(){ return HTML_PROP.get.call(nb); },
+      set: function(h){
+        if(live ? !nb.isConnected : no !== drawNo) throw OLD_DRAW;   // a newer draw is on its way: stop this one
+        if(live) return HTML_PROP.set.call(nb, h);
+        var old = document.getElementById("tab-body"); if(!old) throw OLD_DRAW;
+        var y = window.scrollY, side = $$(SCROLLERS).filter(function(x){ return old.contains(x); }).map(function(x){ return [x.scrollLeft, x.scrollTop]; });
+        var typed = {}; old.querySelectorAll("[data-tdtopic]").forEach(function(i){ if(i.value) typed[i.dataset.tdtopic] = i.value; });
+        HTML_PROP.set.call(nb, h); live = true; old.replaceWith(nb);
+        nb.querySelectorAll("[data-tdtopic]").forEach(function(i){ if(typed[i.dataset.tdtopic]) i.value = typed[i.dataset.tdtopic]; });
+        if(nb._same){ nb.querySelectorAll(SCROLLERS).forEach(function(x, i){ if(side[i]){ x.scrollLeft = side[i][0]; x.scrollTop = side[i][1]; } });
+          if(window.scrollY !== y) window.scrollTo(0, y); }
+      } });
+    nb._live = function(){ return live; };
+    return nb;
+  }
+  /* newer data arrived after a screen was drawn from memory: draw it again, but never while the teacher is busy in it */
+  function quietBusy(){
+    var b = document.getElementById("tab-body"), a = document.activeElement; if(!b) return true;
+    if(document.querySelector(".sg-pop, .tp-pop, .modal-bg, .modal-back") || b.querySelector('[data-armed], [data-scdel]:disabled, [data-tdmark]:disabled, [data-tdundo]:disabled, [data-scday][aria-pressed="true"]')) return true;
+    if(a && b.contains(a) && /^(INPUT|TEXTAREA|SELECT)$/.test(a.tagName)) return true;
+    return Array.prototype.some.call(b.querySelectorAll("input, textarea, select"), function(i){
+      if(i.dataset.tdtopic || i.type === "color") return false;   // kept by tabBody(); colours save themselves
+      if(i.tagName === "SELECT") return Array.prototype.some.call(i.options, function(o){ return o.defaultSelected; }) ? !i.options[i.selectedIndex].defaultSelected : i.selectedIndex > 0;
+      return i.type === "checkbox" ? i.checked !== i.defaultChecked : i.value !== i.defaultValue; });
+  }
+  var QUIET = { students:1, schedule:1, quizzes:1, sets:1, games:1, skills:1, bookings:1, reviews:1, payments:1 }, quietT = null;
+  Quick.changed = function(){ clearTimeout(quietT); quietT = setTimeout(quietDraw, 60); };
+  function quietDraw(){
+    clearTimeout(quietT);
+    if(S.view !== "teacher" || !QUIET[S.tTab] || S.draft || S.qDraft || S.qView || S.pDraft) return;
+    if(!S._anim || quietBusy()){ quietT = setTimeout(quietDraw, 1500); return; }
+    render();
+  }
   async function viewTeacher(){
     if(!S.teacher) return go("teacher-login");
+    clearTimeout(quietT);
+    var no = ++drawNo;
     var saved0 = entrySaved(), prof = saved0 ? fixProfile(saved0.p) : await getProfile(), gr = greeting(), overview = S.tTab === "students" && !S.tStudent;
     var owner = Store.isOwner(), meT = Store.me() || {}, tName = owner ? (prof.name || "Tutor Maksudova") : (meT.name || "Teacher");
     var TEACH_TABS = ["students", "schedule", "messages", "skills", "sets", "quizzes", "games", "account"];
@@ -21896,13 +22002,19 @@ var Store = (function(){
     var tfirst = (function(n){ var f = String(n || "").trim().split(/\s+/)[0]; return (/^tutor$/i.test(f) || !f) ? "teacher" : f; })(owner ? prof.name : meT.name);
     var TNAV = { students:["Students","students"], teachers:["Teachers","teachers"], messages:["Messages","chat"], assignments:["Assignments","clip"], skills:["Skills","layers"], sets:["Practice sets","folder"],
       quizzes:["Quizzes","quiz"], games:["Games","game"], schedule:["Schedule","cal"], account:["My account","gear"], bookings:["Requests","cal"], payments:["Payments","wallet"], reviews:["Feedback","star"], blog:["Blog","blog"], settings:["Settings","gear"] };
+    if(no !== drawNo) throw OLD_DRAW;
+    var key = animKey().s, shell = document.querySelector(".dash-t"), same = !!shell && S._drawn === key;
+    if(same){
+      if(overview) Quick.listStudents().then(function(l){ var b = document.querySelector("#th-st b"); if(b) b.textContent = l.length; }).catch(function(){});
+      return drawTab(no, true);
+    }
     var th = '<div class="dash dash-t"><aside class="d-side">' +
       '<div class="d-brand d-brand-t">'+mascotSVG(50)+'<div><b>'+esc(tName)+'</b><small>Teacher studio</small></div></div>'+
       '<nav class="d-nav" role="tablist" aria-label="Teacher menu"><i class="d-ind" aria-hidden="true"></i>' + TABS.concat(owner ? [] : [["account","My account"]]).filter(function(t){ return owner ? t[0] !== "account" : TEACH_TABS.indexOf(t[0]) >= 0; }).map(function(t){ var m = TNAV[t[0]] || [t[1], "todo"];
         return navBtn("data-tab", t[0], m[0], m[1], S.tTab === t[0], t[0]==="messages" ? '<span class="count" id="tmsg-count" style="display:none">0</span>' : t[0]==="bookings" ? '<span class="count" id="tbk-count" style="display:none">0</span>' : t[0]==="reviews" ? '<span class="count" id="trv-count" style="display:none">0</span>' : ""); }).join("") + '</nav>'+
       '<div class="d-side-foot">'+themeBtn()+'<button id="t-out" class="d-link" title="Sign out">'+navIcon("out")+'<span>Sign out</span></button></div></aside><main class="d-main">';
     if(overview){
-      var pStuds = Store.listStudents().catch(function(){ return []; }), today0 = dayKey();
+      var pStuds = Quick.listStudents().catch(function(){ return []; }), today0 = dayKey();
       var studs0 = await Promise.race([pStuds, new Promise(function(r){ setTimeout(function(){ r(null); }, 120); })]);
       var actOf = function(l){ return l.filter(function(x){ return x.lastActive && dayKey(x.lastActive) === today0; }).length; };
       var act0 = studs0 ? actOf(studs0) : 0;
@@ -21917,19 +22029,39 @@ var Store = (function(){
         dStat("chat", unread0, "unread messages", "s-coin"+(unread0 ? " lit" : ""), ' id="th-msg" data-tab="messages" role="button" tabindex="0"')+
         (owner ? dStat("cal", 0, "new requests", "s-cert", ' id="th-bk" data-tab="bookings" role="button" tabindex="0"')+dStat("star", 0, "reviews to approve", "s-time", ' id="th-rv" data-tab="reviews" role="button" tabindex="0"') : "")+'</div>';
     }
+    if(no !== drawNo) throw OLD_DRAW;
+    if(shell) window.scrollTo(0, 0);   // another section: start at its top
+    S._drawn = key;
     app.innerHTML = th + '<div id="tab-body" class="d-content"><div class="d-wait" aria-live="polite"><i></i><i></i><i></i></div></div></main></div>';
     if($("#q-add")) $("#q-add").onclick = function(){ S.tTab = "students"; S.tStudent = null; S.addOpen = true; render(); };
     if(!S.tWarm){ S.tWarm = true; setTimeout(function(){
       [function(){ return Store.listStudents(); }, function(){ return Store.listAssignments(); }, function(){ return Store.listQuizzes(); }, function(){ return Store.listTopics(); },
        function(){ return Store.getNotifyConfig(); }, function(){ return Store.listConsents(); }].concat(owner ? [function(){ return Store.listBookings(); }, function(){ return Store.listReviews(true); }, function(){ return Store.listBilling(); }, function(){ return Store.listPosts(true); }] : []).forEach(function(f){ try{ f().catch(function(){}); }catch(err){} });
+      Store.getPrefs().catch(function(){});   // and what Schedule needs, so its first opening is quick too
+      Store.listStudents().then(function(l){ l.forEach(function(x){ Store.getLessonLog(x.id).catch(function(){}); }); }).catch(function(){});
     }, 700); }
     $("#t-out").onclick = async function(){ stopAllWatchers(); S.teacher = false; S.tStudent = null; S.draft = null; await Store.setSession(null); go("role"); };
     watchTeacherInbox();
-    if(owner) Store.listBookings().then(function(l){ var n = l.filter(function(r){ return r.status === "new"; }).length; setCount(document.getElementById("tbk-count"), n); heroCount("th-bk", n); }).catch(function(){});
-    if(owner) Store.listReviews(true).then(function(l){ var n = l.filter(function(r){ return !r.approved; }).length; setCount(document.getElementById("trv-count"), n); heroCount("th-rv", n); }).catch(function(){});
+    if(owner) Quick.listBookings().then(function(l){ var n = l.filter(function(r){ return r.status === "new"; }).length; setCount(document.getElementById("tbk-count"), n); heroCount("th-bk", n); }).catch(function(){});
+    if(owner) Quick.listReviews(true).then(function(l){ var n = l.filter(function(r){ return !r.approved; }).length; setCount(document.getElementById("trv-count"), n); heroCount("th-rv", n); }).catch(function(){});
     setCount(document.getElementById("tmsg-count"), Object.keys(S.chats || {}).reduce(function(s, k){ return s + ((S.chats[k] || {}).unreadTeacher || 0); }, 0));
     on("[data-tab]", "click", function(){ S.tTab = this.dataset.tab; S.hwHide = false; S.tStudent = null; S.draft = null; S.creds = null; S.qDraft = null; S.qView = null; S.pDraft = null; render(); });
-    var body = $("#tab-body");
+    return drawTab(no, false);
+  }
+  async function drawTab(no, same){
+    var body = tabBody(no); body._same = same;
+    try{ await openTab(body); }
+    catch(e){
+      if(e === OLD_DRAW || no !== drawNo || body._live()) throw e;
+      // nothing was drawn: keep what is on screen, or say so instead of waiting forever
+      if(same) toast("Couldn't refresh the page. Check your internet connection.");
+      else { body.innerHTML = '<div class="card empty"><h3 style="font-size:18px;">This page couldn\'t load</h3><p class="muted">'+esc((e && e.message) || "Check your internet connection.")+'</p><button class="btn gold sm" id="tab-again">Try again</button></div>';
+        $("#tab-again").onclick = function(){ S._drawn = null; render(); }; }
+      throw e;
+    }
+  }
+  function openTab(body){
+    var owner = Store.isOwner();
     if(S.tTab === "students") return S.tStudent ? tabStudentDetail(body) : tabStudents(body);
     if(S.tTab === "teachers") return owner ? tabTeachers(body) : null;
     if(S.tTab === "messages") return tabMessages(body);
@@ -22020,13 +22152,13 @@ var Store = (function(){
 
   /* ----- Students ----- */
   async function tabStudents(el){
-    var studs = (await Store.listStudents()).sort(function(a,b){ return (b.lastActive||0) - (a.lastActive||0); });
-    var allAsg = await Store.listAssignments(), consents = await Store.listConsents().catch(function(){ return {}; });
-    var owner = Store.isOwner(), tlist = owner ? await Store.listTeachers().catch(function(){ return []; }) : [], tmap = {};
+    var studs = (await Quick.listStudents()).sort(function(a,b){ return (b.lastActive||0) - (a.lastActive||0); });
+    var allAsg = await Quick.listAssignments(), consents = await Quick.listConsents().catch(function(){ return {}; });
+    var owner = Store.isOwner(), tlist = owner ? await Quick.listTeachers().catch(function(){ return []; }) : [], tmap = {};
     tlist.forEach(function(t){ tmap[t.id] = t.name; }); S.teachers = tlist; S.hasTeachers = tlist.length > 0;
     if(S.tFilter && !tmap[S.tFilter] && S.tFilter !== "me") S.tFilter = "";
     if(owner && S.tFilter) studs = studs.filter(function(x){ return S.tFilter === "me" ? !x.teacherId : x.teacherId === S.tFilter; });
-    var data = await Promise.all(studs.map(function(s){ return Promise.all([Store.getProgress(s.id), Store.getActivity(s.id)]); }));
+    var data = await Promise.all(studs.map(function(s){ return Promise.all([Quick.getProgress(s.id), Quick.getActivity(s.id)]); }));
     var h = '<div class="section-title"><h2 style="font-size:20px;">Students</h2><button class="btn gold sm" id="add-toggle">'+(S.addOpen?"Close":"+ Add a student")+'</button></div>';
     if(owner && tlist.length) h += '<div class="gc-levels" style="margin:-4px 0 14px;">'+[["", "Everyone"], ["me", "My students"]].concat(tlist.map(function(t){ return [t.id, t.name]; })).map(function(o){
       return '<button class="chip small'+((S.tFilter || "") === o[0] ? " active" : "")+'" data-tfil="'+esc(o[0])+'">'+esc(o[1])+'</button>'; }).join("")+'</div>';
@@ -22114,12 +22246,15 @@ var Store = (function(){
   }
 
   async function tabStudentDetail(el){
-    var st = await Store.getStudent(S.tStudent);
+    var sid0 = S.tStudent;   // ask for everything at once instead of one by one
+    ["getProgress", "getMistakes", "getActivity", "getConsent", "getSatResults", "getReviewResults", "getWallet", "getGames", "getLessonLog"].forEach(function(k){ Store[k](sid0).catch(function(){}); });
+    ["listTopics", "listAssignments", "listQuizzes"].forEach(function(k){ Store[k]().catch(function(){}); });
+    var st = await Store.fresh("getStudent", sid0);
     if(!st){ S.tStudent = null; return render(); }
-    var r = await Promise.all([Store.getProgress(st.id), Store.getMistakes(st.id), Store.listTopics(), Store.listAssignments(), Store.getActivity(st.id)]);
-    var prog = r[0], mistakes = r[1], topics = r[2], asg = r[3].map(function(a){ return a.skills ? asgFor(a, st.id) : a; }).filter(Boolean), act = r[4], consent = await Store.getConsent(st.id).catch(function(){ return null; });
-    var satT = await Store.getSatResults(st.id).catch(function(){ return []; });
-    var revT = await Store.getReviewResults(st.id).catch(function(){ return {}; }), walletT = walletOf(await Store.getWallet(st.id).catch(function(){ return {}; })), stk = streakInfo(act);
+    var r = await Promise.all([Quick.getProgress(st.id), Quick.getMistakes(st.id), Quick.listTopics(), Quick.listAssignments(), Quick.getActivity(st.id)]);
+    var prog = r[0], mistakes = r[1], topics = r[2], asg = r[3].map(function(a){ return a.skills ? asgFor(a, st.id) : a; }).filter(Boolean), act = r[4], consent = await Quick.getConsent(st.id).catch(function(){ return null; });
+    var satT = await Quick.getSatResults(st.id).catch(function(){ return []; });
+    var revT = await Quick.getReviewResults(st.id).catch(function(){ return {}; }), walletT = walletOf(await Quick.getWallet(st.id).catch(function(){ return {}; })), stk = streakInfo(act);
     var keys = Object.keys(prog).sort(function(a,b){ return (prog[b].lastAt||0) - (prog[a].lastAt||0); });
     var total = keys.reduce(function(s,k){ return s + (prog[k].answered||0); }, 0);
     var secs = keys.reduce(function(s,k){ return s + (prog[k].seconds||0); }, 0);
@@ -22140,7 +22275,7 @@ var Store = (function(){
       '<div class="stat"><b>'+total+'</b><small>questions, all time</small></div><div class="stat"><b>'+fmtDur(secs)+'</b><small>practice, all time</small></div><div class="stat"><b>'+mastered+'</b><small>skills mastered</small></div></div>';
 
     var mine = asg.filter(function(a){ return itemFor(a, st); });
-    var gmsD = await Store.getGames(st.id).catch(function(){ return { best:{}, plays:{} }; });
+    var gmsD = await Quick.getGames(st.id).catch(function(){ return { best:{}, plays:{} }; });
     function playName(id){ var g = (window.TMPlay && TMPlay.game(id)) || TMGames.GAMES.filter(function(x){ return x.id === id; })[0]; return g ? g.icon + " " + g.name : id; }
     function playLevel(id, lv){ try{ return (TMPlay.game(id) ? TMPlay.levelName(id, lv) : TMGames.levels(id)[lv]) || lv; }catch(e){ return lv; } }
     if(mine.length){
@@ -22162,10 +22297,10 @@ var Store = (function(){
     }
     h += schedDetailHTML(st);
     h += await lessonLogHTML(st);
-    var qzAll = await Store.listQuizzes().catch(function(){ return []; });
+    var qzAll = await Quick.listQuizzes().catch(function(){ return []; });
     var myQz = qzAll.filter(function(q){ return  !q.live && (q.studentId === st.id || (q.studentIds || []).indexOf(st.id) >= 0 || (q.studentId === "all" && (q.teacherId || "") === (st.teacherId || ""))); }).sort(function(a, b){ return (b.createdAt || 0) - (a.createdAt || 0); });
     if(myQz.length){
-      var qres = await Promise.all(myQz.map(function(q){ return Store.getQuizResults(q.id).then(function(r){ return r[st.id] || null; }).catch(function(){ return null; }); }));
+      var qres = await Promise.all(myQz.map(function(q){ return Quick.getQuizResults(q.id).then(function(r){ return r[st.id] || null; }).catch(function(){ return null; }); }));
       h += '<h2 class="sec">Quizzes given</h2><div class="card table-wrap"><table class="t-table"><thead><tr><th>Quiz</th><th>Result</th><th>Due</th><th></th></tr></thead><tbody>'+
         myQz.map(function(q, i){ var r = qres[i];
           var res = r && r.submittedAt ? '<span class="ok">✓ '+r.score+' / '+r.total+'</span> <span class="muted" style="font-size:12px;">'+Math.round(100*r.score/Math.max(1, r.total))+'%</span>' : r ? '<span class="pill">In progress</span>' : '<span class="muted">Not started</span>';
@@ -22185,7 +22320,7 @@ var Store = (function(){
       });
       h += '</tbody></table></div>';
     }
-    var gms = await Store.getGames(st.id), gkeys = Object.keys(gms.best);
+    var gms = gmsD.best ? gmsD : await Store.getGames(st.id), gkeys = Object.keys(gms.best);
     if(gkeys.length){
       h += '<h2 class="sec">Games played</h2><div class="card table-wrap"><table class="t-table"><thead><tr><th>Game</th><th>Level</th><th>Best</th><th>Times played</th></tr></thead><tbody>'+
         gkeys.map(function(k){ var p = k.split(":"), g = (window.TMPlay && TMPlay.game(p[0])) || TMGames.GAMES.filter(function(x){ return x.id === p[0]; })[0]; if(!g) return "";
@@ -22377,16 +22512,31 @@ var Store = (function(){
       if(!/^\d{1,2}:\d{2}$/.test(t || "")) return toast("Set a start time.");
       add.disabled = true;
       try{
-        var st = await Store.getStudent(sid), list = (st.schedule || []).slice();
-        days.forEach(function(d){ if(!list.some(function(s){ return +s.d === d && s.t === t; })) list.push({ d:d, t:t, m:m }); });
-        await Store.updateStudent(sid, { schedule: list.sort(slotSort), schTz: myTz() });
+        var st = await changeSlots(sid, function(list){
+          days.forEach(function(d){ if(!list.some(function(s){ return +s.d === d && s.t === t; })) list.push({ d:d, t:t, m:m }); }); return list; }, { schTz: myTz() });
         toast("Added to " + st.name + "'s schedule ✓"); after();
       }catch(e){ add.disabled = false; toast((e && e.message) || "Couldn't save. Try again."); }
     };
   }
-  async function removeSlot(sid, idx, after){
-    var st = await Store.getStudent(sid), list = (st.schedule || []).slice(); list.splice(idx, 1);
-    await Store.updateStudent(sid, { schedule: list }); after();
+  /* changes to one student's lesson times run one after another, each on the newest saved list,
+     so two quick taps can't undo each other. fn gets the list and returns the new one. */
+  var slotQueue = {};
+  function changeSlots(sid, fn, extra){
+    var run = async function(){
+      var st = await Store.fresh("getStudent", sid); if(!st) throw new Error("This student was not found.");
+      await Store.updateStudent(sid, Object.assign({ schedule: fn((st.schedule || []).slice()).sort(slotSort) }, extra || {}));
+      return st;
+    };
+    return (slotQueue[sid] = (slotQueue[sid] || Promise.resolve()).then(run, run));
+  }
+  /* the lesson leaves the screen at once and comes back if it couldn't be removed */
+  function removeSlot(btn, slot, after){
+    if(!slot) return;
+    var it = btn.closest(".sg-it, .sch-pill"), sid = btn.dataset.scdel.split(":")[0]; btn.disabled = true; if(it) it.style.visibility = "hidden";
+    changeSlots(sid, function(list){
+      var i = list.findIndex(function(x){ return +x.d === +slot.d && x.t === slot.t && (x.m || 60) === (slot.m || 60); });
+      if(i >= 0) list.splice(i, 1); return list;
+    }).then(after, function(){ btn.disabled = false; if(it) it.style.visibility = ""; toast("Couldn't remove. Try again."); });
   }
   /* colours: each student and each weekday can have its own */
   function hslHex(h, sat, l){ sat /= 100; l /= 100; var f = function(n){ var k = (n + h / 30) % 12, c = l - sat * Math.min(l, 1 - l) * Math.max(-1, Math.min(k - 3, 9 - k, 1)); return Math.round(255 * c).toString(16).padStart(2, "0"); }; return "#" + f(0) + f(8) + f(4); }
@@ -22395,11 +22545,12 @@ var Store = (function(){
   var DAY_DEF = ["#E8F0FF","#FFF1E6","#EAF8EF","#F6EDFF","#FFF8DB","#FFE9EE","#E6F7F8"];
   /* the teacher's week, Monday to Sunday */
   async function tabSchedule(el){
-    var studs = (await Store.listStudents()).sort(function(a, b){ return a.name.localeCompare(b.name); });
+    Quick.getPrefs(); if(Store.isOwner()) Quick.listBilling();   // ask now, needed below
+    var studs = (await Quick.listStudents()).sort(function(a, b){ return a.name.localeCompare(b.name); });
     if(!studs.length){ el.innerHTML = '<div class="card empty"><img class="pi-empty" src="/img/pi-read.webp" alt="" loading="lazy"><h3 style="font-size:18px;">No students yet</h3><p class="muted">Add a student first, then set their lesson times here.</p></div>'; return; }
     var todayHTML = await todayPanelHTML(studs);
     var topicsBox = await topicsHTML(studs);
-    var prefs = await Store.getPrefs(), dayCol = DAY_DEF.map(function(c, k){ var v = (prefs.dayColors || [])[k]; return /^#[0-9a-f]{6}$/i.test(v || "") ? v : c; });
+    var prefs = await Quick.getPrefs(), dayCol = DAY_DEF.map(function(c, k){ var v = (prefs.dayColors || [])[k]; return /^#[0-9a-f]{6}$/i.test(v || "") ? v : c; });
     var tz = SCH_TZ, nyNow = nowIn(tz), today = nyNow.wd, nowMin = nyNow.min;
     var all = []; studs.forEach(function(st){ (st.schedule || []).forEach(function(s, i){ all.push({ st:st, s:s, i:i }); }); });
     all.sort(function(a, b){ return slotSort(a.s, b.s); });
@@ -22472,13 +22623,14 @@ var Store = (function(){
       pop.querySelector("#pq-st").focus();
       pop.querySelector("#pq-no").onclick = function(){ pop.remove(); };
       pop.querySelector("#pq-ok").onclick = async function(){ var b = this; b.disabled = true;
-        try{ var st = await Store.getStudent(pop.querySelector("#pq-st").value), list = (st.schedule || []).slice();
-          if(!list.some(function(x){ return +x.d === d && x.t === t; })) list.push({ d:d, t:t, m: +pop.querySelector("#pq-m").value });
-          await Store.updateStudent(st.id, { schedule: list.sort(slotSort), schTz: myTz() }); pop.remove(); toast("Added ✓"); render();
+        try{ var len = +pop.querySelector("#pq-m").value;
+          await changeSlots(pop.querySelector("#pq-st").value, function(list){ if(!list.some(function(x){ return +x.d === d && x.t === t; })) list.push({ d:d, t:t, m:len }); return list; }, { schTz: myTz() });
+          pop.remove(); toast("Added ✓"); render();
         }catch(e){ b.disabled = false; toast("Couldn't save. Try again."); } };
       ev.stopPropagation();
     });
-    on("[data-scdel]", "click", function(){ var p = this.dataset.scdel.split(":"), b = this; b.disabled = true; removeSlot(p[0], +p[1], render).catch(function(){ b.disabled = false; toast("Couldn't remove. Try again."); }); });
+    var slotOf = {}; all.forEach(function(x){ slotOf[x.st.id + ":" + x.i] = x.s; });
+    on("[data-scdel]", "click", function(){ removeSlot(this, slotOf[this.dataset.scdel], render); });
     on("[data-scopen]", "click", function(){ S.tTab = "students"; S.tStudent = this.dataset.scopen; render(); });
     $("#sc-print").onclick = function(){ document.body.classList.add("printing-sch"); window.print(); setTimeout(function(){ document.body.classList.remove("printing-sch"); }, 500); };
   }
@@ -22494,7 +22646,7 @@ var Store = (function(){
   }
   function bindSchedDetail(st){
     bindSlotForm(st.id, render);
-    on("[data-scdel]", "click", function(){ var p = this.dataset.scdel.split(":"), b = this; b.disabled = true; removeSlot(p[0], +p[1], render).catch(function(){ b.disabled = false; toast("Couldn't remove. Try again."); }); });
+    on("[data-scdel]", "click", function(){ removeSlot(this, (st.schedule || [])[+this.dataset.scdel.split(":")[1]], render); });
   }
   /* the student's own card */
   function schedStudentHTML(st, log){
@@ -22549,8 +22701,8 @@ var Store = (function(){
     studs.forEach(function(st){ (st.schedule || []).forEach(function(s){ if(+s.d === today) rows.push({ st:st, s:s }); }); });
     rows.sort(function(a, b){ return slotMin(a.s) - slotMin(b.s); });
     if(!rows.length) return '<div class="card sch-today"><h3>Today</h3><p class="muted" style="margin:0;">No lessons on the schedule today.</p></div>';
-    var logs = await Promise.all(rows.map(function(r){ return Store.getLessonLog(r.st.id).catch(function(){ return []; }); }));
-    var bill = Store.isOwner() ? await Store.listBilling().catch(function(){ return {}; }) : null;
+    var logs = await Promise.all(rows.map(function(r){ return Quick.getLessonLog(r.st.id).catch(function(){ return []; }); }));
+    var bill = Store.isOwner() ? await Quick.listBilling().catch(function(){ return {}; }) : null;
     return '<div class="card sch-today"><h3>Today</h3><p class="muted sch-sub">Mark each lesson when it ends. A done lesson is counted in Payments, and the student sees the topic.</p>'+
       rows.map(function(r, i){
         var a = slotMin(r.s), got = logs[i].filter(function(x){ return x.date === dk && (x.t || "") === r.s.t; })[0], key = r.st.id + "|" + r.s.t;
@@ -22567,14 +22719,15 @@ var Store = (function(){
       try{ await logLesson(st, { date: nowIn(SCH_TZ).dk, t: p[2], topic: inp ? inp.value.trim() : "", s: p[0] }); toast(p[0] === "done" ? "Lesson marked as done ✓" : "Marked absent."); render(); }
       catch(e){ this.disabled = false; toast("Couldn't save. Try again."); }
     });
-    on("[data-tdundo]", "click", async function(){ var p = this.dataset.tdundo.split("|"); this.disabled = true; await unlogLesson(p[0], nowIn(SCH_TZ).dk, p[1]).catch(function(){}); render(); });
+    on("[data-tdundo]", "click", async function(){ var p = this.dataset.tdundo.split("|"); this.disabled = true; 
+      try{ await unlogLesson(p[0], nowIn(SCH_TZ).dk, p[1]); render(); }catch(e){ this.disabled = false; toast("Couldn't undo. Try again."); } });
   }
   /* ----- Excel "Лист2": what was taught to whom, last 30 days (New York dates), newest first ----- */
   function dkAdd(dk, n){ var p = dk.split("-").map(Number), d = new Date(Date.UTC(p[0], p[1] - 1, p[2] + n)); return d.getUTCFullYear() + "-" + String(d.getUTCMonth() + 1).padStart(2, "0") + "-" + String(d.getUTCDate()).padStart(2, "0"); }
   function dkWd(dk){ var p = dk.split("-").map(Number); return (new Date(Date.UTC(p[0], p[1] - 1, p[2])).getUTCDay() + 6) % 7 + 1; }
   async function topicsHTML(studs){
     var today = nowIn(SCH_TZ).dk, from = dkAdd(today, -29);
-    var logs = await Promise.all(studs.map(function(st){ return Store.getLessonLog(st.id).catch(function(){ return []; }); }));
+    var logs = await Promise.all(studs.map(function(st){ return Quick.getLessonLog(st.id).catch(function(){ return []; }); }));
     var rows = [], dates = {};
     studs.forEach(function(st, i){
       var lg = logs[i].filter(function(x){ return x.date >= from && x.date <= today; }), wds = (st.schedule || []).map(function(x){ return +x.d; });
@@ -22601,7 +22754,7 @@ var Store = (function(){
     on("[data-tpcell]", "click", async function(){
       var td = this; if(td.querySelector("input")) return;
       var p = td.dataset.tpcell.split("|"), st = byId[p[0]], dk = p[1];
-      var log = await Store.getLessonLog(st.id).catch(function(){ return []; }), cur = log.filter(function(x){ return x.date === dk; })[0];
+      var log = await Quick.getLessonLog(st.id).catch(function(){ return []; }), cur = log.filter(function(x){ return x.date === dk; })[0];
       var slot = (st.schedule || []).filter(function(x){ return +x.d === dkWd(dk); })[0];
       td.innerHTML = '<input type="text" maxlength="80" placeholder="Topic" value="'+esc(cur ? cur.topic || "" : "")+'">';
       var inp = td.querySelector("input"), done = false; inp.focus(); inp.select();
@@ -22616,8 +22769,8 @@ var Store = (function(){
   }
   /* the lesson log on a student's page in the teacher studio */
   async function lessonLogHTML(st){
-    var list = (await Store.getLessonLog(st.id).catch(function(){ return []; })).slice().reverse();
-    var bill = Store.isOwner() ? (await Store.listBilling().catch(function(){ return {}; }))[st.id] : null, p = pkgInfo(bill);
+    var list = (await Quick.getLessonLog(st.id).catch(function(){ return []; })).slice().reverse();
+    var bill = Store.isOwner() ? (await Quick.listBilling().catch(function(){ return {}; }))[st.id] : null, p = pkgInfo(bill);
     var done = list.filter(function(x){ return x.s === "done"; }).length, miss = list.length - done;
     return '<h2 class="sec">Lesson log</h2><div class="card ll-card"><div class="ll-top"><span>'+done+' done'+(miss ? ', '+miss+' absent' : "")+'</span>'+pkgChip(p)+(Store.isOwner() && !p ? '<span class="muted" style="font-size:13px;">Set a price in Payments to count paid lessons.</span>' : "")+'</div>'+
       '<div class="ll-form"><input type="date" id="ll-d" value="'+dayKey()+'" aria-label="Date"><input type="text" id="ll-topic" maxlength="80" placeholder="Topic covered"><select id="ll-s" aria-label="Status"><option value="done">✓ Done</option><option value="absent">✗ Absent</option></select><button class="btn gold sm" id="ll-add">Add</button></div>'+
@@ -22633,7 +22786,8 @@ var Store = (function(){
     $$("[data-lldel]").forEach(function(btn){ armConfirm(btn, function(){ var p = btn.dataset.lldel.split("|"); unlogLesson(st.id, p[0], p[1]).then(render, render); }); });
   }
   async function tabPayments(el){
-    var studs = (await Store.listStudents()).sort(function(a, b){ return a.name.localeCompare(b.name); }), all = await Store.listBilling();
+    // with a student open, the billing record is changed and saved from here, so it must not come from Quick
+    var studs = (await Quick.listStudents()).sort(function(a, b){ return a.name.localeCompare(b.name); }), all = await (S.payStudent ? Store : Quick).listBilling();
     if(!studs.length){ el.innerHTML = '<div class="card empty"><img class="pi-empty" src="/img/pi-read.webp" alt="" loading="lazy"><h3 style="font-size:18px;">No students yet</h3></div>'; return; }
     var tot = { due:0, paid:0, owe:0 };
     var rows = studs.map(function(st){ var b = all[st.id] || {}, sm = billSum(b); tot.due += sm.due; tot.paid += sm.paid; if(sm.balance > 0) tot.owe += sm.balance;
@@ -22673,7 +22827,7 @@ var Store = (function(){
 
   /* ----- Messages ----- */
   async function tabMessages(el){
-    var studs = (await Store.listStudents()).sort(function(a,b){ return a.name.localeCompare(b.name); });
+    var studs = (await Quick.listStudents()).sort(function(a,b){ return a.name.localeCompare(b.name); });
     if(!studs.length){ el.innerHTML = '<div class="card empty"><img class="pi-empty" src="/img/pi-read.webp" alt="" loading="lazy"><h3 style="font-size:18px;">No students yet</h3><p class="muted">Add students first. Then you can message them here.</p></div>'; return; }
     function ordered(){
       var c = S.chats || {};
@@ -22732,8 +22886,8 @@ var Store = (function(){
 
   /* ----- Quizzes ----- */
   async function tabQuizzes(el){
-    var r = await Promise.all([Store.listQuizzes(), Store.listStudents()]), qs = r[0].sort(function(a,b){ return (b.createdAt||0) - (a.createdAt||0); }), studs = r[1];
-    var results = await Promise.all(qs.map(function(q){ return Store.getQuizResults(q.id); }));
+    var r = await Promise.all([Quick.listQuizzes(), Quick.listStudents()]), qs = r[0].sort(function(a,b){ return (b.createdAt||0) - (a.createdAt||0); }), studs = r[1];
+    var results = await Promise.all(qs.map(function(q){ return Quick.getQuizResults(q.id); }));
     var h = '<div class="section-title"><div><h2 style="font-size:20px;">Quizzes</h2><p class="muted" style="margin:2px 0 0;">One try per student. Scores are saved, and you see every answer.</p></div>'+
       '<button class="btn gold sm" id="qz-new">+ New quiz</button></div>';
     if(!qs.length) h += '<div class="card empty"><img class="pi-empty" src="/img/pi-read.webp" alt="" loading="lazy"><h3 style="font-size:18px;">No quizzes yet</h3><p class="muted">Create a quiz and choose who takes it.</p></div>';
@@ -22751,7 +22905,8 @@ var Store = (function(){
     $("#qz-new").onclick = function(){ S.qDraft = { id:null, title:"", studentId:"all", timeLimit:0, due:"", showAnswers:true, antiCheat:true, shuffle:true, questions:[newQ("mcq")] }; render(); };
     on("[data-qres]", "click", function(){ S.qView = this.dataset.qres; render(); });
     on("[data-qlink]", "click", function(){ copyText(location.origin + "/#quiz=" + this.dataset.qlink, "Link copied. Students open it, sign in, and the quiz starts."); });
-    on("[data-qedit]", "click", function(){ var id = this.dataset.qedit; S.qDraft = JSON.parse(JSON.stringify(qs.filter(function(q){ return q.id === id; })[0])); render(); });
+    on("[data-qedit]", "click", async function(){ var id = this.dataset.qedit;   // edit the server's copy, not the one drawn from memory
+      try{ var q0 = (await Store.fresh("listQuizzes")).filter(function(q){ return q.id === id; })[0]; if(q0) S.qDraft = q0; render(); }catch(e){ toast((e && e.message) || "Couldn't open the quiz. Try again."); } });
     $$("[data-qdel]").forEach(function(b){ armConfirm(b, async function(){ await Store.deleteQuiz(b.dataset.qdel); toast("Quiz deleted."); render(); }); });
   }
   async function tabQuizEditor(el){
@@ -22980,7 +23135,7 @@ var Store = (function(){
   async function tabSkills(el){
     S.wsCount = S.wsCount || 12;
     var ad = S.ad = S.ad || { studentId:"all", skills:[], target:80, due:"" };
-    var r = await Promise.all([Store.listStudents(), Store.listTopics(), Store.listAssignments()]);
+    var r = await Promise.all([Quick.listStudents(), Quick.listTopics(), Quick.listAssignments()]);
     var studs = r[0].sort(function(a,b){ return a.name.localeCompare(b.name); }), topics = r[1], asg = r[2].filter(function(a){ return a.skills && a.skills.length; });
     var sets = topics.filter(function(t){ return t.questions && t.questions.length; });
     function countText(){ var n = ad.skills.length; return n ? n + " skill" + (n === 1 ? "" : "s") + " selected" : "No skills selected"; }
@@ -23231,7 +23386,7 @@ var Store = (function(){
                           : { id:Store.uid("q"), type:"input", prompt:"", answer:"", explain:"" };
   }
   async function tabSets(el){
-    var topics = await Store.listTopics();
+    var topics = await Quick.listTopics();
     var h = '<div class="section-title"><div><h2 style="font-size:20px;">My practice sets</h2><p class="muted" style="margin:2px 0 0;">Your own questions, for example word problems for one student. They use SmartScore too.</p></div>'+
       '<button class="btn gold sm" id="set-new">+ New practice set</button></div>';
     if(!topics.length) h += '<div class="card empty"><img class="pi-empty" src="/img/pi-read.webp" alt="" loading="lazy"><h3 style="font-size:18px;">No practice sets yet</h3><p class="muted">Create one to add your own questions.</p></div>';
@@ -23241,7 +23396,8 @@ var Store = (function(){
     }).join("") + '</div>';
     el.innerHTML = h;
     $("#set-new").onclick = function(){ S.draft = { id:null, title:"", grade:"3", questions:[newQ("input")] }; render(); };
-    on("[data-edit]", "click", function(){ var id = this.dataset.edit; S.draft = JSON.parse(JSON.stringify(topics.filter(function(t){ return t.id === id; })[0])); render(); });
+    on("[data-edit]", "click", async function(){ var id = this.dataset.edit;   // edit the server's copy, not the one drawn from memory
+      try{ var t0 = (await Store.fresh("listTopics")).filter(function(t){ return t.id === id; })[0]; if(t0) S.draft = t0; render(); }catch(e){ toast((e && e.message) || "Couldn't open the set. Try again."); } });
     on("[data-prev]", "click", function(){ startPractice("c:" + this.dataset.prev, { preview:true }); });
     $$("[data-tdel]").forEach(function(b){ armConfirm(b, async function(){ await Store.deleteTopic(b.dataset.tdel); toast("Practice set deleted."); render(); }); });
   }
@@ -23943,7 +24099,6 @@ button.d-me:hover{background:rgba(255,240,220,.13);transform:translateY(-1px);}
 @keyframes dRise{from{opacity:0;transform:translateY(10px);}to{opacity:1;transform:none;}}
 .rise{animation:dRise .5s cubic-bezier(.22,.8,.24,1) both;}
 .d-main{transition:opacity .17s ease,transform .17s ease;}
-.d-main.d-leaving{opacity:0;transform:translateY(6px);}
 
 /* ---------- content inside the dashboard ---------- */
 .dash .card{border-radius:22px;background:var(--card);border:1px solid var(--line);box-shadow:var(--glass-shadow);}
