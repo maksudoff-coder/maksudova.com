@@ -2066,6 +2066,11 @@
   .fig{max-width:100%;height:auto;display:block;margin:6px 0;}
   .fig-t{font-family:'Nunito',sans-serif;font-weight:800;font-size:15px;fill:var(--ink);}
   .q-vis svg.fig + svg.fig{margin-top:10px;}
+  /* figures for geometry questions (@@FIGURES) */
+  .fig-t.fig-n{font-size:10.5px;}
+  .fig-g .fig-t{paint-order:stroke;stroke:var(--card-strong);stroke-width:3.5px;stroke-opacity:.75;stroke-linejoin:round;}
+  .fig-row{display:flex;flex-wrap:wrap;align-items:flex-end;gap:10px 26px;} .q-vis .fig-row svg.fig{margin:0;} .fig-by{align-self:center;font-weight:800;white-space:nowrap;}
+  .fig-i{display:inline-block;vertical-align:middle;margin-right:8px;max-width:64px;height:auto;} .op-f{display:inline-flex;align-items:center;}
   .ord{display:flex;align-items:center;gap:12px;flex-wrap:wrap;margin:4px 0 20px;} .ord-e{font-size:13px;font-weight:800;color:var(--ink);opacity:.75;} .ord-row{position:relative;display:flex;flex-wrap:wrap;gap:10px;}
   .ord-t{min-width:58px;height:58px;padding:0 12px;border:0;border-radius:14px;background:#2B6FE8;color:#fff;font:inherit;font-size:22px;font-weight:800;cursor:grab;touch-action:none;user-select:none;-webkit-user-select:none;box-shadow:0 4px 10px rgba(20,39,92,.22);}
   .ord-t:focus-visible{outline:3px solid #F5A524;outline-offset:2px;} .ord-t.drag{cursor:grabbing;position:relative;z-index:3;box-shadow:0 10px 22px rgba(20,39,92,.35);} .ord-t:disabled{cursor:default;opacity:1;} .ord-t.correct{background:#1F8A4C;} .ord-t.wrong{background:#C92A2F;}
@@ -4545,7 +4550,9 @@ var GEN = (function(){
     var s = 22, bb = '<polygon points="4,'+(4+d*s)+' '+(4+c*s)+','+(4+d*s)+' '+(4+c*s)+',4 4,4" fill="'+SOFT+'" stroke="'+TEAL+'" stroke-width="3"/><rect x="4" y="'+(4+d*s)+'" width="'+(a*s)+'" height="'+(b*s)+'" fill="'+SOFT+'" stroke="'+TEAL+'" stroke-width="3"/>'+
       '<text x="'+(4+a*s/2)+'" y="'+(4+(d+b)*s+18)+'" text-anchor="middle" class="fig-t">'+a+'</text><text x="'+(8+a*s)+'" y="'+(4+d*s+b*s/2+4)+'" class="fig-t">'+b+'</text><text x="'+(4+c*s/2)+'" y="'+(d*s/2+8)+'" text-anchor="middle" class="fig-t" style="font-size:12px">'+c+'×'+d+'</text>';
     return num("Find the area of the shape. It is made of a "+a+" by "+b+" rectangle and a "+c+" by "+d+" rectangle on top.", area, "Split into two rectangles: "+a+" × "+b+" = "+(a*b)+" and "+c+" × "+d+" = "+(c*d)+"<br>"+(a*b)+" + "+(c*d)+" = <b>"+area+" square units</b>", { show:area+" sq units", extra:{ unit:"sq units", vis: svg(a*s+30, (d+b)*s+30, bb, "shape") } }); };
-  G.perimeterPoly = function(){ var n = pick([3,4,5,6]), sides = Array.from({length:n}, function(){ return ri(2,12); }), P = sides.reduce(function(a,b){ return a+b; }, 0);
+  /* side lengths that really close up into a shape: the longest side is shorter than the others together */
+  TM.realSides = function(n, lo, hi){ var s; do { s = Array.from({ length:n }, function(){ return ri(lo, hi); }); } while(2*Math.max.apply(null, s) >= s.reduce(function(a, b){ return a + b; }, 0)); return s; };
+  G.perimeterPoly = function(){ var n = pick([3,4,5,6]), sides = TM.realSides(n, 2, 12), P = sides.reduce(function(a,b){ return a+b; }, 0);
     return num("A shape has sides of "+sides.join(" cm, ")+" cm. What is its perimeter?", P, "Add all the sides: "+sides.join(" + ")+" = <b>"+P+" cm</b>", { show:P+" cm", extra:{ unit:"cm" } }); };
   G.unknownSide = function(){ var l = ri(4,15), w = ri(2,10), P = 2*(l+w);
     return num("A rectangle has a perimeter of "+P+" m. Its length is "+l+" m. What is its width?", w, "Two lengths: 2 × "+l+" = "+(2*l)+". "+P+" "+M+" "+(2*l)+" = "+(2*w)+" for two widths, so one width is <b>"+w+" m</b>.", { show:w+" m", extra:{ unit:"m" } }); };
@@ -6371,7 +6378,7 @@ if(typeof module !== "undefined") module.exports = GEN;
         return mc(q[0]+" Should you find the area or the perimeter?", q[1], [q[1] === "area" ? "perimeter" : "area"], "<b>"+q[1]+"</b>"); }
       case "relP": { var a = ri(2, 9), b = ri(2, 9); return num("A rectangle has an area of "+(a*b)+" square units. One side is "+a+" units. What is its perimeter?", 2*(a+b), "The other side is "+(a*b)+" ÷ "+a+" = "+b+". Perimeter = 2 × ("+a+" + "+b+") = <b>"+(2*(a+b))+"</b>"); }
       case "relA": { var a2 = ri(2, 9), b2 = ri(2, 9); return num("A rectangle has a perimeter of "+(2*(a2+b2))+" units. One side is "+a2+" units. What is its area?", a2*b2, "The other side is "+(a2+b2)+" "+M+" "+a2+" = "+b2+". Area = "+a2+" × "+b2+" = <b>"+(a2*b2)+"</b>"); }
-      case "perimQuad": { var sd = [ri(3, 15), ri(3, 15), ri(3, 15), ri(3, 15)]; return num("A quadrilateral has sides of "+sd.map(function(x){ return x+" "+unit; }).join(", ")+". What is its perimeter?", sd[0]+sd[1]+sd[2]+sd[3], sd.join(" + ")+" = <b>"+(sd[0]+sd[1]+sd[2]+sd[3])+" "+unit+"</b>", { show:(sd[0]+sd[1]+sd[2]+sd[3])+" "+unit }); }
+      case "perimQuad": { var sd = TM.realSides(4, 3, 15); return num("A quadrilateral has sides of "+sd.map(function(x){ return x+" "+unit; }).join(", ")+". What is its perimeter?", sd[0]+sd[1]+sd[2]+sd[3], sd.join(" + ")+" = <b>"+(sd[0]+sd[1]+sd[2]+sd[3])+" "+unit+"</b>", { show:(sd[0]+sd[1]+sd[2]+sd[3])+" "+unit }); }
       case "perimRectilinear": { var Wd = ri(6, 12), Hh = ri(5, 10), w2 = ri(2, Wd-3), h2 = ri(2, Hh-2), sides = [Wd, Hh-h2, w2, h2, Wd-w2, Hh];
         var b = '<polygon points="10,'+(10+Hh*12)+' '+(10+Wd*16)+','+(10+Hh*12)+' '+(10+Wd*16)+','+(10+h2*12)+' '+(10+(Wd-w2)*16)+','+(10+h2*12)+' '+(10+(Wd-w2)*16)+',10 10,10" fill="#e8efff" stroke="'+INK+'" stroke-width="2"/>';
         return num("This shape has sides of "+sides.join(", ")+" "+unit+" (going around). What is its perimeter?", 2*(Wd+Hh), sides.join(" + ")+" = <b>"+(2*(Wd+Hh))+" "+unit+"</b>", { show:(2*(Wd+Hh))+" "+unit, extra:{ vis: svg(Wd*16 + 20, Hh*12 + 20, b, "rectilinear shape") } }); }
@@ -7280,7 +7287,7 @@ if(typeof module !== "undefined") module.exports = GEN;
       case "perimPoly": { if(Math.random() < 0.5){ var n = pick([5, 6, 8]), sd = ri(3, 15), nmz = { 5:"pentagon", 6:"hexagon", 8:"octagon" }[n]; return num("A regular "+nmz+" has sides of "+sd+" "+u+". What is its perimeter?", n*sd, n+" × "+sd+" = <b>"+(n*sd)+" "+u+"</b>", { show:(n*sd)+" "+u, extra:{ vis: P.polygonSVG(n) } }); }
         return G.kArea3({ mode:"perimQuad" }); }
       case "missing": { if(Math.random() < 0.5){ var P0 = 2*(w + h); return num("A rectangle has a perimeter of "+P0+" "+u+". Its length is "+w+" "+u+". What is its width?", h, P0+" ÷ 2 = "+(w + h)+"; "+(w + h)+" "+M+" "+w+" = <b>"+h+" "+u+"</b>", { show:h+" "+u }); }
-        var sides = [ri(3, 12), ri(3, 12), ri(3, 12)], miss = ri(3, 12), tot = sides[0] + sides[1] + sides[2] + miss; return num("A quadrilateral has a perimeter of "+tot+" "+u+". Three sides are "+sides.join(", ")+" "+u+". How long is the fourth side?", miss, tot+" "+M+" "+(sides[0] + sides[1] + sides[2])+" = <b>"+miss+" "+u+"</b>", { show:miss+" "+u }); }
+        var sides = TM.realSides(4, 3, 12), miss = sides.pop(), tot = sides[0] + sides[1] + sides[2] + miss; return num("A quadrilateral has a perimeter of "+tot+" "+u+". Three sides are "+sides.join(", ")+" "+u+". How long is the fourth side?", miss, tot+" "+M+" "+(sides[0] + sides[1] + sides[2])+" = <b>"+miss+" "+u+"</b>", { show:miss+" "+u }); }
       case "perimFormula": return num("Use the formula P = 2 × (l + w). Find the perimeter of a rectangle "+w+" "+u+" long and "+h+" "+u+" wide.", 2*(w + h), "2 × ("+w+" + "+h+") = <b>"+(2*(w + h))+" "+u+"</b>", { show:(2*(w + h))+" "+u, extra:{ vis: rectSVG(w, h, [w+" "+u, h+" "+u]) } });
       case "perimWp": return num(p+" puts a fence around a garden that is "+w+" feet long and "+h+" feet wide. How many feet of fence does "+p+" need?", 2*(w + h), "2 × ("+w+" + "+h+") = <b>"+(2*(w + h))+" feet</b>", { show:(2*(w + h))+" ft" });
       case "create": { var A = w*h, good = w+" by "+h, bad = uniq([(w + 1)+" by "+h, w+" by "+(h + 1), (w + h)+" by 2"]).filter(function(x){ var q = x.split(" by "); return q[0]*q[1] !== A; });
@@ -7321,7 +7328,7 @@ if(typeof module !== "undefined") module.exports = GEN;
     if(kind === "angle") b = '<line x1="40" y1="80" x2="190" y2="80" stroke="'+BLUE+'" stroke-width="3"/><line x1="40" y1="80" x2="160" y2="15" stroke="'+BLUE+'" stroke-width="3"/>'+dot(40, 80);
     return svg(220, 100, b, kind); }
   function triSVG(A, B){ var a = A*Math.PI/180, b2 = B*Math.PI/180, base = 200, Cx = base*Math.tan(b2)/(Math.tan(a) + Math.tan(b2)), Cy = Cx*Math.tan(a), sc = Math.min(1, 140/Cy);
-    var pts = [[10, 150], [10 + base*sc, 150], [10 + Cx*sc, 150 - Cy*sc]]; return svg(base*sc + 20, 160, '<polygon points="'+pts.map(function(q){ return q.join(","); }).join(" ")+'" fill="#e8efff" stroke="'+BLUE+'" stroke-width="3"/>', "triangle"); }
+    var pts = [[10, 150], [10 + base*sc, 150], [10 + Cx*sc, 150 - Cy*sc]], lx = Math.min(0, Cx*sc), rx = Math.max(base, Cx)*sc; pts.forEach(function(q){ q[0] -= lx; }); return svg(rx - lx + 20, 160, '<polygon points="'+pts.map(function(q){ return q.join(","); }).join(" ")+'" fill="#e8efff" stroke="'+BLUE+'" stroke-width="3"/>', "triangle"); }
   G.kGeo4 = function(s){
     s = s || {}; var mode = s.mode || "terms";
     switch(mode){
@@ -7344,7 +7351,7 @@ if(typeof module !== "undefined") module.exports = GEN;
       case "triAngles": { var k4 = pick(["acute", "right", "obtuse"]), A = k4 === "right" ? 90 : k4 === "obtuse" ? ri(100, 130) : ri(50, 80), B = k4 === "acute" ? ri(Math.max(50, 91 - A), 80) : ri(20, Math.min(60, 170 - A)), C = 180 - A - B;
         if(k4 === "acute" && C >= 90){ B += C - 85; C = 85; }
         return mc("Is this triangle acute, right, or obtuse?", k4, ["acute", "right", "obtuse"].filter(function(x){ return x !== k4; }), "Its angles are "+A+"°, "+B+"°, and "+C+"°. It is <b>"+k4+"</b>.", { vis: triSVG(A, B) }); }
-      case "triSides": { var k5 = pick(["scalene", "isosceles", "equilateral"]), s1 = ri(3, 12), sides = k5 === "equilateral" ? [s1, s1, s1] : k5 === "isosceles" ? [s1, s1, ri(2, 2*s1 - 1)] : [s1, s1 + ri(1, 3), s1 + ri(4, 6)]; if(k5 === "isosceles" && sides[2] === s1) sides[2]++;
+      case "triSides": { var k5 = pick(["scalene", "isosceles", "equilateral"]), s1 = ri(3, 12), sides; if(k5 === "scalene" && s1 < 6) s1 += 5; sides = k5 === "equilateral" ? [s1, s1, s1] : k5 === "isosceles" ? [s1, s1, ri(2, 2*s1 - 1)] : [s1, s1 + ri(1, 3), s1 + ri(4, 6)]; if(k5 === "isosceles" && sides[2] === s1) sides[2]++;
         return mc("A triangle has sides of "+shuffle(sides).join(" cm, ")+" cm. What kind of triangle is it?", k5, ["scalene", "isosceles", "equilateral"].filter(function(x){ return x !== k5; }), (k5 === "equilateral" ? "All sides are equal" : k5 === "isosceles" ? "Two sides are equal" : "No sides are equal")+": <b>"+k5+"</b>."); }
       case "triBoth": return Math.random() < 0.5 ? G.kGeo4({ mode:"triAngles" }) : G.kGeo4({ mode:"triSides" });
       case "symId": { var sh = pick([["square", 4, true], ["rect", null, true], ["triangle", 3, true], ["para", null, false], ["hexagon", 6, true]]), diag = Math.random() < 0.5;
@@ -11453,7 +11460,7 @@ var CUR_LEGACY = [{"id":"2","name":"Grade 2","band":"elementary","cats":[{"name"
     var tol = q.a.tol || 0, u = unitOf(q).replace(/^\$$/, ""), t = text(q.q), pre = q.pre || (/^\$/.test(text(q.show)) ? "$" : ""), S = [["The answer to question 1", (pre ? cash(v) : fmt(v)) + (u && !pre ? (/^[°%¢]/.test(u) ? u : " " + u) : ""), ""]], rows = [body(q)], o = { unit: u && !pre ? u : "", pre: pre, money: !!pre && isInt(r6(v*100)) }, sh = pre ? cash : fmt, C, D, W = v, X;
     if(pre && !isInt(r6(v*100))) return null;
     function step(txt, op, b, sa, sb, sv, flip){ var nv = r6(flip ? apply(op, b, W) : apply(op, W, b)), L = flip ? sb(b) : sa(W), R = flip ? sa(W) : sb(b); if((flip ? W : b) < 0) R = "(" + R + ")"; S.push([L + " " + (op === "-" ? M : op) + " " + R, sv(nv), ""]); rows.push(txt); if(op === "×") tol *= Math.abs(b); if(op === "÷") tol /= Math.abs(b); W = nv; }
-    var ang = (/\bangles?\b|\bdegrees?\b/i.test(t) && !/how many (angles|right|degrees below)|radian|triangles? (are|have)|rotat|turn/i.test(t) || /°$/.test(u)) && !/temperature|°[CF]|\bx\b/i.test(t) && v > 0 && v < 180, sq = /^(sq|square) (?!units?)/.test(u), cu = /^(cu|cubic) (?!units?)/.test(u), len = /perimeter|circumference/i.test(t) && /^(ft|in|cm|m|yd|km|mi|mm|feet|inches|meters)$/.test(u);
+    var ang = (/\bangles?\b|\bdegrees?\b/i.test(t) && !/how many (angles|right|degrees below)|radian|triangles? (are|have)|rotat|turn|polynomial|degree of|(above|below) zero|shifted|period|complex roots/i.test(t) || /°$/.test(u)) && !/temperature|°[CF]|\bx\b/i.test(t) && v > 0 && v < 180, sq = /^(sq|square) (?!units?)/.test(u), cu = /^(cu|cubic) (?!units?)/.test(u), len = /perimeter|circumference/i.test(t) && /^(ft|in|cm|m|yd|km|mi|mm|feet|inches|meters)$/.test(u);
     if(g < 3){
       var small = g < 1 ? 3 : v >= 20 ? 10 : 5, vote = /^(?:.*\. )?how many students (?:voted for|chose|picked|like) [\w ]+\?/i.test(t) && !/ or | and |in all/i.test(t), count = !vote && (/^how many (\w+ )?\w+ are there\b/i.test(t) || /^count the/i.test(t)) && !/less|\bmore\b|fewer|equal|need|group|tens|corner|side/i.test(t); if(!isInt(v)) return null;
       C = rnd(1, small); D = rnd(1, Math.min(small, v + C)); if(D === C) D = C > 1 ? C - 1 : v + C >= 2 ? 2 : 1; if(g === 0) C = D = 1;
@@ -11582,6 +11589,771 @@ var CUR_LEGACY = [{"id":"2","name":"Grade 2","band":"elementary","cats":[{"name"
   TM.setSteps(make);
 })();
 /* @@STEPS_END */
+/* @@FIGURES
+   =====================================================================
+   A FIGURE FOR EVERY GEOMETRY QUESTION.
+   Questions that come as words only get a drawing made from the measurements in their own text.
+   The drawing code only ever sees the question, never the answer, so a figure cannot give the answer away;
+   the side, angle or area that is asked for is marked "?".
+     RULES  [pattern, draw]  first pattern that fits the question wins. In a pattern # is a number and @ is a unit.
+     wrap() adds the figure to the skill's own question (q.vis), so 1-, 2- and 3-step questions, quizzes,
+            worksheets and the SAT sets all carry it.
+     icons() draws the shapes next to their names when the answers are shape names.
+   ===================================================================== */
+(function(){
+  "use strict";
+  var H = TM.H, INK = "var(--ink)", BLUE = "#2f6bff", RED = "#D9623F", PI = Math.PI;
+  function r1(x){ return Math.round(x*10)/10; }
+  function rad(d){ return d*PI/180; }
+  function polar(c, r, d){ return [c[0] + r*Math.cos(rad(d)), c[1] + r*Math.sin(rad(d))]; }
+  function mid(a, b){ return [(a[0] + b[0])/2, (a[1] + b[1])/2]; }
+  function mix(a, b, t){ return [a[0] + (b[0] - a[0])*t, a[1] + (b[1] - a[1])*t]; }
+  function dist(a, b){ return Math.hypot(a[0] - b[0], a[1] - b[1]); }
+  function mean(ps){ return [ps.reduce(function(s, p){ return s + p[0]; }, 0)/ps.length, ps.reduce(function(s, p){ return s + p[1]; }, 0)/ps.length]; }
+  function val(s){ s = String(s).replace(/,/g, "").replace(/\u2212/g, "-").trim(); var m = s.match(/^(-?\d+) (\d+)\/(\d+)$/); if(m) return +m[1] + m[2]/m[3]; m = s.match(/^(-?[\d.]+)\/(\d+)$/); if(m) return m[1]/m[2]; return parseFloat(s); }
+  var SHORT = { feet:"ft", foot:"ft", inches:"in", inch:"in", meters:"m", centimeters:"cm", centimeter:"cm", units:"", unit:"", blocks:"blocks" };
+  function un(u){ return !u ? "" : SHORT[u] != null ? SHORT[u] : u; }
+  function lab(x, u){ u = un(u); return x === "?" ? "?" : x + (u ? " " + u : ""); }
+  /* very long and very thin shapes are drawn a little fuller so that the labels fit; the order of the sizes stays */
+  function tame(a, R){ var m = Math.max.apply(null, a); return a.map(function(x){ return Math.max(x, m/(R || 3)); }); }
+
+  /* ---------- a small drawing board: maths coordinates (y up), scaled to fit; marks and words keep their size ---------- */
+  function Pic(w, h, name){ this.W = w || 230; this.H = h || 150; this.name = name || "figure"; this.a = []; this.box = []; }
+  Pic.prototype = {
+    see: function(p){ this.box.push(p); return this; },
+    poly: function(ps, o){ o = o || {}; var me = this; ps.forEach(function(p){ me.box.push(p); }); this.a.push({ k: "p", ps: ps, o: Object.assign({ fill: BLUE, op: .13, close: true }, o) }); return this; },
+    path: function(ps, o){ return this.poly(ps, Object.assign({ fill: "none", close: false }, o || {})); },
+    line: function(a, b, o){ return this.path([a, b], o); },
+    dash: function(a, b, o){ return this.path([a, b], Object.assign({ dash: 1, w: 2 }, o || {})); },
+    ell: function(c, rx, ry, o, d0, d1){ var ps = [], a = d0 || 0, b = d1 == null ? 360 : d1, n = Math.max(8, Math.round(Math.abs(b - a)/6)); for(var i = 0; i <= n; i++){ var t = rad(a + (b - a)*i/n); ps.push([c[0] + rx*Math.cos(t), c[1] + ry*Math.sin(t)]); } if(d1 == null) ps.pop(); return this.poly(ps, Object.assign(d1 == null ? {} : { fill: "none", close: false }, o || {})); },
+    circ: function(c, r, o){ return this.ell(c, r, r, o); },
+    arc: function(c, r, a, b, o){ return this.ell(c, r, r, o, a, b); },
+    dot: function(p, s, side, o){ this.box.push(p); this.a.push({ k: "d", p: p, o: o || {} }); if(s) this.put(p, s, side || [.7, .7], 5); return this; },
+    text: function(p, s, o){ this.a.push({ k: "t", p: p, s: s, o: o || {} }); return this; },           // centred on p
+    put: function(p, s, n, gap, o){ this.a.push({ k: "t", p: p, s: s, n: n, gap: gap == null ? 8 : gap, o: o || {} }); return this; },  // beside p, in direction n
+    side: function(a, b, s, inside, o){ // a label beside the middle of a side, on the far side from "inside"
+      if(!s) return this; var m = mid(a, b), n = [-(b[1] - a[1]), b[0] - a[0]], l = Math.hypot(n[0], n[1]) || 1; n = [n[0]/l, n[1]/l];
+      if(inside && (inside[0] - m[0])*n[0] + (inside[1] - m[1])*n[1] > 0) n = [-n[0], -n[1]]; return this.put(m, s, n, 7, o); },
+    names: function(ps, ns){ var c = mean(ps), me = this; ps.forEach(function(p, i){ if(!ns[i]) return; var l = dist(p, c) || 1; me.put(p, ns[i], [(p[0] - c[0])/l, (p[1] - c[1])/l], 4); }); return this; },
+    right: function(v, a, b){ this.a.push({ k: "r", v: v, a: a, b: b }); return this; },
+    ang: function(v, a, b, s, o){ this.a.push({ k: "g", v: v, a: a, b: b, s: s, o: o || {} }); return this; },   // from ray va turning counterclockwise to ray vb
+    ticks: function(a, b, n){ this.a.push({ k: "i", a: a, b: b, n: n || 1 }); return this; },
+    arrow: function(a, b, o){ this.path([a, b], o); this.a.push({ k: "h", a: a, b: b, o: o || {} }); return this; },
+    svg: function(){
+      var xs = this.box.map(function(p){ return p[0]; }), ys = this.box.map(function(p){ return p[1]; }), x0 = Math.min.apply(null, xs), x1 = Math.max.apply(null, xs), y0 = Math.min.apply(null, ys), y1 = Math.max.apply(null, ys);
+      var sc = Math.min(this.W/Math.max(x1 - x0, 1e-6), this.H/Math.max(y1 - y0, 1e-6)); if(!isFinite(sc) || !isFinite(x0 + y0)) return "";
+      function T(p){ return [(p[0] - x0)*sc, (y1 - p[1])*sc]; }
+      var b = [0, 0, (x1 - x0)*sc, (y1 - y0)*sc], back = "", mark = "", words = "", laid = [], ink = [], spots = [];
+      function grow(x, y, X, Y){ b[0] = Math.min(b[0], x); b[1] = Math.min(b[1], y); b[2] = Math.max(b[2], X); b[3] = Math.max(b[3], Y); }
+      /* of several places for a label take the one that covers the least: other labels first, then lines and points */
+      function cuts(p, q, B){ var t0 = 0, t1 = 1, dx = q[0] - p[0], dy = q[1] - p[1], e = [[-dx, p[0] - B[0]], [dx, B[2] - p[0]], [-dy, p[1] - B[1]], [dy, B[3] - p[1]]], j; for(j = 0; j < 4; j++){ if(Math.abs(e[j][0]) < 1e-9){ if(e[j][1] < 0) return false; } else { var t = e[j][1]/e[j][0]; if(e[j][0] < 0) t0 = Math.max(t0, t); else t1 = Math.min(t1, t); if(t0 > t1) return false; } } return true; }
+      function best(list, s, o){ var fs = o.fs || 15, w = wide(s, fs)/2 - 1, h = fs*.42, top = null, k0 = 1e9; if(!s) return list[0];
+        list.forEach(function(c){ var B = [c[0] - w, c[1] - h, c[0] + w, c[1] + h], k = c[2];
+          laid.forEach(function(L){ if(B[0] < L[2] + 1 && B[2] > L[0] - 1 && B[1] < L[3] + 1 && B[3] > L[1] - 1) k += 9; });
+          spots.forEach(function(d){ if(B[0] < d[0] + 4 && B[2] > d[0] - 4 && B[1] < d[1] + 4 && B[3] > d[1] - 4) k += 2; });
+          ink.forEach(function(l){ for(var j = 1; j < l.ps.length; j++) if(cuts(l.ps[j - 1], l.ps[j], B)){ k += l.k; break; } });
+          if(k < k0 - 1e-6){ k0 = k; top = c; } }); return top; }
+      this.a.forEach(function(i){ var o = i.o || {}; if(i.k === "p" && !(o.so < .3) && o.st !== "none"){ var ps = i.ps.map(T); if(o.close) ps.push(ps[0]); ink.push({ ps: ps, k: o.dash ? .8 : 1.6 }); } else if(i.k === "d") spots.push(T(i.p)); });
+      function word(x, y, s, o){ var z = o.fs || 15, z2 = wide(s, z)/2; if(s) laid.push([x - z2, y - z*.42, x + z2, y + z*.42]); s = String(s).replace(/(^|[^\w)])-(?=[\d.a-z])/g, "$1\u2212").replace(/ - /g, " \u2212 "); var fs = o.fs || 15, w = wide(s, fs)/2; x = r1(x); y = r1(y); grow(x - w, y - fs*.62, x + w, y + fs*.62);
+        words += '<text x="'+x+'" y="'+r1(y + fs*.36)+'" text-anchor="middle" class="fig-t'+(fs === 10.5 ? ' fig-n"' : '" style="font-size:'+fs+'px'+(o.col ? ';fill:'+o.col : "")+'"')+'>'+s.replace(/&/g, "&amp;").replace(/</g, "&lt;")+'</text>'; }
+      function L(d, o){ return '<path d="'+d+'" fill="'+(o.fill || "none")+'"'+(o.fill && o.fill !== "none" ? ' fill-opacity="'+(o.op == null ? 1 : o.op)+'"' : "")+' stroke="'+(o.st || INK)+'" stroke-width="'+(o.w || 2.5)+'"'+(o.so ? ' stroke-opacity="'+o.so+'"' : "")+(o.dash ? ' stroke-dasharray="6 5"' : "")+' stroke-linejoin="round" stroke-linecap="round"/>'; }
+      function unit(p, q){ var d = dist(p, q) || 1; return [(q[0] - p[0])/d, (q[1] - p[1])/d]; }
+      this.a.forEach(function(i){
+        var o = i.o || {}, v, u, w, t, k;
+        if(i.k === "p") back += L("M" + i.ps.map(function(p){ var q = T(p); return r1(q[0]) + " " + r1(q[1]); }).join("L") + (o.close ? "Z" : ""), o);
+        else if(i.k === "l") back += L(i.ls.map(function(l){ var a = T(l[0]), b = T(l[1]); return "M" + r1(a[0]) + " " + r1(a[1]) + "L" + r1(b[0]) + " " + r1(b[1]); }).join(""), o);
+        else if(i.k === "d"){ v = T(i.p); mark += '<circle cx="'+r1(v[0])+'" cy="'+r1(v[1])+'" r="'+(o.r || 4.5)+'" fill="'+(o.col || RED)+'"/>'; grow(v[0] - 5, v[1] - 5, v[0] + 5, v[1] + 5); }
+        else if(i.k === "t"){ v = T(i.p); if(i.n){ var tries = []; (o.fix ? [[0, 0]] : [[0, 0], [35, .7], [-35, .7], [70, 1.3], [-70, 1.3], [110, 2.2], [-110, 2.2], [180, 2.4]]).forEach(function(a){ (o.fix ? [0] : [0, 7, 14]).forEach(function(g){ var c = Math.cos(rad(a[0])), z = Math.sin(rad(a[0])), n = [i.n[0]*c - i.n[1]*z, i.n[0]*z + i.n[1]*c], t = i.gap + g + Math.abs(n[0])*wide(i.s, o.fs || 15)/2 + Math.abs(n[1])*8; tries.push([v[0] + n[0]*t, v[1] - n[1]*t, a[1] + g*.06]); }); }); t = best(tries, i.s, o); word(t[0], t[1], i.s, o); } else word(v[0], v[1], i.s, o); }
+        else if(i.k === "r"){ v = T(i.v); u = unit(v, T(i.a)); w = unit(v, T(i.b)); k = 11; mark += L("M"+r1(v[0] + u[0]*k)+" "+r1(v[1] + u[1]*k)+"L"+r1(v[0] + (u[0] + w[0])*k)+" "+r1(v[1] + (u[1] + w[1])*k)+"L"+r1(v[0] + w[0]*k)+" "+r1(v[1] + w[1]*k), { w: 1.8 }); }
+        else if(i.k === "g"){ v = T(i.v); u = T(i.a); w = T(i.b); var A = Math.atan2(v[1] - u[1], u[0] - v[0]), B = Math.atan2(v[1] - w[1], w[0] - v[0]); while(B <= A + 1e-9) B += 2*PI; var sp = B - A, R = o.r || (sp < .6 ? 34 : sp > 1.9 ? 18 : 24);
+          mark += L("M"+r1(v[0] + R*Math.cos(A))+" "+r1(v[1] - R*Math.sin(A))+"A"+R+" "+R+" 0 "+(sp > PI ? 1 : 0)+" 0 "+r1(v[0] + R*Math.cos(B))+" "+r1(v[1] - R*Math.sin(B)), { st: o.col || RED, w: 2.2 });
+          for(k = 0; k <= 8; k++) grow(v[0] + R*Math.cos(A + sp*k/8) - 2, v[1] - R*Math.sin(A + sp*k/8) - 2, v[0] + R*Math.cos(A + sp*k/8) + 2, v[1] - R*Math.sin(A + sp*k/8) + 2);
+          if(i.s){ var M = A + sp/2, hw = wide(i.s, o.fs || 15)/2, D = Math.max(R + 5 + Math.abs(Math.cos(M))*hw + Math.abs(Math.sin(M))*8, sp < PI ? Math.min(78, (9 + hw*Math.abs(Math.sin(M))*.55)/Math.sin(sp/2)) : 0); var at = []; [0, .12, -.12, .24, -.24].forEach(function(q){ [0, 8, 16, 26, 38].forEach(function(g){ var m = M + sp*q; at.push([v[0] + (D + g)*Math.cos(m), v[1] - (D + g)*Math.sin(m), Math.abs(q)*2 + g*.03]); }); }); t = best(at, i.s, o); word(t[0], t[1], i.s, o); } }
+        else if(i.k === "i"){ v = T(i.a); w = T(i.b); u = unit(v, w); t = mid(v, w); for(k = 0; k < i.n; k++){ var s = (k - (i.n - 1)/2)*5, cx = t[0] + u[0]*s, cy = t[1] + u[1]*s; mark += L("M"+r1(cx - u[1]*6)+" "+r1(cy + u[0]*6)+"L"+r1(cx + u[1]*6)+" "+r1(cy - u[0]*6), { st: RED, w: 2.2 }); } }
+        else if(i.k === "h"){ v = T(i.a); w = T(i.b); u = unit(v, w); mark += '<path d="M'+r1(w[0])+' '+r1(w[1])+'L'+r1(w[0] - u[0]*11 - u[1]*5.5)+' '+r1(w[1] - u[1]*11 + u[0]*5.5)+'L'+r1(w[0] - u[0]*11 + u[1]*5.5)+' '+r1(w[1] - u[1]*11 - u[0]*5.5)+'Z" fill="'+(o.st || INK)+'"/>'; }
+      });
+      var p = 5, w0 = Math.ceil(b[2] - b[0] + 2*p), h0 = Math.ceil(b[3] - b[1] + 2*p);
+      return '<svg class="fig fig-g" viewBox="'+Math.floor(b[0] - p)+' '+Math.floor(b[1] - p)+' '+(w0 + 1)+' '+(h0 + 1)+'" width="'+(w0 + 1)+'" height="'+(h0 + 1)+'" role="img" aria-label="'+this.name+'">'+back+mark+words+'</svg>';
+    }
+  };
+  function wide(s, fs){ var n = 0; String(s).split("").forEach(function(c){ n += /[ ,.()|°'′il\/]/.test(c) ? .36 : /[mwMW]/.test(c) ? .92 : /[A-Z△+=−]/.test(c) ? .7 : .6; }); return n*fs + 2; }
+  function pic(w, h, name){ return new Pic(w, h, name); }
+  var ON = { st: RED, w: 2.6 }, TALK = { col: RED };        // the line a label talks about
+  function row(){ return '<div class="fig-row">' + [].slice.call(arguments).map(function(x){ return typeof x === "string" ? x : x.svg(); }).join("") + '</div>'; }
+
+  /* ---------- flat shapes ---------- */
+  function box4(w, h, x, y){ x = x || 0; y = y || 0; return [[x, y], [x + w, y], [x + w, y + h], [x, y + h]]; }
+  function corners(p, q){ q.forEach(function(v, i){ p.right(v, q[(i + 1) % 4], q[(i + 3) % 4]); }); return p; }
+  function rect(l, w, L, W, inside, W0, H0, name){ // l across, w up; L, W: the labels
+    var d = tame([l || 1.7, w || 1]), q = box4(d[0], d[1]), p = pic(W0 || 220, H0 || 130, name || "rectangle").poly(q), c = mean(q);
+    corners(p, q).side(q[0], q[1], L, c); p.side(q[3], q[0], W, c); if(inside){ if(wide(inside, 14) < d[0]*Math.min(p.W/d[0], p.H/d[1]) - 20) p.text(c, inside, { fs: 14 }); else p.put(mid(q[1], q[2]), inside, [1, 0], 8, { fs: 14 }); } return p; }
+  function ngon(n, o){ var ps = [], a0 = n === 4 ? 45 : n % 2 ? 90 : 90 + 180/n; for(var i = 0; i < n; i++) ps.push(polar([0, 0], 1, a0 + i*360/n)); return ps; }
+  function flip(ps){ return ps.map(function(p){ return [p[0], -p[1]]; }); }
+  /* turn a polygon so that side i (from vertex i to i+1) lies flat at the bottom */
+  function lay(ps, i){ var a = ps[i], b = ps[(i + 1) % ps.length], t = -Math.atan2(b[1] - a[1], b[0] - a[0]), q = ps.map(function(p){ var x = p[0] - a[0], y = p[1] - a[1]; return [x*Math.cos(t) - y*Math.sin(t), x*Math.sin(t) + y*Math.cos(t)]; }); return mean(q)[1] < -1e-9 ? flip(q) : q; }
+  function maxi(a){ return a.indexOf(Math.max.apply(null, a)); }
+  /* a polygon with these side lengths, in this order (all corners on one circle) */
+  function bySides(s){
+    var m = Math.max.apply(null, s), sum = s.reduce(function(a, b){ return a + b; }, 0), k = maxi(s); if(2*m >= sum - 1e-9) return null;
+    function half(x, R){ return Math.asin(Math.min(1, x/(2*R))); }
+    function total(R){ return s.reduce(function(a, x){ return a + half(x, R); }, 0); }
+    var lo = m/2, hi = sum*50, out = total(lo) < PI, i, R;
+    for(i = 0; i < 80; i++){ R = (lo + hi)/2; var f = out ? total(R) - 2*half(m, R) : total(R) - PI; if(out ? f < 0 : f > 0) lo = R; else hi = R; }
+    var ps = [], a = 0; for(i = 0; i < s.length; i++){ ps.push([R*Math.cos(a), R*Math.sin(a)]); a += (out && i === k ? -2 : 2)*half(s[i], R); }
+    return lay(ps, k);
+  }
+  function sidesPic(s, labels, name, W, H0){
+    var ps = bySides(s); if(!ps){ ps = ngon(s.length); }
+    var p = pic(W || 210, H0 || 130, name || "figure").poly(ps), c = mean(ps); s.forEach(function(_, i){ p.side(ps[i], ps[(i + 1) % s.length], labels[i], c); }); return p; }
+  /* triangle ABC from its angles at A and B, AB flat at the bottom */
+  function triA(A, B){ var ta = Math.tan(rad(A)), tb = Math.tan(rad(B)), x = Math.abs(A - 90) < 1e-6 ? 0 : Math.abs(B - 90) < 1e-6 ? 1 : tb/(ta + tb), y = Math.abs(A - 90) < 1e-6 ? tb : x*ta; return [[0, 0], [1, 0], [x, y]]; }
+  function tri(ps, o){ // o.v corner names, o.s labels of sides 01, 12, 20, o.a angle labels, o.r the right angle's corner
+    var p = pic(o.W || 210, o.H || 140, o.name || "triangle").poly(ps), c = mean(ps), i;
+    for(i = 0; i < 3; i++){ if(o.s) p.side(ps[i], ps[(i + 1) % 3], o.s[i], c); if(o.r === i) p.right(ps[i], ps[(i + 1) % 3], ps[(i + 2) % 3]); else if(o.a && o.a[i]) p.ang(ps[i], ps[(i + 1) % 3], ps[(i + 2) % 3], o.a[i], { fs: 14 }); }
+    if(o.v) p.names(ps, o.v); return p; }
+  function rt(a, b, o){ // right angle bottom left: leg a across, leg b up
+    var d = tame([a, b], 2.6); return tri([[0, 0], [d[0], 0], [0, d[1]]], Object.assign({ r: 0, name: "right triangle" }, o)); }
+  /* the right triangle of trigonometry: angle A bottom left, right angle bottom right */
+  function trigTri(deg, o){ deg = Math.max(18, Math.min(72, deg)); return tri([[0, 0], [1, 0], [1, Math.tan(rad(deg))]], Object.assign({ r: 1, name: "right triangle" }, o)); }
+  function baseHeight(b, h, B, Ht, top){ var d = tame([b, h], 2.6), ps = [[0, 0], [d[0], 0], [d[0]*.36, d[1]]], f = [d[0]*.36, 0], p = pic(210, 140, "triangle").poly(ps); p.dash(ps[2], f, ON).right(f, ps[1], ps[2]).put(mid(ps[2], f), Ht, [1, 0], 6).side(ps[0], ps[1], B, ps[2]); return p; }
+
+  /* ---------- angles ---------- */
+  function rays(list, o){ // list of [degrees, label of the ray's end]
+    o = o || {}; var p = pic(o.W || 190, o.H || 120, "angle"); list.forEach(function(r){ p.arrow([0, 0], polar([0, 0], 1, r[0]), { w: 2.8 }); if(r[1]) p.put(polar([0, 0], 1, r[0]), r[1], polar([0, 0], 1, r[0]), 3); }); if(o.v) p.put([0, 0], o.v, o.vn || [0, -1], 4); p.dot([0, 0], null, null, { r: 3.5, col: INK }); return p; }
+  function between(p, a, b, s, o){ return p.ang([0, 0], polar([0, 0], 1, a), polar([0, 0], 1, b), s, o); }
+  function two(a, whole, A, B){ // an angle of "whole" degrees cut in two: a and the rest
+    var p = rays([[0], [a], [whole]], { H: whole > 180 ? 170 : 120 }); if(whole === 90) p.right([0, 0], [1, 0], [0, 1]); return between(between(p, 0, a, A, { r: 30 }), a, whole, B, { r: whole > 180 ? 30 : 38, col: BLUE }); }
+  function safe(a, whole){ return Math.max(whole*.18, Math.min(whole*.82, a)); }
+  function cross(deg, A, B, opp){ // two lines that cross; B on the opposite angle or on the one next to it
+    deg = Math.max(28, Math.min(152, deg)); var p = pic(210, 130, "two crossing lines"); [[0, 180], [deg, deg + 180]].forEach(function(l){ p.line(polar([0, 0], 1, l[0]), polar([0, 0], 1, l[1])); });
+    between(p, 0, deg, A); return opp ? between(p, 180, 180 + deg, B) : between(p, deg, 180, B, { col: BLUE }); }
+  function transversal(deg, kind, A, B){
+    var p = pic(230, 185, "parallel lines and a transversal"), t = Math.max(38, Math.min(142, deg)), k = 1/Math.tan(rad(t)), h = .66, P1 = [k*h, h], P2 = [-k*h, -h], e = .5; // P1 up, P2 down
+    p.line([-1.6, h], [1.6, h]).line([-1.6, -h], [1.6, -h]).line([k*(h + e), h + e], [-k*(h + e), -h - e], ON);
+    p.a.push({ k: "h", a: [1.2, h], b: [1.45, h], o: {} }, { k: "h", a: [1.2, -h], b: [1.45, -h], o: {} });
+    function at(P, a, b, s, o){ return p.ang(P, polar(P, 1, a), polar(P, 1, b), s, o); }
+    if(kind === "alt"){ at(P1, 180, 180 + t, A); at(P2, 0, t, B); }           // Z shape
+    else if(kind === "same"){ at(P1, 180 + t, 360, B, { col: BLUE }); at(P2, 0, t, A); }
+    else if(kind === "corr"){ at(P1, 0, t, A); at(P2, 0, t, B); }
+    return p; }
+
+  /* ---------- solids ---------- */
+  var SIDE = { op: .24 }, TOP = { op: .07 };
+  function solidBox(l, w, h, L, W, Ht, name, W0, H0){
+    var d = tame([l, w, h], 3.2), k = [d[1]*.5, d[1]*.36], A = box4(d[0], d[2]), B = A.map(function(p){ return [p[0] + k[0], p[1] + k[1]]; }), p = pic(W0 || 190, H0 || 150, name || "box");
+    p.poly([A[3], A[2], B[2], B[3]], TOP).poly([A[1], B[1], B[2], A[2]], SIDE).poly(A);
+    [[B[0], A[0]], [B[0], B[1]], [B[0], B[3]]].forEach(function(e){ p.dash(e[0], e[1], { w: 1.4, so: .55 }); });
+    p.side(A[0], A[1], L, A[2]).side(A[0], A[3], Ht, A[1]).side(A[1], B[1], W, A[2]); return p; }
+  function rim(p, c, rx, front, back){ return p.ell(c, rx, rx*.28, { w: 2.5 }, 180, 360).ell(c, rx, rx*.28, back ? { w: 1.4, dash: 1, so: .55 } : { w: 2.5 }, 0, 180); }
+  function cyl(r, h, R, Ht, extra){
+    var d = tame([2*r, h], 2.3), a = d[0]/2, t = d[1], e = a*.28, p = pic(150, 160, "cylinder"), ps = [], i; for(i = 0; i <= 30; i++) ps.push([a*Math.cos(PI + PI*i/30), e*Math.sin(PI + PI*i/30)]);
+    if(extra === "dome"){ for(i = 0; i <= 30; i++) ps.push([a*Math.cos(PI*i/30), t + a*Math.sin(PI*i/30)]); } else for(i = 0; i <= 30; i++) ps.push([a*Math.cos(PI*i/30), t + e*Math.sin(PI*i/30)]);
+    p.poly(ps); rim(p, [0, 0], a, 0, 1); rim(p, [0, t], a, 0, extra === "dome"); 
+    if(R) p.line([0, t], [a, t], ON).dot([0, t], null, null, { r: 3 }).put([a*.5, t], R, [0, 1], extra === "dome" ? 3 : a > t ? 2 : 14);
+    if(Ht) p.put([a, t/2], Ht, [1, 0], 8); return p; }
+  function cone(r, h, R, Ht, Sl){
+    var d = tame([2*r, h], 2.3), a = d[0]/2, t = d[1], e = a*.28, p = pic(160, 150, "cone"), ps = [[0, t]], i; for(i = 0; i <= 30; i++) ps.push([a*Math.cos(PI + PI*i/30), e*Math.sin(PI + PI*i/30)]); 
+    p.poly(ps); rim(p, [0, 0], a, 0, 1); 
+    if(R || Ht) p.line([0, 0], [a, 0], R ? ON : { w: 1.4, dash: 1 }).dot([0, 0], null, null, { r: 3 });
+    if(Ht) p.dash([0, t], [0, 0], ON).right([0, 0], [a, 0], [0, t]).put([0, t*.42], Ht, [-1, 0], 5, TALK);
+    if(R) p.put([a*.5, -e], R, [0, -1], 5); if(Sl) p.side([a, 0], [0, t], Sl, [0, 0]); return p; }
+  function sphere(R, D){ var p = pic(130, 130, "sphere").circ([0, 0], 1); rim(p, [0, 0], 1, 0, 1); if(R) p.line([0, 0], [1, 0], ON).dot([0, 0], null, null, { r: 3 }).put([.5, 0], R, [0, 1], 4); if(D) p.line([-1, 0], [1, 0], ON).put([0, 0], D, [0, 1], 4); return p; }
+  function pyr(b, w, h, B, W, Ht, Sl){
+    var d = tame([b, w, h], 2.2), k = [d[1]*.5, d[1]*.36], A = [[0, 0], [d[0], 0], [d[0] + k[0], k[1]], [k[0], k[1]]], c = mean(A), t = [c[0], c[1] + d[2]], p = pic(190, 150, "pyramid");
+    p.poly([A[1], A[2], t], SIDE).poly([A[0], A[1], t]); [[A[0], A[3]], [A[3], A[2]], [A[3], t]].forEach(function(e){ p.dash(e[0], e[1], { w: 1.4, so: .55 }); });
+    p.side(A[0], A[1], B, t).side(A[1], A[2], W, A[0]);
+    if(Ht) p.dash(t, c, ON).right(c, [c[0] + 1, c[1]], t).put(mix(t, c, .62), Ht, [1, 0], 5, TALK);
+    if(Sl){ var m = mid(A[0], A[1]); p.line(t, m, ON).right(m, A[1], t).put(mix(t, m, .5), Sl, [-1, 0], 5, TALK); } return p; }
+  function prism(ps, len, o){ // a prism lying on its side: front face ps, going back
+    o = o || {}; var k = [len*.62, len*.34], q = ps.map(function(p){ return [p[0] + k[0], p[1] + k[1]]; }), p = pic(o.W || 200, o.H || 140, o.name || "prism"), c = mean(ps), n = ps.length;
+    ps.forEach(function(a, i){ var b = ps[(i + 1) % n], nx = b[1] - a[1], ny = -(b[0] - a[0]), out = nx*k[0] + ny*k[1] > 1e-9; if(out) p.poly([a, b, q[(i + 1) % n], q[i]], SIDE); });
+    ps.forEach(function(a, i){ var pr = ps[(i + n - 1) % n], nxt = ps[(i + 1) % n]; function out(u, v){ return (v[1] - u[1])*k[0] - (v[0] - u[0])*k[1] > 1e-9; } if(!out(pr, a) && !out(a, nxt)) p.dash(a, q[i], { w: 1.4, so: .55 }); if(!out(a, nxt)) p.dash(q[i], q[(i + 1) % n], { w: 1.4, so: .55 }); });
+    p.poly(ps); if(o.s) ps.forEach(function(a, i){ if(o.s[i]) p.side(a, ps[(i + 1) % n], o.s[i], c); }); if(o.len){ var j = o.at == null ? 1 : o.at; p.side(ps[j], q[j], o.len, c); } return p; }
+  function triPrism(b, h, len, B, Ht, Len){ var d = tame([b, h, len], 2.4), f = [[0, 0], [d[0], 0], [d[0]*.42, d[1]]], p = prism(f, d[2], { s: [B], len: Len, name: "triangular prism" }); if(Ht) p.dash(f[2], [d[0]*.42, 0], ON).right([d[0]*.42, 0], [d[0], 0], f[2]).put([d[0]*.42, d[1]*.4], Ht, [-1, 0], 4, TALK); return p; }
+  function tetra(){ var A = [[0, 0], [1.1, -.25], [1.5, .3]], t = [.8, 1.25]; return pic(150, 140, "triangular pyramid").poly([A[1], A[2], t], SIDE).poly([A[0], A[1], t]).dash(A[0], A[2], { w: 1.4, so: .55 }); }
+  function solid(n){ // a solid by its name, without numbers
+    n = n.replace(/^(a|an|the) /, "");
+    return n === "cube" ? solidBox(1, 1, 1, "", "", "", "cube", 130, 130) : /^(rectangular prism|box)/.test(n) ? solidBox(1.9, 1.1, 1, "", "", "", n, 160, 120) : /cylinder/.test(n) ? cyl(.6, 1.6) : /cone/.test(n) ? cone(.7, 1.6) : /(hemi)?sphere/.test(n) ? sphere() :
+      /square pyramid|^pyramid/.test(n) ? pyr(1.2, 1.2, 1.3) : /rectangular pyramid/.test(n) ? pyr(1.7, 1, 1.2) : /triangular pyramid/.test(n) ? tetra() : /triangular prism/.test(n) ? triPrism(1, .9, 1.5) : /pentagonal prism/.test(n) ? prism(ngon(5), 2, { name: n }) : /hexagonal prism/.test(n) ? prism(ngon(6), 2, { name: n }) : null; }
+  function net(kind){
+    var p = pic(170, 150, "net"), i; function sq(x, y, w, h){ p.poly(box4(w || 1, h || 1, x, y)); }
+    if(kind === "cube"){ for(i = 0; i < 4; i++) sq(i, 0); sq(1, 1); sq(1, -1); }
+    else if(kind === "pyramid"){ sq(0, 0); [[[0, 0], [1, 0], [.5, -1]], [[1, 0], [1, 1], [2, .5]], [[1, 1], [0, 1], [.5, 2]], [[0, 1], [0, 0], [-1, .5]]].forEach(function(t){ p.poly(t); }); }
+    else { for(i = 0; i < 3; i++) sq(i, 0, 1, 1.6); p.poly([[1, 1.6], [2, 1.6], [1.5, 2.45]]).poly([[1, 0], [2, 0], [1.5, -.85]]); }
+    return p; }
+
+  /* ---------- shapes by name ---------- */
+  var SIDES = { triangle: 3, quadrilateral: 4, square: 4, pentagon: 5, hexagon: 6, heptagon: 7, octagon: 8, nonagon: 9, decagon: 10, "11-gon": 11, dodecagon: 12 };
+  function flat(n){ // corner points, or "circle"
+    n = n.toLowerCase().replace(/^(a|an|the|all|every) /, "").replace(/\s*\(not .*\)$/, "").replace(/^(regular|irregular) /, "");
+    if(/^(circle|oval)/.test(n)) return "circle"; if(/^half-?circle|^semicircle/.test(n)) return "half";
+    if(/^triangle with one square corner|^right triangle/.test(n)) return [[0, 0], [1.4, 0], [0, 1.1]]; if(/^triangle with one long/.test(n)) return [[0, 0], [2, 0], [.5, .7]];
+    if(/^rectangle/.test(n)) return box4(1.75, 1); if(/^rhombus/.test(n)) return [[0, 0], [1.2, 0], [1.8, 1.04], [.6, 1.04]]; if(/^(isosceles )?trapezoid/.test(n)) return [[0, 0], [2, 0], [1.5, 1], [.5, 1]];
+    if(/^parallelogram/.test(n)) return [[0, 0], [1.6, 0], [2.15, .95], [.55, .95]]; if(/^kite/.test(n)) return [[0, -1.2], [.7, 0], [0, .6], [-.7, 0]]; if(/^quadrilateral/.test(n)) return [[0, 0], [1.7, .1], [1.35, 1.15], [.3, .9]];
+    var k = SIDES[n.replace(/s$/, "")] || (/^(equilateral|isosceles) triangle/.test(n) ? 3 : 0); return k ? ngon(k) : null; }
+  function draw(n, w, h, cap){ var f = flat(n), p = pic(w || 130, h || 110, n); if(!f) return null; if(f === "circle") p.circ([0, 0], 1); else if(f === "half") p.ell([0, 0], 1, 1, { fill: BLUE, close: true }, 0, 180); else p.poly(f); if(cap) p.put([mean(p.box)[0], Math.min.apply(null, p.box.map(function(q){ return q[1]; }))], cap, [0, -1], 6); return p; }
+  function crooked(n){ var ps = ngon(n).map(function(p, i){ var k = [1.25, .8, 1, .68, 1.12, .85, 1.2, .74][i % 8]; return [p[0]*k*1.25, p[1]*k]; }); return pic(150, 110, "polygon").poly(ps); }
+
+  /* ---------- the coordinate plane ---------- */
+  function plane(pts, o){ // pts: [x, y, label, colour]
+    o = o || {}; var xs = [0], ys = [0]; pts.concat(o.see || []).forEach(function(q){ xs.push(q[0]); ys.push(q[1]); });
+    var a = Math.min.apply(null, xs), b = Math.max.apply(null, xs), c = Math.min.apply(null, ys), d = Math.max.apply(null, ys), pos = a >= 0 && c >= 0 && o.first;
+    var span = Math.max(b - a, d - c), st = span > 40 ? 10 : span > 22 ? 5 : span > 12 ? 2 : 1, up = function(v){ return Math.ceil(v/st)*st; };
+    b = Math.max(up(b + st*.5), 5*(pos ? 1 : 1)); d = Math.max(up(d + st*.5), 5); a = pos ? 0 : Math.min(-up(-a + st*.5), -5); c = pos ? 0 : Math.min(-up(-c + st*.5), -5); a = -up(-a); c = -up(-c); b = up(b); d = up(d);
+    var p = pic(260, 260, "coordinate plane"), v, g = { w: 1, so: .16 }, gl, sk = Math.max(b - a, d - c)/st > 13 ? 2*st : st;
+    gl = []; for(v = a; v <= b + 1e-9; v += st) gl.push([[v, c], [v, d]]); for(v = c; v <= d + 1e-9; v += st) gl.push([[a, v], [b, v]]); p.see([a, c]).see([b, d]).a.push({ k: "l", ls: gl, o: g });
+    p.line([a, 0], [b, 0], { w: 2 }).line([0, c], [0, d], { w: 2 }).put([b, 0], "x", [1, 0], 4).put([0, d], "y", [0, 1], 3);
+    var gap = sk*260/Math.max(b - a, d - c) < 20 ? 2*sk : sk;
+    for(v = Math.ceil(a/gap)*gap; v <= b; v += gap) if(v && v < b) p.put([v, 0], String(v), [0, -1], 1, { fs: 10.5, fix: 1 }); for(v = Math.ceil(c/gap)*gap; v <= d; v += gap) if(v && v < d) p.put([0, v], String(v), [-1, 0], 3, { fs: 10.5, fix: 1 });
+    p.lim = [a, b, c, d]; (o.under || function(){})(p); pts.forEach(function(q, i){ var s = q[1] >= 0 ? 1 : -1; p.dot(q, q[2], q[4] || [0, s], { col: q[3] || RED }); }); return p; }
+  function pt(x, y){ return "(" + x + ", " + y + ")"; }
+  function PT(x, y, n){ return [val(x), val(y), (n || "") + pt(x, y)]; }
+  function shape(p, ps, o){ return p.poly(ps, Object.assign({ w: 2.2 }, o || {})); }
+  var FLAG = [[1, 1], [4, 1], [1, 3]];     // the little triangle that gets moved around
+  function moved(f, extra){ var im = FLAG.map(f); return plane([], { see: FLAG.concat(im), under: function(p){ if(extra) extra(p); shape(p, FLAG); shape(p, im, { fill: RED, st: RED }); } }); }
+
+  /* ---------- circles ---------- */
+  function round(r, o){ // o.r radius label, o.d diameter label, o.in words inside
+    o = o || {}; var p = pic(150, 140, "circle").circ([0, 0], 1); if(o.d) p.line([-1, 0], [1, 0], ON).put([0, 0], o.d, [0, 1], 4); else if(o.r) p.line([0, 0], [1, 0], ON).put([.5, 0], o.r, [0, 1], 4); p.dot([0, 0], o.c || null, [-.7, -.7], { r: 3.5 }); if(o.in) p.put([0, 0], o.in, [0, -1], 12, { fs: 14 }); if(o.out) p.put([0, -1], o.out, [0, -1], 7); return p; }
+  function on(d){ return polar([0, 0], 1, d); }
+  function wedge(deg, R, A, fill, arcLab){ var p = pic(150, 150, "circle").circ([0, 0], 1, { op: .05 }), ps = [[0, 0]], i, d = Math.min(340, deg); for(i = 0; i <= 30; i++) ps.push(on(d*i/30)); p.poly(ps, { fill: fill ? RED : "none", op: .2 }).arc([0, 0], 1, 0, d, { st: RED, w: 4 }).dot([0, 0], null, null, { r: 3.5 }); if(R) p.put([.55, 0], R, [0, -1], 4); if(A) between(p, 0, d, A, { r: 20 }); if(arcLab) p.put(on(d/2), arcLab, on(d/2), 7); return p; }
+
+  /* ---------- two figures side by side ---------- */
+  var ABC = [[0, 0], [1.5, 0], [.45, 1.05]];
+  function copy(k, name){ var c = mean(ABC); return ABC.map(function(p){ return [c[0] + (p[0] - c[0])*k, c[1] + (p[1] - c[1])*k]; }); }
+  function pair(k, o){ // two triangles, the second k times as big; o1/o2 are options for tri()
+    var a = 120, b = a*Math.min(1.9, k), s = Math.min(1, 190/b); return row(tri(ABC, Object.assign({ W: a*s, H: 200 }, o[0])), tri(ABC, Object.assign({ W: b*s, H: 200 }, o[1]))); }
+  function twoRects(a, b, c, d, u, A, B){ var q = tame([a, b, c, d], 4), m = Math.max.apply(null, q), s = 150/m; return row(rect(q[0], q[1], lab(a, u), lab(b, u), A, q[0]*s, q[1]*s), rect(q[2], q[3], lab(c, u), lab(d, u), B, q[2]*s, q[3]*s)); }
+  function marked(text){ // triangles ABC and DEF with the equal parts from the text marked
+    var hl = /right triangles? with hyp/.test(text), T1 = hl ? [[1.05, 0], [0, 0], [0, 1.25]].map(function(p){ return [p[1], p[0]]; }) : ABC, P = {}, n = 0, g = 0, cols = [RED, BLUE, "#16a34a"], out = [];
+    if(hl) T1 = [[0, 1.1], [0, 0], [1.5, 0]];
+    ["ABC", "DEF"].forEach(function(w, j){ var p = pic(135, 130, "triangle " + w).poly(T1).names(T1, w.split("")); if(hl) p.right(T1[1], T1[2], T1[0]); P[j] = p; });
+    function side(p, w, s, k){ p.ticks(T1[w.indexOf(s[0])], T1[w.indexOf(s[1])], k); }
+    (text.match(/[ABC]{2} (≅|=) [DEF]{2}/g) || []).forEach(function(e){ n++; side(P[0], "ABC", e.slice(0, 2), n); side(P[1], "DEF", e.slice(-2), n); });
+    (text.match(/∠[ABC] ≅ ∠[DEF]/g) || []).forEach(function(e){ var i = "ABC".indexOf(e[1]), c = cols[g++]; [0, 1].forEach(function(j){ var a = T1[(i + 1) % 3], b = T1[(i + 2) % 3], v = T1[i]; if((a[0] - v[0])*(b[1] - v[1]) - (a[1] - v[1])*(b[0] - v[0]) < 0){ var z = a; a = b; b = z; } P[j].ang(v, a, b, "", { col: c, r: 17 + 5*(g - 1) }); }); });
+    return row(P[0], P[1]); }
+  function tree(h, top){ var p = pic(230, 130, "a tree and its shadow"); return p; }
+  function shadows(a, b, c, u){ // person and tree, each a small right triangle with the ground
+    function one(H0, W, h, s, name){ var p = pic(W, H0, name), t = [0, 1], g = [1, 0]; p.see([0, 0]).line([0, 0], [0, 1], { st: "#16a34a", w: 6 }).line([0, 0], g, { w: 4 }).dash(t, g, { w: 1.8 }).right([0, 0], g, t).put([0, .5], h, [-1, 0], 8).put([.5, 0], s, [0, -1], 7).put([0, 1], name, [0, 1], 6, { fs: 13 }); p.W = W; return p; }
+    var k = Math.min(3, Math.max(1.4, val(c)/val(b))); return row(one(125/k, 125/k, lab(a, u), lab(b, u), "person"), one(125, 125, "?", lab(c, u), "tree")); }
+  function quad(ps, ns, o){ o = o || {}; var p = pic(o.W || 200, o.H || 130, o.name || "quadrilateral").poly(ps), c = mean(ps); if(o.s) o.s.forEach(function(s, i){ p.side(ps[i], ps[(i + 1) % 4], s, c); }); if(o.a) o.a.forEach(function(s, i){ if(s) p.ang(ps[i], ps[(i + 1) % 4], ps[(i + 3) % 4], s, { fs: 14 }); }); if(ns) p.names(ps, ns.split("")); return p; }
+  function diagonals(p, ps, e){ p.line(ps[0], ps[2], { w: 1.8, st: RED }).line(ps[1], ps[3], { w: 1.8, st: RED }); if(e){ var c = mean(ps); p.put(c, e, [0, 1], 6); } return p; }
+  /* a quadrilateral with these angles (in order), drawn from its angles */
+  function byAngles(a){ // the best-shaped quadrilateral with these angles: no very short side
+    var out = null, top = 0; for(var w = .5; w < 2.6; w += .1){ var A = [0, 0], B = [w, 0], D = polar(A, 1, a[0]), u = polar([0, 0], 1, 180 - a[1]), v = polar([0, 0], 1, a[0] - 180 + a[3]), det = -u[0]*v[1] + u[1]*v[0]; if(Math.abs(det) < 1e-6) continue;
+      var x = D[0] - B[0], y = D[1] - B[1], s = (-x*v[1] + y*v[0])/det, t = (u[0]*y - u[1]*x)/det, k = Math.min(1, w, s, t)/Math.max(1, w, s, t); if(k > top){ top = k; out = [A, B, [B[0] + s*u[0], B[1] + s*u[1]], D]; } } return top > .15 ? out : null; }
+  function theta(d, pt){ // angle in standard position on the unit circle
+    var p = pic(170, 170, "unit circle").circ([0, 0], 1, { op: .05 }).line([-1.25, 0], [1.25, 0], { w: 1.6 }).line([0, -1.25], [0, 1.25], { w: 1.6 }).put([1.25, 0], "x", [1, 0], 3).put([0, 1.25], "y", [0, 1], 2), m = ((d % 360) + 360) % 360; p.arrow([0, 0], polar([0, 0], pt ? 1 : 1.15, m), ON); if(pt) p.dot(on(m), pt, on(m)); return p; }
+  function turnArc(p, d, s){ var ps = [], i, n = Math.max(12, Math.round(Math.abs(d)/6)), full = Math.abs(d) > 350; for(i = 0; i <= n; i++) ps.push(polar([0, 0], .26 + (full ? .2*i/n : 0), d*i/n)); p.path(ps, { st: RED, w: 2.2 }); var a = ps[n - 1], b = ps[n]; p.a.push({ k: "h", a: a, b: b, o: { st: RED } }); if(s){ var h = d > 0 ? Math.min(d/2, 60) : Math.max(d/2, -60); p.put(polar([0, 0], .3, h), s, on(h), full ? 20 : 6); } return p; }
+  function vec(p, a, b, s, col, side){ p.arrow(a, b, { st: col || BLUE, w: 3 }); if(s) p.put(mid(a, b), s, side || [0, 1], 6, { col: col || BLUE }); return p; }
+  function V(s){ return s.replace(/[⟨⟩]/g, "").split(",").map(val); }
+  /* curves */
+  function graph(fs, a, b, o){ // fs: functions, a..b the shaded part
+    o = o || {}; var A = o.from == null ? a - (b - a)*.18 : o.from, B = o.to == null ? b + (b - a)*.12 : o.to, p = pic(230, 160, "graph"), i, n = 48, ymax = 0, ymin = 0, curves = fs.map(function(f){ var c = []; for(i = 0; i <= n; i++){ var x = A + (B - A)*i/n, y = f(x); if(isFinite(y)){ c.push([x, y]); ymax = Math.max(ymax, y); ymin = Math.min(ymin, y); } } return c; });
+    ymin = o.ymin != null ? Math.min(ymin, o.ymin) : ymin; var ky = (B - Math.min(0, A))/Math.max(1e-6, ymax - ymin)*.68; function S(q){ return o.swap ? [q[1]*ky, q[0]] : [q[0], q[1]*ky]; }
+    var x0 = Math.min(0, A), ax = [[x0, 0], [B > 0 ? B*1.04 : (B - A)*.12, 0]], ay = [[0, ymin*1.05], [0, ymax*1.06]]; if(o.mark) o.mark(p, S);
+    if(fs.length > 1 || o.fill !== false){ (o.parts || [[a, b]]).forEach(function(r){ var up = [], lo = []; for(i = 0; i <= n; i++){ var x = r[0] + (r[1] - r[0])*i/n; up.push(S([x, fs[0](x)])); lo.push(S([x, fs[1] ? fs[1](x) : 0])); } p.poly(up.concat(lo.reverse()), { fill: RED, op: .2, w: .1, st: "none" }); }); }
+    p.arrow(S(ax[0]), S(ax[1]), { w: 1.8 }).arrow(S(ay[0]), S(ay[1]), { w: 1.8 }).put(o.swap ? S(ay[1]) : S(ax[1]), "x", [1, 0], 4).put(o.swap ? S(ax[1]) : S(ay[1]), "y", [0, 1], 3); curves.forEach(function(c, k){ p.path(c.map(S), { st: k ? RED : BLUE, w: 2.8 }); });
+    (o.x || []).forEach(function(v){ p.put(S([v, 0]), String(v), o.swap ? [-1, 0] : [0, -1], 5, { fs: 13 }); }); return p; }
+  function conic(kind, o){ // a general picture with the parts named, no numbers
+    o = o || {}; var p, i, ps = [], up = o.up; function X(q){ return o.side ? [q[1], q[0]] : q; }
+    if(kind === "circle"){ p = pic(170, 150, "circle").arrow([-1.6, -1.3], [1.7, -1.3], { w: 1.8 }).arrow([-1.3, -1.6], [-1.3, 1.4], { w: 1.8 }).put([1.7, -1.3], "x", [1, 0], 4).put([-1.3, 1.4], "y", [0, 1], 3).circ([.2, .1], 1).line([.2, .1], [1.2, .1], ON).put([.7, .1], "r", [0, 1], 4).dot([.2, .1], "(h, k)", [0, -1]); return p; }
+    if(kind === "parabola"){ p = pic(210, 150, "parabola"); var s = up ? 1 : -1; for(i = -20; i <= 20; i++) ps.push([i/11, s*(i/11)*(i/11)/1.6]); p.path(ps, { st: BLUE, w: 2.8 }).dash([0, -.75*s], [0, 2.1*s], { w: 1.6 }).line([-1.8, -.4*s], [1.8, -.4*s], { w: 1.8, st: "#16a34a" }).put([1.8, -.4*s], "directrix", [1, 0], 5, { fs: 13 }).dot([0, 0], "vertex", [.95, -.3*s], { col: INK }).dot([0, .4*s], "focus", [1, .15*s]); return p; }
+    if(kind === "ellipse"){ p = pic(o.side ? 130 : 210, o.side ? 200 : 130, "ellipse"); p.ell([0, 0], o.side ? .72 : 1.2, o.side ? 1.2 : .72); [[-.96, 0], [.96, 0]].forEach(function(f){ p.dot(X(f), "F", o.side ? [1, 0] : [0, 1]); }); p.line(X([-1.2, 0]), X([1.2, 0]), { w: 1.6 }).line(X([0, -.72]), X([0, .72]), { w: 1.6, dash: 1 }).put(X([.5, 0]), "a", o.side ? [1, 0] : [0, -1], 4).put(X([0, .4]), "b", o.side ? [0, 1] : [-1, 0], 4).dot([0, 0], null, null, { col: INK }); return p; }
+    p = pic(200, 160, "hyperbola"); [1, -1].forEach(function(s){ ps = []; for(i = -16; i <= 16; i++){ var t = i/11; ps.push(X([s*.55*Math.cosh(t), .5*Math.sinh(t)])); } p.path(ps, { st: BLUE, w: 2.8 }); p.dash(X([-1.3, -1.18*s]), X([1.3, 1.18*s]), { w: 1.4 }); p.dot(X([.74*s, 0]), "F", X([s, 0])); }); p.line(X([-.55, 0]), X([.55, 0]), { w: 1.8 }).dot([0, 0], null, null, { col: INK }); return p; }
+
+  /* ---------- the rules ---------- */
+  var NUM = "(-?\\d+(?:,\\d{3})*(?:\\.\\d+)?(?: \\d+\\/\\d+|\\/\\d+)?)", UNIT = "(ft|in|cm|mm|m|yd|km|feet|foot|inches|meters|centimeters|units|blocks)", PNT = "\\(" + NUM + ", " + NUM + "\\)";
+  var RULES = [], CURVES = [];
+  function on1(src, f, list, force){ (list || RULES).push([new RegExp(src.replace(/¶/g, PNT).replace(/#/g, NUM).replace(/@/g, UNIT)), f, force]); }
+  function R(src, f){ on1(src, f); }
+  function C(src, f){ on1(src, f, CURVES); }
+
+  // solids with measurements
+  R("(?:rectangular prism|box is) # @ × # @ × # @", function(m){ return solidBox(val(m[1]), val(m[3]), val(m[5]), lab(m[1], m[2]), lab(m[3], m[2]), lab(m[5], m[2])); });
+  R("rectangular prism is # × # @ and # @ tall", function(m){ return solidBox(val(m[1]), val(m[2]), val(m[4]), lab(m[1], m[3]), lab(m[2], m[3]), lab(m[4], m[3])); });
+  R("two boxes: # × # × # and # × # × # \\(in (\\w+)\\)", function(m){ var v = m.slice(1, 7).map(val), s = 105/Math.max.apply(null, v), u = m[7]; return row(solidBox(v[0], v[1], v[2], lab(m[1], u), lab(m[2], u), lab(m[3], u), "box", s*(v[0] + v[1]/2) + 20, s*(v[2] + v[1]/3) + 20), solidBox(v[3], v[4], v[5], lab(m[4], u), lab(m[5], u), lab(m[6], u), "box", s*(v[3] + v[4]/2) + 20, s*(v[5] + v[4]/3) + 20)); });
+  R("# @ long, # @ wide,? and # @ (?:tall|deep)", function(m){ return solidBox(val(m[1]), val(m[3]), val(m[5]), lab(m[1], m[2]), lab(m[3], m[2]), lab(m[5], m[2])); });
+  R("volume of # cubic (\\w+)\\. It is # @ long and # @ wide\\. How tall", function(m){ var l = val(m[3]), w = val(m[5]); return solidBox(l, w, val(m[1])/l/w, lab(m[3], m[4]), lab(m[5], m[4]), "?").put([0, 0], "", [0, -1], 0); });
+  R("Two cubes are similar\\. The small one has edges of # @ and the scale factor is #", function(m){ var k = Math.min(2.1, val(m[3])); return row(solidBox(1, 1, 1, lab(m[1], m[2]), "", "", "cube", 62, 62), solidBox(1, 1, 1, "?", "", "", "cube", 62*k, 62*k)); });
+  R("[Cc]ube has edges of # @", function(m){ var s = lab(m[1], m[2]); return solidBox(1, 1, 1, s, s, s, "cube", 140, 140); });
+  R("triangular prism has a triangle base with base # @ and height # @\\. The prism is # @ long", function(m){ return triPrism(val(m[1]), val(m[3]), val(m[5]), lab(m[1], m[2]), lab(m[3], m[2]), lab(m[5], m[2])); });
+  R("right triangle base with sides #, # and # @\\. It is # @ long", function(m){ var a = val(m[1]), b = val(m[2]), d = tame([b, a, val(m[5])], 2.2), u = m[4], f = [[0, 0], [d[0], 0], [0, d[1]]]; return prism(f, d[2], { s: [lab(m[2], u), "", lab(m[1], u)], len: lab(m[5], u), name: "triangular prism" }).put(mid(f[1], f[2]), lab(m[3], u), [-.75, -.66], 1, { fs: 13 }).right(f[0], f[1], f[2]); });
+  R("[Ss]quare pyramid has (?:a base side|base edges) of # @ and a slant height of # @", function(m){ var b = val(m[1]), s = val(m[3]); return pyr(b, b, Math.sqrt(Math.max(s*s - b*b/4, b*b*.2)), lab(m[1], m[2]), lab(m[1], m[2]), "", lab(m[3], m[2])); });
+  R("[Ss]quare pyramid has a base side of # @ and a height of # @", function(m){ var b = val(m[1]); return pyr(b, b, val(m[3]), lab(m[1], m[2]), lab(m[1], m[2]), lab(m[3], m[2])); });
+  R("rectangular pyramid has a base # by # @ and a height of # @", function(m){ return pyr(val(m[1]), val(m[2]), val(m[4]), lab(m[1], m[3]), lab(m[2], m[3]), lab(m[4], m[3])); });
+  R("[Cc]ylinder has a radius of # @ and a height of # @", function(m){ return cyl(val(m[1]), val(m[3]), lab(m[1], m[2]), lab(m[3], m[2])); });
+  R("[Cc]one has a radius of # @ and a height of # @", function(m){ return cone(val(m[1]), val(m[3]), lab(m[1], m[2]), lab(m[3], m[2])); });
+  R("[Cc]one has a radius of # @ and a slant height of # @", function(m){ var r = val(m[1]), s = val(m[3]); return cone(r, Math.sqrt(Math.max(s*s - r*r, r*r*.3)), lab(m[1], m[2]), "", lab(m[3], m[2])); });
+  R("[Ss]phere has a radius of # @", function(m){ return sphere(lab(m[1], m[2])); });
+  R("silo is a cylinder \\(radius # @, height # @\\)", function(m){ return cyl(val(m[1]), val(m[3]), lab(m[1], m[2]), lab(m[3], m[2]), "dome"); });
+  R("similar solids have a scale factor of #\\. The small one has a (volume|surface area) of # (\\w+ \\w+)", function(m){ var n = m[2] === "volume" ? "V" : "S", k = Math.min(2.1, val(m[1])); return row(solidBox(1, 1, 1, "", "", "", "small solid", 62, 62).put([.75, 0], n + " = " + m[3] + " " + m[4].replace("cubic", "cu"), [0, -1], 10, { fs: 14 }), solidBox(1, 1, 1, "", "", "", "large solid", 62*k, 62*k).put([.75, 0], n + " = ?", [0, -1], 10, { fs: 14 })); });
+  R("similar solids have volumes of # and # cubic (\\w+)\\. The small one is # @ tall", function(m){ return row(solidBox(1, 1, 1.5, "", "", lab(m[4], m[5]), "small solid", 60, 80).put([.75, 0], "V = " + m[1] + " cu " + m[3], [0, -1], 10, { fs: 14 }), solidBox(1, 1, 1.5, "", "", "?", "large solid", 110, 145).put([.75, 0], "V = " + m[2] + " cu " + m[3], [0, -1], 10, { fs: 14 })); });
+  R("Each length of a solid is multiplied by #", function(m){ var k = val(m[1]), a = k < 1 ? 120 : 62, b = k < 1 ? 60 : 62*Math.min(k, 2.1); return row(solidBox(1.4, 1, 1, "", "", "", "solid", a, a), "<span class=\"fig-by\">× " + m[1] + " →</span>", solidBox(1.4, 1, 1, "", "", "", "solid", b, b)); });
+  R("[Bb]lock has a mass of # g and a volume of # cm³", function(m){ return solidBox(1.6, 1, 1, "", "", "", "block", 140, 110).put([.95, 0], "m = " + m[1] + " g,  V = " + m[2] + " cm³", [0, -1], 10, { fs: 14 }); });
+  R("Convert # square feet to square inches", function(){ return rect(1, 1, "1 ft = 12 in", "", "1 sq ft", 120, 120, "square foot"); });
+  R("Convert # cubic yards to cubic feet", function(){ return solidBox(3, 3, 3, "1 yd = 3 ft", "", "", "cubic yard", 130, 130); });
+
+  // rectangles inside or next to other shapes
+  R("# by # @ rectangle has a # by # @ rectangle cut out", function(m){ var d = tame([val(m[1]), val(m[2])], 2.6), kx = d[0]/val(m[1]), ky = d[1]/val(m[2]), w = val(m[4])*kx, h = val(m[5])*ky, x = (d[0] - w)*.5, y = (d[1] - h)*.5, u = m[3], q = box4(w, h, x, y), p = rect(d[0], d[1], lab(m[1], u), lab(m[2], u), "", 260, 180); return p.poly(q, { fill: "var(--card-strong)", op: 1, dash: 1 }).put([x + w/2, y + h], lab(m[4], u), [0, -1], 5, { fs: 13 }).put([x, y + h*.42], lab(m[5], u), [1, 0], 5, { fs: 13 }); });
+  R("shaped like a # by # foot rectangle with a # by # foot closet corner cut out", function(m){ var W = val(m[1]), Y = val(m[2]), w = val(m[3]), h = val(m[4]), ps = [[0, 0], [W, 0], [W, Y - h], [W - w, Y - h], [W - w, Y], [0, Y]], p = pic(230, 150, "room").poly(ps); return p.dash([W - w, Y], [W, Y]).dash([W, Y], [W, Y - h]).side(ps[0], ps[1], lab(m[1], "ft"), [W/2, Y/2]).side(ps[0], ps[5], lab(m[2], "ft"), [W/2, Y/2]).side([W - w, Y], [W, Y], lab(m[3], "ft"), [W/2, 0]).side([W, Y], [W, Y - h], lab(m[4], "ft"), [0, 0]); });
+  R("figure is a # by # @ rectangle with a triangle on top\\. The triangle has base # @ and height # @", function(m){ var w = val(m[1]), h = val(m[2]), t = val(m[6]), u = m[3], p = pic(190, 180, "rectangle with a triangle on top").poly(box4(w, h)).poly([[0, h], [w, h], [w/2, h + t]]), c = [w/2, h/2]; return p.dash([w*1.14, h + t], [w*1.14, h], ON).dash([w/2, h + t], [w*1.14, h + t], { w: 1.2, so: .4 }).dash([w, h], [w*1.14, h], { w: 1.2, so: .4 }).put([w*1.14, h + t/2], lab(m[6], u), [1, 0], 5, TALK).side([0, 0], [w, 0], lab(m[1], u), c).side([0, 0], [0, h], lab(m[2], u), c); });
+  R("figure is a # by # @ rectangle with a semicircle on one", function(m){ var w = val(m[1]), h = val(m[2]), u = m[3]; return pic(190, 180, "rectangle with a semicircle").poly(box4(w, h)).ell([w/2, h], w/2, w/2, { fill: BLUE, op: .13, close: false }, 0, 180).side([0, 0], [w, 0], lab(m[1], u), [w/2, h]).side([0, 0], [0, h], lab(m[2], u), [w, h]); });
+  R("triangle with base # @ and height # @ has a smaller triangle with base # @ and height # @ cut out", function(m){ var b = val(m[1]), h = val(m[3]), sb = val(m[5]), sh = val(m[7]), u = m[2], p, d = tame([b, h], 2.4), kx = d[0]/b, ky = d[1]/h, w = sb*kx, s = sh*ky, a = Math.min((h - sh)*ky*.3, d[1]*.14), x = d[0]*.5; 
+    p = baseHeight(b, h, lab(m[1], u), "", 1); p = pic(250, 170, "triangle").poly([[0, 0], [d[0], 0], [x, d[1]]]); p.poly([[x - w/2, a], [x + w/2, a], [x, a + s]], { fill: "var(--card-strong)", op: 1, dash: 1 }).side([0, 0], [d[0], 0], lab(m[1], u), [x, d[1]]);
+    return p.dash([d[0]*1.12, 0], [d[0]*1.12, d[1]], ON).put([d[0]*1.12, d[1]/2], lab(m[3], u), [1, 0], 5).put([-d[0]*.02, d[1]*.9], "cut out: b = " + lab(m[5], u) + ", h = " + lab(m[7], u), [0, 1], 12, { fs: 13 }); });
+  R("circle of radius # @ is cut out of a circle of radius # @", function(m){ var a = val(m[1]), b = val(m[3]), p = pic(150, 150, "ring").circ([0, 0], b).circ([0, 0], a, { fill: "var(--card-strong)", op: 1 }); return p.line([0, 0], polar([0, 0], b, 40), ON).line([0, 0], [-a, 0], { st: BLUE, w: 2.6 }).dot([0, 0], null, null, { r: 3 }).put(polar([0, 0], b, 40), lab(m[3], m[2]), on(40), 5).put([-a/2, 0], lab(m[1], m[2]), [0, -1], 4, { col: BLUE, fs: 14 }); });
+  R("circle with radius # @ is cut out of a # by # @ square", function(m){ var r = val(m[1]), s = val(m[3]), q = box4(s, s, -s/2, -s/2), p = pic(150, 150, "square with a circle cut out").poly(q).circ([0, 0], r, { fill: "var(--card-strong)", op: 1 }); return p.line([0, 0], [r, 0], ON).dot([0, 0], null, null, { r: 3 }).put([r/2, 0], lab(m[1], m[2]), [0, 1], 4, { fs: 14 }).side(q[0], q[1], lab(m[3], m[2]), [0, 0]).side(q[3], q[0], lab(m[4], m[2]), [0, 0]); });
+
+  // two rectangles
+  R("Rectangle A is # by #\\. Rectangle B is # by #", function(m){ return twoRects(+m[1], +m[2], +m[3], +m[4], "", "A", "B"); });
+  R("rectangle is # by # units\\. A square has sides of # units", function(m){ return twoRects(+m[1], +m[2], +m[3], +m[3], ""); });
+  R("Two rectangles both have an? (?:perimeter|area) of # (?:square )?units: # by #,? and # by #", function(m){ return twoRects(+m[2], +m[3], +m[4], +m[5], ""); });
+  R("rectangle is # by # @\\. A parallelogram has an area of # sq", function(m){ return row(rect(val(m[1]), val(m[2]), lab(m[1], m[3]), lab(m[2], m[3]), "", 130, 100), quad(flat("parallelogram"), "", { W: 130, H: 80, name: "parallelogram" }).put([1.07, .47], m[4] + " sq " + m[3], [0, 0], 0, { fs: 13 })); });
+  R("rectangle # by # (?:\\(area #\\) )?is scaled by a factor of #", function(m){ var a = val(m[1]), b = val(m[2]), k = val(m[4]), d = tame([a, b], 3), s = 72/Math.max(d[0], d[1]), t = s*Math.min(k, 2.2); return row(rect(d[0], d[1], m[1], m[2], "", d[0]*s, d[1]*s), "<span class=\"fig-by\">× " + m[4] + " →</span>", rect(d[0], d[1], "", "", "", d[0]*t, d[1]*t)); });
+  R("rectangle # @ by # @ is scaled by a factor of #\\. What is the new length of the # @ side", function(m){ var a = val(m[1]), b = val(m[3]), k = Math.min(val(m[5]), 2.2), d = tame([a, b], 3), s = 72/Math.max(d[0], d[1]), t = s*k, one = m[6] === m[1]; return row(rect(d[0], d[1], lab(m[1], m[2]), lab(m[3], m[2]), "", d[0]*s, d[1]*s), "<span class=\"fig-by\">× " + m[5] + " →</span>", rect(d[0], d[1], one ? "?" : "", one ? "" : "?", "", d[0]*t, d[1]*t)); });
+
+  // one rectangle
+  R("(?:area|perimeter) of # (square )?(\\w+)\\. (?:Its length is|One side is|It is) # (\\w+)", function(m, t){ if(!/rectangle|rug|garden/.test(t)) return null; var A = /has an area/.test(t), a = val(m[1]), l = val(m[4]), w = A ? a/l : a/2 - l; if(!(w > 0)) return null; var u = un(m[3]); return rect(l, w, lab(m[4], m[5]), "?", (A ? "A = " : "P = ") + m[1] + (u ? (A ? " sq " : " ") + u : " units").replace(" units", A ? " sq units" : " units"), 220, 130); });
+  R("rectangle is # centimeter cubes long and # cubes wide", function(m){ var a = +m[1], b = +m[2], p = pic(200, 130, "cubes"), i, j; for(i = 0; i < a; i++) for(j = 0; j < b; j++) p.poly(box4(1, 1, i, j), { w: 1.8 }); return p.put([.5, 0], "1 cm", [0, -1], 6, { fs: 13 }); });
+  R("# (@) long and # @ wide".replace("(@)", "@"), function(m){ return rect(val(m[1]), val(m[3]), lab(m[1], m[2]), lab(m[3], m[2])); });
+  R("(?:rectangle|rectangle is|is a rectangle that is|room|garden that is|drawing is|measures) # @ by # @", function(m){ return rect(val(m[1]), val(m[3]), lab(m[1], m[2]), lab(m[3], m[2])); });
+  R("rectangle is x units long and # units wide", function(m){ return rect(1.8, 1, "x", m[1]); });
+  R("rectangle (?:has sides|is) \\(?(\\d*x [+-] \\d+)\\)? (?:long )?and \\(?(\\d*x [+-] \\d+)", function(m){ return rect(1.8, 1, m[1], m[2]); });
+  R("square's side is measured as # @", function(m){ return rect(1, 1, lab(m[1], m[2]), "", "", 120, 120, "square"); });
+  R("fence for three sides of a rectangle; a river", function(){ var p = pic(220, 110, "field by a river").poly(box4(2, 1), { st: "none", w: .1 }); return p.path([[0, 1], [0, 0], [2, 0], [2, 1]]).line([-.3, 1.05], [2.3, 1.05], { st: BLUE, w: 7 }).put([1, 1.05], "river", [0, 1], 8, { col: BLUE }).put([0, .5], "x", [-1, 0], 6).put([2, .5], "x", [1, 0], 6).put([1, 0], "y", [0, -1], 6); });
+  R("[Rr]ectangle has a perimeter of # m\\. What is the largest", function(m){ return rect(1.6, 1, "x", "y", "P = " + m[1] + " m"); });
+  R("side of a square grows at # cm/s.*?side is # cm", function(m){ return rect(1, 1, "s = " + m[2] + " cm", "", "", 120, 120, "square").put([1, .5], "+" + m[1] + " cm/s", [1, 0], 8, { col: RED, fs: 13 }); });
+  R("radius of a (balloon|circle) grows at # cm/s.*?radius is # cm", function(m){ return m[1] === "circle" ? round(1, { r: lab(m[3], "cm") }) : sphere(lab(m[3], "cm")); });
+
+  // other polygons
+  R("(?:has|with) sides of ((?:# (?:cm|m|in|ft), ){2,}# (?:cm|m|in|ft))\\. What is its perimeter".replace(/#/g, "[\\d.]+"), function(m){ var L = m[1].split(", "); return sidesPic(L.map(val), L); });
+  R("quadrilateral has a perimeter of # @\\. Three sides are #, #, # @", function(m){ var s = [val(m[3]), val(m[4]), val(m[5])]; s.push(val(m[1]) - s[0] - s[1] - s[2]); return sidesPic(s, [lab(m[3], m[2]), lab(m[4], m[2]), lab(m[5], m[2]), "?"]); });
+  R("regular (pentagon|hexagon|octagon) has sides of # and an apothem of #", function(m){ var ps = ngon(SIDES[m[1]]), i = maxi(ps.map(function(p, k){ return -mid(p, ps[(k + 1) % ps.length])[1]; })), a = ps[i], b = ps[(i + 1) % ps.length], c = mid(a, b); return pic(170, 160, m[1]).poly(ps).line([0, 0], c, ON).right(c, b, [0, 0]).dot([0, 0], null, null, { r: 3 }).put(mid([0, 0], c), m[3], [1, 0], 5).side(a, b, m[2], [0, 0]); });
+  on1("regular (pentagon|hexagon|octagon) has sides of # @\\. What is its perimeter", function(m){ var ps = ngon(SIDES[m[1]]), i = maxi(ps.map(function(p, k){ return -mid(p, ps[(k + 1) % ps.length])[1]; })), p = pic(150, 140, m[1]).poly(ps); ps.forEach(function(a, k){ p.ticks(a, ps[(k + 1) % ps.length], 1); }); return p.side(ps[i], ps[(i + 1) % ps.length], lab(m[2], m[3]), [0, 0]); }, RULES, 1);
+  on1("parallelogram with base # @ and height # @", function(m){ var d = tame([val(m[1]), val(m[3])], 2.6), s = d[1]*.45, q = [[0, 0], [d[0], 0], [d[0] + s, d[1]], [s, d[1]]]; return pic(220, 130, "parallelogram").poly(q).dash([s, d[1]], [s, 0], ON).right([s, 0], [d[0], 0], [s, d[1]]).put([s, d[1]/2], lab(m[3], m[2]), [1, 0], 6).side(q[0], q[1], lab(m[1], m[2]), q[2]); }, RULES, 1);
+  on1("trapezoid with bases # @ and # @ and height # @", function(m){ var a = val(m[1]), b = val(m[3]), d = tame([a, b, val(m[5])], 3), x = (d[1] - d[0])*.35, q = [[0, 0], [d[1], 0], [x + d[0], d[2]], [x, d[2]]], f = x + d[0]*.3; return pic(220, 130, "trapezoid").poly(q).dash([f, d[2]], [f, 0], ON).right([f, 0], [d[1], 0], [f, d[2]]).put([f, d[2]/2], lab(m[5], m[2]), [1, 0], 6).side(q[0], q[1], lab(m[3], m[2]), q[2]).side(q[2], q[3], lab(m[1], m[2]), q[0]); }, RULES, 1);
+  R("trapezoid with parallel sides of # @ and # @\\. It is # @ wide", function(m){ var a = val(m[1]), b = val(m[3]), d = tame([a, b, val(m[5])], 3), x = (d[1] - d[0])*.35, q = [[0, 0], [d[1], 0], [x + d[0], d[2]], [x, d[2]]], f = x + d[0]*.3; return pic(220, 130, "trapezoid").poly(q).dash([f, d[2]], [f, 0], ON).right([f, 0], [d[1], 0], [f, d[2]]).put([f, d[2]/2], lab(m[5], m[2]), [1, 0], 6).side(q[0], q[1], lab(m[3], m[2]), q[2]).side(q[2], q[3], lab(m[1], m[2]), q[0]); });
+  on1("rhombus has diagonals of # @ and # @", function(m){ var d = tame([val(m[1]), val(m[3])], 2.4), a = d[0]/2, b = d[1]/2, q = [[-a, 0], [0, -b], [a, 0], [0, b]]; return pic(200, 140, "rhombus").poly(q).line(q[0], q[2], ON).line(q[1], q[3], { st: BLUE, w: 2.6 }).right([0, 0], q[2], q[3]).put([-a, 0], lab(m[1], m[2]) + " across", [-1, 0], 6, { fs: 13, col: RED }).put([0, b], lab(m[3], m[2]), [0, 1], 5, { col: BLUE }); }, RULES, 1);
+
+  // circles
+  R("(?:semicircle|half circle) has an area of # sq (\\w+)", function(m){ return pic(180, 100, "semicircle").ell([0, 0], 1, 1, { fill: BLUE, op: .13, close: true }, 0, 180).line([0, 0], [1, 0], ON).dot([0, 0], null, null, { r: 3 }).put([.5, 0], "r = ?", [0, -1], 5).put([0, .5], "A = " + m[1] + " sq " + m[2], [0, 0], 0, { fs: 14 }); });
+  R("semicircle has a radius of # @\\. What is its diameter", function(m){ return pic(180, 100, "semicircle").ell([0, 0], 1, 1, { fill: BLUE, op: .13, close: true }, 0, 180).line([0, 0], [1, 0], ON).dot([0, 0], null, null, { r: 3 }).put([.5, 0], lab(m[1], m[2]), [0, -1], 5); });
+  R("circle has a circumference of # @", function(m){ return round(1, { r: "r = ?", out: "C = " + lab(m[1], m[2]) }); });
+  R("round table has a diameter of # @", function(m){ return round(1, { d: lab(m[1], m[2]) }); });
+  R("(?:circle|waters a circle) with a radius of # @", function(m){ return round(1, { r: lab(m[1], m[2]) }); });
+  R("circular board of radius #\\. .*? center circle of radius #", function(m){ var a = val(m[1]), b = val(m[2]); return pic(150, 150, "dart board").circ([0, 0], a).circ([0, 0], b, { fill: RED, op: .3 }).line([0, 0], polar([0, 0], a, 35), ON).put(polar([0, 0], a, 35), m[1], on(35), 5).put([0, -b], m[2], [0, -1], 3, { col: RED }).line([0, 0], [0, -b], ON); });
+  R("Two circles have radii # and #", function(m){ var k = Math.min(2.4, val(m[2])/val(m[1])); function o(s, r){ return pic(s, s, "circle").circ([0, 0], 1).line([0, 0], [1, 0], ON).put([.5, 0], r, [0, 1], 3); } return row(o(62, m[1]), o(62*k, m[2])); });
+  R("[Cc]ircle has radius #\\. Find the (area of a sector|length of an arc) with central angle #°", function(m){ return wedge(val(m[3]), m[1], m[3] + "°", /sector/.test(m[2]), /arc/.test(m[2]) ? "?" : ""); });
+  R("circle has radius #\\. What is the length of an arc with central angle # radians", function(m){ return wedge(val(m[2])*180/PI, m[1], m[2] + " rad", 0, "?"); });
+  R("central angle measures #°\\. What is the measure of its minor arc", function(m){ return wedge(val(m[1]), "", m[1] + "°", 0, "?"); });
+  R("Arc AB measures #°\\. What is the measure of the major arc ACB", function(m){ var d = val(m[1]); return pic(150, 150, "circle").circ([0, 0], 1).arc([0, 0], 1, 0, d, { st: RED, w: 4.5 }).dot(on(0), "A", on(0)).dot(on(d), "B", on(d)).dot(on(180 + d/2), "C", on(180 + d/2)).put(on(d/2), m[1] + "°", on(d/2), 6, { col: RED }); });
+  R("Arc length is what fraction", function(){ return wedge(70, "r", "x°", 0, "arc"); });
+  R("section of a circle graph is #% of the circle", function(m){ return wedge(val(m[1])*3.6, "", "?", 1).put(on(val(m[1])*1.8), m[1] + "%", on(val(m[1])*1.8), 7); });
+  R("Three central angles fill a circle\\. Two of them are #° and #°", function(m){ var a = val(m[1]), b = val(m[2]), p = pic(170, 170, "circle").circ([0, 0], 1); [0, a, a + b].forEach(function(d){ p.line([0, 0], on(d)); }); return between(between(between(p, 0, a, m[1] + "°"), a, a + b, m[2] + "°", { col: BLUE }), a + b, 360, "?", { col: "#16a34a" }); });
+  R("circle has radius #\\. A chord is # units from the center", function(m){ var r = val(m[1]), d = val(m[2])/r, h = Math.sqrt(Math.max(0, 1 - d*d)); return pic(160, 160, "circle with a chord").circ([0, 0], 1).line([-h, -d], [h, -d], ON).line([0, 0], [0, -d], { st: BLUE }).line([0, 0], [h, -d], { w: 1.8 }).right([0, -d], [h, -d], [0, 0]).dot([0, 0], null, null, { r: 3.5 }).put([0, -d/2], m[2], [-1, 0], 5, { col: BLUE }).put([h*.5, -d/2], m[1], [.7, .7], 3).put([0, -d], "?", [0, -1], 4, { col: RED }); });
+  function tangents(both, r, op, L1, L2){ var P = [op, 0], a = Math.acos(1/op)*180/PI, T = on(a), S = on(-a), p = pic(230, 140, "circle and a tangent").circ([0, 0], 1).line(P, T, ON).dot(P, "P", [1, 0]).dot(T, "T", on(a), { r: 3.5 }).dot([0, 0], null, null, { r: 3.5 }); if(both) p.line(P, S, ON).dot(S, null, null, { r: 3.5 }).put(mid(P, S), L2, [.5, -.86], 5); else p.line([0, 0], T).line([0, 0], P, { w: 1.8 }).right(T, [0, 0], P).put(mid([0, 0], T), r, [-.8, .5], 3).put([op*.5, 0], L2, [0, -1], 5); return p.put(mid(P, T), L1, [.5, .86], 5); }
+  R("tangent segment from point P touches a circle of radius # at T\\. P is # from the center", function(m){ return tangents(0, m[1], Math.min(2.6, val(m[2])/val(m[1])), "?", m[2]); });
+  R("Two tangent segments are drawn from point P to a circle\\. One is # long", function(m){ return tangents(1, "", 2.1, m[1], "?"); });
+  R("circle is inscribed in a triangle\\. The tangent segments from the three vertices are #, #, and #", function(m){ var x = [m[1], m[2], m[3]].map(val), ps = bySides([x[0] + x[1], x[1] + x[2], x[2] + x[0]]); if(!ps) return null; var s = [x[0] + x[1], x[1] + x[2], x[2] + x[0]], per = s[0] + s[1] + s[2], c = [(s[1]*ps[0][0] + s[2]*ps[1][0] + s[0]*ps[2][0])/per, (s[1]*ps[0][1] + s[2]*ps[1][1] + s[0]*ps[2][1])/per], r = Math.sqrt(x[0]*x[1]*x[2]/(x[0] + x[1] + x[2])), p = pic(230, 150, "circle inscribed in a triangle").poly(ps).circ(c, r, { st: BLUE }), g = mean(ps); [0, 1, 2].forEach(function(i){ var a = ps[i], b = ps[(i + 1) % 3], t = mix(a, b, x[i]/s[i]); p.dot(t, null, null, { r: 3.5 }).side(a, t, String(x[i]), g).side(t, b, String(x[(i + 1) % 3]), g); }); return p; });
+  function insAngle(arc, A, B){ var a = 270 - arc/2, b = 270 + arc/2, V = on(90), p = pic(160, 160, "inscribed angle").circ([0, 0], 1), P1 = on(a), P2 = on(b); return p.line(V, P1).line(V, P2).arc([0, 0], 1, a, b, { st: RED, w: 4.5 }).ang(V, P1, P2, A).put(on(270), B, [0, -1], 7, { col: RED }).dot(V, null, null, { r: 3.5 }); }
+  R("inscribed angle measures #°\\. What is its intercepted arc", function(m){ return insAngle(2*val(m[1]), m[1] + "°", "?"); });
+  R("inscribed angle intercepts an arc of #°", function(m){ return insAngle(val(m[1]), "?", m[1] + "°"); });
+  R("ABC is inscribed in a circle with AB as a diameter\\. m∠A = #°", function(m){ var A = [-1, 0], B = [1, 0], C0 = on(2*val(m[1])), p = pic(170, 170, "triangle in a circle").circ([0, 0], 1, { op: .05 }).poly([A, B, C0]); return p.dot([0, 0], null, null, { r: 3 }).put(A, "A", [-1, 0], 4).put(B, "B", [1, 0], 4).put(C0, "C", C0, 4).ang(A, B, C0, m[1] + "°").ang(B, C0, A, "?"); });
+  R("ABCD is inscribed in a circle\\. m∠A = (\\S+°) and m∠C = (\\([^)]*\\)°)", function(m){ var d = [200, 290, 20, 110], q = d.map(on); return quad(q, "ABCD", { W: 190, H: 190, a: [m[1], "", m[2], ""] }).circ([0, 0], 1, { fill: "none" }); });
+  R("ABCD is inscribed in a circle\\. m∠A = #°", function(m){ var A = Math.max(45, Math.min(135, val(m[1]))), d = [180, 180 + 180 - A, 0, 180 - (A - (180 - A)/1)*0 - 0], q; /* arc BCD = 2A */ d = [200, 200 + (360 - 2*A)/2, 0, 200 - (360 - 2*A)/2]; d[2] = d[1] + A; q = d.map(on); return quad(q, "ABCD", { W: 170, H: 170, a: [m[1] + "°", "", "?", ""] }).circ([0, 0], 1, { fill: "none" }); });
+  R("Two chords intersect inside a circle\\. The intercepted arcs are #° and #°", function(m){ var a = val(m[1]), b = val(m[2]), A = on(90 - a/2), B = on(90 + a/2), D = on(270 - b/2), E = on(270 + b/2), p = pic(170, 170, "circle with two chords").circ([0, 0], 1).line(A, D).line(B, E).arc([0, 0], 1, 90 - a/2, 90 + a/2, { st: RED, w: 4.5 }).arc([0, 0], 1, 270 - b/2, 270 + b/2, { st: RED, w: 4.5 }), X = meet(A, D, B, E); return p.put([0, 1], m[1] + "°", [0, 1], 6).put([0, -1], m[2] + "°", [0, -1], 6).ang(X, A, B, "?"); });
+  function meet(a, b, c, d){ var r = [b[0] - a[0], b[1] - a[1]], s = [d[0] - c[0], d[1] - c[1]], k = ((c[0] - a[0])*s[1] - (c[1] - a[1])*s[0])/(r[0]*s[1] - r[1]*s[0]); return [a[0] + r[0]*k, a[1] + r[1]*k]; }
+  R("Two secants meet outside a circle\\. The intercepted arcs are #° and #°", function(m){ var a = Math.max(val(m[1]), val(m[2])), b = Math.min(val(m[1]), val(m[2])), A = on(180 - a/2), B = on(180 + a/2), D = on(b/2), E = on(-b/2), X = meet(A, D, B, E), p = pic(250, 150, "circle and two secants").circ([0, 0], 1); if(!(X[0] > 1) || X[0] > 4.5){ b = Math.min(60, b); D = on(b/2); E = on(-b/2); A = on(110); B = on(250); X = meet(A, D, B, E); a = 140; } return p.line(A, X).line(B, X).arc([0, 0], 1, 180 - a/2, 180 + a/2, { st: RED, w: 4.5 }).arc([0, 0], 1, -b/2, b/2, { st: RED, w: 4.5 }).put([-1, 0], Math.max(val(m[1]), val(m[2])) + "°", [-1, 0], 6).put([1, 0], Math.min(val(m[1]), val(m[2])) + "°", [-1, 0], 5).ang(X, A, B, "?"); });
+  R("Two chords intersect inside a circle\\. One chord is split into # and #\\. The other is split into # and x", function(m){ var a = val(m[1]), b = val(m[2]), c = val(m[3]), d = a*b/c, X = [0, 0], s = [polar(X, a, 200), polar(X, b, 20), polar(X, c, 115), polar(X, d, 295)], o = circum(s[0], s[1], s[2]), p = pic(170, 170, "circle with two chords").circ(o, dist(o, s[0])); return p.line(s[0], s[1]).line(s[2], s[3]).side(X, s[0], m[1], s[2]).side(X, s[1], m[2], s[3]).side(X, s[2], m[3], s[0]).side(X, s[3], "x", s[1]).dot(X, null, null, { r: 3 }); });
+  function circum(a, b, c){ var d = 2*(a[0]*(b[1] - c[1]) + b[0]*(c[1] - a[1]) + c[0]*(a[1] - b[1])), q = function(p){ return p[0]*p[0] + p[1]*p[1]; }; return [(q(a)*(b[1] - c[1]) + q(b)*(c[1] - a[1]) + q(c)*(a[1] - b[1]))/d, (q(a)*(c[0] - b[0]) + q(b)*(a[0] - c[0]) + q(c)*(b[0] - a[0]))/d]; }
+  R("What is (.*) called\\?$", function(m){ var s = m[1], p = pic(150, 150, "circle").circ([0, 0], 1), k = { st: RED, w: 4 }; if(/point in the middle of the circle/.test(s)) return p.dot([0, 0], null, null, { r: 6 }); if(/distance around the circle/.test(s)) return pic(150, 150, "circle").circ([0, 0], 1, k); p.dot([0, 0], null, null, { col: INK, r: 3.5 }); if(/from the center to the circle/.test(s)) return p.line([0, 0], on(30), k); if(/through the center/.test(s)) return p.line(on(200), on(20), k); if(/both ends on the circle/.test(s)) return p.line(on(210), on(50), k); return null; });
+
+  // angles
+  function deg(m){ return m + "°"; }
+  function pairPic(a, A, B, whole){ return two(safe(a, whole), whole, A, B); }
+  function splitABC(a, w, A, B, all){ w = Math.max(50, Math.min(165, w)); a = safe(a, w); var p = rays([[0, "C"], [a, "D"], [w, "A"]], { v: "B" }); if(A || B) between(between(p, 0, a, B, { r: 38, col: BLUE }), a, w, A, { r: 38 }); if(all) between(p, 0, w, "", { r: 20, col: INK }); return p; }
+  R("complementary\\. One is #°", function(m){ return pairPic(val(m[1]), deg(m[1]), "?", 90); });
+  R("supplementary\\. One is #°", function(m){ return pairPic(val(m[1]), deg(m[1]), "?", 180); });
+  R("(complementary|supplementary)\\. They measure (\\([^)]*\\)°) and #°", function(m){ var w = m[1][0] === "c" ? 90 : 180; return pairPic(w - val(m[3]), m[2], deg(m[3]), w); });
+  R("Two angles together make a (right angle|straight line|full turn).*?One is #°", function(m){ return pairPic(val(m[2]), deg(m[2]), "?", { r: 90, s: 180, f: 360 }[m[1][0]]); });
+  R("Two angles measure #° and #°\\. Are they", function(m){ function one(a){ var d = val(a); return between(rays([[0], [d]], { W: 110, H: 95 }), 0, d, deg(a)); } return row(one(m[1]), one(m[2])); });
+  R("next to each other measure #° and #°", function(m){ var a = val(m[1]), b = val(m[2]), p = rays([[0], [a], [a + b]]); return between(between(p, 0, a, deg(m[1]), { r: 34 }), a, a + b, deg(m[2]), { r: 34, col: BLUE }); });
+  R("skateboarder turns #° in all\\. The first turn was #°", function(m){ var w = val(m[1]), a = val(m[2]), p = rays([[0], [a], [w]]); return between(between(p, 0, a, deg(m[2]), { r: 34 }), a, w, "?", { r: 34, col: BLUE }); });
+  R("door opens #°\\. Then it opens another #°", function(m){ var a = val(m[1]), b = val(m[2]), p = rays([[0], [a], [a + b]]); return between(between(p, 0, a, deg(m[1]), { r: 34 }), a, a + b, deg(m[2]), { r: 34, col: BLUE }); });
+  R("D is in the interior of ∠ABC\\. m∠ABD = #° and m∠DBC = #°", function(m){ return splitABC(val(m[2]), val(m[1]) + val(m[2]), deg(m[1]), deg(m[2])); });
+  R("BD bisects ∠ABC\\. m∠ABC = #°", function(m){ var w = val(m[1]); return between(splitABC(w/2, w, "", ""), 0, Math.max(50, Math.min(165, w)), "", { r: 22 }).put([0, 0], "m∠ABC = " + deg(m[1]), [0, -1], 24, { fs: 14 }); });
+  R("BD bisects ∠ABC\\. m∠ABD = (\\([^)]*\\)°) and m∠DBC = (\\([^)]*\\)°)", function(m){ return splitABC(55, 110, m[1], m[2]); });
+  R("BD bisects ∠ABC|m∠ABD \\+ m∠DBC", function(){ return splitABC(38, 76, "", "", 1); });
+  R("M is the midpoint of segment AB\\. AB = # @", function(m){ return pic(220, 40, "segment").line([0, 0], [2, 0]).dot([0, 0], "A", [0, 1], { col: INK }).dot([1, 0], "M", [0, 1]).dot([2, 0], "B", [0, 1], { col: INK }).ticks([0, 0], [1, 0], 1).ticks([1, 0], [2, 0], 1).put([1, 0], "AB = " + lab(m[1], m[2]), [0, -1], 12); });
+  R("angle turns #/# of a full circle", function(){ return null; });
+  R("angle turns (\\d+)/(\\d+) of a full circle", function(m){ return wedge(360*m[1]/m[2], "", "?", 1); });
+  R("angle measures (90|180|270|360)°\\. What fraction of a full turn", function(m){ return turnPic(+m[1], deg(m[1])); });
+  R("How many degrees is a (quarter|half|three-quarter|full) turn", function(m){ return turnPic({ q: 90, h: 180, t: 270, f: 360 }[m[1][0]], "?"); });
+  function turnPic(d, s){ var p = pic(130, 130, "turn").circ([0, 0], 1, { op: .05 }); if(d < 360) p.line([0, 0], on(d), { w: 2.8 }); return turnArc(p.line([0, 0], [1, 0], { w: 2.8 }).dot([0, 0], null, null, { r: 3.5, col: INK }), d, s); }
+  R("[Tt]wo vertical angles measure (\\([^)]*\\)°) and #°", function(m){ return cross(val(m[2]), m[1], deg(m[2]), 1); });
+  R("linear pair\\. They measure (\\([^)]*\\)°) and #°", function(m){ return cross(180 - val(m[2]), m[1], deg(m[2])); });
+  R("cut by a transversal\\. (Alternate interior|Same-side interior|Corresponding|Alternate exterior) angles measure (\\([^)]*\\)°) and #°", function(m){ var k = m[1], n = val(m[3]); return /Same/.test(k) ? transversal(180 - n, "same", m[2], deg(m[3])) : transversal(n, /Corr/.test(k) ? "corr" : "alt", m[2], deg(m[3])); });
+  R("cut by a transversal\\. (?:One|An?) .*?(alternate|same-side|corresponding).*?#°", function(m){ var n = val(m[2]); return m[1][0] === "s" ? transversal(n, "same", deg(m[2]), "?") : transversal(n, m[1][0] === "c" ? "corr" : "alt", deg(m[2]), "?"); });
+  R("An angle that measures (less than 90|more than 90|greater than 90|exactly 90|exactly 180)", function(m){ var d = /less/.test(m[1]) ? 50 : /180/.test(m[1]) ? 180 : /exactly/.test(m[1]) ? 90 : 130; return between(rays([[0], [d]]), 0, d, ""); });
+  R("Two angles that share a vertex and a side", function(){ return between(between(rays([[0], [40], [105]]), 0, 40, "1", { r: 34 }), 40, 105, "2", { r: 34, col: BLUE }); });
+  R("Two angles whose measures add to 90", function(){ return pairPic(38, "1", "2", 90); });
+  R("Two angles whose measures add to 180", function(){ return pairPic(65, "1", "2", 180); });
+  R("ray that divides an angle into two congruent", function(){ return between(between(rays([[0], [38], [76]]), 0, 38, "", { r: 34 }), 38, 76, "", { r: 30 }); });
+  R("∠1 and ∠2 are vertical", function(){ return cross(55, "1", "2", 1); });
+  R("∠1 and ∠2 form a linear pair", function(){ return cross(60, "1", "2"); });
+  R("∠1 and ∠2 are both (supplementary|complementary) to ∠3", function(m){ var w = m[1][0] === "s" ? 180 : 90; return row(pairPic(w*.35, "1", "3", w), pairPic(w*.35, "2", "3", w)); });
+  R("[Cc]orresponding angles are congruent", function(){ return transversal(62, "corr", "1", "2"); });
+  R("[Aa]lternate interior angles are congruent", function(){ return transversal(62, "alt", "1", "2"); });
+  R("[Ss]ame-side interior angles are supplementary", function(){ return transversal(62, "same", "1", "2"); });
+  // lines
+  function lines(kind){ var p = pic(170, 90, "lines"), a = [-1, 0], b = [1, 0]; function ln(u, v, o){ p.arrow(u, v, o).arrow(v, u, o); } if(kind === "par"){ ln([-1, .3], [1, .55]); ln([-1, -.3], [1, -.05]); } else if(kind === "perp"){ ln(a, b); ln([0, -.6], [0, .6]); p.right([0, 0], [1, 0], [0, 1]); } else { ln([-1, -.3], [1, .3]); ln([-.6, .55], [.6, -.55]); } return p; }
+  R("[Tt]wo lines (?:in the same plane )?(?:that )?never meet", function(){ return lines("par"); });
+  R("[Tt]wo lines (?:that )?meet (?:at a right angle|to form right angles)", function(){ return lines("perp"); });
+  R("[Tt]wo lines (?:that )?(?:meet at one point|cross at one point)", function(){ return lines("cross"); });
+  R("part of a line with (one|two) endpoint", function(m){ var p = pic(170, 30, "part of a line"); if(m[1] === "one") p.arrow([0, 0], [2, .15]); else p.line([0, 0], [2, .15]).dot([2, .15], null, null, { col: INK }); return p.dot([0, 0], null, null, { col: INK }); });
+  R("Two lines in different planes", function(){ var p = solidBox(1.6, 1, 1.1, "", "", "", "box", 150, 120), k = [.5, .36]; return p.line([0, 0], [1.6, 0], { st: RED, w: 4.5 }).line([1.6 + k[0], k[1]], [1.6 + k[0], 1.1 + k[1]], { st: "#16a34a", w: 4.5 }); });
+  R("Two planes that never meet", function(){ var a = [[0, 0], [2, 0], [2.6, .6], [.6, .6]]; return pic(180, 120, "two planes").poly(a).poly(a.map(function(q){ return [q[0], q[1] + 1]; })); });
+  R("parallel to it\\?|slope of a line parallel", function(){ return lines("par"); });
+  R("perpendicular to it\\?|slope of a line perpendicular", function(){ return lines("perp"); });
+  R("distance between the parallel lines", function(){ var p = lines("par"), d = [.5, -.06]; return p.dash([0, .425], [.066, -.107], ON).put([.033, .16], "d = ?", [1, 0], 5); });
+  R("distance from ¶ to the line", function(m){ var P = pt(m[1], m[2]); return pic(180, 110, "a point and a line").arrow([-1, -.2], [1, -.2]).arrow([1, -.2], [-1, -.2]).dash([.2, .6], [.2, -.2], ON).right([.2, -.2], [1, -.2], [.2, 1]).dot([.2, .6], P, [0, 1]).put([.2, .2], "d = ?", [1, 0], 5); });
+
+  // triangles by angles
+  function byAng(A, B, a, v){ var C = 180 - A - B, d = [A, B, C]; if(C <= 0) return null; if(d.indexOf(90) < 0 && C < 42 && !v){ var j = A > B ? 1 : 0; return tri(j ? triA(B, C) : triA(C, A), { a: j ? [a[1], a[2], a[0]] : [a[2], a[0], a[1]], H: 130, W: 220 }); } return tri(triA(A, B), { a: a.map(function(s, i){ return d[i] === 90 ? "" : s; }), r: d.indexOf(90) >= 0 ? d.indexOf(90) : undefined, v: v, H: 130, W: 220 }); }
+  R("triangle has angles of #° and #°\\. What is the third", function(m){ return byAng(val(m[1]), val(m[2]), [deg(m[1]), deg(m[2]), "?"]); });
+  R("triangle has angles of #°, #°, and (\\([^)]*\\)°)", function(m){ return byAng(val(m[1]), val(m[2]), [deg(m[1]), deg(m[2]), m[3]]); });
+  R("[Tt]riangle has two angles of #° and #°", function(m){ return byAng(val(m[1]), val(m[2]), [deg(m[1]), deg(m[2]), "?"]); });
+  R("angles of a triangle are in the ratio (\\d+) : (\\d+) : (\\d+)", function(m){ var a = +m[1], b = +m[2], c = +m[3], s = 180/(a + b + c); function k(n){ return n === 1 ? "x" : n + "x"; } return tri(triA(a*s, b*s), { a: [k(a), k(b), k(c)], W: 220, H: 130 }); });
+  function extPic(A, B, la, lb, le){ var t = triA(A, B), C = t[2], T = [[C[0], C[1]], t[0], t[1]], q = lay([t[2], t[0], t[1]], 2); /* q0 = C, q1 = A, q2 = B; side B-C flat */ if(q[0][0] < q[2][0]) q = q.map(function(p){ return [-p[0], p[1]]; }); var L = Math.abs(q[0][0] - q[2][0]), E = [q[0][0] + L*.6, q[0][1]], p = pic(240, 130, "triangle with an exterior angle").poly(q).line(q[0], E);
+    function ag(v, a, b, s, o){ var cr = (a[0] - v[0])*(b[1] - v[1]) - (a[1] - v[1])*(b[0] - v[0]); p.ang(v, cr > 0 ? a : b, cr > 0 ? b : a, s, o); } ag(q[1], q[0], q[2], la, { fs: 14 }); ag(q[2], q[0], q[1], lb, { fs: 14 }); ag(q[0], E, q[1], le, { fs: 14, col: BLUE }); return p; }
+  R("interior angles of #° and #°\\. What is the exterior", function(m){ return extPic(val(m[1]), val(m[2]), deg(m[1]), deg(m[2]), "?"); });
+  R("remote interior angles of #° and #°", function(m){ return extPic(val(m[1]), val(m[2]), deg(m[1]), deg(m[2]), ""); });
+  R("exterior angle of a triangle is #°\\. One remote interior angle is #°", function(m){ var e = val(m[1]), a = val(m[2]); return extPic(a, e - a, deg(m[2]), "?", deg(m[1])); });
+  R("exterior angle equals the sum of the two remote", function(){ return extPic(60, 50, "1", "2", "3"); });
+  R("right triangle has an angle of #°", function(m){ return trigTri(val(m[1]), { a: [deg(m[1]), "", "?"] }); });
+  R("isosceles triangle has a top angle of #°", function(m){ var b = (180 - val(m[1]))/2, t = triA(b, b); return tri(t, { a: ["?", "", deg(m[1])], W: 200, H: 130 }).ticks(t[0], t[2], 1).ticks(t[1], t[2], 1); });
+  R("△ABC is isosceles with AB = AC and vertex angle ∠A = #°", function(m){ var b = (180 - val(m[1]))/2, t = triA(b, b); return tri(t, { a: ["?", "", deg(m[1])], v: ["B", "C", "A"], W: 200, H: 130 }).ticks(t[0], t[2], 1).ticks(t[1], t[2], 1); });
+  R("AB = AC, so ∠B ≅ ∠C", function(){ var t = triA(65, 65); return tri(t, { a: ["", "", ""], v: ["B", "C", "A"] }).ticks(t[0], t[2], 1).ticks(t[1], t[2], 1); });
+  function equi(v, a){ var t = triA(60, 60), p = tri(t, { v: v, a: a, H: 120 }); [0, 1, 2].forEach(function(i){ p.ticks(t[i], t[(i + 1) % 3], 1); }); return p; }
+  R("each angle of an equilateral triangle", function(){ return equi(null, ["?"]); });
+  R("△ABC is equilateral", function(){ return equi(["A", "B", "C"], ["?"]); });
+  R("m∠A \\+ m∠B \\+ m∠C = 180", function(){ return tri(ABC, { v: ["A", "B", "C"] }); });
+  R("triangle with a #° angle is enlarged by a scale factor of #", function(m){ var a = val(m[1]), t = triA(a, a > 80 ? 40 : 62), k = Math.min(1.9, Math.max(.6, val(m[2]))), s = 105/Math.max(1, k/1.4); return row(tri(t, { a: [deg(m[1])], W: s, H: 200 }), "<span class=\"fig-by\">× " + m[2] + " →</span>", tri(t, { a: ["?"], W: s*k, H: 200 })); });
+  R("Triangle 1 has angles #° and #°\\. Triangle 2 has angles #° and #°", function(m){ function one(a, b, n){ return tri(triA(val(a), val(b)), { a: [deg(a), deg(b)], W: 150, H: 130 }).put([.5, 0], n, [0, -1], 7, { fs: 13 }); } return row(one(m[1], m[2], "Triangle 1"), one(m[3], m[4], "Triangle 2")); });
+  R("△DEF by AA\\. ∠A = #° and ∠B = #°", function(m){ var t = triA(val(m[1]), val(m[2])); return row(tri(t, { a: [deg(m[1]), deg(m[2])], v: ["A", "B", "C"], W: 110, H: 130 }), tri(t, { a: ["", "", "?"], v: ["D", "E", "F"], W: 165, H: 180 })); });
+
+  // triangles by sides
+  R("triangle with sides #, # and # (\\w+) is enlarged\\. The new side that matches # \\w+ is #", function(m){ var s = [val(m[1]), val(m[2]), val(m[3])], u = m[4], ps = bySides(s); if(!ps) return null; var i = [m[1], m[2], m[3]].indexOf(m[5]), n = ["", "", ""]; n[i < 0 ? 0 : i] = lab(m[6], u); return row(tri(ps, { s: [lab(m[1], u), lab(m[2], u), lab(m[3], u)], W: 110, H: 110 }), "<span class=\"fig-by\">→</span>", tri(ps, { s: n, W: 185, H: 180 })); });
+  function three(a, b, c, u, o){ var ps = bySides([a, b, c].map(val)); return ps && tri(ps, Object.assign({ s: [lab(a, u), lab(b, u), lab(c, u)], W: 220 }, o)); }
+  R("triangle has sides of # @, # @, # @", function(m){ return three(m[1], m[3], m[5], m[2]); });
+  R("(?:sides (?:a = )?)#, (?:b = )?#,? and (?:c = )?#(?: @)?( a right triangle|\\. (?:Is it acute|Use Heron|What is its area))", function(m){ return three(m[1], m[2], m[3], m[4]); });
+  R("area of a triangle with sides #, #, and #", function(m){ return three(m[1], m[2], m[3]); });
+  R("triangle has sides a = #, b = #, and c = #\\. Find m∠([ABC])", function(m){ var a = val(m[1]), b = val(m[2]), c = val(m[3]), ps = bySides([a, b, c]); if(!ps) return null; var v = ["C", "B", "A"]; v = ["", "", ""]; v[0] = "B"; v[1] = "C"; v[2] = "A"; /* side 01 = a = BC, 12 = b = CA, 20 = c = AB */ var g = ["", "", ""]; g[v.indexOf(m[4])] = "?"; return tri(ps, { v: v, s: [m[1], m[2], m[3]], a: g, W: 220 }); });
+  R("Can sides of #, # and # make a triangle", function(m){ var v = [m[1], m[2], m[3]], M = Math.max.apply(null, v.map(val)), p = pic(200, 90, "three sides"); v.forEach(function(x, i){ var l = val(x)/M*2, y = -i*.42; p.line([0, y], [l, y], { st: [BLUE, RED, "#16a34a"][i], w: 5 }).put([l, y], x, [1, 0], 9); }); return p.see([2, 0]); });
+  R("In △ABC, AB = #, BC = #, and AC = #", function(m){ var ps = bySides([m[1], m[2], m[3]].map(val)); return ps && tri(ps, { v: ["A", "B", "C"], s: [m[1], m[2], m[3]], W: 220 }); });
+  R("Two sides of a triangle are # and #", function(m){ var a = val(m[1]), b = val(m[2]), d = tame([a, b], 2.4); return tri([[0, 0], [d[0], 0], polar([0, 0], d[1], 62)], { s: [m[1], "x", m[2]] }); });
+  R("In △ABC, m∠A = #°, m∠B = #°, and (a|c) = #\\. Find (b|the area)", function(m){ var t = triA(val(m[1]), val(m[2])), s = m[3] === "a" ? ["", m[4], "?"] : [m[4], "", ""]; return tri(t, { v: ["A", "B", "C"], a: [deg(m[1]), deg(m[2])], s: s, W: 220 }); });
+  R("In △ABC, a = #, b = #, and m∠C = #°\\. Find c", function(m){ var d = tame([val(m[1]), val(m[2])], 2.4), t = [[0, 0], [d[0], 0], polar([0, 0], d[1], val(m[3]))]; return tri(t, { v: ["C", "B", "A"], s: [m[1], "?", m[2]], a: [deg(m[3])], W: 220 }); });
+  R("triangle with sides # and # and an included angle of #°", function(m){ var d = tame([val(m[1]), val(m[2])], 2.4); return tri([[0, 0], [d[0], 0], polar([0, 0], d[1], val(m[3]))], { s: [m[1], "", m[2]], a: [deg(m[3])], W: 220 }); });
+  R("triangle with base # @ and height # @", function(m){ return baseHeight(val(m[1]), val(m[3]), lab(m[1], m[2]), lab(m[3], m[2])); });
+  R("triangle has a base of # @ and a height of # @", function(m){ return baseHeight(val(m[1]), val(m[3]), lab(m[1], m[2]), lab(m[3], m[2])); });
+  // right triangles
+  R("right triangle has legs of # @ and # @", function(m){ return rt(val(m[1]), val(m[3]), { s: [lab(m[1], m[2]), "", lab(m[3], m[2])] }); });
+  R("right triangle has legs # \\((opposite|adjacent)(?: to)? A\\) and # \\((?:opposite|adjacent)(?: to)? A\\)\\. What is (m∠A|sin|cos|tan)", function(m){ var op = m[2][0] === "o" ? m[1] : m[3], ad = m[2][0] === "o" ? m[3] : m[1], d = tame([val(ad), val(op)], 2.6); return tri([[0, 0], [d[0], 0], [d[0], d[1]]], { r: 1, v: ["A", "", ""], s: [ad, "", op].length && [ad, op, ""], a: [m[4][0] === "m" ? "?" : ""] }); });
+  R("right triangle has a #° angle and a hypotenuse of #\\. How long is the side (adjacent|opposite)", function(m){ var o = m[3][0] === "o"; return trigTri(val(m[1]), { a: [deg(m[1])], s: [o ? "" : "?", o ? "?" : "", m[2]] }); });
+  R("30°-60°-90° triangle, the short leg is #\\. How long is the (long leg|hypotenuse)", function(m){ var h = m[2][0] === "h"; return trigTri(60, { a: ["60°", "", "30°"], s: [m[1], h ? "" : "?", h ? "?" : ""] }); });
+  R("45°-45°-90° triangle, each leg is #", function(m){ return trigTri(45, { a: ["45°", "", "45°"], s: [m[1], m[1], "?"] }); });
+  R("Two right triangles are similar\\. In the small one, the side opposite A is # and the hypotenuse is #\\. In the large one, the hypotenuse is #", function(m){ var d = Math.asin(Math.min(.95, val(m[1])/val(m[2])))*180/PI; return row(trigTri(d, { v: ["A"], s: ["", m[1], m[2]], W: 95, H: 110 }), trigTri(d, { v: ["A"], s: ["", "", m[3]], W: 160, H: 180 })); });
+  R("From # feet away, the angle of elevation to the top of a (\\w+) is #°", function(m){ var t = Math.tan(rad(Math.max(20, Math.min(70, val(m[3]))))); return trigTri(val(m[3]), { a: [deg(m[3])], s: [lab(m[1], "ft"), "?", ""] }).line([1, 0], [1, t], { st: "#16a34a", w: 6 }).put([1, t], m[2], [0, 1], 6, { fs: 13 }); });
+  R("(sin|cos|tan) #° = (?:sin|cos) x°", function(m){ return trigTri(val(m[2]), { a: [deg(m[2]), "", "x°"] }); });
+  R("(?:What is|Use a calculator: )(?: the exact value of)? ?(sin|cos|tan) #°", function(m, t, c){ var d = val(m[2]); return d > 0 && d < 90 ? trigTri(d, { a: [deg(m[2])] }) : theta(d, " ").put([0, 0], "", [0, 0], 0) && turnArc(theta(d), d, deg(m[2])); });
+  R("exact value of (?:sec|csc|cot) #°", function(m){ return turnArc(theta(val(m[1])), val(m[1]), deg(m[1])); });
+  R("(sin|cos|tan)⁻¹\\(([^)]*)\\) = \\?", function(m, t, c){ var s = m[2], q = s.match(/^(√?\d+)(?:\/(√?\d+))?$/); function n(x){ return x[0] === "√" ? Math.sqrt(+x.slice(1)) : +x; } var N, D; if(/^0?\.\d+$/.test(s)){ N = s; D = "1"; q = [0, 0, 0]; var v0 = +s; return m[1] === "sin" ? trigTri(Math.asin(v0)*180/PI, { a: ["?"], s: ["", s, "1"] }) : m[1] === "cos" ? trigTri(Math.acos(v0)*180/PI, { a: ["?"], s: [s, "", "1"] }) : null; }
+    if(q){ N = q[1]; D = q[2] || "1"; var v = n(N)/n(D); if(v > 0 && (m[1] === "tan" || v < 1)) return m[1] === "sin" ? trigTri(Math.asin(v)*180/PI, { a: ["?"], s: ["", N, D] }) : m[1] === "cos" ? trigTri(Math.acos(v)*180/PI, { a: ["?"], s: [N, "", D] }) : trigTri(Math.atan(v)*180/PI, { a: ["?"], s: [D, N, ""] }); } return unitGen(); });
+  R("(?:sec|csc|cot)⁻¹\\(|Solve (?:sin|cos|tan) x = |cos θ|sin θ", function(m, t){ return /point \(/.test(t) ? null : unitGen(); });
+  function unitGen(){ var p = theta(50, "(cos θ, sin θ)"); return turnArc(p, 50, "θ"); }
+  R("terminal side of θ passes through the point \\(([^,]*), ([^)]*)\\)", function(m){ var x = val(m[1]), y = val(m[2]), d = Math.atan2(y, x)*180/PI; return turnArc(theta(d, "(" + m[1] + ", " + m[2] + ")"), (d + 360) % 360, "θ"); });
+  R("In which quadrant is the terminal side of a #°", function(){ var p = pic(150, 150, "quadrants").line([-1, 0], [1, 0], { w: 1.8 }).line([0, -1], [0, 1], { w: 1.8 }).put([1, 0], "x", [1, 0], 3).put([0, 1], "y", [0, 1], 2); [["I", 45], ["II", 135], ["III", 225], ["IV", 315]].forEach(function(q){ p.text(polar([0, 0], .75, q[1]), q[0], { fs: 14 }); }); return p.arrow([0, 0], [.75, 0], ON).put([.4, 0], "0°", [0, 1], 3, { fs: 12 }); });
+  R("coterminal with #°", function(m){ var d = val(m[1]); return turnArc(theta(d), d, deg(m[1])); });
+  R("reference angle of #°", function(m){ return turnArc(theta(val(m[1])), val(m[1]), deg(m[1])); });
+  R("Convert #° to radians", function(m){ return turnArc(theta(val(m[1])), val(m[1]), deg(m[1])); });
+  R("Convert (\\d*)π(?:/(\\d+))? radians to degrees", function(m){ var d = (+m[1] || 1)*180/(+m[2] || 1); return turnArc(theta(d), d, m[1] + "π" + (m[2] ? "/" + m[2] : "")); });
+  R("bearing of ([NS]) #° ([EW])", function(m){ var a = val(m[2]), base = m[1] === "N" ? 90 : 270, s = (m[1] === "N") === (m[3] === "E") ? -1 : 1, d = base + s*a, p = pic(130, 130, "compass"); [["N", 90], ["E", 0], ["S", 270], ["W", 180]].forEach(function(q){ p.line([0, 0], on(q[1]), { w: 1.6 }).put(on(q[1]), q[0], on(q[1]), 4); }); p.arrow([0, 0], polar([0, 0], .95, d), ON); return between(p, s < 0 ? d : base, s < 0 ? base : d, deg(m[2]), { col: BLUE }); });
+  // stories with right triangles
+  R("walks # blocks (east|west) and # blocks (north|south)", function(m){ var d = tame([val(m[1]), val(m[3])], 2.6), x = m[2] === "east" ? d[0] : -d[0], y = m[4] === "north" ? d[1] : -d[1]; return pic(190, 130, "the walk").arrow([0, 0], [x, 0]).arrow([x, 0], [x, y]).dash([0, 0], [x, y], ON).right([x, 0], [0, 0], [x, y]).side([0, 0], [x, 0], m[1] + " blocks", [x, y]).side([x, 0], [x, y], m[3] + " blocks", [0, 0]).side([0, 0], [x, y], "?", [x, 0]).dot([0, 0], "start", [0, y > 0 ? -1 : 1]); });
+  R("#-foot ladder leans against a wall\\. Its base is # feet", function(m){ var L = val(m[1]), b = val(m[2]), h = Math.sqrt(Math.max(1, L*L - b*b)), d = tame([b, h], 2.4); return pic(140, 160, "ladder and wall").line([0, 0], [0, d[1]*1.15], { w: 6, so: .5 }).line([0, 0], [d[0]*1.25, 0], { w: 3 }).line([d[0], 0], [0, d[1]], { st: RED, w: 5 }).right([0, 0], [1, 0], [0, 1]).side([d[0], 0], [0, d[1]], lab(m[1], "ft"), [0, 0]).put([d[0]/2, 0], lab(m[2], "ft"), [0, -1], 7).put([0, d[1]*.5], "?", [-1, 0], 9); });
+  R("#-foot person casts a #-foot shadow\\. At the same time, a tree casts a #-foot shadow", function(m){ return shadows(m[1], m[2], m[3], "ft"); });
+  R("four copies of a right triangle inside a square", function(){ var a = 1, b = 1.7, s = a + b, q = box4(s, s), i = [[a, 0], [s, a], [b, s], [0, b]], p = pic(170, 170, "square with four right triangles").poly(q); p.poly(i, { fill: RED, op: .2 }); p.side(q[0], i[0], "a", [s/2, s/2]).side(i[0], q[1], "b", [s/2, s/2]).side(q[1], i[1], "a", [s/2, s/2]).side(i[1], q[2], "b", [s/2, s/2]).side(i[0], i[1], "c", [s, 0]); return p; });
+  // segments in triangles
+  R("DE is a midsegment of △ABC parallel to BC\\. (BC|DE) = #", function(m){ return inTri(.5, m[1] === "BC" ? "?" : m[2], m[1] === "BC" ? m[2] : "?", 1); });
+  R("[Mm]idsegment is parallel to the third side", function(){ return inTri(.5, "", "", 1); });
+  function inTri(k, de, bc, tk, s){ var B = [0, 0], C0 = [2, 0], A = [.8, 1.4], D = mix(A, B, k), E = mix(A, C0, k), p = pic(220, 150, "triangle").poly([B, C0, A]).line(D, E, ON).names([B, C0, A], ["B", "C", "A"]).put(D, "D", [-1, .3], 4).put(E, "E", [1, .3], 4); if(de) p.put(mid(D, E), de, [0, -1], 5, { col: RED }); if(bc) p.side(B, C0, bc, A); if(tk){ p.ticks(A, D, 1).ticks(D, B, 1).ticks(A, E, 2).ticks(E, C0, 2); } if(s){ var c = [.93, .5]; p.side(A, D, s[0], c).side(D, B, s[1], c).side(A, E, s[2], c).side(E, C0, s[3], c); } return p; }
+  R("DE ∥ BC with D on AB and E on AC\\. AD = #, DB = #, and AE = #", function(m){ var a = val(m[1]), b = val(m[2]), k = Math.max(.3, Math.min(.7, a/(a + b))), B = [0, 0], C0 = [2.4, 0], A = [1, 1.7], D = mix(A, B, k), E = mix(A, C0, k), g = mean([A, B, C0]); return pic(230, 160, "triangle").poly([B, C0, A]).line(D, E, ON).names([B, C0, A], ["B", "C", "A"]).put(D, "D", [1, -.5], 5, { fs: 13 }).put(E, "E", [-1, -.5], 5, { fs: 13 }).side(A, D, m[1], g).side(D, B, m[2], g).side(A, E, m[3], g).side(E, C0, "?", g); });
+  R("DE ∥ BC, so", function(){ return inTri(.55); });
+  R("splits the other two sides proportionally: (\\w+)/(\\w+) = (\\w+)/(\\w+)", function(m){ var B = [0, 0], C0 = [2.4, 0], A = [1, 1.7], k = .5, D = mix(A, B, k), E = mix(A, C0, k), g = mean([A, B, C0]); return pic(230, 160, "triangle").poly([B, C0, A]).line(D, E, ON).side(A, D, m[1], g).side(D, B, m[2], g).side(A, E, m[3], g).side(E, C0, m[4], g); });
+  R("AD bisects ∠A\\. AB = #, AC = #, and BD = #", function(m){ var c = val(m[1]), b = val(m[2]), x = val(m[3]), y = x*b/c, ps = bySides([x + y, b, c]) || bySides([Math.max(Math.abs(b - c)*1.2, (b + c)*.75), b, c]); if(!ps) return null; /* 0 = B, 1 = C, 2 = A */ ps = lay(ps, 0); if(ps[1][0] < ps[0][0]) ps = ps.map(function(p){ return [-p[0], p[1]]; }); var D = mix(ps[0], ps[1], c/(b + c)); return tri(ps, { v: ["B", "C", "A"], s: ["", m[2], m[1]], W: 230 }).line(ps[2], D, ON).put(D, "D", [0, -1], 5).side(ps[0], D, m[3], ps[2]).side(D, ps[1], "?", ps[2]).ang(ps[2], ps[0], D, "", { r: 24 }).ang(ps[2], D, ps[1], "", { r: 20 }); });
+  R("altitude to the hypotenuse of a right triangle splits it into segments of # and #", function(m){ var a = val(m[1]), b = val(m[2]), s = a + b, x = Math.max(.16, Math.min(.84, a/s)), h = Math.sqrt(x*(1 - x)), t = [[0, 0], [1, 0], [x, h]]; return pic(240, 130, "right triangle with an altitude").poly(t).dash([x, h], [x, 0], ON).right([x, 0], [1, 0], [x, 1]).right(t[2], t[0], t[1]).side([0, 0], [x, 0], m[1], t[2]).side([x, 0], [1, 0], m[2], t[2]).put([x, h*.4], "?", [x < .5 ? 1 : -1, 0], 6, { col: RED }); });
+  R("altitude to the hypotenuse makes two triangles", function(){ var x = .3, h = Math.sqrt(.21), t = [[0, 0], [1, 0], [x, h]]; return pic(220, 120, "right triangle with an altitude").poly(t).dash([x, h], [x, 0], ON).right([x, 0], [1, 0], [x, 1]).right(t[2], t[0], t[1]); });
+  R("In a triangle, a(?:n?) (.*) is called", function(m){ var s = m[1], B = [0, 0], C0 = [2.2, 0], A = [.65, 1.35], p = pic(200, 130, "triangle").poly([B, C0, A]), M = [1.1, 0]; if(/to the midpoint/.test(s)) return p.line(A, M, ON).ticks(B, M, 1).ticks(M, C0, 1); if(/perpendicular to the opposite/.test(s)) return p.line(A, [.65, 0], ON).right([.65, 0], C0, A); if(/divides an angle/.test(s)){ var c = dist(A, B), b = dist(A, C0), D = mix(B, C0, c/(b + c)); return p.line(A, D, ON).ang(A, B, D, "", { r: 24 }).ang(A, D, C0, "", { r: 20 }); } if(/at its midpoint/.test(s)) return p.line([1.1, -.35], [1.1, 1.35], ON).right(M, C0, [1.1, 1]).ticks(B, M, 1).ticks(M, C0, 1); return null; });
+  // two triangles
+  function named(a, b, k){ return pair(k, [{ v: a.split("") }, { v: b.split("") }]); }
+  R("△ABC (≅|~) △(DEF|XYZ)\\. Which (side|angle) matches (∠?)([ABC]{1,2})", function(m){ var k = m[1] === "≅" ? 1 : 1.5, p = [0, 1].map(function(j){ return tri(ABC, { v: (j ? m[2] : "ABC").split(""), W: 120*(j ? k : 1), H: 190 }); }), i = m[5].split("").map(function(c){ return "ABC".indexOf(c); }); if(m[4]) p[0].ang(ABC[i[0]], ABC[(i[0] + 1) % 3], ABC[(i[0] + 2) % 3], ""); else p[0].line(ABC[i[0]], ABC[i[1]], { st: RED, w: 5 }); return row(p[0], p[1]); });
+  R("△ABC (≅|~) △(DEF|XYZ)\\. (m?∠)?([ABC]{1,2}) = #(°| @)?(?: @)?\\. What is (?:m?∠)?([D-Z]{1,2})", function(m){ var w = m[2], ang = !!m[3], i = m[4].split("").map(function(c){ return "ABC".indexOf(c); }), l = m[5] + (m[6] === "°" ? "°" : m[7] ? " " + m[7] : ""), A = [{ v: ["A", "B", "C"], s: ["", "", ""], a: ["", "", ""] }, { v: w.split(""), s: ["", "", ""], a: ["", "", ""] }]; if(ang){ var d = val(m[5]), t = i[0] === 1 ? triA(d > 105 ? 35 : 52, d) : i[0] === 0 ? triA(d, d > 105 ? 35 : 52) : ABC; A[0].a[i[0]] = l; A[1].a[i[0]] = "?"; return row(tri(t, Object.assign({ W: 140, H: 130 }, A[0])), tri(t, Object.assign({ W: 140, H: 130 }, A[1]))); } var sd = { "01": 0, "12": 1, "02": 2 }[i.slice().sort().join("")]; A[0].s[sd] = l; A[1].s[sd] = "?"; return pair(1, A); });
+  R("For △ABC and △DEF, |^In a proof.*△ABC ≅ △DEF", function(m, t){ return marked(t.replace(/.*△ABC ≅ △DEF, so /, "")); });
+  R("Two right triangles have congruent hypotenuses", function(){ return marked("right triangles with hypotenuse AC ≅ DF and leg AB ≅ DE"); });
+  R("“AB ≅ AB", function(){ var a = [0, 0], b = [0, 1.3], c = [-1, .5], d = [1, .5]; return pic(170, 130, "two triangles with a shared side").poly([a, b, c]).poly([a, d, b]).line(a, b, { st: RED, w: 4.5 }).put(b, "A", [0, 1], 4).put(a, "B", [0, -1], 4); });
+  R("△ABC can be mapped onto △DEF by a (\\w+)", function(m){ var c = mean(ABC), f = ABC.map(function(p){ return m[1] === "rotation" ? [-(p[1] - c[1]) + 3, p[0] - c[0]] : [-(p[0] - c[0]) + 3, p[1] - c[1]]; }), a = ABC.map(function(p){ return [p[0] - c[0], p[1] - c[1]]; }); return pic(250, 100, "two triangles").poly(a).poly(f, { fill: RED, st: RED }).names(a, ["A", "B", "C"]).names(f, ["D", "E", "F"]); });
+  R("∠A ≅ ∠D and ∠B ≅ ∠E, so △ABC ~|Two pairs of angles are congruent", function(){ var a = { a: ["1", "2"] }; return pair(1.5, [a, a]); });
+  R("△ABC ~ △DEF, so AB/DE", function(){ return named("ABC", "DEF", 1.5); });
+  R("All three pairs of sides are proportional", function(){ return pair(1.6, [{ s: ["a", "b", "c"] }, { s: ["ka", "kb", "kc"] }]); });
+  R("Two pairs of sides are proportional and the included", function(){ return pair(1.6, [{ s: ["a", "", "b"], a: ["1"] }, { s: ["ka", "", "kb"], a: ["1"] }]); });
+  R("Two triangles are similar\\. A side of # (\\w+) in the small triangle matches a side of # \\w+ in the big one\\. Another side of the small triangle is #", function(m){ var u = m[2]; return pair(1.6, [{ s: [lab(m[1], u), "", lab(m[4], u)] }, { s: [lab(m[3], u), "", "?"] }]); });
+  R("Two (\\w+?)s are similar\\. One angle of the small \\w+ is #°", function(m){ var ps = flat(m[1]); if(!ps || !ps.map) return null; var q = ps.map(function(p){ return [p[0]*1.15, p[1]]; }), n = q.length; function o(W, s){ return pic(W, W, m[1]).poly(q).ang(q[0], q[1], q[n - 1], s, { fs: 14 }); } return row(o(85, deg(m[2])), o(140, "?")); });
+  R("Two similar triangles have a scale factor of #\\. The smaller has a perimeter of #", function(m){ function o(k, s){ return tri(ABC, { W: 110*k, H: 200 }).put([.75, 0], s, [0, -1], 7, { fs: 14 }); } return row(o(1, "P = " + m[2]), o(1.6, "P = ?")); });
+  R("Two similar figures have a scale factor of #\\. The smaller has an? (area|perimeter) of #", function(m){ var n = m[2] === "area" ? "A" : "P"; function o(k, s){ return pic(100*k, 200, "figure").poly([[0, 0], [1.6, 0], [1.6, .6], [.8, 1.15], [0, .8]]).put([.8, 0], s, [0, -1], 7, { fs: 14 }); } return row(o(1, n + " = " + m[3]), o(1.6, n + " = ?")); });
+  R("Two similar figures have matching sides of # (\\w+) and # \\w+", function(m){ var k = Math.min(1.9, val(m[3])/val(m[1])); function o(k, s){ return pic(90*k, 200, "figure").poly([[0, 0], [1.6, 0], [1.6, .6], [.8, 1.15], [0, .8]]).side([0, 0], [1.6, 0], s, [.8, .5]); } return row(o(1, lab(m[1], m[2])), o(k, lab(m[3], m[2]))); });
+  function blob(k, o){ return pic(90*(k || 1), 200, "figure").poly([[0, 0], [1.6, 0], [1.6, .6], [.8, 1.15], [0, .8]], o); }
+  R("Two figures have the same shape but different sizes", function(){ return row(blob(1), blob(1.6)); });
+  R("Two figures have the same shape and the same size", function(){ return row(blob(1.2), blob(1.2)); });
+  R("Two figures have different shapes", function(){ return row(blob(1.2), draw("parallelogram", 120, 100)); });
+  R("figure (?:with (area|perimeter) # (?:sq )?(\\w+) )?is dilated by a scale factor of #\\.(?: A side is # (\\w+) long)?", function(m){ var k = val(m[4]), a = k < 1 ? 1.6 : 1, b = k < 1 ? Math.max(.8, 1.6*k) : Math.min(1.8, k), l, q; function o(z, s, side){ return side ? blob(z).side([0, 0], [1.6, 0], s, [.8, .5]) : blob(z).put([.8, 0], s, [0, -1], 7, { fs: 14 }); } if(m[1]){ l = (m[1] === "area" ? "A" : "P") + " = "; return row(o(a, l + m[2] + (m[1] === "area" ? " sq " : " ") + m[3]), o(b, l + "?")); } return m[5] ? row(o(a, lab(m[5], m[6]), 1), o(b, "?", 1)) : null; });
+  // figure A, figure B
+  R("Figure B (?:is the image of figure A after an? |can be made by |can only be made by )(\\w+)(.*?)\\.(?: |$)", function(m){ var s = m[1] + m[2], f = [[0, 0], [1.3, 0], [0, .8]], c = [.45, .27], g, dx = 2.3; if(/dilat|enlarg/.test(s)){ var k = /1\/2/.test(s) ? .5 : 1.8; g = f.map(function(p){ return [p[0]*k + dx - (k < 1 ? .3 : 0), p[1]*k]; }); } else if(/rotat/.test(s)) g = f.map(function(p){ return [-p[1] + dx + .8, p[0]]; }); else if(/reflect/.test(s)) g = f.map(function(p){ return [dx + 1 - p[0], p[1] + (/transl/.test(s) ? .35 : 0)]; }); else g = f.map(function(p){ return [p[0] + 1.9, p[1] + .35]; }); return pic(240, 110, "figures A and B").poly(f).poly(g, { fill: RED, st: RED }).text(mean(f), "A").text(mean(g), "B"); });
+
+  // quadrilaterals and other polygons
+  R("quadrilateral has angles of #°, #°, and #°", function(m){ var a = [val(m[1]), val(m[2]), val(m[3])]; a.push(360 - a[0] - a[1] - a[2]); var q = byAngles([a[0], a[1], a[2], a[3]]) || flat("quadrilateral"); return quad(q, "", { a: [deg(m[1]), deg(m[2]), deg(m[3]), "?"], W: 230, H: 175 }); });
+  R("quadrilateral has angles x°, 2x°, #°, and #°", function(m){ var c = val(m[1]), d = val(m[2]), x = (360 - c - d)/3, q = byAngles([x, 2*x, c, d]) || flat("quadrilateral"); return quad(q, "", { a: ["x°", "2x°", deg(m[1]), deg(m[2])], W: 230, H: 175 }); });
+  R("(interior|exterior) angles? of a(?:n?) (?:regular )?([\\w-]+)", function(m, t){ var n = SIDES[m[2]]; if(!n) return null; var ps = m[2] === "quadrilateral" ? flat("quadrilateral") : ngon(n), p = pic(150, 140, m[2]).poly(ps), i; if(m[1][0] === "i"){ if(/each/.test(t)) p.ang(ps[0], ps[1], ps[n - 1], "?"); else for(i = 0; i < n; i++) p.ang(ps[i], ps[(i + 1) % n], ps[(i + n - 1) % n], "", { r: n > 8 ? 9 : 12 }); return p; }
+    for(i = 0; i < (/each/.test(t) ? 1 : n); i++){ var a = ps[i], b = ps[(i + 1) % n], L = dist(a, b), e = [b[0] + (b[0] - a[0])/L*.45, b[1] + (b[1] - a[1])/L*.45]; p.line(b, e, { w: 1.8 }).ang(b, e, ps[(i + 2) % n], /each/.test(t) ? "?" : "", { r: 14 }); } return p; });
+  R("Each exterior angle of a regular polygon is #°", function(m){ var d = Math.min(72, val(m[1])), a = [0, 0], b = [1, 0], c = polar(b, 1, d), z = polar(a, 1, 180 - d); return pic(230, 130, "part of a regular polygon").path([z, a, b, c], { st: BLUE, w: 2.8 }).dash(b, [1.8, 0]).ang(b, [2, 0], c, deg(m[1])); });
+  R("polygon has (\\d+) sides", function(m){ return +m[1] > 2 && +m[1] < 13 ? pic(130, 120, "polygon").poly(ngon(+m[1])) : null; });
+  R("(\\w+) has sides of different lengths\\. Is it regular", function(m){ var n = SIDES[m[1].toLowerCase()]; return n === 3 ? tri([[0, 0], [2, 0], [.5, 1]], {}) : n ? crooked(n) : null; });
+  R("(\\w+) has all sides and all angles equal", function(m){ return draw(m[1]); });
+  R("rectangle that is # @ by # @ a regular", function(m){ return rect(val(m[1]), val(m[3]), lab(m[1], m[2]), lab(m[3], m[2])); });
+  R("polygon with all sides and all angles congruent", function(){ var h = ngon(6), p = pic(120, 110, "polygon").poly(h); h.forEach(function(a, i){ p.ticks(a, h[(i + 1) % 6], 1); }); return p; });
+  R("joins two nonconsecutive vertices", function(){ var h = ngon(5); return pic(120, 110, "polygon").poly(h).line(h[1], h[4], ON); });
+  R("polygon with no interior angle greater than 180", function(){ return pic(130, 110, "polygon").poly([[0, .3], [.9, 0], [1.6, .5], [1.2, 1.2], [.3, 1.1]]); });
+  R("polygon with at least one interior angle greater than 180", function(){ return pic(130, 110, "polygon").poly([[0, 0], [.8, .5], [1.6, 0], [1.3, 1.2], [.2, 1.2]]); });
+  R("Venn diagram has one circle for “([^”]*)” and one for “([^”]*?)\\.?”", function(m){ return pic(260, 130, "Venn diagram").poly(box4(4.2, 2.3, -2.1, -1.15), { op: .03, w: 1.8 }).circ([-.65, -.1], .85).circ([.65, -.1], .85, { fill: RED, st: RED }).put([-1, .72], m[1], [0, 1], 2, { fs: 12 }).put([1, .72], m[2], [0, 1], 2, { fs: 12 }); });
+  R("draw a (\\w+)\\. How many sides", function(m){ return draw(m[1]); });
+  R("How many sides and how many angles does a (\\w+)", function(m){ return draw(m[1]); });
+  R("(?:lines? of symmetry|line symmetry|rotational symmetry)", function(m, t){ var k = t.match(/(?:does|of|Does) an? ((?:regular |equilateral |isosceles |scalene |right )?(?:triangle|square|rectangle|rhombus|parallelogram|circle|pentagon|hexagon|octagon|kite|trapezoid|oval|heptagon))/); return k ? draw(/scalene/.test(k[1]) ? "triangle with one long" : k[1]) : null; });
+  R("carries an? ([\\w ]+?) onto itself", function(m){ var p = draw(m[1]); return p && p.dot(flat(m[1]) === "circle" ? [0, 0] : mean(flat(m[1])), null, null, { r: 4 }); });
+  R("Which shape has (more|fewer) sides: an? (\\w+) or an? (\\w+)", function(m){ var a = draw(m[2], 100, 90, m[2]), b = draw(m[3], 100, 90, m[3]); return a && b && row(a, b); });
+  R("Put 2 (triangles|squares|half-circles) together", function(m){ var k = m[1][0], p = pic(170, 80, m[1]); if(k === "t") return p.poly([[0, 0], [1, 0], [0, 1]]).poly([[1.5, 1], [2.5, 1], [2.5, 0]], { fill: RED }); if(k === "s") return p.poly(box4(1, 1)).poly(box4(1, 1, 1.5), { fill: RED }); return p.ell([0, .1], 1, 1, { fill: BLUE, close: true }, 0, 180).ell([0, -.15], 1, 1, { fill: RED, op: .13, close: true }, 180, 360); });
+  var AB4 = function(n){ return flat(n); };
+  R("ABCD is a parallelogram\\. m∠A = #°", function(m){ var a = Math.max(45, Math.min(135, val(m[1]))), v = polar([0, 0], 1.1, a); return quad([[0, 0], [1.7, 0], [1.7 + v[0], v[1]], v], "ABCD", { a: [deg(m[1]), "?"] }); });
+  R("ABCD is a parallelogram\\. AB = (.+?) and CD = (.+?)\\.", function(m){ return quad(flat("parallelogram"), "ABCD", { s: [m[1], "", m[2], ""] }); });
+  R("diagonals of parallelogram ABCD meet at E\\. AE = #", function(m){ var q = [[0, 0], [2.2, 0], [2.9, 1.3], [.7, 1.3]], c = mean(q); return diagonals(quad(q, "ABCD", { H: 140 }), q, "E").put(mid(q[0], c), m[1], [-.4, .9], 3); });
+  R("ABCD is a parallelogram, so AB ≅ CD", function(){ var q = flat("parallelogram"); return quad(q, "ABCD").ticks(q[0], q[1], 1).ticks(q[2], q[3], 1); });
+  R("ABCD is a parallelogram, so the diagonals", function(){ var q = flat("parallelogram"); return diagonals(quad(q, "ABCD"), q); });
+  R("prove a quadrilateral is a parallelogram", function(){ return quad(flat("parallelogram"), "ABCD"); });
+  var RH = [[-1.2, 0], [0, -.8], [1.2, 0], [0, .8]];
+  R("diagonals of a rhombus meet at E", function(){ return diagonals(quad(RH, "ABCD", { H: 140 }), RH).dot([0, 0], null, null, { r: 3 }).put([0, 0], "E", [.8, .6], 6).ang([0, 0], RH[0], RH[1], "?", { r: 16 }); });
+  R("ABCD is a rhombus, so AC", function(){ return diagonals(quad(RH, "ABCD", { H: 140 }), RH); });
+  R("ABCD is a rhombus and m∠BAC = #°", function(m){ var t = Math.tan(rad(Math.max(20, Math.min(60, val(m[1]))))), q = [[0, 0], [1, -t], [2, 0], [1, t]]; return quad(q, "ABCD", { W: 200, H: 170 }).line(q[0], q[2], ON).ang(q[0], q[1], q[2], deg(m[1]), { fs: 13 }).ang(q[0], q[2], q[3], "?", { fs: 13, col: BLUE }); });
+  R("ABCD is a rectangle\\. AC = #", function(m){ var q = box4(2, 1.2); return diagonals(corners(quad(q, "ABCD"), q), q).put([1.5, .9], m[1], [-.6, .8], 4, { fs: 14 }); });
+  R("ABCD is a rectangle, so AC", function(){ var q = box4(2, 1.2); return diagonals(corners(quad(q, "ABCD"), q), q); });
+  R("ABCD is a square\\. What is m∠ABD", function(){ var q = box4(1, 1); return quad(q, "ABCD", { W: 130 }).line(q[1], q[3], ON).ang(q[1], q[3], q[0], "?", { r: 26 }).right(q[0], q[1], q[3]); });
+  R("trapezoid has bases # and #\\. How long is its midsegment", function(m){ var a = Math.min(val(m[1]), val(m[2])), b = Math.max(val(m[1]), val(m[2])), t = Math.max(.35, a/b)*2, q = [[0, 0], [2, 0], [.35*(2 - t) + t, 1.1], [.35*(2 - t), 1.1]]; return quad(q, "", { s: [String(b), "", String(a), ""] }).line(mid(q[0], q[3]), mid(q[1], q[2]), ON).put(mid(mid(q[0], q[3]), mid(q[1], q[2])), "?", [0, 1], 4, { col: RED }); });
+  R("isosceles trapezoid with bases AB and DC\\. m∠A = #°", function(m){ var x = .95/Math.tan(rad(Math.max(48, Math.min(132, val(m[1]))))), q = [[0, 0], [2.2, 0], [2.2 - x, .95], [x, .95]]; if(x < 0) q = [[0, 0], [1.3, 0], [1.3 - x, .95], [x, .95]]; return quad(q, "ABCD", { a: [deg(m[1]), "?"] }).ticks(q[0], q[3], 1).ticks(q[1], q[2], 1); });
+  R("ABCD is a kite with AB = AD and CB = CD\\. m∠A = #° and m∠C = #°", function(m){ var a = val(m[1])/2, c = val(m[2])/2, A = 1/Math.tan(rad(a)), C0 = 1/Math.tan(rad(c)), q = [[-A, 0], [0, -1], [C0, 0], [0, 1]]; return quad(q, "ABCD", { W: 220, H: 150, a: [deg(m[1]), "?", deg(m[2]), ""] }).ticks(q[0], q[1], 1).ticks(q[0], q[3], 1).ticks(q[1], q[2], 2).ticks(q[2], q[3], 2); });
+  function sheet(ns){ return row.apply(null, ns.map(function(n){ return draw(n, 72, 62, n); })); }
+  var QUADS = ["square", "rectangle", "rhombus", "parallelogram"];
+  R("rhombus, a rectangle and a square all have", function(){ return sheet(["rhombus", "rectangle", "square"]); });
+  R("both a rhombus and a rectangle is|All squares are also|Every rectangle is also|always has 4 right angles|not always a quadrilateral", function(m, t){ return sheet(/not always/.test(t) ? ["triangle", "square", "rectangle", "trapezoid"] : QUADS); });
+  R("“(?:[^”]*)(?:square|rectangle)(?:[^”]*)”", function(){ return sheet(["square", "rectangle"]); });
+  R("[Tt]wo circles have radii", function(){ return null; });
+
+  // solids without numbers
+  R("How many (?:faces|edges|vertices|bases) does an? ([\\w ]+?) have", function(m){ return solid(m[1]); });
+  R("(?:Which has more|Which has fewer) (?:faces|edges|vertices): an? ([\\w ]+?) or an? ([\\w ]+?)\\?", function(m){ var a = solid(m[1]), b = solid(m[2]); return a && b && row(a, b); });
+  R("(?:base|face|flat face|side view|top view) of an? (cube|rectangular prism|triangular prism|pentagonal prism|hexagonal prism|square pyramid|triangular pyramid|cylinder|cone|sphere|box)", function(m){ return solid(m[1]); });
+  R("trace around the bottom of an? ([\\w ]+?)\\.", function(m){ return solid(m[1]); });
+  R("[Ii]s an? ([\\w ]+?) a polyhedron", function(m){ return solid(m[1]); });
+  R("A shape has 6 faces that are all squares", function(){ return solid("cube"); });
+  R("A box has 6 faces", function(){ return solid("rectangular prism"); });
+  R("net with 6 squares", function(){ return net("cube"); });
+  R("net with 1 square and 4 triangles", function(){ return net("pyramid"); });
+  R("net with 2 triangles and 3 rectangles", function(){ return net("triprism"); });
+  R("figure has 1 circle base and one vertex", function(){ return solid("cone"); });
+  R("figure has 2 circle bases", function(){ return solid("cylinder"); });
+  R("figure has 1 square base and 4 triangle", function(){ return solid("square pyramid"); });
+  R("figure has 2 triangle bases", function(){ return solid("triangular prism"); });
+  R("figure has 6 (?:square|rectangle) faces|figure has 6 .*faces", function(m, t){ return solid(/square/.test(t) ? "cube" : "rectangular prism"); });
+  R("Slicing an? (rectangular prism|square pyramid|cylinder|cone|cube) (parallel to its base|straight down through its top)", function(m){ var P = { op: .35, fill: RED, st: RED, w: 2 }; if(/prism|cube/.test(m[1])){ var p = solidBox(1.7, 1, 1.2, "", "", "", m[1], 160, 130), k = [.5, .36], h = .6; return p.poly([[0, h], [1.7, h], [1.7 + k[0], h + k[1]], [k[0], h + k[1]]], P); }
+    if(/pyramid/.test(m[1])){ var q = pyr(1.3, 1.3, 1.3), b = [[0, 0], [1.3, 0], [1.95, .468], [.65, .468]], t = [mean(b)[0], mean(b)[1] + 1.3]; return /parallel/.test(m[2]) ? q.poly(b.map(function(z){ return mix(z, t, .5); }), P) : q.poly([mid(b[0], b[3]), mid(b[1], b[2]), t], P); } return solid(m[1]); });
+  R("trapezoid base with parallel sides # @ and # @ and height # @\\. The prism is # @ long", function(m){ var a = val(m[1]), b = val(m[3]), d = tame([a, b, val(m[5]), val(m[7])], 2.6), u = m[2], x = (d[1] - d[0])*.4, f = [[0, 0], [d[1], 0], [x + d[0], d[2]], [x, d[2]]], g = x + d[0]*.5, p = prism(f, d[3], { s: [lab(m[3], u)], len: lab(m[7], u), W: 230, H: 170, name: "trapezoid prism" }); return p.dash([g, d[2]], [g, 0], ON).right([g, 0], [d[1], 0], [g, d[2]]).put([g, d[2]*.45], lab(m[5], u), [1, 0], 4, { fs: 13 }).put([x + d[0]/2, d[2]], lab(m[1], u), [0, -1], 3, { fs: 12 }); });
+  R("rotating a (rectangle|semicircle|right triangle) around", function(m){ var p = pic(130, 130, m[1]).dash([0, -.35], [0, 1.6], ON); if(m[1] === "rectangle") p.poly(box4(.9, 1.2)); else if(m[1] === "semicircle") p.ell([0, .6], .6, .6, { fill: BLUE, op: .13, close: true }, -90, 90); else p.poly([[0, 0], [.9, 0], [0, 1.2]]); p.ell([0, 1.45], .28, .09, { st: RED, w: 2 }, 150, 390).a.push({ k: "h", a: [.2, 1.44], b: [.24, 1.52], o: { st: RED } }); return p; });
+  R("^(?:[Aa]) (flat surface of a solid|point where edges meet|segment where two faces meet)", function(m){ var p = solid("cube"), k = [.5, .36]; return /flat/.test(m[1]) ? p.poly(box4(1, 1), { fill: RED, op: .4 }) : /point/.test(m[1]) ? p.dot([1, 1], null, null, { r: 7 }) : p.line([1, 0], [1, 1], { st: RED, w: 6 }); });
+  R("solid with one base and triangular faces", function(){ return solid("square pyramid"); });
+  R("solid with two parallel, congruent bases", function(){ return solid("triangular prism"); });
+
+  // maps and drawings
+  R("map scale is 1 (\\w+) : # (\\w+)\\. Two cities are # \\w+ apart", function(m){ return mapPic(lab(m[4], m[1])).put([1, 0], "1 " + m[1] + " : " + m[2] + " " + m[3], [0, -1], 14, { fs: 13 }); });
+  R("On a map, 1 (\\w+) stands for # (\\w+)\\. Two towns are # \\w+ apart", function(m){ return mapPic(lab(m[4], m[1])).put([1, 0], "1 " + m[1] + " : " + m[2] + " " + m[3], [0, -1], 14, { fs: 13 }); });
+  function mapPic(s){ return pic(190, 50, "map").line([0, 0], [2, 0]).dot([0, 0]).dot([2, 0]).put([1, 0], s, [0, 1], 6); }
+  R("The drawing is # in by # in", function(m){ return rect(val(m[1]), val(m[2]), lab(m[1], "in"), lab(m[2], "in"), "drawing"); });
+  R("#-foot building is drawn # inches tall", function(m){ return row(rect(1, 1.9, "", lab(m[2], "in"), "", 45, 80, "drawing"), rect(1, 1.9, "", lab(m[1], "ft"), "", 85, 150, "building")); });
+  R("fence around a garden\\. Should|tile a|cover a floor|paint a wall|ribbon around|walk around a park", function(m, t){ return /Should you find the area/.test(t) ? rect(1.7, 1) : null; });
+
+  // the coordinate plane
+  function P2(m, i, n, c){ var q = PT(m[i], m[i + 1], n); if(c) q.push(c); return q; }
+  R("In which quadrant is the point", function(){ return plane([]); });
+  R("What is the point \\(0, 0\\) called", function(){ return plane([[0, 0, ""]], { first: 1 }); });
+  R("Which point is the origin", function(){ return plane([[0, 0, "O"]]); });
+  R("In the ordered pair ¶", function(m){ return plane([P2(m, 1)], { first: 1 }); });
+  R("Which axis runs|Which axis goes", function(){ return plane([], { first: 1 }); });
+  R("[Dd]istance between ¶ and ¶", function(m){ var a = P2(m, 1), b = P2(m, 3); return plane([a, b], { under: function(p){ p.line(a, b, ON); } }); });
+  R("midpoint of ¶ and ¶", function(m){ var a = P2(m, 1), b = P2(m, 3); return plane([a, b], { under: function(p){ p.line(a, b, ON); } }); });
+  R("M¶ is the midpoint of AB\\. A = ¶", function(m){ var M = P2(m, 1, "M"), A = P2(m, 3, "A", BLUE); return plane([M, A], { see: [[2*M[0] - A[0], 2*M[1] - A[1]]], under: function(p){ p.line(A, M, ON); } }); });
+  R("segment from A¶ to B¶", function(m){ var a = P2(m, 1, "A"), b = P2(m, 3, "B"); return plane([a, b], { under: function(p){ p.line(a, b, ON); } }); });
+  R("Start at ¶\\. Move # units? (left|right) and # units? (up|down)", function(m){ var a = P2(m, 1, ""), f = val(m[1]) >= 0 && val(m[2]) >= 0; return plane([a], { first: !/-/.test(m[1] + m[2]) && m[4] === "right" && m[6] === "up", see: [[a[0] + (m[4] === "left" ? -1 : 1)*val(m[3]), a[1] + (m[6] === "down" ? -1 : 1)*val(m[5])]] }); });
+  R("Glide reflection: reflect ¶ over the (x|y)-axis, then translate # units (\\w+)", function(m){ var a = P2(m, 1, "P"), k = val(m[4])*(/left|down/.test(m[5]) ? -1 : 1), v = /up|down/.test(m[5]); return plane([a], { see: [[(m[3] === "y" ? -a[0] : a[0]) + (v ? 0 : k), (m[3] === "x" ? -a[1] : a[1]) + (v ? k : 0)]], under: axisLine(m[3]) }); });
+  function axisLine(k){ return function(p){ var L = p.lim; if(k === "x") p.line([L[0], 0], [L[1], 0], ON); else if(k === "y") p.line([0, L[2]], [0, L[3]], ON); else if(k === "y = x"){ var a = Math.max(L[0], L[2]), b = Math.min(L[1], L[3]); p.line([a, a], [b, b], ON); } else { var c = Math.max(L[0], -L[3]), d = Math.min(L[1], -L[2]); p.line([c, -c], [d, -d], ON); } }; }
+  R("Reflect ¶ over the (x|y)-axis", function(m){ var a = P2(m, 1, "P"); return plane([a], { see: [[-a[0], -a[1]]], under: axisLine(m[3]) }); });
+  R("Reflect ¶ over the line (y = -?x)", function(m){ var a = P2(m, 1, "P"); return plane([a], { see: [[a[1], a[0]], [-a[1], -a[0]]], under: axisLine(m[3]) }); });
+  R("Translate ¶ by # units? (left|right) and # units? (up|down)", function(m){ var a = P2(m, 1, "P"); return plane([a], { see: [[a[0] + (m[4] === "left" ? -1 : 1)*val(m[3]), a[1] + (m[6] === "down" ? -1 : 1)*val(m[5])]] }); });
+  R("Rotate ¶ #° counterclockwise about ¶", function(m){ var a = P2(m, 1, "P"), c = P2(m, 4, "C", BLUE), r = dist(a, c); return plane([a, c], { see: [[c[0] + r, c[1] + r], [c[0] - r, c[1] - r]] }); });
+  R("Rotate ¶", function(m){ var a = P2(m, 1, "P"), r = Math.max(Math.abs(a[0]), Math.abs(a[1])); return plane([a, [0, 0, "", BLUE]], { see: [[r, r], [-r, -r]] }); });
+  R("Dilate ¶ by a scale factor of #", function(m){ var a = P2(m, 1, "P"), k = val(m[3]); return plane([a, [0, 0, "", BLUE]], { see: [[a[0]*k, a[1]*k]] }); });
+  R("A¶ is dilated about the origin to A′¶", function(m){ var a = P2(m, 1, "A"), b = P2(m, 3, "A′", BLUE); return plane([a, b], { under: function(p){ p.dash([0, 0], b, ON); } }); });
+  R("A¶ maps to A′¶ and B¶ maps to B′¶", function(m){ var a = P2(m, 1, "A"), b = P2(m, 3, "A′", BLUE), c = P2(m, 5, "B"), d = P2(m, 7, "B′", BLUE); return plane([a, b, c, d], { under: function(p){ p.line(a, c, ON).line(b, d, { st: BLUE }); } }); });
+  R("Point ¶ (?:moves|is moved|maps) to ¶", function(m){ return plane([P2(m, 1, "P"), P2(m, 3, "P′", BLUE)]); });
+  R("figure is translated # units? (left|right) and # units? (up|down)", function(m){ var x = val(m[1])*(m[2] === "left" ? -1 : 1), y = val(m[3])*(m[4] === "down" ? -1 : 1); return moved(function(p){ return [p[0] + x, p[1] + y]; }); });
+  function turned(d){ var c = Math.round(Math.cos(rad(d))), s = Math.round(Math.sin(rad(d))); return function(p){ return [c*p[0] - s*p[1], s*p[0] + c*p[1]]; }; }
+  R("rule describes a rotation #°", function(m){ return moved(turned(val(m[1]))); });
+  R("rule describes a reflection over the (x|y)-axis", function(m){ return moved(function(p){ return m[1] === "x" ? [p[0], -p[1]] : [-p[0], p[1]]; }, axisLine(m[1])); });
+  R("rule describes a reflection over the line (y = -?x)", function(m){ return moved(function(p){ return m[1] === "y = x" ? [p[1], p[0]] : [-p[1], -p[0]]; }, axisLine(m[1])); });
+  R("rule describes a dilation by a scale factor of #", function(m){ var k = val(m[1]); return moved(function(p){ return [p[0]*k, p[1]*k]; }); });
+  R("transformation that (turns|flips|slides|enlarges|changes)", function(m){ var k = m[1][0]; return moved(k === "t" ? turned(90) : k === "f" ? function(p){ return [-p[0], p[1]]; } : k === "s" ? function(p){ return [p[0] - 5, p[1] - 4]; } : function(p){ return [p[0]*2, p[1]*2]; }, k === "f" ? axisLine("y") : null); });
+  R("reflection followed by a translation parallel", function(){ return moved(function(p){ return [p[0] - 5, -p[1]]; }, axisLine("x")); });
+  R("line that does not pass through the center of dilation", function(){ return pic(190, 120, "a line and a center of dilation").arrow([-1, .5], [1, .8]).arrow([1, .8], [-1, .5]).dot([.1, 0], "center", [0, -1]); });
+  R("((?:[A-F]¶(?:, | and )?){3})\\. Is △ABC ≅ △DEF by SSS|A¶, B¶, C¶ and D¶, E¶, F¶", function(m, t){ var q = points(t), a = q.slice(0, 3), b = q.slice(3, 6); return plane(a.map(function(p, i){ return [p[0], p[1], "ABC"[i]]; }).concat(b.map(function(p, i){ return [p[0], p[1], "DEF"[i], BLUE]; })), { under: function(p){ shape(p, a, { fill: RED, st: RED }); shape(p, b, { st: BLUE }); } }); });
+  function points(t){ return (t.match(/\(-?\d+(?:\.\d+)?, -?\d+(?:\.\d+)?\)/g) || []).map(function(s){ return s.slice(1, -1).split(", ").map(Number); }); }
+  R("A¶, B¶, C¶, D¶", function(m, t){ var q = points(t).slice(0, 4); return plane(q.map(function(p, i){ return [p[0], p[1], "ABCD"[i]]; }), { under: function(p){ shape(p, q); } }); });
+  R("(?:rectangle|triangle) (?:has|with) vertices ¶", function(m, t){ var n = /rectangle/.test(t) ? 4 : 3, q = points(t).slice(0, n); return plane(q.map(function(p){ return [p[0], p[1], pt(p[0], p[1])]; }), { under: function(p){ shape(p, q); } }); });
+  R("Triangle ABC has A¶, B¶, C¶", function(m, t){ var q = points(t).slice(0, 3); return plane(q.map(function(p, i){ return [p[0], p[1], "ABC"[i]]; }), { under: function(p){ shape(p, q); } }); });
+
+  // first grades
+  R("How many square corners does an? ([\\w ]+?) have", function(m){ return draw(m[1]); });
+  R("How are an? (\\w+) and an? (\\w+) (?:different|alike)", function(m){ var a = draw(m[1], 100, 90, m[1]), b = draw(m[2], 100, 90, m[2]); return a && b && row(a, b); });
+  R("Is an? ([\\w ]+?) a (?:two-dimensional \\(flat\\)|flat) shape", function(m){ return draw(m[1]) || solid(m[1]); });
+  R("cone is put on top of a cylinder", function(){ return row(solid("cone"), solid("cylinder")); });
+  R("(\\w+) is put on top of an? (\\w+)", function(m){ var a = solid(m[1]), b = solid(m[2]); return a && b && row(a, b); });
+  R("cut a sandwich into (halves|thirds|fourths|quarters)", function(){ return pic(100, 100, "sandwich").poly(box4(1, 1)); });
+  R("garden has (\\d+) equal sections", function(m){ var n = +m[1], p = pic(230, 50, "garden"), i; for(i = 0; i < n; i++) p.poly(box4(1, n/4.5, i)); return p; });
+  R("triangular \\w+ has a base of # @ and a height of # @", function(m){ return baseHeight(val(m[1]), val(m[3]), lab(m[1], m[2]), lab(m[3], m[2])); });
+  // graphs by name, circles met by lines
+  R("graph of an? (circle|sideways U|straight slanted line|U-shaped parabola|vertical line|horizontal line)", function(m){ var p = pic(120, 120, "graph").line([-1.2, 0], [1.2, 0], { w: 1.4 }).line([0, -1.2], [0, 1.2], { w: 1.4 }), k = m[1], o = { st: BLUE, w: 3 }, c = [], i; if(k === "circle") return p.circ([0, 0], .8, { st: BLUE, w: 3 }); for(i = -10; i <= 10; i++) c.push(/side/.test(k) ? [i*i/90, i/10] : [i/10, i*i/90]); return /U|para/.test(k) ? p.path(c, o) : p.line.apply(p, /slant/.test(k) ? [[-1.1, -.7], [1.1, .8], o] : /vert/.test(k) ? [[.5, -1.2], [.5, 1.2], o] : [[-1.2, .5], [1.2, .5], o]); });
+  R("circle x² \\+ y² = (\\d+) meet the line y = (\\d+)", function(){ return pic(140, 140, "circle and a line").circ([0, 0], 1).line([-1.3, .55], [1.3, .55], ON).dot([-.835, .55]).dot([.835, .55]).dot([0, 0], null, null, { r: 3, col: INK }); });
+  R("x² \\+ y² = (\\d+) meet y = (-?)x", function(m){ var s = m[2] ? -1 : 1; return pic(140, 140, "circle and a line").circ([0, 0], 1).line([-1.3*s, -.3], [.3*s, 1.3], ON).dot([-s, 0]).dot([0, 1]).dot([0, 0], null, null, { r: 3, col: INK }); });
+  R("(?:radius|diameter|center) of (?:the circle )?(?:\\(x|x²)", function(){ return conic("circle"); });
+  // statements about shapes
+  R("“[^”]*(right angle|measures 90|angle is right|perpendicular|equilateral|vertical|not measure 90)[^”]*”", function(m){ return /perp|they form/.test(m[0]) ? lines("perp") : /equil/.test(m[0]) ? equi() : /vertical/.test(m[0]) ? cross(55, "1", "2", 1) : /four right/.test(m[0]) ? draw("square") : rays([[0], [90]]).right([0, 0], [1, 0], [0, 1]); });
+
+  // vectors in the plane
+  function vecs(list){ var see = [], p; list.forEach(function(v){ see.push(v[0], v[1]); }); return plane([], { see: see, under: function(p){ list.forEach(function(v){ var d = [v[1][0] - v[0][0], v[1][1] - v[0][1]], l = Math.hypot(d[0], d[1]) || 1; vec(p, v[0], v[1], v[2], v[3], [-d[1]/l, d[0]/l]); }); } }); }
+  R("u = ⟨#, #⟩ and v = ⟨#, #⟩", function(m){ return vecs([[[0, 0], [val(m[1]), val(m[2])], "u", BLUE], [[0, 0], [val(m[3]), val(m[4])], "v", RED]]); });
+  R("(?:magnitude of the vector|unit vector in the direction of|direction angle of|If v =) ⟨#, #⟩", function(m){ return vecs([[[0, 0], [val(m[1]), val(m[2])], "v", BLUE]]); });
+  R("vector starts at ¶ and ends at ¶", function(m){ var a = P2(m, 1), b = P2(m, 3); return plane([a, b], { under: function(p){ p.arrow(a, b, { st: BLUE, w: 3 }); } }); });
+  R("vector has magnitude # and direction angle #°", function(m){ var d = val(m[2]), p = pic(160, 160, "vector").line([-1, 0], [1.1, 0], { w: 1.6 }).line([0, -1], [0, 1.1], { w: 1.6 }).put([1.1, 0], "x", [1, 0], 3).put([0, 1.1], "y", [0, 1], 2); turnArc(p, d, deg(m[2])); var n = on(d - 90); return vec(p, [0, 0], on(d), m[1], BLUE, n); });
+  R("\\|v\\| = #\\. What is \\|(-?[\\d.]+)v\\|", function(m){ var k = val(m[2]), s = k < 0 ? -1 : 1, l = Math.min(3, Math.abs(k)); return pic(210, 70, "vectors").arrow([0, .5], [1, .7], { st: BLUE, w: 3 }).put([.5, .6], "v", [0, 1], 5, { col: BLUE }).arrow(s < 0 ? [l, .2*l] : [0, 0], s < 0 ? [0, 0] : [l, .2*l], { st: RED, w: 3 }).put([l/2, .1*l], m[2] + "v", [0, -1], 6, { col: RED }); });
+  R("direction of (-?[\\d.]*)v compare with the direction of v", function(){ return pic(150, 60, "vector").arrow([0, 0], [1.4, .4], { st: BLUE, w: 3 }).put([.7, .2], "v", [0, 1], 6, { col: BLUE }); });
+  R("Write (\\d+)\\(cos #° \\+ i sin #°\\) in rectangular", function(m){ var d = val(m[2]), p = pic(150, 150, "complex plane").line([-1, 0], [1.1, 0], { w: 1.6 }).line([0, -1], [0, 1.1], { w: 1.6 }).put([1.1, 0], "a", [1, 0], 3).put([0, 1.1], "bi", [0, 1], 2); turnArc(p, d, deg(m[2])); return vec(p, [0, 0], on(d), m[1], BLUE, on(d - 90)); });
+  // areas under graphs
+  function poly2(s){ // "2x² - 3x + 4"
+    var f = [0, 0, 0], M2, re = /([+-]?)\s*(\d*\.?\d*)(x²|x)?/g, t = s.replace(/\s/g, ""); while((M2 = re.exec(t)) && M2[0]){ var k = (M2[1] === "-" ? -1 : 1)*(M2[2] === "" ? 1 : +M2[2]); f[M2[3] === "x²" ? 2 : M2[3] === "x" ? 1 : 0] += k; } return function(x){ return f[2]*x*x + f[1]*x + f[0]; }; }
+  R("area under f\\(x\\) = (.+?) from x = # to x = # using (\\d+) (rectangles with (left|right) endpoints|rectangles with midpoints|trapezoids)", function(m){ var f = poly2(m[1]), a = val(m[2]), b = val(m[3]), n = +m[4], h = (b - a)/n; return graph([f], a, b, { fill: false, from: Math.max(0, a - h*.4), x: [a, b], mark: function(p, S){ for(var i = 0; i < n; i++){ var l = a + i*h, r = l + h, y = /left/.test(m[5]) ? f(l) : /right/.test(m[5]) ? f(r) : f((l + r)/2); p.poly((/trap/.test(m[5]) ? [[l, 0], [r, 0], [r, f(r)], [l, f(l)]] : [[l, 0], [r, 0], [r, y], [l, y]]).map(S), { fill: RED, op: .2, st: RED, w: 1.8 }); } } }); });
+  R("average value of f\\(x\\) = (.+?) on \\[#, #\\]", function(m){ var a = val(m[2]), b = val(m[3]); return graph([poly2(m[1])], a, b, { x: [a, b].filter(function(v){ return v; }) }); });
+  R("(.*?)([vV])\\(t\\) = (.+?) and s\\(0\\) = .*?find s\\(#\\)", function(m){ var f = poly2(m[3].replace(/t/g, "x")), b = val(m[4]); return graph([f], 0, b, { x: [b], from: 0 }).put([0, 0], "", [0, 0], 0); });
+  R("bounded by y = -x² \\+ (\\d+) and the x-axis", function(m){ var r = Math.sqrt(+m[1]); return graph([function(x){ return +m[1] - x*x; }], -r, r, { from: -r*1.2, to: r*1.2 }); });
+  R("bounded by x = y², the y-axis, and y = (\\d+)", function(m){ var h = +m[1], p = pic(190, 150, "graph"), c = [], i; for(i = 0; i <= 30; i++) c.push([h*h*Math.pow(i/30, 2)*(1.2/h), h*i/30]); return p.poly(c.concat([[0, h]]), { fill: RED, op: .2, st: "none" }).path(c, { st: BLUE, w: 2.8 }).arrow([0, 0], [h*1.5, 0], { w: 1.8 }).arrow([0, 0], [0, h*1.25], { w: 1.8 }).line([0, h], [h*1.35, h], { w: 1.8, dash: 1 }).put([h*1.35, h], "y = " + h, [1, 0], 4, { fs: 13 }).put([h*1.5, 0], "x", [1, 0], 3).put([0, h*1.25], "y", [0, 1], 2); });
+  R("between x = y² and x = (\\d*)y", function(m){ var k = +m[1] || 1; return graph([function(t){ return k*t; }, function(t){ return t*t; }], 0, k, { from: 0, to: k*1.15, swap: true }); });
+  R("regions between y = x³ and y = (\\d*)x", function(m){ var k = Math.sqrt(+m[1] || 1); return graph([function(x){ return x*k*k; }, function(x){ return x*x*x; }], -k, k, { from: -k*1.12, to: k*1.12 }); });
+  R("region (?:between|under) y = (\\d*)x and y = x²(.*?line y = (-?\\d+))?", function(m){ var k = +m[1] || 1, L = m[3] == null ? null : +m[3]; return graph([function(x){ return k*x; }, function(x){ return x*x; }], 0, k, { from: 0, to: k*1.1, ymin: L == null ? 0 : L, mark: L == null ? null : function(p, S){ p.dash(S([0, L]), S([k*1.1, L]), ON).put(S([k*1.1, L]), "y = " + L, [1, 0], 4, { fs: 12 }); } }); });
+  R("region under y = (√?)x from x = 0 to x = (\\d+)", function(m){ var b = +m[2]; return graph([m[1] ? Math.sqrt : function(x){ return x; }], 0, b, { from: 0, x: [b] }); });
+  R("region between y = x² and y = (\\d+)", function(m){ var h = +m[1], r = Math.sqrt(h); return graph([function(){ return h; }, function(x){ return x*x; }], -r, r, { from: -r*1.12, to: r*1.12 }).put([0, 0], "", [0, 0], 0); });
+
+  // constructions: the finished picture
+  R("Which steps construct the ([\\w /]+?) with a compass", function(m){ var k = m[1], A = [-1, 0], B = [1, 0], g = { st: BLUE, w: 1.6 }, t = [[0, 0], [2.2, 0], [.7, 1.6]], c, p = pic(190, 150, k);
+    function arcs(P, r, a, b){ p.arc(P, r, a, b, g); }
+    if(/copy a segment/.test(k)) return p.line([0, 1], [1.4, 1]).dot([0, 1]).dot([1.4, 1]).arrow([0, 0], [2.1, 0]).dot([0, 0]).arc([0, 0], 1.4, -14, 14, g);
+    if(/perpendicular bisector/.test(k)){ p.line(A, B).dot(A).dot(B); arcs(A, 1.3, 25, 55); arcs(A, 1.3, -55, -25); arcs(B, 1.3, 125, 155); arcs(B, 1.3, 205, 235); return p.line([0, -1.05], [0, 1.05], ON); }
+    if(/^angle bisector/.test(k)){ p.arrow([0, 0], [2, 0]).arrow([0, 0], polar([0, 0], 2, 64)); arcs([0, 0], 1, -6, 70); arcs([1, 0], .85, 40, 85); arcs(polar([0, 0], 1, 64), .85, -20, 25); return p.arrow([0, 0], polar([0, 0], 2.1, 32), ON); }
+    if(/copy an angle/.test(k)){ [0, 2.6].forEach(function(x, i){ p.arrow([x, 0], [x + 2, 0]).arrow([x, 0], polar([x, 0], 2, 48), i ? ON : {}).arc([x, 0], 1, -6, 60, g); }); arcs(polar([0, 0], 1, 0), .814, 95, 135); arcs(polar([2.6, 0], 1, 0), .814, 95, 135); return p; }
+    if(/perpendicular line/.test(k)){ p.line([-1.5, 0], [1.5, 0]).dot([0, 1], "P", [1, .4]); arcs([0, 1], 1.35, 215, 325); arcs([-.907, 0], 1.35, -60, -36); arcs([.907, 0], 1.35, 216, 240); return p.line([0, 1.25], [0, -1.15], ON); }
+    if(/parallel line/.test(k)){ var a = 58, Q = polar([0, 0], 1.25, a); p.line([-.8, 0], [2, 0]).line(polar([0, 0], -.4, a), polar([0, 0], 2.1, a), { w: 1.8 }).dot(Q, "P", [-1, .3]); arcs([0, 0], .55, -5, 65); arcs(Q, .55, -5, 65); return p.line([Q[0] - .9, Q[1]], [Q[0] + 1.6, Q[1]], ON); }
+    if(/^equilateral/.test(k)){ var h = Math.sqrt(3); p.poly([A, B, [0, h]]); arcs(A, 2, 48, 72); arcs(B, 2, 108, 132); return p; }
+    if(/^square/.test(k)){ p.poly(box4(1.5, 1.5)); arcs([0, 0], 1.5, 78, 102); arcs([1.5, 0], 1.5, 78, 102); return p; }
+    if(/^regular hexagon|^inscribed/.test(k)){ var six = [0, 1, 2, 3, 4, 5].map(function(i){ return on(60*i + 30); }), q = /triangle/.test(k) ? [six[0], six[2], six[4]] : /square/.test(k) ? [0, 90, 180, 270].map(on) : six; p = pic(150, 150, k).circ([0, 0], 1, { fill: "none", st: BLUE, w: 1.6 }).poly(q); (/square/.test(k) ? q : six).forEach(function(v){ p.dot(v, null, null, { r: 3.5 }); }); return p.dot([0, 0], null, null, { r: 3, col: INK }); }
+    if(/^tangent/.test(k)){ var T = polar([0, 0], .7, 70), S = polar([0, 0], .7, -70), O2 = [2.047, 0]; return pic(220, 140, "tangents").circ([0, 0], .7).circ([1.023, 0], 1.023, { fill: "none", st: BLUE, w: 1.4, dash: 1 }).line([0, 0], O2, { w: 1.6 }).line(O2, T, ON).line(O2, S, ON).dot(O2, "P", [1, 0]).dot([0, 0], null, null, { r: 3.5 }).dot([1.023, 0], null, null, { r: 3 }); }
+    p.poly(t); var ms = [mid(t[1], t[2]), mid(t[2], t[0]), mid(t[0], t[1])], i;
+    if(/circumcenter/.test(k)){ c = circum(t[0], t[1], t[2]); for(i = 0; i < 2; i++){ var M = ms[i + 1], u = [c[0] - M[0], c[1] - M[1]], l = Math.hypot(u[0], u[1]) || 1; p.line([M[0] - u[0]/l*.25, M[1] - u[1]/l*.25], [c[0] + u[0]/l*.35, c[1] + u[1]/l*.35], ON).right(M, i ? t[0] : t[2], c); } return p.dot(c); }
+    if(/incenter/.test(k)){ var a1 = dist(t[1], t[2]), b1 = dist(t[2], t[0]), c1 = dist(t[0], t[1]), w = a1 + b1 + c1; c = [(a1*t[0][0] + b1*t[1][0] + c1*t[2][0])/w, (a1*t[0][1] + b1*t[1][1] + c1*t[2][1])/w]; return p.line(t[0], mix(t[0], c, 1.35), ON).line(t[1], mix(t[1], c, 1.35), ON).dot(c); }
+    if(/centroid/.test(k)) return p.line(t[0], ms[0], ON).line(t[1], ms[1], ON).ticks(t[1], ms[0], 1).ticks(ms[0], t[2], 1).ticks(t[0], ms[1], 2).ticks(ms[1], t[2], 2).dot(mean(t));
+    if(/orthocenter/.test(k)){ function foot(P, a, b){ var d = [b[0] - a[0], b[1] - a[1]], s = ((P[0] - a[0])*d[0] + (P[1] - a[1])*d[1])/(d[0]*d[0] + d[1]*d[1]); return [a[0] + s*d[0], a[1] + s*d[1]]; } var f1 = foot(t[0], t[1], t[2]), f2 = foot(t[2], t[0], t[1]); return p.line(t[0], f1, ON).line(t[2], f2, ON).right(f1, t[1], t[0]).right(f2, t[1], t[2]).dot(meet(t[0], f1, t[2], f2)); }
+    return null; });
+
+  // curves: only for topics about circles, parabolas, ellipses and hyperbolas in the plane
+  C("circle(?: shown)? has center ¶ and radius #", function(m){ var x = val(m[1]), y = val(m[2]), r = val(m[3]); return plane([[x, y, ""]], { see: [[x - r, y - r], [x + r, y + r]], under: function(p){ p.circ([x, y], r, { st: BLUE }).line([x, y], [x + r, y], ON).put([x + r/2, y], "r = " + m[3], [0, 1], 3, { fs: 13 }); } }); });
+  C("ellipse has center ¶, a (horizontal|vertical) major axis of length #, and a minor axis of length #", function(m){ var x = val(m[1]), y = val(m[2]), v = m[3][0] === "v", a = val(m[4])/2, b = val(m[5])/2, X = v ? b : a, Y = v ? a : b; return plane([[x, y, ""]], { see: [[x - X, y - Y], [x + X, y + Y]], under: function(p){ p.ell([x, y], X, Y, { st: BLUE }).line([x - X, y], [x + X, y], { w: 1.8, st: v ? "#16a34a" : RED }).line([x, y - Y], [x, y + Y], { w: 1.8, st: v ? RED : "#16a34a" }); } }); });
+  C("hyperbola has center ¶, (horizontal|vertical) transverse", function(m){ return conic("hyperbola", { side: m[3][0] === "v" }).put([0, 0], pt(m[1], m[2]), [.6, -1], 12, { fs: 13 }); });
+  C("parabola has vertex ¶ and opens (up|down) with focus ¶", function(m){ var h = val(m[1]), k = val(m[2]), p0 = val(m[5]) - k; return plane([[h, k, "V", BLUE, [0, p0 < 0 ? 1 : -1]], [h, k + p0, "F", RED, [0, p0 < 0 ? -1 : 1]]], { see: [[h - 3, k], [h + 3, k], [h, k + (p0 < 0 ? -3 : 3)]], under: parab(h, k, p0) }); });
+  C("parabola has focus ¶ and directrix y = #", function(m){ var h = val(m[1]), f = val(m[2]), d = val(m[3]); return plane([[h, f, "F"]], { see: [[0, d]], under: function(p){ p.line([p.lim[0], d], [p.lim[1], d], { st: "#16a34a", w: 2.4 }).put([p.lim[1], d], "y = " + m[3], [1, 0], 5, { fs: 13 }); } }); });
+  function parab(h, k, p0){ return function(p){ var L = p.lim, c = [], i, x, y; for(i = 0; i <= 60; i++){ x = L[0] + (L[1] - L[0])*i/60; y = k + (x - h)*(x - h)/(4*p0); if(y >= L[2] && y <= L[3]) c.push([x, y]); } p.path(c, { st: BLUE, w: 2.6 }); }; }
+  C("Which way does .* open", function(){ return row.apply(null, [["up", 0, 1], ["down", 0, -1], ["left", 1, -1], ["right", 1, 1]].map(function(o){ var c = [], i; for(i = -10; i <= 10; i++){ var t = i/10, q = [t, o[2]*t*t*1.2]; c.push(o[1] ? [q[1], q[0]] : q); } return pic(62, 62, o[0]).path(c, { st: BLUE, w: 2.8 }).dot([0, 0], null, null, { r: 3.5 }); })); });
+  C("vertex of y = |axis of symmetry of|in vertex form|(?:focus|directrix) of y = ", function(m, t){ var s = (t.match(/y = (-?)/) || ["", ""])[1]; return conic("parabola", { up: s !== "-" }); });
+  C("Which describes the graph of y = ", function(){ return row(conic("parabola", { up: true }), conic("parabola", { up: false })); });
+  C("circle x² \\+ y² = (\\d+) meet the line", function(){ return pic(140, 140, "circle and a line").circ([0, 0], 1).line([-1.3, .55], [1.3, .55], ON).dot([-.835, .55]).dot([.835, .55]).dot([0, 0], null, null, { r: 3, col: INK }); });
+  function big(t){ var x = t.match(/x(?:[^/²]*\))?²\/(\d+)/), y = t.match(/y(?:[^/²]*\))?²\/(\d+)/); return x && y ? [+x[1], +y[1]] : null; }
+  C("²\\/\\d+.*²\\/\\d+ = 1", function(m, t){ var b = big(t); if(!b) return null; return / - \(?[xy][^/]*²\/| - [xy]²\//.test(t) ? conic("hyperbola", { side: /(?:of|\w) \(?y[^/=]*²\/\d+ - /.test(t) }) : conic("ellipse", { side: b[1] > b[0] }); });
+  C("the ellipse", function(){ return row(conic("ellipse", {}), conic("ellipse", { side: true })); });
+  C("the hyperbola", function(){ return row(conic("hyperbola", {}), conic("hyperbola", { side: true })); });
+  C("^(?!.*(?:unit circle|θ)).*(?:circle|(?:radius|diameter|center) of |x² \\+ y²|\\)² \\+ |graph of (?:\\(x|x²))", function(){ return conic("circle"); });
+
+  // lines on the plane (the high-school geometry course)
+  var SLOPES = [];
+  on1("line through ¶ and ¶", function(m){ var a = P2(m, 1), b = P2(m, 3); return plane([a, b], { under: function(p){ through(p, a, [b[0] - a[0], b[1] - a[1]]); } }); }, SLOPES);
+  on1("(?:parallel|perpendicular) to y = (-?)(\\d*(?:/\\d+)?)x( [+-] \\d+)? that passes through ¶", function(m){ var k = (m[1] ? -1 : 1)*(m[2] ? val(m[2]) : 1), b = m[3] ? +m[3].replace(/ /g, "") : 0, a = PT(m[4], m[5]); return plane([a], { see: [[0, b]], under: function(p){ through(p, [0, b], [1, k]); } }); }, SLOPES);
+  on1("slope (-?[\\d/]+) and y-intercept #", function(m){ return plane([], { see: [[0, val(m[2])]] }); }, SLOPES);
+  on1("on the line y = (-?)(\\d*)x( [+-] \\d+)?", function(m){ var k = (m[1] ? -1 : 1)*(+m[2] || 1), b = m[3] ? +m[3].replace(/ /g, "") : 0; return plane([], { see: [[0, b]], under: function(p){ through(p, [0, b], [1, k]); } }); }, SLOPES);
+  function through(p, a, d){ var L = p.lim, lo = -1e9, hi = 1e9; [[0, L[0], L[1]], [1, L[2], L[3]]].forEach(function(q){ if(Math.abs(d[q[0]]) < 1e-9) return; var s = (q[1] - a[q[0]])/d[q[0]], e = (q[2] - a[q[0]])/d[q[0]]; lo = Math.max(lo, Math.min(s, e)); hi = Math.min(hi, Math.max(s, e)); }); if(lo < hi) p.line([a[0] + d[0]*lo, a[1] + d[1]*lo], [a[0] + d[0]*hi, a[1] + d[1]*hi], { st: BLUE, w: 2.8 }); }
+
+  /* ---------- putting the figures on the questions ---------- */
+  var ONCE = {};   // a pattern that cannot start in this text is skipped quickly
+  function words(h){ return String(h || "").replace(/<svg[\s\S]*?<\/svg>/g, " ").replace(/<span class="sr">\/<\/span>/g, "/").replace(/(\d)\s*<span class="frac">/g, "$1 ").replace(/<sup>2<\/sup>/g, "²").replace(/<br\s*\/?>/g, " ").replace(/<[^>]+>/g, "").replace(/&nbsp;/g, " ").replace(/&lt;/g, "<").replace(/&gt;/g, ">").replace(/&amp;/g, "&").replace(/\u2212/g, "-").replace(/\s+/g, " ").trim(); }
+  function find(list, t, forced){ for(var i = 0; i < list.length; i++){ if(forced && !list[i][2]) continue; var m = t.match(list[i][0]); if(!m) continue; var f = null; try { f = list[i][1](m, t); } catch(e){ if(FIG.debug) throw e; } if(f && typeof f !== "string") f = f.svg(); if(f && !/NaN|Infinity|undefined/.test(f)) return f; } return ""; }
+  function figure(q, about){ // about: { curve, lines } what the topic is
+    if(!q || typeof q.q !== "string" || q.input || q.extra || q.drag) return "";
+    var has = q.vis || /<svg|<img|<canvas|<table/.test(q.q), t = words(q.q); if(!has && ((q.a || {}).options || []).some(function(o){ return /<svg|<img/.test(o); })) return "";
+    return has ? (/<svg/.test(q.vis || "") ? find(RULES, t, true) : "") : (about.curve && find(CURVES, t)) || (about.lines && find(SLOPES, t)) || find(RULES, t); }
+  function add(q, about){ var f = figure(q, about); if(!f) return q; var r = Object.assign({}, q); r.vis = f; r.fig = 1; return r; }
+  function dress(f, about){ return function(){ return add(f.apply(this, arguments), about); }; }
+  var FIG = { find: function(t, c){ return add({ q: t, a: {} }, c || {}).vis || ""; }, debug: false };
+
+  /* shape names among the answers get a small drawing, but only when the question itself has no picture */
+  var NAMES = /^(?:an? )?(circle|triangle with [a-z ]+|triangle|square|rectangle|rhombus|parallelogram|trapezoid|kite|oval|quadrilateral|pentagon|hexagon|heptagon|octagon|cube|sphere|cone|cylinder|rectangular prism|triangular prism|square pyramid|pyramid)s?$/i, ICON = {};
+  function icon(n){ n = n.toLowerCase(); if(ICON[n] == null){ var f = flat(n), p = f ? draw(n, 34, 30) : solid(n); if(p){ p.W = 34; p.H = 32; p.a.forEach(function(i){ if(i.o) i.o.w = i.o.dash ? .8 : 1.8; }); } ICON[n] = p ? p.svg().replace('class="fig fig-g"', 'class="fig-i"') : ""; } return ICON[n]; }
+  function little(a, b){ var d = tame([a, b], 6), s = 46/Math.max(d[0], d[1]); return pic(d[0]*s, d[1]*s, a + " by " + b).poly(box4(d[0], d[1]), { w: 1.8 }).svg().replace('class="fig fig-g"', 'class="fig-i"'); }
+  function icons(q){
+    var a = q && q.a; if(!a || a.kind !== "mcq" || q.vis || /<svg|<img|<canvas|<table/.test(q.q) || /[\u{1F300}-\u{1FAFF}\u26BD\u26BE]/u.test(q.q)) return q;
+    function split(o){ return /class="st-o"/.test(o) ? o : null; }
+    if(a.options.some(function(o){ return /<svg|<img/.test(o); })) return q;
+    var part = /(<span class="st-o">[①②③] )([^<]+)(<\/span>)/g, multi = a.options.every(split);
+    if(!multi && !a.options.every(function(o){ return NAMES.test(words(o)); }) && !(/rectangle/i.test(q.q) && a.options.every(function(o){ return /^\d+ by \d+$/.test(words(o)); }))) return q;
+    function one(s){ var r = words(s).match(/^(\d+) by (\d+)$/); if(r) return little(+r[1], +r[2]) + s; var m = words(s).match(NAMES), i = m && icon(m[1]); return i ? i + s : s; }
+    var next = a.options.map(function(o){ return multi ? o.replace(part, function(_, x, n, z){ return x + one(n) + z; }) : '<span class="op-f">' + one(o) + "</span>"; });
+    return Object.assign({}, q, { a: Object.assign({}, a, { options: next }) }); }
+
+  TM.CURRICULUM.forEach(function(g){ g.cats.forEach(function(c){ var about = { curve: /parabola|ellipse|hyperbola|conic|circles? (in|on)/i.test(c.name) || (/circle/i.test(c.name) && g.id === "A2"), lines: g.id === "GEO" };
+    c.skills.forEach(function(sk){ if(sk.g) sk.g = dress(sk.g, about); ["hard", "easy"].forEach(function(k){ if(Array.isArray(sk[k])) sk[k] = sk[k].map(function(f){ return typeof f === "function" ? dress(f, about) : f; }); }); }); }); });
+  Object.keys(TM.SAT_PARTS || {}).forEach(function(k){ TM.SAT_PARTS[k].forEach(function(p){ p.g = dress(p.g, {}); }); });
+  var plain = TM.generate; TM.generate = function(){ return icons(plain.apply(this, arguments)); };
+  TM.FIG = FIG;
+})();
+/* @@FIGURES_END */
 /* =====================================================================
    NUMBER LINE MARKS: tap an integer number line (svg.nl-int) to mark a number, tap again to remove it.
    The marks are the student's own notes; they never answer the question.
@@ -17566,7 +18338,7 @@ var Store = (function(){
     function pickR(a){ return a[Math.floor(Math.random() * a.length)]; }
     function gcd(a, b){ return b ? gcd(b, a % b) : a; }
     function fmtN(n){ return Number(n).toLocaleString("en-US"); }
-    function plain(html){ var d = document.createElement("div"); d.innerHTML = String(html || ""); return (d.textContent || "").replace(/\s+/g, " ").trim(); }
+    function plain(html){ var d = document.createElement("div"); d.innerHTML = String(html || "").replace(/<svg[\s\S]*?<\/svg>/g, " "); return (d.textContent || "").replace(/\s+/g, " ").trim(); }
     var DEN = { 2:"half", 3:"third", 4:"fourth", 5:"fifth", 6:"sixth", 7:"seventh", 8:"eighth", 9:"ninth", 10:"tenth", 11:"eleventh", 12:"twelfth", 100:"hundredth" };
     function fracSay(n, d){ if(d === 1) return String(n); var w = DEN[d] || (d + "th"); if(n !== 1) w = d === 2 ? "halves" : w + "s"; return n + " " + w; }
     function fracHTML(n, d){ return '<span class="lf"><i>'+n+'</i><i>'+d+'</i></span>'; }
@@ -21274,7 +22046,7 @@ var Store = (function(){
       '.ws-h small{color:#85715F;font-weight:700;} .ws-who{font-weight:700;font-size:14px;line-height:2;} .ws-q{display:flex;gap:10px;padding:10px 0;border-bottom:1px dashed #EBDDCF;break-inside:avoid;}'+
       '.ws-n{font-weight:900;min-width:26px;} .ws-p{font-weight:700;font-size:16px;} .ws-v svg{max-width:300px;height:auto;} .ws-o{display:flex;flex-wrap:wrap;gap:6px 22px;margin-top:6px;} .ws-line{margin-top:10px;color:#85715F;}'+
       '.frac{display:inline-flex;flex-direction:column;align-items:center;vertical-align:middle;font-size:.85em;line-height:1.05;margin:0 2px;} .frac .fn{border-bottom:1.5px solid currentColor;padding:0 2px;} .frac .sr{display:none;}'+
-      '.fig-t{font:700 13px Nunito,Arial;fill:#2B1F17;} .groups,.objs{font-size:20px;} .grp{display:inline-block;border:1.5px dashed #D9623F;border-radius:10px;padding:3px 6px;margin:2px;} table{border-collapse:collapse;} th,td{padding:3px 8px;text-align:left;}'+
+      '.fig-t{font:700 13px Nunito,Arial;fill:#2B1F17;} .fig-t.fig-n{font-size:10.5px;} .fig-g .fig-t{font-weight:800;paint-order:stroke;stroke:#fff;stroke-width:3.5px;stroke-linejoin:round;} .fig-row{display:flex;flex-wrap:wrap;align-items:flex-end;gap:10px 26px;} .fig-by{align-self:center;font-weight:800;} .fig-i{vertical-align:middle;margin-right:6px;} .groups,.objs{font-size:20px;} .grp{display:inline-block;border:1.5px dashed #D9623F;border-radius:10px;padding:3px 6px;margin:2px;} table{border-collapse:collapse;} th,td{padding:3px 8px;text-align:left;}'+
       '.sk-groups{display:flex;flex-wrap:wrap;gap:10px 12px;margin:6px 0;} .sk-g{display:inline-flex;flex-direction:column;align-items:center;gap:3px;break-inside:avoid;} .sk-c{display:grid;gap:3px;justify-items:center;padding:6px;border:1.5px solid #B9D4F7;border-radius:12px;} .sk-c img{width:22px;height:22px;object-fit:contain;} .sk-2{grid-template-columns:repeat(2,auto);} .sk-5{grid-template-columns:repeat(6,auto);} .sk-10{grid-template-columns:repeat(5,auto);} .sk-5 img{grid-column:span 2;} .sk-5 img:nth-child(4){grid-column:2 / span 2;} .sk-q{padding:0 8px;border:1.5px solid #2B1F17;border-radius:6px;}'+
       '.ws-key{break-before:page;} .ws-key ol{columns:2;font-weight:700;} .ws-foot{margin-top:16px;color:#85715F;font-size:12px;text-align:center;} @media print{ .noprint{display:none;} body{margin:12mm;} }';
     var html = '<!doctype html><html><head><meta charset="utf-8"><title>'+esc(title)+' – worksheet</title><link href="https://fonts.googleapis.com/css2?family=Handlee&family=Nunito:wght@400;700;900&display=swap" rel="stylesheet"><style>'+css+'</style></head><body>'+
@@ -23287,7 +24059,7 @@ var Store = (function(){
     out.pre = ""; out.unit = ""; out.hint = "";
     return out;
   }
-  function textOf(html){ var d = document.createElement("div"); d.innerHTML = String(html || ""); return (d.textContent || "").replace(/\s+/g, " ").trim(); }
+  function textOf(html){ var d = document.createElement("div"); d.innerHTML = String(html || "").replace(/<svg[\s\S]*?<\/svg>/g, " "); return (d.textContent || "").replace(/\s+/g, " ").trim(); }
   // stored question HTML is shown to students, so keep only harmless markup
   function safeHTML(html){
     var t = document.createElement("template"); t.innerHTML = String(html || "");
