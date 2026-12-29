@@ -2281,10 +2281,18 @@
   .tp td.tp-c{min-width:96px;max-width:170px;cursor:pointer;color:var(--ink);line-height:1.25;}
   .tp td.tp-c:hover,.tp td.tp-c:focus-visible{background:var(--sky-bg);}
   .tp td.has{background:color-mix(in srgb,var(--leaf) 9%,transparent);font-weight:600;}
+  .tp td.miss{background:color-mix(in srgb,var(--bad) 8%,transparent);}
   .tp td.plan .tp-plus{color:var(--ink-soft);opacity:.55;font-weight:800;}
   .tp-abs{color:var(--bad);font-weight:700;}
   .tp-ok{color:var(--leaf);font-weight:800;}
-  .tp td input{width:100% !important;min-width:120px;height:30px;padding:2px 6px !important;margin:0;font-size:12.5px;}
+  .tp td.tp-c.open{outline:2px solid var(--brand);outline-offset:-2px;}
+  .tp td.saving{opacity:.6;}
+  .tp-pop{position:absolute;z-index:60;display:flex;flex-direction:column;gap:9px;padding:12px;width:270px;max-width:calc(100vw - 16px);box-shadow:0 12px 32px rgba(20,30,60,.22);}
+  .tp-pop .tpp-h{line-height:1.25;color:var(--ink);} .tp-pop .tpp-h small{display:block;font-weight:600;color:var(--ink-soft);}
+  .tp-pop input{width:100% !important;margin:0;}
+  .tp-pop .tpp-b,.tp-pop .tpp-t{display:flex;gap:8px;flex-wrap:wrap;} .tp-pop .tpp-b .btn{flex:1 1 0;min-height:42px;white-space:nowrap;}
+  .tp-pop .btn.tpp-abs{color:var(--bad);} .tp-pop .tpp-abs[aria-pressed="true"]{background:color-mix(in srgb,var(--bad) 14%,transparent);border-color:var(--bad);}
+  .tp-pop .tpp-clr{align-self:flex-start;font-size:13px;} .tp-pop [hidden]{display:none !important;}
   @media print{ body.printing-sch .tp-card{display:none !important;} }
 
   .sg-card{padding:12px;margin-bottom:14px;}
@@ -22534,14 +22542,19 @@ var Store = (function(){
         await Store.saveBilling(st.id, b);
       }
     }
+    if(entry.s === "absent") await unbillLesson(st.id, entry.date, entry.t);   // it was marked done before: an absence is not charged
   }
-  async function unlogLesson(sid, date, t){
-    var list = (await Store.getLessonLog(sid)).filter(function(x){ return !(x.date === date && (x.t || "") === (t || "")); });
-    await Store.saveLessonLog(sid, list);
+  /* take back the charge that a done lesson added by itself */
+  async function unbillLesson(sid, date, t){
     if(Store.isOwner()){
       var all = await Store.listBilling(), b = all[sid];
       if(b && b.lessons){ var n = b.lessons.length; b.lessons = b.lessons.filter(function(l){ return !(l.log && l.date === date && (l.t || "") === (t || "")); }); if(b.lessons.length !== n) await Store.saveBilling(sid, b); }
     }
+  }
+  async function unlogLesson(sid, date, t){
+    var list = (await Store.getLessonLog(sid)).filter(function(x){ return !(x.date === date && (x.t || "") === (t || "")); });
+    await Store.saveLessonLog(sid, list);
+    await unbillLesson(sid, date, t);
   }
   /* today's lessons with Done / Absent and the topic */
   async function todayPanelHTML(studs){
@@ -22572,11 +22585,17 @@ var Store = (function(){
   /* ----- Excel "Лист2": what was taught to whom, last 30 days (New York dates), newest first ----- */
   function dkAdd(dk, n){ var p = dk.split("-").map(Number), d = new Date(Date.UTC(p[0], p[1] - 1, p[2] + n)); return d.getUTCFullYear() + "-" + String(d.getUTCMonth() + 1).padStart(2, "0") + "-" + String(d.getUTCDate()).padStart(2, "0"); }
   function dkWd(dk){ var p = dk.split("-").map(Number); return (new Date(Date.UTC(p[0], p[1] - 1, p[2])).getUTCDay() + 6) % 7 + 1; }
+  var TP_LOG = {}, tpQueue = Promise.resolve();   // lesson logs shown in the table; saves run one after another so none is lost
+  function tpCls(es, planned){ return "tp-c" + (es.length ? (es.every(function(x){ return x.s === "absent"; }) ? " miss" : " has") : planned ? " plan" : ""); }
+  function tpCell(es, planned){
+    return es.map(function(x){ return x.s === "absent" ? '<span class="tp-abs">✗ absent</span>' : x.topic ? esc(x.topic) : '<span class="tp-ok">✓</span>'; }).join("<br>") || (planned ? '<span class="tp-plus">+</span>' : "");
+  }
   async function topicsHTML(studs){
     var today = nowIn(SCH_TZ).dk, from = dkAdd(today, -29);
     var logs = await Promise.all(studs.map(function(st){ return Store.getLessonLog(st.id).catch(function(){ return []; }); }));
     var rows = [], dates = {};
     studs.forEach(function(st, i){
+      TP_LOG[st.id] = logs[i];
       var lg = logs[i].filter(function(x){ return x.date >= from && x.date <= today; }), wds = (st.schedule || []).map(function(x){ return +x.d; });
       if(!lg.length && !wds.length) return;
       lg.forEach(function(x){ dates[x.date] = 1; });
@@ -22589,30 +22608,89 @@ var Store = (function(){
     var body = rows.map(function(r){
       return '<tr><th class="tp-name"><button class="sch-n" data-scopen="'+r.st.id+'">'+esc(r.st.name)+'</button></th>'+cols.map(function(dk){
         var es = r.lg.filter(function(x){ return x.date === dk; }), planned = r.wds.indexOf(dkWd(dk)) >= 0;
-        var txt = es.map(function(x){ return x.s === "absent" ? '<span class="tp-abs">✗ absent</span>' : x.topic ? esc(x.topic) : '<span class="tp-ok">✓</span>'; }).join("<br>");
-        return '<td class="tp-c'+(es.length ? " has" : planned ? " plan" : "")+'" tabindex="0" data-tpcell="'+r.st.id+'|'+dk+'" title="'+esc(r.st.name)+', '+esc(fmtDay(dk))+(es.length ? "" : ": click to write the topic")+'">'+(txt || (planned ? '<span class="tp-plus">+</span>' : ""))+'</td>';
+        return '<td class="'+tpCls(es, planned)+'" tabindex="0" data-tpcell="'+r.st.id+'|'+dk+'" title="'+esc(r.st.name)+', '+esc(fmtDay(dk))+': topic or absent">'+tpCell(es, planned)+'</td>';
       }).join("")+'</tr>';
     }).join("");
-    return '<div class="card tp-card"><div class="tp-top"><h3>Topics covered, last 30 days</h3><span class="muted">Click a cell to write or change what you taught that day.</span></div>'+
+    return '<div class="card tp-card"><div class="tp-top"><h3>Topics covered, last 30 days</h3><span class="muted">Tap a day to write the topic or mark the student absent. Past days work too.</span></div>'+
       '<div class="sg-wrap tp-wrap"><table class="tp"><thead>'+head+'</thead><tbody>'+body+'</tbody></table></div></div>';
+  }
+  /* the lessons of one day: what is logged, then the planned times nobody has marked yet */
+  function tpItems(st, dk){
+    var es = (TP_LOG[st.id] || []).filter(function(x){ return x.date === dk; }), loose = es.filter(function(x){ return !x.t; }).length;
+    var free = (st.schedule || []).filter(function(x){ return +x.d === dkWd(dk) && !es.some(function(e){ return e.t === x.t; }); }).sort(slotSort).slice(loose);
+    var out = es.map(function(x){ return { t: x.t || "", cur: x }; }).concat(free.map(function(x){ return { t: x.t, cur: null }; }));
+    return out.length ? out : [{ t:"", cur:null }];
   }
   function bindTopics(studs){
     var byId = {}; studs.forEach(function(s){ byId[s.id] = s; });
-    on("[data-tpcell]", "click", async function(){
-      var td = this; if(td.querySelector("input")) return;
-      var p = td.dataset.tpcell.split("|"), st = byId[p[0]], dk = p[1];
-      var log = await Store.getLessonLog(st.id).catch(function(){ return []; }), cur = log.filter(function(x){ return x.date === dk; })[0];
-      var slot = (st.schedule || []).filter(function(x){ return +x.d === dkWd(dk); })[0];
-      td.innerHTML = '<input type="text" maxlength="80" placeholder="Topic" value="'+esc(cur ? cur.topic || "" : "")+'">';
-      var inp = td.querySelector("input"), done = false; inp.focus(); inp.select();
-      async function save(){ if(done) return; done = true; var v = inp.value.trim();
-        if(!cur && !v){ render(); return; }
-        try{ await logLesson(st, { date: dk, t: cur ? (cur.t || "") : (slot ? slot.t : ""), topic: v, s: cur ? cur.s : "done" }); toast("Saved ✓"); }catch(e){ toast("Couldn't save. Try again."); }
-        render(); }
-      inp.addEventListener("keydown", function(e){ if(e.key === "Enter"){ e.preventDefault(); save(); } if(e.key === "Escape"){ done = true; render(); } });
-      inp.addEventListener("blur", save);
-    });
-    on("[data-tpcell]", "keydown", function(e){ if(e.key === "Enter" && e.target === this) this.click(); });
+    var close = null, stale = document.querySelector(".tp-pop"); if(stale) stale.remove();
+    function paint(st, dk, saving){
+      var td = document.querySelector('[data-tpcell="'+st.id+'|'+dk+'"]'); if(!td) return;
+      var es = (TP_LOG[st.id] || []).filter(function(x){ return x.date === dk; }), planned = (st.schedule || []).some(function(x){ return +x.d === dkWd(dk); });
+      td.className = tpCls(es, planned) + (saving ? " saving" : ""); td.innerHTML = tpCell(es, planned);
+    }
+    /* today's panel shows the same lessons and the paid lessons left; keep what is being typed there */
+    async function freshToday(){
+      var html = await todayPanelHTML(studs), box = document.querySelector(".sch-today"); if(!box) return;
+      if(box.contains(document.activeElement)) return;
+      var typed = {}; $$("[data-tdtopic]").forEach(function(x){ typed[x.dataset.tdtopic] = x.value; });
+      box.outerHTML = html; bindTodayPanel(studs);
+      $$("[data-tdtopic]").forEach(function(x){ if(typed[x.dataset.tdtopic]) x.value = typed[x.dataset.tdtopic]; });
+    }
+    /* the cell changes at once and nothing else on the page moves; entry null = clear the day */
+    function put(st, dk, t, entry){
+      function apply(){ TP_LOG[st.id] = (TP_LOG[st.id] || []).filter(function(x){ return !(x.date === dk && (x.t || "") === t); }).concat(entry ? [entry] : []); }
+      apply(); paint(st, dk, true);
+      tpQueue = tpQueue.then(async function(){
+        try{
+          if(entry) await logLesson(st, entry); else await unlogLesson(st.id, dk, t);
+          apply();   // the tab may have been redrawn from an older copy meanwhile
+          toast(!entry ? "Cleared" : entry.s === "absent" ? "Marked absent." : "Saved ✓");
+        }catch(e){
+          toast("Couldn't save. Try again.");
+          try{ TP_LOG[st.id] = await Store.getLessonLog(st.id); }catch(e2){}
+        }
+        paint(st, dk);
+        await freshToday().catch(function(){});
+      });
+    }
+    function open(td){
+      if(close) close();
+      var p = td.dataset.tpcell.split("|"), st = byId[p[0]], dk = p[1], items = tpItems(st, dk), it = items[0];
+      var pop = document.createElement("div"); pop.className = "tp-pop card"; pop.setAttribute("role", "dialog"); pop.setAttribute("aria-label", "Lesson on " + fmtDay(dk));
+      pop.innerHTML = '<b class="tpp-h">'+esc(st.name)+'<small>'+WD3[dkWd(dk) - 1]+', '+esc(fmtDay(dk))+(items.length === 1 && it.t ? ', '+hm12(slotMin(it)) : "")+'</small></b>'+
+        (items.length > 1 ? '<div class="tpp-t">'+items.map(function(x, i){ return '<button type="button" class="chip small" data-tppi="'+i+'">'+(x.t ? hm12(slotMin(x)) : "Lesson "+(i + 1))+'</button>'; }).join("")+'</div>' : "")+
+        '<input type="text" maxlength="80" placeholder="Topic, e.g. long division" aria-label="Topic">'+
+        '<div class="tpp-b"><button type="button" class="btn gold sm tpp-ok">✓ Save topic</button><button type="button" class="btn ghost sm tpp-abs">✗ Absent</button></div>'+
+        '<button type="button" class="link tpp-clr">Clear</button>';
+      document.body.appendChild(pop); td.classList.add("open");
+      var inp = pop.querySelector("input"), wrap = td.closest(".tp-wrap");
+      function was(){ return (it.cur && it.cur.topic) || ""; }
+      function show(i){ it = items[i]; inp.value = was();
+        pop.querySelectorAll("[data-tppi]").forEach(function(b, k){ b.classList.toggle("active", k === i); b.setAttribute("aria-pressed", k === i); });
+        pop.querySelector(".tpp-abs").setAttribute("aria-pressed", !!(it.cur && it.cur.s === "absent"));
+        pop.querySelector(".tpp-clr").hidden = !it.cur; }
+      function place(){ var r = td.getBoundingClientRect(), h = pop.offsetHeight, up = r.bottom + h + 12 > window.innerHeight && r.top - h - 12 > 0;
+        pop.style.left = (Math.max(8, Math.min(document.documentElement.clientWidth - pop.offsetWidth - 8, r.left + r.width / 2 - pop.offsetWidth / 2)) + window.scrollX) + "px";
+        pop.style.top = ((up ? r.top - h - 6 : r.bottom + 6) + window.scrollY) + "px"; }
+      function away(e){ if(!pop.contains(e.target)){ keep(); shut(); } }
+      function shut(){ pop.remove(); td.classList.remove("open"); document.removeEventListener("pointerdown", away, true); window.removeEventListener("resize", place); if(wrap) wrap.removeEventListener("scroll", place); close = null; }
+      /* tapping elsewhere keeps a topic that was typed */
+      function keep(){ var v = inp.value.trim(); if(v && v !== was()) put(st, dk, it.t, { date:dk, t:it.t, topic:v, s:"done" }); }
+      function save(){ var v = inp.value.trim();
+        if(!v && !(it.cur && it.cur.s === "done")){ toast("Write a topic, or tap Absent."); inp.focus(); return; }
+        put(st, dk, it.t, { date:dk, t:it.t, topic:v, s:"done" }); shut(); td.focus({ preventScroll:true }); }
+      pop.querySelector(".tpp-ok").onclick = save;
+      pop.querySelector(".tpp-abs").onclick = function(){ put(st, dk, it.t, { date:dk, t:it.t, topic:inp.value.trim(), s:"absent" }); shut(); td.focus({ preventScroll:true }); };
+      pop.querySelector(".tpp-clr").onclick = function(){ put(st, dk, it.t, null); shut(); td.focus({ preventScroll:true }); };
+      pop.querySelectorAll("[data-tppi]").forEach(function(b){ b.onclick = function(){ keep(); items = items.map(function(x){ return { t:x.t, cur:(TP_LOG[st.id] || []).filter(function(e){ return e.date === dk && (e.t || "") === x.t; })[0] || null }; }); show(+b.dataset.tppi); place(); }; });
+      pop.addEventListener("keydown", function(e){ if(e.key === "Escape"){ e.stopPropagation(); shut(); td.focus({ preventScroll:true }); } else if(e.key === "Enter" && e.target === inp){ e.preventDefault(); save(); } });
+      close = shut; show(0); place();
+      document.addEventListener("pointerdown", away, true); window.addEventListener("resize", place); if(wrap) wrap.addEventListener("scroll", place, { passive:true });
+      if(!window.matchMedia("(pointer:coarse)").matches) inp.focus({ preventScroll:true });   // on a phone the keyboard would cover the buttons
+    }
+    on("[data-tpcell]", "click", function(){ open(this); });
+    on("[data-tpcell]", "keydown", function(e){ if(e.key === "Enter" && e.target === this){ e.preventDefault(); open(this); } });
   }
   /* the lesson log on a student's page in the teacher studio */
   async function lessonLogHTML(st){
