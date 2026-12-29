@@ -22,3 +22,7 @@ After every change, bump `const CACHE` in `sw.js` so visitors get the new versio
 - `room.js` and `room.css` are loaded only when a lesson opens. After changing either one, also raise `ROOM_V` in `index.html`.
 - Picture, sound, board and shared activities go straight between the two browsers. `/api/room/*` only helps them find each other.
 - Optional relay for strict networks (schools, offices): create a TURN key in Cloudflare (Realtime, TURN Server) and add `TURN_KEY_ID` and `TURN_KEY_API_TOKEN` to the Pages project's variables, the token as a secret. Without them, lessons still work on ordinary home networks.
+
+## Integer number lines and tiles
+
+`intLine()` (next to `G.kInt6` in `index.html`) draws the number line for the integer skills. Tapping it marks a number (see NUMBER LINE MARKS); the marks are only the student's notes. A question with `drag` shows tiles to drag into order in practice; in quizzes and on paper the same question is multiple choice.
