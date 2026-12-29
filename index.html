@@ -10841,7 +10841,10 @@ var CUR_LEGACY = [{"id":"2","name":"Grade 2","band":"elementary","cats":[{"name"
   }
   /* Grade 1 "Skip-count by twos / fives / tens": pictures in equal groups instead of bare number rows */
   [CUR_DATA].concat(typeof CUR_LEGACY !== "undefined" ? [CUR_LEGACY] : []).forEach(function(d){ d.forEach(function(gr){ gr.cats.forEach(function(c){ c.skills.forEach(function(sk){
-    if(/^x1-cn?[1-5]$/.test(sk.id) && sk.o && sk.o[0][0] === "kSkip"){ sk.o[0][1].mode = "objects"; delete sk.o[0][1].any; } }); }); }); });
+    if(/^x1-cn?[1-5]$/.test(sk.id) && sk.o && sk.o[0][0] === "kSkip"){ sk.o[0][1].mode = "objects"; delete sk.o[0][1].any; }
+    if(/^x1-cn?12$/.test(sk.id)) sk.o = [["kSkip", { by:[2,5,10], max:120 }]];              // "by twos, fives, and tens"
+    if(/^x1-cn?13$/.test(sk.id)) sk.o = [["kSkip", { by:[1,10], max:120, any:true }]];      // "by ones and tens"
+  }); }); }); });
   /* Levels from the same topic: each skill's easy level may use the picture/model version of its question,
      and its hard level the word-problem, multi-step and reasoning versions ("mode" siblings in the same generator).
      Written as  base modes > hard modes | easy modes ; ...  Modes not used anywhere in the curriculum are ignored. */
