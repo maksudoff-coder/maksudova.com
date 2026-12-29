@@ -33,6 +33,12 @@ After every change, bump `const CACHE` in `sw.js` so visitors get the new versio
 
 In practice, levels 1, 2 and 3 mean questions with one, two and three steps. The code is the `@@STEPS` block in `index.html` (`TM.setSteps`). It builds the extra steps from the skill's own questions, so new skills get levels without extra work. Skills it cannot handle (mostly picture choices for Pre-K and Kindergarten) fall back to easier and harder versions. The SAT practice sets are left as they are.
 
+## Figures for geometry questions
+
+Every geometry question that comes as words only gets a drawing with the measurements from its own text. The code is the `@@FIGURES` block in `index.html`. It reads the question (never the answer), finds the first rule that fits, and puts the drawing into `q.vis`, so practice, quizzes, worksheets, the SAT sets and the 2- and 3-step questions all show it. What is asked for is marked `?`. When the answers are names of shapes, each answer gets a small drawing instead.
+
+A new kind of geometry question needs one new rule: `R("pattern", function(m){ return ...; })`, where `#` stands for a number, `@` for a unit and `¶` for a point like (3, −2). If no rule fits, the question simply has no figure.
+
 ## Integer number lines and tiles
 
 `intLine()` (next to `G.kInt6` in `index.html`) draws the number line for the integer skills. Tapping it marks a number (see NUMBER LINE MARKS); the marks are only the student's notes. A question with `drag` shows tiles to drag into order in practice; in quizzes and on paper the same question is multiple choice.
